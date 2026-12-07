@@ -5,7 +5,7 @@ import type { i18n as I18nInstance } from 'i18next';
 import React from 'react';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import type { RouteObject } from 'react-router';
-import { Outlet } from 'react-router';
+import { Outlet, redirect } from 'react-router';
 
 import { humanizeSegment } from '../core/content-path.mjs';
 import type { DocsSectionDefinition } from '../core/define-docs.mjs';
@@ -16,7 +16,9 @@ import type {
   DocsSite,
   DocsSiteOptions,
 } from '../core/docs.types.mjs';
+import { localeHomePath } from '../core/locale-path.mjs';
 import type { DocsUiStrings } from '../core/ui-strings.mjs';
+import { DocsLocaleRoute } from '../react/docs-context.js';
 import {
   createDocsRoutes,
   createLocalizedRoutes,
@@ -259,26 +261,52 @@ function createDocsAppRoutes(
     return localeRoutes;
   };
 
-  return createLocalizedRoutes(
+  const chrome = { logo };
+  const localeLayout = (locale: string, children: RouteObject[]) => ({
+    element: (
+      <I18nextProvider i18n={i18n[locale]}>
+        <Providers locale={locale}>
+          <Outlet />
+        </Providers>
+      </I18nextProvider>
+    ),
+    children,
+  });
+
+  const localizedRoutes = createLocalizedRoutes(
     site,
     (locale) => [
-      {
-        element: (
-          <I18nextProvider i18n={i18n[locale]}>
-            <Providers locale={locale}>
-              <Outlet />
-            </Providers>
-          </I18nextProvider>
-        ),
-        children: [
-          ...projectRoutes(locale),
-          ...createDocsRoutes(site, locale),
-          createNotFoundRoute(<NotFound />),
-        ],
-      },
+      localeLayout(locale, [
+        ...projectRoutes(locale),
+        ...createDocsRoutes(site, locale),
+        createNotFoundRoute(<NotFound />),
+      ]),
     ],
-    { logo },
+    chrome,
   );
+  const homePath = localeHomePath(site, site.defaultLocale);
+
+  if (homePath === '/') return localizedRoutes;
+
+  // NOTE: every locale has a root of its own (`/en/docs`, `/uk/docs`): `/` goes to the default
+  // locale's home, and a URL outside every root is the default locale's not-found page (a real
+  // 404, the static export's `404.html`)
+  return [
+    ...localizedRoutes,
+    { path: '/', loader: () => redirect(homePath) },
+    {
+      element: (
+        <DocsLocaleRoute
+          site={site}
+          locale={site.defaultLocale}
+          chrome={chrome}
+        />
+      ),
+      children: [
+        localeLayout(site.defaultLocale, [createNotFoundRoute(<NotFound />)]),
+      ],
+    },
+  ];
 }
 
 export {

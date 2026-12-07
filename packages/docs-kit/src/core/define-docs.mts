@@ -18,6 +18,7 @@ import type {
   DocsSite,
   DocsSiteOptions,
 } from './docs.types.mjs';
+import { localePrefix } from './locale-path.mjs';
 import { resolveUiStrings } from './ui-strings.mjs';
 
 const CATEGORIES_CONFIG__FILE_NAME = '_categories.json';
@@ -372,6 +373,7 @@ function defineDocsSite(
 
   const site: DocsSite = {
     ...options,
+    basePath: (options.basePath ?? '').replace(/^\/+|\/+$/g, ''),
     locales: Object.fromEntries(
       Object.entries(options.locales).map(([key, config]) => [
         key,
@@ -394,7 +396,12 @@ function defineDocsSite(
     throw new Error(`[docs-kit] two sections use the path "${duplicatePath}"`);
   }
 
-  const clashingPath = paths.find((path) => path in site.locales);
+  // NOTE: only the default locale's pages, when they are right at `/`, share the first segment
+  // with the other locales
+  const clashingPath =
+    localePrefix(site, site.defaultLocale) === ''
+      ? paths.find((path) => path in site.locales)
+      : undefined;
 
   if (clashingPath) {
     throw new Error(

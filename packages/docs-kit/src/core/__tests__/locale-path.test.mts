@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { defineDocsSite } from '../define-docs.mjs';
 import {
   localeHomePath,
+  routerBasename,
   sectionPagePath,
   splitLocalePath,
   switchLocalePath,
@@ -56,5 +57,43 @@ describe('locale paths', () => {
     );
     expect(switchLocalePath(SITE, '/', 'uk')).toBe('/uk');
     expect(switchLocalePath(SITE, '/uk', 'en')).toBe('/');
+  });
+
+  it('prefixes every locale and puts the base path after it', () => {
+    const site = { ...SITE, prefixDefaultLocale: true, basePath: 'docs' };
+
+    expect(localeHomePath(site, 'en')).toBe('/en/docs');
+    expect(sectionPagePath(site, SECTION, 'uk', 'layout/box')).toBe(
+      '/uk/docs/ui-core/layout/box',
+    );
+    expect(splitLocalePath(site, '/en/docs/ui-core')).toEqual({
+      locale: 'en',
+      restPath: '/ui-core',
+    });
+    expect(splitLocalePath(site, '/uk/docs')).toEqual({
+      locale: 'uk',
+      restPath: '/',
+    });
+    expect(switchLocalePath(site, '/en/docs/ui-core/layout/box', 'uk')).toBe(
+      '/uk/docs/ui-core/layout/box',
+    );
+    expect(switchLocalePath(site, '/uk/docs', 'en')).toBe('/en/docs');
+  });
+
+  it('puts the base path after an unprefixed default locale too', () => {
+    const site = { ...SITE, basePath: 'docs' };
+
+    expect(localeHomePath(site, 'en')).toBe('/docs');
+    expect(splitLocalePath(site, '/uk/docs/x').locale).toBe('uk');
+    expect(switchLocalePath(site, '/uk/docs/x', 'en')).toBe('/docs/x');
+  });
+});
+
+describe('routerBasename', () => {
+  it("is the public path's path, or the root when it is a URL", () => {
+    expect(routerBasename('/')).toBe('/');
+    expect(routerBasename('/repo/')).toBe('/repo');
+    expect(routerBasename('https://mainset.github.io/docs/')).toBe('/');
+    expect(routerBasename('//cdn.example.com/docs/')).toBe('/');
   });
 });

@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { routerBasename } from '../core/locale-path.mjs';
+
 // Static export of an `ms-cli` SSR build (`ms-cli web-app --exec build`): every page the site
 // links to, rendered once, written as plain HTML files a static host serves as they are
 // (GitHub Pages, S3, any CDN). The pages hydrate like the SSR ones.
@@ -19,7 +21,10 @@ interface StaticExportOptions {
   entries?: string[];
   /** Rendered into `404.html`, which static hosts serve for unknown URLs @default '/404' */
   notFoundPath?: string;
-  /** `output.publicPath` of the build @default process.env.PUBLIC_PATH || '/' */
+  /**
+   * The pages' base path, the router's basename
+   * @default the path of `PUBLIC_PATH` (`/repo/`), `/` when it is a URL (see `routerBasename`)
+   */
   basePath?: string;
   /** Report broken links without failing @default false */
   isBrokenLinkAllowed?: boolean;
@@ -198,7 +203,7 @@ async function exportStaticSite({
   outDir = path.join(root, 'dist', 'static'),
   entries = ['/'],
   notFoundPath = '/404',
-  basePath: rawBasePath = process.env.PUBLIC_PATH || '/',
+  basePath: rawBasePath = routerBasename(process.env.PUBLIC_PATH || '/'),
   isBrokenLinkAllowed = false,
 }: StaticExportOptions = {}): Promise<StaticExportResult> {
   const basePath = normalizeBasePath(rawBasePath);

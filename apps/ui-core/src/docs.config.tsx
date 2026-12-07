@@ -21,8 +21,13 @@ export default defineDocsApp({
   logo: <MainSetLogo />,
   // The library's source; the pages themselves are edited in this repository (`editUrl`)
   repositoryUrl: 'https://github.com/mainset/ui-stack',
-  // Where the site is published (GitHub Pages, built with `PUBLIC_PATH=/docs/`): the
-  // canonical and `hreflang` links are full URLs from it, as search engines require
-  url: 'https://mainset.github.io/docs',
+  // The site's pages are mainset.io's `/{lang}/docs/…` (mainset.io's proxy serves them from
+  // GitHub Pages): every language in the URL, English too, as on the rest of mainset.io
+  prefixDefaultLocale: true,
+  basePath: 'docs',
+  // The canonical and `hreflang` links are full URLs from it, as search engines require
+  url: 'https://mainset.io',
+  // mainset.io's language cookie: `mainset.io/` opens in the language picked here
+  localeCookie: 'locale',
   editUrl: 'https://github.com/mainset/docs/edit/main/apps/ui-core/src/pages/',
 });

@@ -21,7 +21,7 @@ Options:
   --out <dir>          output folder (default: dist/static)
   --entry <path>       where crawling starts, repeatable (default: /)
   --not-found <path>   rendered into 404.html (default: /404)
-  --base <path>        output.publicPath of the build (default: $PUBLIC_PATH or /)
+  --base <path>        the pages' base path (default: the path of $PUBLIC_PATH, / when it is a URL)
   --allow-broken-links report broken links without failing
   --port <number>      preview: the port (default: 4173)
 `;
