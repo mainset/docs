@@ -33,7 +33,8 @@ function SparkIcon() {
   );
 }
 
-function ArrowRightIcon() {
+/** An arrow toward the end of the line (mirrored right to left); `className`, e.g. a hover effect */
+function ArrowRightIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 16 16"
@@ -45,7 +46,7 @@ function ArrowRightIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="dsp-mirror-rtl"
+      className={['dsp-mirror-rtl', className].filter(Boolean).join(' ')}
     >
       <path d="M3 8h10M9 4l4 4-4 4" />
     </svg>

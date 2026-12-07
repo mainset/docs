@@ -32,6 +32,7 @@ import {
   TextSection,
   Textarea,
 } from '@mainset/react/elements';
+import { hoverRecipe } from '@mainset/ui-core';
 import React from 'react';
 
 import { ArrowRightIcon, SparkIcon } from './icons';
@@ -83,7 +84,15 @@ function ButtonsDemo() {
         ))}
       </Cluster>
       <Cluster layGapSize="sm" layAlign="center">
-        <Button srfVariant="solid" btnIconEnd={<ArrowRightIcon />}>
+        <Button
+          srfVariant="solid"
+          hvrIsGroup
+          btnIconEnd={
+            <ArrowRightIcon
+              className={hoverRecipe({ hvrEffect: 'nudge-end' })}
+            />
+          }
+        >
           {t('designSystem.demo.continue')}
         </Button>
         <Button srfVariant="soft" btnIsPending>
@@ -324,7 +333,7 @@ function CardsDemo() {
       </CardBasic>
       <CardBasic srfHover="border" crdIsInteractive hvrEffect="lift">
         <Stack layGapSize="sm">
-          <IconTile>
+          <IconTile className={hoverRecipe({ hvrEffect: 'zoom' })}>
             <SparkIcon />
           </IconTile>
           <Heading hAs="h4" txtSize="base">

@@ -113,6 +113,17 @@ const RADIUS_CHOICES: readonly RadiusChoice[] = [
   'pill',
 ];
 
+/** `--ms-border-width-{step}` besides `base` (the Border width slider), in px */
+const BORDER_WIDTH__PX_BY_STEP = {
+  sm: 0.5,
+  lg: 2,
+  xl: 4,
+} as const;
+type BorderWidthStep = keyof typeof BORDER_WIDTH__PX_BY_STEP;
+const BORDER_WIDTH_STEPS = Object.keys(
+  BORDER_WIDTH__PX_BY_STEP,
+) as BorderWidthStep[];
+
 /** `--ms-font-size-text-{size}`, in px */
 const FONT_SIZE__PX_BY_SIZE = {
   xxs: 10,
@@ -123,6 +134,37 @@ const FONT_SIZE__PX_BY_SIZE = {
   xl: 24,
   xxl: 36,
 } as const;
+
+/** `--ms-font-size-display-{size}`: fluid, `clamp(min, rem + vw, max)`; Text size scales all of it */
+const DISPLAY_SIZE__CLAMP_BY_SIZE = {
+  sm: [1.875, 1.5, 1.25, 2.25],
+  base: [2.25, 1.25, 4, 3.75],
+  lg: [3, 1.75, 5, 4.5],
+} as const;
+
+/** `--ms-letter-spacing-{size}`, in em: Letter spacing adds the same amount to each */
+const LETTER_SPACING__EM_BY_SIZE = {
+  'text-xxs': 0.05,
+  'text-xs': 0.02,
+  'text-sm': 0.01,
+  'text-base': 0,
+  'text-lg': -0.01,
+  'text-xl': -0.015,
+  'text-xxl': -0.02,
+  'display-sm': -0.025,
+  'display-base': -0.03,
+  'display-lg': -0.035,
+} as const;
+
+/** `--ms-font-weight-{weight}`: what the weights the components ask for map to */
+const FONT_WEIGHTS = {
+  regular: 400,
+  medium: 500,
+  semibold: 600,
+  bold: 700,
+} as const;
+type FontWeight = keyof typeof FONT_WEIGHTS;
+const FONT_WEIGHT_NAMES = Object.keys(FONT_WEIGHTS) as FontWeight[];
 
 /** `--ms-space-{key}`: key × 4px */
 const SPACE_KEYS = [
@@ -169,6 +211,33 @@ const DURATION__MS_BY_SPEED = {
   slower: 500,
   slowest: 800,
 } as const;
+
+/** `--ms-easing-{name}`: a set of the four curves; `builtIn` keeps ui-core's */
+const EASING_NAMES = ['standard', 'enter', 'exit', 'emphasized'] as const;
+const EASING_PRESETS = {
+  builtIn: null,
+  gentle: [
+    'cubic-bezier(0.45, 0, 0.55, 1)',
+    'cubic-bezier(0.25, 0.1, 0.25, 1)',
+    'cubic-bezier(0.42, 0, 1, 1)',
+    'cubic-bezier(0.65, 0, 0.35, 1)',
+  ],
+  snappy: [
+    'cubic-bezier(0.3, 0, 0, 1)',
+    'cubic-bezier(0, 0, 0, 1)',
+    'cubic-bezier(0.7, 0, 1, 1)',
+    'cubic-bezier(0.16, 1, 0.3, 1)',
+  ],
+  springy: [
+    'cubic-bezier(0.34, 1.56, 0.64, 1)',
+    'cubic-bezier(0.34, 1.56, 0.64, 1)',
+    'cubic-bezier(0.36, 0, 0.66, -0.56)',
+    'cubic-bezier(0.34, 1.8, 0.64, 1)',
+  ],
+  linear: ['linear', 'linear', 'linear', 'linear'],
+} as const;
+type EasingPresetId = keyof typeof EASING_PRESETS;
+const EASING_PRESET_IDS = Object.keys(EASING_PRESETS) as EasingPresetId[];
 
 /** `--ms-font-family-text-sans`: the built-in Onest, or a system font stack (nothing to load) */
 const FONT_FAMILIES = {
@@ -233,6 +302,41 @@ const NUMBER_TOKENS = {
     step: 0.05,
     unit: '',
   },
+  '--ms-button-press-scale': {
+    value: 0.98,
+    min: 0.9,
+    max: 1,
+    step: 0.01,
+    unit: '',
+  },
+  '--ms-button-press-offset': {
+    value: 1,
+    min: 0,
+    max: 3,
+    step: 0.5,
+    unit: 'px',
+  },
+  '--ms-hover-lift-distance': {
+    value: 4,
+    min: 0,
+    max: 12,
+    step: 1,
+    unit: 'px',
+  },
+  '--ms-hover-zoom-scale': {
+    value: 1.05,
+    min: 1,
+    max: 1.25,
+    step: 0.01,
+    unit: '',
+  },
+  '--ms-hover-nudge-distance': {
+    value: 2,
+    min: 0,
+    max: 8,
+    step: 1,
+    unit: 'px',
+  },
 } as const;
 type NumberToken = keyof typeof NUMBER_TOKENS;
 const TYPOGRAPHY_NUMBER_TOKENS: readonly NumberToken[] = [
@@ -246,6 +350,18 @@ const STATE_NUMBER_TOKENS: readonly NumberToken[] = [
   '--ms-opacity-disabled',
   '--ms-opacity-backdrop',
 ];
+const PRESS_NUMBER_TOKENS: readonly NumberToken[] = [
+  '--ms-button-press-scale',
+  '--ms-button-press-offset',
+];
+const HOVER_NUMBER_TOKENS: readonly NumberToken[] = [
+  '--ms-hover-lift-distance',
+  '--ms-hover-zoom-scale',
+  '--ms-hover-nudge-distance',
+];
+
+/** The opacity of the button's bottom edge, in %; its pressed shadow is 1.6× as dark */
+const BUTTON_EDGE__PERCENT = 14;
 
 const BUTTON_WEIGHTS = ['medium', 'semibold', 'bold'] as const;
 type ButtonWeight = (typeof BUTTON_WEIGHTS)[number];
@@ -267,18 +383,27 @@ interface PlaygroundState {
   componentRadii: Partial<Record<ComponentRadiusToken, RadiusChoice>>;
   /** `--ms-border-width-base` in px (1: built-in) */
   borderWidth: number;
+  /** The other border widths' own px */
+  borderWidths: Partial<Record<BorderWidthStep, number>>;
   fontFamily: FontFamilyId;
   monoFamily: MonoFamilyId;
   /** Every text size × this (1: built-in) */
   typeScale: number;
   /** `null`: built-in (`medium`) */
   buttonWeight: ButtonWeight | null;
+  /** Added to every letter spacing, in em (0: built-in) */
+  letterSpacing: number;
+  /** A font weight's own value (100–900) */
+  fontWeights: Partial<Record<FontWeight, number>>;
+  /** The button edge's opacity in % (`null`: built-in) */
+  buttonEdge: number | null;
   /** Every `--ms-space-*` primitive × this (1: built-in) */
   density: number;
   /** A spacing scale's own factor, over `density` */
   spacingScales: Partial<Record<SpacingGroup, number>>;
   /** Every duration × this (1: built-in, 0: no animation) */
   motion: number;
+  easing: EasingPresetId;
 }
 
 const DEFAULT_PLAYGROUND_STATE: PlaygroundState = {
@@ -290,21 +415,41 @@ const DEFAULT_PLAYGROUND_STATE: PlaygroundState = {
   radii: {},
   componentRadii: {},
   borderWidth: 1,
+  borderWidths: {},
   fontFamily: 'onest',
   monoFamily: 'jetbrains',
   typeScale: 1,
   buttonWeight: null,
+  letterSpacing: 0,
+  fontWeights: {},
+  buttonEdge: null,
   density: 1,
   spacingScales: {},
   motion: 1,
+  easing: 'builtIn',
 };
 
 // NOTE: 3 decimals of a rem keep the exported CSS short, a 1/60 px is invisible
-const toRem = (px: number) => `${Math.round((px / 16) * 1000) / 1000}rem`;
+const round = (value: number, decimals = 3) =>
+  Math.round(value * 10 ** decimals) / 10 ** decimals;
+const toRem = (px: number) => `${round(px / 16)}rem`;
 
 function isSet<T>(value: T | undefined | null): value is T {
   return value !== undefined && value !== null;
 }
+
+/** The entries whose value is set: a token reset in the panel is `undefined`, not left out */
+function withoutUnset<Value>(
+  record: Partial<Record<string, Value>>,
+): Record<string, Value> {
+  return Object.fromEntries(
+    Object.entries(record).filter((entry): entry is [string, Value] =>
+      isSet(entry[1]),
+    ),
+  );
+}
+
+const isEmpty = (record: object) => Object.keys(record).length === 0;
 
 function toShapeTokens(state: PlaygroundState): ThemeCustomProperties {
   const tokens: ThemeCustomProperties = {};
@@ -328,10 +473,14 @@ function toShapeTokens(state: PlaygroundState): ThemeCustomProperties {
     tokens['--ms-border-width-base'] = `${state.borderWidth}px`;
   }
 
+  for (const [step, px] of Object.entries(withoutUnset(state.borderWidths))) {
+    tokens[`--ms-border-width-${step}`] = `${px}px`;
+  }
+
   return tokens;
 }
 
-function toTypographyTokens(state: PlaygroundState): ThemeCustomProperties {
+function toFontTokens(state: PlaygroundState): ThemeCustomProperties {
   const tokens: ThemeCustomProperties = {};
   const fontFamily = FONT_FAMILIES[state.fontFamily];
   const monoFamily = MONO_FAMILIES[state.monoFamily];
@@ -339,15 +488,45 @@ function toTypographyTokens(state: PlaygroundState): ThemeCustomProperties {
   if (fontFamily) tokens['--ms-font-family-text-sans'] = fontFamily;
   if (monoFamily) tokens['--ms-font-family-text-mono'] = monoFamily;
 
-  if (state.typeScale !== 1) {
-    for (const [size, px] of Object.entries(FONT_SIZE__PX_BY_SIZE)) {
-      tokens[`--ms-font-size-text-${size}`] = toRem(px * state.typeScale);
-    }
+  for (const [weight, value] of Object.entries(
+    withoutUnset(state.fontWeights),
+  )) {
+    tokens[`--ms-font-weight-${weight}`] = String(value);
   }
 
   if (state.buttonWeight) {
     tokens['--ms-button-font-weight'] =
       `var(--ms-font-weight-${state.buttonWeight})`;
+  }
+
+  return tokens;
+}
+
+/** Text size scales every text and display size; Letter spacing shifts every step's tracking */
+function toTypeScaleTokens(state: PlaygroundState): ThemeCustomProperties {
+  const tokens: ThemeCustomProperties = {};
+  const scale = state.typeScale;
+
+  if (scale !== 1) {
+    for (const [size, px] of Object.entries(FONT_SIZE__PX_BY_SIZE)) {
+      tokens[`--ms-font-size-text-${size}`] = toRem(px * scale);
+    }
+
+    for (const [size, clamp] of Object.entries(DISPLAY_SIZE__CLAMP_BY_SIZE)) {
+      const [min, base, fluid, max] = clamp.map((value) =>
+        round(value * scale),
+      );
+
+      tokens[`--ms-font-size-display-${size}`] =
+        `clamp(${min}rem, ${base}rem + ${fluid}vw, ${max}rem)`;
+    }
+  }
+
+  if (state.letterSpacing !== 0) {
+    for (const [size, em] of Object.entries(LETTER_SPACING__EM_BY_SIZE)) {
+      tokens[`--ms-letter-spacing-${size}`] =
+        `${round(em + state.letterSpacing, 4)}em`;
+    }
   }
 
   return tokens;
@@ -379,9 +558,18 @@ function toSpacingTokens(state: PlaygroundState): ThemeCustomProperties {
   return tokens;
 }
 
-/** The number tokens with a slider of their own: line heights, focus ring, opacities */
+/** The number tokens with a slider of their own, and the button's edge */
 function toNumberTokens(state: PlaygroundState): ThemeCustomProperties {
   const tokens: ThemeCustomProperties = {};
+
+  if (isSet(state.buttonEdge)) {
+    const edge = state.buttonEdge;
+
+    tokens['--ms-button-edge-shadow'] =
+      `inset 0 -0.0625rem 0 0 rgb(0 0 0 / ${edge}%)`;
+    tokens['--ms-button-pressed-shadow'] =
+      `inset 0 0.0625rem 0.125rem 0 rgb(0 0 0 / ${round(edge * 1.6, 1)}%)`;
+  }
 
   for (const [token, value] of Object.entries(state.numbers)) {
     const definition = NUMBER_TOKENS[token as NumberToken];
@@ -408,6 +596,14 @@ function toMotionTokens(
     }
   }
 
+  const easings = EASING_PRESETS[state.easing];
+
+  if (easings) {
+    EASING_NAMES.forEach((name, index) => {
+      tokens[`--ms-easing-${name}`] = easings[index];
+    });
+  }
+
   return tokens;
 }
 
@@ -418,25 +614,13 @@ function toGlobalTokens(
 ): ThemeCustomProperties {
   return {
     ...toShapeTokens(state),
-    ...toTypographyTokens(state),
+    ...toFontTokens(state),
+    ...toTypeScaleTokens(state),
     ...toSpacingTokens(state),
     ...toNumberTokens(state),
     ...toMotionTokens(state, isReducedMotion),
   };
 }
-
-/** The entries whose value is set: a token reset in the panel is `undefined`, not left out */
-function withoutUnset<Value>(
-  record: Partial<Record<string, Value>>,
-): Record<string, Value> {
-  return Object.fromEntries(
-    Object.entries(record).filter((entry): entry is [string, Value] =>
-      isSet(entry[1]),
-    ),
-  );
-}
-
-const isEmpty = (record: object) => Object.keys(record).length === 0;
 
 /** The theme of the settings, in parts: what's shared by both schemes kept apart for the export */
 interface PlaygroundThemeParts {
@@ -667,7 +851,10 @@ function readThemeTokens(
   return createThemeTokens(toThemeOptions(state) ?? {});
 }
 
-/** Changes per panel section, for the count on its header */
+/**
+ * Changes per panel section, for the count on its header (`bySection`), and how many of them
+ * are in the controls shown only with "Show all tokens" (`hidden`)
+ */
 function countChanges(state: PlaygroundState) {
   const schemeColorNames = [
     ...Object.keys(withoutUnset(state.schemeColors.light)),
@@ -676,6 +863,8 @@ function countChanges(state: PlaygroundState) {
   const countColors = (isInGroup: (name: string) => boolean) =>
     schemeColorNames.filter(isInGroup).length;
   const count = (...isChanged: boolean[]) => isChanged.filter(Boolean).length;
+  const countSet = (record: object) =>
+    Object.keys(withoutUnset(record as Record<string, unknown>)).length;
   const countNumbers = (tokens: readonly NumberToken[]) =>
     tokens.filter((token) => {
       const value = state.numbers[token];
@@ -683,38 +872,72 @@ function countChanges(state: PlaygroundState) {
       return isSet(value) && value !== NUMBER_TOKENS[token].value;
     }).length;
 
-  return {
-    tones: Object.keys(withoutUnset(state.tones)).length,
-    neutralTones:
-      Object.keys(withoutUnset(state.neutralTones.light)).length +
-      Object.keys(withoutUnset(state.neutralTones.dark)).length,
-    surfaces: countColors((name) => SURFACE_TOKENS.includes(name)),
-    components: countColors((name) =>
-      (COMPONENT_COLOR_TOKENS as readonly string[]).includes(name),
-    ),
-    shape:
-      count(state.roundness !== 1, state.borderWidth !== 1) +
-      Object.keys(withoutUnset(state.radii)).length +
-      Object.keys(withoutUnset(state.componentRadii)).length,
-    typography:
+  // NOTE: per section, the changes in its first controls (always shown) and in the rest
+  const sections = {
+    tones: [countSet(state.tones), 0],
+    neutralTones: [
+      0,
+      countSet(state.neutralTones.light) + countSet(state.neutralTones.dark),
+    ],
+    surfaces: [0, countColors((name) => SURFACE_TOKENS.includes(name))],
+    components: [
+      0,
+      countColors((name) =>
+        (COMPONENT_COLOR_TOKENS as readonly string[]).includes(name),
+      ),
+    ],
+    shape: [
+      count(state.roundness !== 1, state.borderWidth !== 1),
+      countSet(state.radii) +
+        countSet(state.componentRadii) +
+        countSet(state.borderWidths),
+    ],
+    typography: [
+      count(state.fontFamily !== 'onest', state.typeScale !== 1),
       count(
-        state.fontFamily !== 'onest',
         state.monoFamily !== 'jetbrains',
-        state.typeScale !== 1,
         state.buttonWeight !== null,
-      ) + countNumbers(TYPOGRAPHY_NUMBER_TOKENS),
-    states: countNumbers(STATE_NUMBER_TOKENS),
-    spacing:
-      count(state.density !== 1) +
-      Object.keys(withoutUnset(state.spacingScales)).length,
-    motion: count(state.motion !== 1),
+        state.letterSpacing !== 0,
+      ) +
+        countSet(state.fontWeights) +
+        countNumbers(TYPOGRAPHY_NUMBER_TOKENS),
+    ],
+    spacing: [count(state.density !== 1), countSet(state.spacingScales)],
+    states: [
+      0,
+      count(isSet(state.buttonEdge)) +
+        countNumbers([
+          ...STATE_NUMBER_TOKENS,
+          ...PRESS_NUMBER_TOKENS,
+          ...HOVER_NUMBER_TOKENS,
+        ]),
+    ],
+    motion: [count(state.motion !== 1), count(state.easing !== 'builtIn')],
+  } satisfies Record<string, [number, number]>;
+
+  type SectionId = keyof typeof sections;
+  const entries = Object.entries(sections) as [SectionId, [number, number]][];
+
+  return {
+    bySection: Object.fromEntries(
+      entries.map(([id, [shown, more]]) => [id, shown + more]),
+    ) as Record<SectionId, number>,
+    hidden: entries.reduce((sum, [, [, more]]) => sum + more, 0),
   };
 }
 
-type PanelSectionId = keyof ReturnType<typeof countChanges>;
+type PanelSectionId = keyof ReturnType<typeof countChanges>['bySection'];
 
 export {
+  BORDER_WIDTH_STEPS,
+  BORDER_WIDTH__PX_BY_STEP,
+  BUTTON_EDGE__PERCENT,
   BUTTON_WEIGHTS,
+  EASING_PRESET_IDS,
+  FONT_WEIGHTS,
+  FONT_WEIGHT_NAMES,
+  HOVER_NUMBER_TOKENS,
+  PRESS_NUMBER_TOKENS,
   COMPONENT_COLOR_TOKENS,
   COMPONENT_RADIUS_TOKENS,
   DEFAULT_PLAYGROUND_STATE,
@@ -741,7 +964,10 @@ export {
   toThemeParts,
 };
 export type {
+  BorderWidthStep,
   ButtonWeight,
+  EasingPresetId,
+  FontWeight,
   ComponentRadiusToken,
   FontFamilyId,
   MonoFamilyId,

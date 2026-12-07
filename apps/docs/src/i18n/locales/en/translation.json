@@ -157,6 +157,10 @@
       "schemeLight": "Light",
       "schemeDark": "Dark",
       "schemeSystem": "System",
+      "showAll": "Show all tokens",
+      "showAllHint": "Every token that is set on its own: neutral and component colors, each step of the scales, weights, easing, press and hover.",
+      "hiddenChanges_one": "{{count}} changed setting is hidden. It still applies.",
+      "hiddenChanges_other": "{{count}} changed settings are hidden. They still apply.",
       "sections": {
         "tones": "Brand tones",
         "neutralTones": "Neutral tones",
@@ -165,7 +169,7 @@
         "shape": "Shape",
         "typography": "Typography",
         "spacing": "Spacing",
-        "states": "Focus and states",
+        "states": "Focus, press and hover",
         "motion": "Motion"
       },
       "tonesHint": "One color per tone, for both schemes. Hover, soft, text and accent colors are derived from it.",
@@ -182,6 +186,7 @@
       "roundness": "Roundness",
       "borderWidth": "Border width",
       "eachRadius": "Each radius step",
+      "eachBorderWidth": "Each border width",
       "componentRadii": "Corners by component",
       "radiusBuiltIn": "Built-in ({{step}})",
       "radiusNone": "square",
@@ -208,11 +213,25 @@
         "semibold": "Semibold",
         "bold": "Bold"
       },
+      "letterSpacing": "Letter spacing",
+      "eachFontWeight": "Each font weight",
       "density": "Density",
       "eachSpacingScale": "Each spacing scale",
       "motion": "Animation duration",
       "motionOff": "off",
-      "reducedMotion": "Your system asks for reduced motion, so animations stay off on this page. The setting still goes into the exported theme."
+      "easing": "Easing",
+      "easings": {
+        "builtIn": "Built-in",
+        "gentle": "Gentle",
+        "snappy": "Snappy",
+        "springy": "Springy",
+        "linear": "Linear"
+      },
+      "reducedMotion": "Your system asks for reduced motion, so animations stay off on this page. The setting still goes into the exported theme.",
+      "focusGroup": "Focus and opacity",
+      "pressGroup": "Press",
+      "buttonEdge": "Button edge shadow",
+      "hoverGroup": "Hover"
     },
     "export": {
       "title": "Export theme",
@@ -352,7 +371,12 @@
       "focus-ring-width": "Focus ring width",
       "focus-ring-offset": "Focus ring offset",
       "opacity-disabled": "Disabled opacity",
-      "opacity-backdrop": "Backdrop opacity"
+      "opacity-backdrop": "Backdrop opacity",
+      "button-press-scale": "Pressed button scale",
+      "button-press-offset": "Pressed button offset",
+      "hover-lift-distance": "Hover lift",
+      "hover-zoom-scale": "Hover zoom",
+      "hover-nudge-distance": "Hover nudge (arrows)"
     }
   }
 }

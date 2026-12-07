@@ -14,6 +14,7 @@ import {
   Select,
   Slider,
   Stack,
+  Switch,
   TextSection,
 } from '@mainset/react/elements';
 import type { ColorScheme } from '@mainset/react/hooks';
@@ -22,9 +23,12 @@ import { createTheme, formatHex, parseColor } from '@mainset/ui-core/theme';
 import React from 'react';
 
 import type {
+  BorderWidthStep,
   ButtonWeight,
   ComponentRadiusToken,
+  EasingPresetId,
   FontFamilyId,
+  FontWeight,
   MonoFamilyId,
   NeutralTone,
   NumberToken,
@@ -36,14 +40,22 @@ import type {
   SurfaceTokenGroup,
 } from './playground-theme';
 import {
+  BORDER_WIDTH_STEPS,
+  BORDER_WIDTH__PX_BY_STEP,
+  BUTTON_EDGE__PERCENT,
   BUTTON_WEIGHTS,
   COMPONENT_COLOR_TOKENS,
   COMPONENT_RADIUS_TOKENS,
+  EASING_PRESET_IDS,
   FONT_FAMILY_IDS,
+  FONT_WEIGHTS,
+  FONT_WEIGHT_NAMES,
+  HOVER_NUMBER_TOKENS,
   MONO_FAMILY_IDS,
   NEUTRAL_TONES,
   NUMBER_TOKENS,
   PLAYGROUND_TONES,
+  PRESS_NUMBER_TOKENS,
   RADIUS_CHOICES,
   RADIUS_STEPS,
   RADIUS__PX_BY_STEP,
@@ -76,6 +88,9 @@ const COMPONENT_RADIUS__BUILT_IN_STEP: Record<ComponentRadiusToken, string> = {
 };
 
 const SURFACE_GROUPS = Object.keys(SURFACE_TOKEN_GROUPS) as SurfaceTokenGroup[];
+
+// NOTE: like the settings, "Show all tokens" outlives a visit to another page (not a reload)
+let lastIsShowingAllTokens = false;
 
 /** `--ms-card-radius` → `card-radius`: the token's key in `designSystem.tokens` */
 const tokenKey = (token: string) => token.replace('--ms-', '');
@@ -255,6 +270,12 @@ function Hint({ children }: { children: React.ReactNode }) {
 
 const formatTimes = (value: number) => `× ${value.toFixed(2)}`;
 const formatPx = (value: number) => `${value}px`;
+const formatEm = (value: number) =>
+  `${value > 0 ? '+' : ''}${Number(value.toFixed(3))}em`;
+
+/** `value`, or `undefined` when it's the default: a setting back at its default isn't a change */
+const unlessDefault = (value: number, defaultValue: number) =>
+  value === defaultValue ? undefined : value;
 
 // ========== Sections ==========
 
@@ -326,8 +347,18 @@ function ThemeControls({
     setBuiltInColors(readBuiltInColors(SCHEME_COLOR_TOKENS));
   }, []);
 
+  // NOTE: off, the panel keeps to a dozen controls: the brand tones and one control per kind
+  const [isShowingAll, setIsShowingAll] = React.useState(
+    () => lastIsShowingAllTokens,
+  );
+
+  React.useEffect(() => {
+    lastIsShowingAllTokens = isShowingAll;
+  }, [isShowingAll]);
+
   const themeTokens = React.useMemo(() => readThemeTokens(state), [state]);
-  const changeCounts = countChanges(state);
+  const { bySection: changeCounts, hidden: hiddenChangeCount } =
+    countChanges(state);
   const currentColor = (token: string) =>
     state.schemeColors[scheme][token] ??
     themeTokens[scheme][token as `--ms-${string}`] ??
@@ -368,7 +399,7 @@ function ThemeControls({
       ...current,
       numbers: {
         ...current.numbers,
-        [token]: value === NUMBER_TOKENS[token].value ? undefined : value,
+        [token]: unlessDefault(value, NUMBER_TOKENS[token].value),
       },
     }));
 
@@ -456,6 +487,22 @@ function ThemeControls({
         />
       </Stack>
 
+      <Stack layGapSize="xs">
+        <Switch
+          checked={isShowingAll}
+          onChange={(event) => setIsShowingAll(event.target.checked)}
+        >
+          {t('designSystem.panel.showAll')}
+        </Switch>
+        <Hint>
+          {isShowingAll || hiddenChangeCount === 0
+            ? t('designSystem.panel.showAllHint')
+            : t('designSystem.panel.hiddenChanges', {
+                count: hiddenChangeCount,
+              })}
+        </Hint>
+      </Stack>
+
       <Accordion
         accType="multiple"
         accDefaultOpenIds={['tones']}
@@ -484,59 +531,69 @@ function ThemeControls({
           ))}
         </PanelSection>
 
-        <PanelSection
-          id="neutralTones"
-          title={t('designSystem.panel.sections.neutralTones')}
-          changeCount={changeCounts.neutralTones}
-        >
-          <Hint>
-            {t('designSystem.panel.neutralTonesHint', { scheme: schemeLabel })}
-          </Hint>
-          {NEUTRAL_TONES.map((tone) => (
-            <ColorRow
-              key={tone}
-              label={t(`designSystem.tones.${tone}`)}
-              token={`--ms-color-${tone}-solid`}
-              value={
-                state.neutralTones[scheme][tone] ??
-                builtInColors[scheme][`--ms-color-${tone}-solid`] ??
-                '#000000'
-              }
-              isChanged={Boolean(state.neutralTones[scheme][tone])}
-              onChange={(color) => setNeutralTone(tone, color)}
-              onReset={() => setNeutralTone(tone, undefined)}
-            />
-          ))}
-        </PanelSection>
+        {isShowingAll && (
+          <>
+            <PanelSection
+              id="neutralTones"
+              title={t('designSystem.panel.sections.neutralTones')}
+              changeCount={changeCounts.neutralTones}
+            >
+              <Hint>
+                {t('designSystem.panel.neutralTonesHint', {
+                  scheme: schemeLabel,
+                })}
+              </Hint>
+              {NEUTRAL_TONES.map((tone) => (
+                <ColorRow
+                  key={tone}
+                  label={t(`designSystem.tones.${tone}`)}
+                  token={`--ms-color-${tone}-solid`}
+                  value={
+                    state.neutralTones[scheme][tone] ??
+                    builtInColors[scheme][`--ms-color-${tone}-solid`] ??
+                    '#000000'
+                  }
+                  isChanged={Boolean(state.neutralTones[scheme][tone])}
+                  onChange={(color) => setNeutralTone(tone, color)}
+                  onReset={() => setNeutralTone(tone, undefined)}
+                />
+              ))}
+            </PanelSection>
 
-        <PanelSection
-          id="surfaces"
-          title={t('designSystem.panel.sections.surfaces')}
-          changeCount={changeCounts.surfaces}
-        >
-          <Hint>
-            {t('designSystem.panel.schemeColorsHint', { scheme: schemeLabel })}
-          </Hint>
-          {SURFACE_GROUPS.map((group) => (
-            <Stack key={group} layGapSize="sm">
-              <Heading hAs="h4" txtVariant="overline" txtColor="subtle">
-                {t(`designSystem.panel.surfaceGroups.${group}`)}
-              </Heading>
-              {SURFACE_TOKEN_GROUPS[group].map(colorRow)}
-            </Stack>
-          ))}
-        </PanelSection>
+            <PanelSection
+              id="surfaces"
+              title={t('designSystem.panel.sections.surfaces')}
+              changeCount={changeCounts.surfaces}
+            >
+              <Hint>
+                {t('designSystem.panel.schemeColorsHint', {
+                  scheme: schemeLabel,
+                })}
+              </Hint>
+              {SURFACE_GROUPS.map((group) => (
+                <Stack key={group} layGapSize="sm">
+                  <Heading hAs="h4" txtVariant="overline" txtColor="subtle">
+                    {t(`designSystem.panel.surfaceGroups.${group}`)}
+                  </Heading>
+                  {SURFACE_TOKEN_GROUPS[group].map(colorRow)}
+                </Stack>
+              ))}
+            </PanelSection>
 
-        <PanelSection
-          id="components"
-          title={t('designSystem.panel.sections.components')}
-          changeCount={changeCounts.components}
-        >
-          <Hint>
-            {t('designSystem.panel.componentsHint', { scheme: schemeLabel })}
-          </Hint>
-          {COMPONENT_COLOR_TOKENS.map(colorRow)}
-        </PanelSection>
+            <PanelSection
+              id="components"
+              title={t('designSystem.panel.sections.components')}
+              changeCount={changeCounts.components}
+            >
+              <Hint>
+                {t('designSystem.panel.componentsHint', {
+                  scheme: schemeLabel,
+                })}
+              </Hint>
+              {COMPONENT_COLOR_TOKENS.map(colorRow)}
+            </PanelSection>
+          </>
+        )}
 
         <PanelSection
           id="shape"
@@ -563,75 +620,112 @@ function ThemeControls({
             format={formatPx}
             onChange={(value) => setValue('borderWidth', value)}
           />
-          <Disclosure dscSummary={t('designSystem.panel.eachRadius')}>
-            <Stack layGapSize="sm">
-              {RADIUS_STEPS.map((step) => {
-                const scaled =
-                  Math.round(RADIUS__PX_BY_STEP[step] * state.roundness * 2) /
-                  2;
+          {isShowingAll && (
+            <>
+              <Disclosure dscSummary={t('designSystem.panel.eachBorderWidth')}>
+                <Stack layGapSize="sm">
+                  {BORDER_WIDTH_STEPS.map((step: BorderWidthStep) => (
+                    <SliderRow
+                      key={step}
+                      label={`--ms-border-width-${step}`}
+                      value={
+                        state.borderWidths[step] ??
+                        BORDER_WIDTH__PX_BY_STEP[step]
+                      }
+                      min={0}
+                      max={8}
+                      step={0.5}
+                      defaultValue={BORDER_WIDTH__PX_BY_STEP[step]}
+                      format={formatPx}
+                      onChange={(value) =>
+                        setState((current) => ({
+                          ...current,
+                          borderWidths: {
+                            ...current.borderWidths,
+                            [step]: unlessDefault(
+                              value,
+                              BORDER_WIDTH__PX_BY_STEP[step],
+                            ),
+                          },
+                        }))
+                      }
+                    />
+                  ))}
+                </Stack>
+              </Disclosure>
+              <Disclosure dscSummary={t('designSystem.panel.eachRadius')}>
+                <Stack layGapSize="sm">
+                  {RADIUS_STEPS.map((step) => {
+                    const scaled =
+                      Math.round(
+                        RADIUS__PX_BY_STEP[step] * state.roundness * 2,
+                      ) / 2;
 
-                return (
-                  <SliderRow
-                    key={step}
-                    label={`--ms-border-radius-${step}`}
-                    value={state.radii[step] ?? scaled}
-                    min={0}
-                    max={48}
-                    step={1}
-                    defaultValue={scaled}
-                    format={formatPx}
-                    onChange={(value) =>
-                      setState((current) => ({
-                        ...current,
-                        radii: {
-                          ...current.radii,
-                          [step]: value === scaled ? undefined : value,
-                        },
-                      }))
-                    }
-                  />
-                );
-              })}
-            </Stack>
-          </Disclosure>
-          <Disclosure dscSummary={t('designSystem.panel.componentRadii')}>
-            <Stack layGapSize="sm">
-              {COMPONENT_RADIUS_TOKENS.map((token) => (
-                <Field
-                  key={token}
-                  fldLabel={t(`designSystem.tokens.${tokenKey(token)}`)}
-                >
-                  <Select
-                    ctlSize="sm"
-                    value={state.componentRadii[token] ?? ''}
-                    onChange={(event) =>
-                      setState((current) => ({
-                        ...current,
-                        componentRadii: {
-                          ...current.componentRadii,
-                          [token]:
-                            (event.target.value as RadiusChoice) || undefined,
-                        },
-                      }))
-                    }
-                  >
-                    <option value="">
-                      {t('designSystem.panel.radiusBuiltIn', {
-                        step: COMPONENT_RADIUS__BUILT_IN_STEP[token],
-                      })}
-                    </option>
-                    {RADIUS_CHOICES.map((choice) => (
-                      <option key={choice} value={choice}>
-                        {choice === 'none'
-                          ? t('designSystem.panel.radiusNone')
-                          : choice}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-              ))}
-            </Stack>
-          </Disclosure>
+                    return (
+                      <SliderRow
+                        key={step}
+                        label={`--ms-border-radius-${step}`}
+                        value={state.radii[step] ?? scaled}
+                        min={0}
+                        max={48}
+                        step={1}
+                        defaultValue={scaled}
+                        format={formatPx}
+                        onChange={(value) =>
+                          setState((current) => ({
+                            ...current,
+                            radii: {
+                              ...current.radii,
+                              [step]: value === scaled ? undefined : value,
+                            },
+                          }))
+                        }
+                      />
+                    );
+                  })}
+                </Stack>
+              </Disclosure>
+              <Disclosure dscSummary={t('designSystem.panel.componentRadii')}>
+                <Stack layGapSize="sm">
+                  {COMPONENT_RADIUS_TOKENS.map((token) => (
+                    <Field
+                      key={token}
+                      fldLabel={t(`designSystem.tokens.${tokenKey(token)}`)}
+                    >
+                      <Select
+                        ctlSize="sm"
+                        value={state.componentRadii[token] ?? ''}
+                        onChange={(event) =>
+                          setState((current) => ({
+                            ...current,
+                            componentRadii: {
+                              ...current.componentRadii,
+                              [token]:
+                                (event.target.value as RadiusChoice) ||
+                                undefined,
+                            },
+                          }))
+                        }
+                      >
+                        <option value="">
+                          {t('designSystem.panel.radiusBuiltIn', {
+                            step: COMPONENT_RADIUS__BUILT_IN_STEP[token],
+                          })}
+                        </option>
+                        {RADIUS_CHOICES.map((choice) => (
+                          <option key={choice} value={choice}>
+                            {choice === 'none'
+                              ? t('designSystem.panel.radiusNone')
+                              : choice}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                  ))}
+                </Stack>
+              </Disclosure>
+            </>
+          )}
         </PanelSection>
 
         <PanelSection
@@ -654,21 +748,6 @@ function ThemeControls({
               ))}
             </Select>
           </Field>
-          <Field fldLabel={t('designSystem.panel.monoFamily')}>
-            <Select
-              ctlSize="sm"
-              value={state.monoFamily}
-              onChange={(event) =>
-                setValue('monoFamily', event.target.value as MonoFamilyId)
-              }
-            >
-              {MONO_FAMILY_IDS.map((id) => (
-                <option key={id} value={id}>
-                  {t(`designSystem.panel.monoFonts.${id}`)}
-                </option>
-              ))}
-            </Select>
-          </Field>
           <SliderRow
             label={t('designSystem.panel.typeScale')}
             value={state.typeScale}
@@ -679,24 +758,84 @@ function ThemeControls({
             format={formatTimes}
             onChange={(value) => setValue('typeScale', value)}
           />
-          <Field fldLabel={t('designSystem.panel.buttonWeight')}>
-            <Select
-              ctlSize="sm"
-              value={state.buttonWeight ?? 'medium'}
-              onChange={(event) => {
-                const weight = event.target.value as ButtonWeight;
+          {isShowingAll && (
+            <>
+              <Field fldLabel={t('designSystem.panel.monoFamily')}>
+                <Select
+                  ctlSize="sm"
+                  value={state.monoFamily}
+                  onChange={(event) =>
+                    setValue('monoFamily', event.target.value as MonoFamilyId)
+                  }
+                >
+                  {MONO_FAMILY_IDS.map((id) => (
+                    <option key={id} value={id}>
+                      {t(`designSystem.panel.monoFonts.${id}`)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field fldLabel={t('designSystem.panel.buttonWeight')}>
+                <Select
+                  ctlSize="sm"
+                  value={state.buttonWeight ?? 'medium'}
+                  onChange={(event) => {
+                    const weight = event.target.value as ButtonWeight;
 
-                setValue('buttonWeight', weight === 'medium' ? null : weight);
-              }}
-            >
-              {BUTTON_WEIGHTS.map((weight) => (
-                <option key={weight} value={weight}>
-                  {t(`designSystem.panel.weights.${weight}`)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          {TYPOGRAPHY_NUMBER_TOKENS.map(numberSlider)}
+                    setValue(
+                      'buttonWeight',
+                      weight === 'medium' ? null : weight,
+                    );
+                  }}
+                >
+                  {BUTTON_WEIGHTS.map((weight) => (
+                    <option key={weight} value={weight}>
+                      {t(`designSystem.panel.weights.${weight}`)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              {TYPOGRAPHY_NUMBER_TOKENS.map(numberSlider)}
+              <SliderRow
+                label={t('designSystem.panel.letterSpacing')}
+                value={state.letterSpacing}
+                min={-0.03}
+                max={0.08}
+                step={0.005}
+                defaultValue={0}
+                format={formatEm}
+                onChange={(value) => setValue('letterSpacing', value)}
+              />
+              <Disclosure dscSummary={t('designSystem.panel.eachFontWeight')}>
+                <Stack layGapSize="sm">
+                  {FONT_WEIGHT_NAMES.map((weight: FontWeight) => (
+                    <SliderRow
+                      key={weight}
+                      label={t(`designSystem.panel.weights.${weight}`)}
+                      value={state.fontWeights[weight] ?? FONT_WEIGHTS[weight]}
+                      min={100}
+                      max={900}
+                      step={100}
+                      defaultValue={FONT_WEIGHTS[weight]}
+                      format={String}
+                      onChange={(value) =>
+                        setState((current) => ({
+                          ...current,
+                          fontWeights: {
+                            ...current.fontWeights,
+                            [weight]: unlessDefault(
+                              value,
+                              FONT_WEIGHTS[weight],
+                            ),
+                          },
+                        }))
+                      }
+                    />
+                  ))}
+                </Stack>
+              </Disclosure>
+            </>
+          )}
         </PanelSection>
 
         <PanelSection
@@ -714,40 +853,70 @@ function ThemeControls({
             format={formatTimes}
             onChange={(value) => setValue('density', value)}
           />
-          <Disclosure dscSummary={t('designSystem.panel.eachSpacingScale')}>
-            <Stack layGapSize="sm">
-              {SPACING_GROUPS.map((group) => (
-                <SliderRow
-                  key={group}
-                  label={`--ms-spacing-scale-${group}-*`}
-                  value={state.spacingScales[group] ?? 1}
-                  min={0.5}
-                  max={2}
-                  step={0.05}
-                  defaultValue={1}
-                  format={formatTimes}
-                  onChange={(value) =>
-                    setState((current) => ({
-                      ...current,
-                      spacingScales: {
-                        ...current.spacingScales,
-                        [group]: value === 1 ? undefined : value,
-                      },
-                    }))
-                  }
-                />
-              ))}
-            </Stack>
-          </Disclosure>
+          {isShowingAll && (
+            <Disclosure dscSummary={t('designSystem.panel.eachSpacingScale')}>
+              <Stack layGapSize="sm">
+                {SPACING_GROUPS.map((group) => (
+                  <SliderRow
+                    key={group}
+                    label={`--ms-spacing-scale-${group}-*`}
+                    value={state.spacingScales[group] ?? 1}
+                    min={0.5}
+                    max={2}
+                    step={0.05}
+                    defaultValue={1}
+                    format={formatTimes}
+                    onChange={(value) =>
+                      setState((current) => ({
+                        ...current,
+                        spacingScales: {
+                          ...current.spacingScales,
+                          [group]: value === 1 ? undefined : value,
+                        },
+                      }))
+                    }
+                  />
+                ))}
+              </Stack>
+            </Disclosure>
+          )}
         </PanelSection>
 
-        <PanelSection
-          id="states"
-          title={t('designSystem.panel.sections.states')}
-          changeCount={changeCounts.states}
-        >
-          {STATE_NUMBER_TOKENS.map(numberSlider)}
-        </PanelSection>
+        {isShowingAll && (
+          <PanelSection
+            id="states"
+            title={t('designSystem.panel.sections.states')}
+            changeCount={changeCounts.states}
+          >
+            <Heading hAs="h4" txtVariant="overline" txtColor="subtle">
+              {t('designSystem.panel.focusGroup')}
+            </Heading>
+            {STATE_NUMBER_TOKENS.map(numberSlider)}
+            <Heading hAs="h4" txtVariant="overline" txtColor="subtle">
+              {t('designSystem.panel.pressGroup')}
+            </Heading>
+            {PRESS_NUMBER_TOKENS.map(numberSlider)}
+            <SliderRow
+              label={t('designSystem.panel.buttonEdge')}
+              value={state.buttonEdge ?? BUTTON_EDGE__PERCENT}
+              min={0}
+              max={40}
+              step={1}
+              defaultValue={BUTTON_EDGE__PERCENT}
+              format={(value) => `${value}%`}
+              onChange={(value) =>
+                setValue(
+                  'buttonEdge',
+                  unlessDefault(value, BUTTON_EDGE__PERCENT) ?? null,
+                )
+              }
+            />
+            <Heading hAs="h4" txtVariant="overline" txtColor="subtle">
+              {t('designSystem.panel.hoverGroup')}
+            </Heading>
+            {HOVER_NUMBER_TOKENS.map(numberSlider)}
+          </PanelSection>
+        )}
 
         <PanelSection
           id="motion"
@@ -768,6 +937,23 @@ function ThemeControls({
             }
             onChange={(value) => setValue('motion', value)}
           />
+          {isShowingAll && (
+            <Field fldLabel={t('designSystem.panel.easing')}>
+              <Select
+                ctlSize="sm"
+                value={state.easing}
+                onChange={(event) =>
+                  setValue('easing', event.target.value as EasingPresetId)
+                }
+              >
+                {EASING_PRESET_IDS.map((id) => (
+                  <option key={id} value={id}>
+                    {t(`designSystem.panel.easings.${id}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
           {isReducedMotion && (
             <Hint>{t('designSystem.panel.reducedMotion')}</Hint>
           )}
