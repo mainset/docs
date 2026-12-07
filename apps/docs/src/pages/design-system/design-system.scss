@@ -1,0 +1,290 @@
+@use '@mainset/ui-core/scss/mixins' as ms;
+
+// The design system page: "On this page" (start) · the showcase · the settings panel (end, docked
+// while open on wide screens; a drawer below `xl`)
+
+:root {
+  --dsp-panel-width: 21rem;
+  --dsp-content-max-width: 60rem;
+}
+
+// ========== Layout ==========
+
+.dsp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: var(--msd-page-max-width);
+  margin-inline: auto;
+
+  @include ms.media-up(lg) {
+    grid-template-columns: var(--msd-toc-width) minmax(0, 1fr);
+  }
+
+  @include ms.media-up(xl) {
+    &[data-panel='docked'] {
+      grid-template-columns:
+        var(--msd-toc-width) minmax(0, 1fr)
+        var(--dsp-panel-width);
+      max-inline-size: calc(var(--msd-page-max-width) + var(--dsp-panel-width));
+    }
+  }
+}
+
+// NOTE: both side columns stay in view and scroll on their own, below the sticky header
+.dsp-layout__toc,
+.dsp-layout__panel {
+  position: sticky;
+  inset-block-start: var(--msd-header-height);
+  align-self: start;
+  block-size: calc(100vh - var(--msd-header-height));
+  overscroll-behavior: contain;
+}
+
+.dsp-layout__toc {
+  display: none;
+  padding: var(--ms-space-6) var(--ms-space-4);
+  overflow-y: auto;
+  border-inline-end: var(--ms-border-width-base) solid
+    var(--ms-color-border-subtle);
+
+  @include ms.media-up(lg) {
+    display: block;
+  }
+}
+
+.dsp-layout__main {
+  // NOTE: the folded "On this page" bar reads it for its full-bleed margins
+  --msd-main-gutter: var(--ms-space-4);
+
+  min-inline-size: 0;
+  padding: var(--ms-space-6) var(--msd-main-gutter) var(--ms-space-24);
+
+  @include ms.media-up(md) {
+    --msd-main-gutter: var(--ms-space-8);
+  }
+
+  @include ms.media-up(lg) {
+    --msd-main-gutter: var(--ms-space-12);
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  // NOTE: from `lg` the contents are the column at the start
+  .msd-toc-disclosure {
+    @include ms.media-up(lg) {
+      display: none;
+    }
+  }
+}
+
+.dsp-content {
+  max-inline-size: var(--dsp-content-max-width);
+  margin-inline: auto;
+}
+
+.dsp-group-header {
+  padding-block-start: var(--ms-space-6);
+  border-block-start: var(--ms-border-width-base) solid
+    var(--ms-color-border-subtle);
+}
+
+.dsp-preview {
+  min-inline-size: 0;
+}
+
+// ========== Settings panel (docked) ==========
+
+.dsp-layout__panel {
+  display: flex;
+  flex-direction: column;
+  border-inline-start: var(--ms-border-width-base) solid
+    var(--ms-color-border-subtle);
+  background-color: var(--ms-color-bg-raised);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.dsp-panel__header,
+.dsp-panel__footer {
+  flex: none;
+  padding: var(--ms-space-3) var(--ms-space-5);
+}
+
+.dsp-panel__header {
+  border-block-end: var(--ms-border-width-base) solid
+    var(--ms-color-border-subtle);
+}
+
+.dsp-panel__body {
+  flex: 1;
+  padding: var(--ms-space-5);
+  overflow-y: auto;
+}
+
+.dsp-panel__footer {
+  border-block-start: var(--ms-border-width-base) solid
+    var(--ms-color-border-subtle);
+}
+
+.dsp-customize-button {
+  position: fixed;
+  z-index: var(--ms-z-index-sticky);
+  inset-block-end: var(--ms-space-6);
+  inset-inline-end: var(--ms-space-6);
+  box-shadow: var(--ms-shadow-lg);
+}
+
+// ========== Controls ==========
+
+.dsp-color-row__text {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+// A native color picker, drawn as a swatch of its color
+.dsp-color-row__swatch {
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0;
+  border: var(--ms-border-width-base) solid var(--ms-color-border-default);
+  border-radius: var(--ms-control-radius);
+  background: none;
+  cursor: pointer;
+  appearance: none;
+
+  &::-webkit-color-swatch-wrapper {
+    padding: 0.125rem;
+  }
+
+  &::-webkit-color-swatch {
+    border: none;
+    border-radius: calc(var(--ms-control-radius) - 0.125rem);
+  }
+
+  &::-moz-color-swatch {
+    border: none;
+    border-radius: calc(var(--ms-control-radius) - 0.125rem);
+  }
+
+  &:focus-visible {
+    outline: var(--ms-focus-ring-width) solid var(--ms-color-focus-ring);
+    outline-offset: var(--ms-focus-ring-offset);
+  }
+}
+
+.dsp-code {
+  max-block-size: 50vh;
+  margin: 0;
+  padding: var(--ms-space-4);
+  overflow: auto;
+  border: var(--ms-border-width-base) solid var(--ms-color-border-subtle);
+  border-radius: var(--ms-border-radius-sm);
+  background-color: var(--ms-color-bg-sunken);
+  font-family: var(--ms-font-family-text-mono);
+  font-size: var(--ms-font-size-text-xs);
+  line-height: 1.6;
+  white-space: pre;
+
+  &:focus-visible {
+    outline: var(--ms-focus-ring-width) solid var(--ms-color-focus-ring);
+    outline-offset: var(--ms-focus-ring-offset);
+  }
+}
+
+// ========== Foundations ==========
+
+.dsp-tone-swatch {
+  overflow: hidden;
+  border: var(--ms-border-width-base) solid var(--ms-color-border-subtle);
+  border-radius: var(--ms-border-radius-base);
+}
+
+.dsp-tone-swatch__solid {
+  display: flex;
+  align-items: flex-end;
+  min-block-size: 4.5rem;
+  padding: var(--ms-space-3);
+}
+
+.dsp-tone-swatch__subtle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--ms-space-2) var(--ms-space-3);
+}
+
+.dsp-tone-swatch__accent {
+  inline-size: 1.5rem;
+  block-size: 0.25rem;
+  border-radius: var(--ms-border-radius-pill);
+}
+
+.dsp-neutral-swatch {
+  block-size: 3rem;
+  border: var(--ms-border-width-base) solid var(--ms-color-border-default);
+  border-radius: var(--ms-border-radius-sm);
+}
+
+.dsp-border-line {
+  border-block-start: var(--ms-border-width-lg) solid;
+}
+
+.dsp-type-row,
+.dsp-space-row {
+  > :first-child {
+    flex: none;
+  }
+
+  > :last-child {
+    min-inline-size: 0;
+  }
+}
+
+.dsp-type-row > :first-child {
+  inline-size: 2.5rem;
+}
+
+.dsp-space-row > :first-child {
+  inline-size: 7.5rem;
+}
+
+.dsp-space-row__bar {
+  block-size: 0.75rem;
+  border-radius: var(--ms-border-radius-xxs);
+  background-color: var(--ms-color-primary-solid);
+}
+
+.dsp-radius-box {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border: var(--ms-border-width-lg) solid var(--ms-color-primary-accent);
+  background-color: var(--ms-color-primary-subtle);
+}
+
+.dsp-shadow-box {
+  display: flex;
+  align-items: flex-end;
+  min-block-size: 5rem;
+  padding: var(--ms-space-3);
+  border-radius: var(--ms-border-radius-base);
+  background-color: var(--ms-color-bg-raised);
+}
+
+// ========== Helpers ==========
+
+.dsp-narrow {
+  max-inline-size: 20rem;
+}
+
+.dsp-grow {
+  flex: 1;
+}
+
+[dir='rtl'] .dsp-mirror-rtl {
+  transform: scaleX(-1);
+}

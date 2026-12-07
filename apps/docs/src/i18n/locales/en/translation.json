@@ -3,6 +3,356 @@
     "overline": "mainset docs",
     "title": "Build on mainset",
     "lead": "Guides and references for mainset's packages and services: install a package, call an API, ship.",
-    "description": "The documentation of mainset's packages and services: the UI stack, msAuth and more."
+    "description": "The documentation of mainset's packages and services: the UI stack, msAuth and more.",
+    "designSystem": "Explore the design system"
+  },
+  "designSystem": {
+    "title": "Design system",
+    "description": "Every color, size, element and component of mainset's UI Core on one page, with a panel that re-themes them live.",
+    "lead": "What mainset's UI is built from, on one page: the tokens first, then the elements made of them, then the components made of those. Change the tokens in the panel and the whole page follows.",
+    "onThisPage": "On this page",
+    "docsLink": "Docs",
+    "footer": "The panel uses the same runtime theming your app can use:",
+    "footerLink": "Live theming",
+    "cta": {
+      "title": "Make it yours",
+      "text": "Pick brand colors, roundness, type and density. The page changes as you go, and the result can be copied into your project as code. Nothing is saved: a reload brings the built-in theme back.",
+      "button": "Customize"
+    },
+    "groups": {
+      "foundations": {
+        "title": "Foundations",
+        "description": "The design tokens: CSS custom properties (--ms-*) every element reads. Change one and everything built on it follows."
+      },
+      "elements": {
+        "title": "Elements",
+        "description": "The building blocks: one element each, styled by ui-core classes, rendered by @mainset/react."
+      },
+      "components": {
+        "title": "Components",
+        "description": "Elements put together, with their own behaviour: keyboard, focus and overlays included."
+      }
+    },
+    "sections": {
+      "colors": {
+        "title": "Colors",
+        "description": "Each tone has the same roles: solid, on-solid, subtle, text and accent. Below them, the color scheme's neutrals: backgrounds by elevation, text and borders."
+      },
+      "typography": {
+        "title": "Typography",
+        "description": "Fluid display sizes for headlines, a text scale for everything else, and variants for overlines, leads and data."
+      },
+      "spacing": {
+        "title": "Spacing",
+        "description": "A 4px scale. Paddings, gaps and control heights are built from it, so it sets the density of the whole UI."
+      },
+      "radius": {
+        "title": "Radius",
+        "description": "Corner radii from a hairline to a pill. Controls, cards, popovers and dialogs each use a step of this scale."
+      },
+      "elevation": {
+        "title": "Elevation",
+        "description": "Shadows for raised surfaces, from a resting card to a dialog. Their color follows the scheme."
+      },
+      "buttons": {
+        "title": "Buttons",
+        "description": "Tone (which color) and variant (how it's painted) are independent. Sizes match inputs of the same size."
+      },
+      "text-and-links": {
+        "title": "Text and links",
+        "description": "Links take the current tone's text color; inline code and keyboard keys sit in running text."
+      },
+      "badges": {
+        "title": "Badges",
+        "description": "Short labels for statuses and counts, in any tone and variant."
+      },
+      "inputs": {
+        "title": "Inputs",
+        "description": "Native inputs, selects and text areas. A field adds its label, hint and error, and wires them up for assistive tech."
+      },
+      "choices": {
+        "title": "Checkboxes, radios and switches",
+        "description": "Native controls in the current tone: a tone on any ancestor recolors them."
+      },
+      "segmented-control-and-slider": {
+        "title": "Segmented control and slider",
+        "description": "One choice out of a few, and a value in a range."
+      },
+      "alerts": {
+        "title": "Alerts",
+        "description": "Messages in the page's flow, with an optional title and actions. Errors and warnings are announced."
+      },
+      "cards": {
+        "title": "Cards",
+        "description": "A raised surface for grouped content. An interactive card is one link as a whole."
+      },
+      "progress": {
+        "title": "Spinners, progress and skeletons",
+        "description": "Loading states: indeterminate, with a known value, and placeholders in the shape of the content."
+      },
+      "table": {
+        "title": "Table",
+        "description": "Data tables: sizes, stripes, hover, a frame, selected rows and sortable columns."
+      },
+      "avatars": {
+        "title": "Avatars and icon tiles",
+        "description": "People, with their initials as the fallback, and decorative icons on a tile."
+      },
+      "tabs": {
+        "title": "Tabs",
+        "description": "Views of the same area. Arrow keys move between the tabs."
+      },
+      "accordion": {
+        "title": "Accordion",
+        "description": "Sections that open one at a time, with a height animation."
+      },
+      "disclosure": {
+        "title": "Disclosure",
+        "description": "A native details element: it opens without script."
+      },
+      "overlays": {
+        "title": "Menus, popovers, tooltips and dialogs",
+        "description": "Everything that opens above the page: positioned next to its trigger, or modal, with focus handled."
+      },
+      "toasts": {
+        "title": "Toasts",
+        "description": "Short notices that come and go, in a tone. They pause while hovered or focused."
+      },
+      "navigation": {
+        "title": "Navigation",
+        "description": "Breadcrumbs, pagination and a navigation list."
+      },
+      "svg-icon": {
+        "title": "SVG icon",
+        "description": "Any SVG, put in one sprite once and referenced everywhere. Icons take the text's size and color."
+      }
+    },
+    "tones": {
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "tertiary": "Tertiary",
+      "error": "Error",
+      "info": "Info",
+      "success": "Success",
+      "warning": "Warning",
+      "base": "Base",
+      "muted": "Muted",
+      "inverse": "Inverse"
+    },
+    "variants": {
+      "solid": "Solid",
+      "soft": "Soft",
+      "outlined": "Outlined",
+      "ghost": "Ghost"
+    },
+    "panel": {
+      "title": "Customize",
+      "close": "Close the panel",
+      "reset": "Reset all",
+      "export": "Export theme",
+      "resetToken": "Reset {{name}}",
+      "changed_one": "{{count}} setting changed",
+      "changed_other": "{{count}} settings changed",
+      "scheme": "Color scheme",
+      "schemeLight": "Light",
+      "schemeDark": "Dark",
+      "schemeSystem": "System",
+      "sections": {
+        "tones": "Brand tones",
+        "neutralTones": "Neutral tones",
+        "surfaces": "Surfaces, text and borders",
+        "components": "Component colors",
+        "shape": "Shape",
+        "typography": "Typography",
+        "spacing": "Spacing",
+        "states": "Focus and states",
+        "motion": "Motion"
+      },
+      "tonesHint": "One color per tone, for both schemes. Hover, soft, text and accent colors are derived from it.",
+      "neutralTonesHint": "Base, muted and inverse are dark in one scheme and light in the other, so they are set per scheme: {{scheme}} now. The other roles are derived.",
+      "schemeColorsHint": "Set per scheme: {{scheme}} now. Switch the scheme above to change the other one.",
+      "componentsHint": "They follow the surfaces until set. Per scheme: {{scheme}} now.",
+      "surfaceGroups": {
+        "backgrounds": "Backgrounds",
+        "text": "Text",
+        "borders": "Borders",
+        "focusAndShadow": "Focus and shadow"
+      },
+      "shadowOpacity": "Shadow opacity",
+      "roundness": "Roundness",
+      "borderWidth": "Border width",
+      "eachRadius": "Each radius step",
+      "componentRadii": "Corners by component",
+      "radiusBuiltIn": "Built-in ({{step}})",
+      "radiusNone": "square",
+      "fontFamily": "Font",
+      "fonts": {
+        "onest": "Onest (built-in)",
+        "system": "System UI",
+        "geometric": "Geometric",
+        "humanist": "Humanist",
+        "rounded": "Rounded",
+        "serif": "Serif",
+        "mono": "Monospace"
+      },
+      "monoFamily": "Code font",
+      "monoFonts": {
+        "jetbrains": "JetBrains Mono (built-in)",
+        "system": "System monospace"
+      },
+      "typeScale": "Text size",
+      "buttonWeight": "Button weight",
+      "weights": {
+        "regular": "Regular",
+        "medium": "Medium",
+        "semibold": "Semibold",
+        "bold": "Bold"
+      },
+      "density": "Density",
+      "eachSpacingScale": "Each spacing scale",
+      "motion": "Animation duration",
+      "motionOff": "off",
+      "reducedMotion": "Your system asks for reduced motion, so animations stay off on this page. The setting still goes into the exported theme."
+    },
+    "export": {
+      "title": "Export theme",
+      "lead": "Only what differs from the built-in theme. Light and dark get their own values; every other role is derived when the theme is created.",
+      "format": "Format",
+      "copy": "Copy",
+      "copied": "Copied to the clipboard",
+      "copyFailed": "Couldn't copy: select the code and copy it by hand",
+      "empty": "Nothing is changed yet: the built-in theme needs no code."
+    },
+    "demo": {
+      "sampleText": "The quick brown fox",
+      "displayText": "Software users love",
+      "pangram": "The quick brown fox jumps over the lazy dog",
+      "overline": "Products",
+      "headline": "Find any document in seconds",
+      "lead": "Offline search through everything you've saved, with nothing to set up.",
+      "continue": "Continue",
+      "saving": "Saving",
+      "disabled": "Disabled",
+      "favorite": "Add to favorites",
+      "textBefore": "Body text with a",
+      "link": "link",
+      "email": "Email",
+      "emailHint": "We never share it",
+      "workspace": "Workspace name",
+      "workspaceError": "Use letters, digits and dashes only",
+      "plan": "Plan",
+      "message": "Message",
+      "messageHint": "Tell us more",
+      "search": "Search",
+      "newsletter": "Send me the newsletter",
+      "updates": "Product updates",
+      "notifications": "Notifications",
+      "darkPreview": "Preview in dark",
+      "autosave": "Autosave",
+      "view": "View",
+      "list": "List",
+      "board": "Board",
+      "calendar": "Calendar",
+      "volume": "Volume",
+      "alertInfo": "New version available",
+      "alertInfoText": "Reload the page to get the latest features.",
+      "alertSuccess": "Payment received",
+      "alertSuccessText": "Your invoice has been sent by email.",
+      "alertWarning": "Payment failed",
+      "alertWarningText": "Your card was declined.",
+      "retry": "Retry",
+      "alertError": "Couldn't save",
+      "alertErrorText": "Check your connection and try again.",
+      "cardTitle": "Works offline",
+      "cardText": "Everything stays on your device until you choose to sync.",
+      "cardToned": "A toned card",
+      "cardInteractive": "An interactive card",
+      "cardInteractiveText": "The whole card is the link: hover it.",
+      "upload": "Upload",
+      "loading": "Loading",
+      "invoices": "Invoices",
+      "invoice": "Invoice",
+      "customer": "Customer",
+      "status": "Status",
+      "amount": "Amount",
+      "statuses": {
+        "paid": "Paid",
+        "pending": "Pending",
+        "overdue": "Overdue"
+      },
+      "account": "Account",
+      "profile": "Profile",
+      "billing": "Billing",
+      "team": "Team",
+      "profileText": "Your name, photo and the language of the interface.",
+      "billingText": "Your plan, payment method and invoices.",
+      "teamText": "Invite people and choose what they can do.",
+      "faq": {
+        "shipping": "How long does shipping take?",
+        "shippingText": "Orders ship within two working days, and delivery is free over 50 €.",
+        "returns": "Can I return an order?",
+        "returnsText": "Yes, within 30 days, for a full refund.",
+        "warranty": "Is there a warranty?",
+        "warrantyText": "Two years on everything we sell."
+      },
+      "actions": "Actions",
+      "rename": "Rename",
+      "duplicate": "Duplicate",
+      "dangerZone": "Danger zone",
+      "delete": "Delete",
+      "filters": "Filters",
+      "popoverText": "A non-modal panel next to its trigger. Escape or a click outside closes it.",
+      "openDialog": "Open a dialog",
+      "openDrawer": "Open a drawer",
+      "dialogTitle": "Delete the project?",
+      "dialogText": "It can't be undone.",
+      "cancel": "Cancel",
+      "drawerTitle": "Project settings",
+      "save": "Save",
+      "saved": "Saved",
+      "archived": "Message archived",
+      "undo": "Undo",
+      "home": "Home",
+      "projects": "Projects",
+      "overview": "Overview",
+      "settings": "Settings"
+    },
+    "tokens": {
+      "color-bg-sunken": "Sunken background",
+      "color-bg-default": "Page background",
+      "color-bg-raised": "Raised background",
+      "color-bg-muted": "Muted background",
+      "color-text-base": "Text",
+      "color-text-muted": "Muted text",
+      "color-text-subtle": "Subtle text",
+      "color-text-disabled": "Disabled text",
+      "color-text-inverse": "Inverse text",
+      "color-border-subtle": "Subtle border",
+      "color-border-default": "Border",
+      "color-border-strong": "Strong border",
+      "color-focus-ring": "Focus ring",
+      "shadow-color": "Shadow",
+      "card-background": "Card background",
+      "card-border-color": "Card border",
+      "input-background": "Input background",
+      "input-border-color": "Input border",
+      "popover-background": "Popover and menu background",
+      "tooltip-background": "Tooltip background",
+      "table-header-background": "Table header background",
+      "code-bg": "Inline code background",
+      "control-radius": "Buttons and inputs",
+      "card-radius": "Cards",
+      "popover-radius": "Popovers and menus",
+      "dialog-radius": "Dialogs and drawers",
+      "alert-radius": "Alerts",
+      "tooltip-radius": "Tooltips",
+      "line-height-tight": "Tight line height",
+      "line-height-relaxed": "Relaxed line height",
+      "text-readable-width": "Readable line length",
+      "focus-ring-width": "Focus ring width",
+      "focus-ring-offset": "Focus ring offset",
+      "opacity-disabled": "Disabled opacity",
+      "opacity-backdrop": "Backdrop opacity"
+    }
   }
 }

@@ -3,8 +3,11 @@ import {
   DocsHead,
   DocsSectionCards,
   DocsShell,
+  sectionPagePath,
+  useDocs,
   useTranslation,
 } from '@mainset/docs-kit';
+import { Button } from '@mainset/react/components';
 import {
   Container,
   Heading,
@@ -12,6 +15,7 @@ import {
   TextSection,
 } from '@mainset/react/elements';
 import React from 'react';
+import { Link } from 'react-router';
 
 /**
  * The home page, `/{lang}/docs`: a short welcome, then a card per project, by group (the
@@ -20,6 +24,8 @@ import React from 'react';
  */
 function HomePage() {
   const { t } = useTranslation();
+  const { site, locale } = useDocs();
+  const uiCore = site.sections.find((section) => section.id === 'ui-core');
 
   return (
     <DocsShell>
@@ -49,6 +55,15 @@ function HomePage() {
               >
                 {t('home.lead')}
               </TextSection>
+              {uiCore && (
+                <Button
+                  btnAs={Link}
+                  to={`${sectionPagePath(site, uiCore, locale)}/design-system`}
+                  srfVariant="soft"
+                >
+                  {t('home.designSystem')}
+                </Button>
+              )}
             </Stack>
 
             <DocsSectionCards />
