@@ -27,12 +27,15 @@ jobs:
       # The docs apps import @mainset/docs-kit from its dist/ output
       - uses: ./.github/actions/build-packages
 
-      # Served at https://mainset.github.io/docs/ and proxied as https://docs.mainset.io/docs/
+      # Published at https://mainset.github.io/docs/ (pages at /docs/{lang}/docs/…), served as
+      # https://mainset.io/{lang}/docs/… by mainset.io's proxy (the website repository's
+      # deploy/server/Caddyfile). The scripts and styles stay on GitHub Pages: the pages load
+      # them from PUBLIC_PATH, a URL.
       - name: Build static docs
         run: pnpm run build:static
         working-directory: apps/ui-core
         env:
-          PUBLIC_PATH: /docs/
+          PUBLIC_PATH: https://mainset.github.io/docs/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

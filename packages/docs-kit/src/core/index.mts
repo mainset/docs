@@ -13,6 +13,7 @@ export {
   localeHomePath,
   localePrefix,
   resolveLocalized,
+  routerBasename,
   sectionPagePath,
   splitLocalePath,
   switchLocalePath,

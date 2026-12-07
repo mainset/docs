@@ -138,8 +138,8 @@ function docsWebpackConfig({
     mergeWebpackConfig<WebpackConfig>(
       docsWebpackConfigFragment(markdown),
       {
-        // NOTE: a sub-path (a GitHub Pages project site) is `PUBLIC_PATH=/repo/`; the router's
-        // basename follows it
+        // NOTE: a sub-path (a GitHub Pages project site) is `PUBLIC_PATH=/repo/`, and the router's
+        // basename follows it; a URL (another host for the scripts and styles) leaves it at `/`
         output: { publicPath: process.env.PUBLIC_PATH || '/' },
         resolve: { alias: resolveAppAliases(root) },
         module: {

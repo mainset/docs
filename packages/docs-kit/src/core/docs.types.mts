@@ -117,6 +117,23 @@ interface DocsSiteOptions {
    * makes the canonical and `hreflang` links absolute, as search engines expect
    */
   url?: string;
+  /**
+   * The default locale's URLs get its key too (`/en/…`), like every other locale's. Then `/`
+   * redirects to the default locale's home page.
+   * @default false: the default locale's pages are at `/…`
+   */
+  prefixDefaultLocale?: boolean;
+  /**
+   * The site's path after the locale (`docs`: `/en/docs/…`, `/uk/docs/…`), for a site that is
+   * one part of a bigger one whose URLs start with the language
+   * @default '' : right after the locale
+   */
+  basePath?: string;
+  /**
+   * A cookie the language menu writes the chosen locale to (`path=/`, for a year): for a
+   * server that picks the language of a URL without one (`/` → `/uk`) by it
+   */
+  localeCookie?: string;
 }
 
 // ========== Runtime model ==========
@@ -188,6 +205,10 @@ interface DocsSite {
   ui?: Record<string, Partial<DocsUiStrings>>;
   repositoryUrl?: string;
   url?: string;
+  prefixDefaultLocale?: boolean;
+  /** Without slashes: `docs`, `''` when the site is right after the locale */
+  basePath: string;
+  localeCookie?: string;
 }
 
 export type {

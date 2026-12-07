@@ -81,8 +81,30 @@ export default defineDocsApp({
   repositoryUrl: 'https://github.com/org/repo',
   editUrl: 'https://github.com/org/repo/edit/main/docs/src/pages/', // every section's edit links
   url: 'https://org.github.io/repo', // optional: absolute canonical / hreflang links
+  // optional, see "URLs" below
+  prefixDefaultLocale: true, // `/en/…` too
+  basePath: 'docs', // `/en/docs/…`, `/uk/docs/…`
+  localeCookie: 'locale', // the language menu remembers the choice in it
 });
 ```
+
+### URLs
+
+A locale's pages are under its root: `/<locale>/<basePath>`. By default the default locale has
+no key and there is no base path: `/ui-core/…`, `/uk/ui-core/…`, so a static host serves the
+default language at `/`.
+
+- `prefixDefaultLocale: true`: every locale has its key, `/en/ui-core/…`; `/` redirects to the
+  default locale's home page, and a URL outside every locale's root is its not-found page.
+- `basePath: 'docs'`: the site is one part of a bigger one whose URLs start with the language,
+  `/en/docs/ui-core/…` (mainset.io's `/{lang}/docs`).
+- `localeCookie`: the language menu writes the chosen locale to this cookie (`path=/`, for a
+  year), for a server that picks the language of a URL without one.
+
+`PUBLIC_PATH` (webpack's `output.publicPath`) is where the scripts and styles are served from. A
+path (`/repo/`, a GitHub Pages project site) is the pages' base too. A URL
+(`https://org.github.io/repo/`) is another host, for the scripts and styles alone: the pages
+are at `/`, wherever a proxy serves them.
 
 **Translations**, `src/i18n/locales/<locale>/translation.json`: your pages' strings
 (`useTranslation()` from `@mainset/docs-kit`, the kit's `react-i18next`, one instance per
@@ -238,16 +260,17 @@ ms-docs preview                                  # serves it like GitHub Pages d
 `/`, it follows each page's links (and its `hreflang` alternates, so every locale; with a site
 `url` those are absolute, and the export reads them as its own pages), writes
 `404.html` and `.nojekyll`, and **fails on a broken internal link**. For a project site, build and
-export with the same base path: `PUBLIC_PATH=/repo/`.
+export with the same base path: `PUBLIC_PATH=/repo/`. With a `PUBLIC_PATH` URL, the pages are
+written at the root of `dist/static` (`en/docs/…`), next to the scripts and styles.
 
-| Option                 | Default               |
-| ---------------------- | --------------------- |
-| `--out <dir>`          | `dist/static`         |
-| `--entry <path>`       | `/` (repeatable)      |
-| `--not-found <path>`   | `/404`                |
-| `--base <path>`        | `$PUBLIC_PATH` or `/` |
-| `--allow-broken-links` | off                   |
-| `--port <number>`      | `4173` (`preview`)    |
+| Option                 | Default                                                   |
+| ---------------------- | --------------------------------------------------------- |
+| `--out <dir>`          | `dist/static`                                             |
+| `--entry <path>`       | `/` (repeatable)                                          |
+| `--not-found <path>`   | `/404`                                                    |
+| `--base <path>`        | the path of `$PUBLIC_PATH` (`/` when it is a URL), or `/` |
+| `--allow-broken-links` | off                                                       |
+| `--port <number>`      | `4173` (`preview`)                                        |
 
 ## Entries
 

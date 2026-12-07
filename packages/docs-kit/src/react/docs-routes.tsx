@@ -3,6 +3,7 @@ import type { RouteObject } from 'react-router';
 import { matchRoutes, useMatches } from 'react-router';
 
 import type { DocsPage, DocsSite } from '../core/docs.types.mjs';
+import { localePrefix } from '../core/locale-path.mjs';
 import { loadPageContent } from '../core/page-content.mjs';
 import { DocsPageView } from './DocsPageView.js';
 import { DocsSectionLayout } from './DocsSectionLayout.js';
@@ -14,9 +15,10 @@ interface DocsRouteHandle {
 }
 
 /**
- * The app's routes once per locale: the default locale's at the root (`/`, `/ui-core/…`),
- * every other one's under its key (`/uk`, `/uk/ui-core/…`). {createChildren} gets the locale, so
- * each locale's routes know it without parsing URLs. Children paths are relative (no leading `/`).
+ * The app's routes once per locale, each under its root (`localePrefix`): the default locale's
+ * at `/` (`/ui-core/…`), every other one's under its key (`/uk`, `/uk/ui-core/…`), after which
+ * comes the site's `basePath` (`/uk/docs/…`). {createChildren} gets the locale, so each
+ * locale's routes know it without parsing URLs. Children paths are relative (no leading `/`).
  *
  * @example
  * createLocalizedRoutes(DOCS_SITE, (locale) => [
@@ -36,9 +38,11 @@ function createLocalizedRoutes(
       children: createChildren(locale),
     };
 
-    // NOTE: pathless for the default locale. A static segment (`uk`) outranks its splat, so
-    // `/uk/…` never lands in the default locale's routes
-    return locale === site.defaultLocale ? route : { ...route, path: locale };
+    const rootPath = localePrefix(site, locale).slice(1);
+
+    // NOTE: pathless for an unprefixed default locale. A static segment (`uk`) outranks its
+    // splat, so `/uk/…` never lands in the default locale's routes
+    return rootPath ? { ...route, path: rootPath } : route;
   });
 }
 

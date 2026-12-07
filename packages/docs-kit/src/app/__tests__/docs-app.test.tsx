@@ -161,4 +161,38 @@ describe('createDocsAppRoutes', () => {
       }),
     ).toThrow('src/routes.tsx has no home page for the locale "en"');
   });
+
+  it('redirects `/` to the home page and catches every other URL when each locale has a root', () => {
+    const prefixedSite = createDocsAppSite(
+      { ...CONFIG, prefixDefaultLocale: true, basePath: '/docs/' },
+      { content: CONTENT, translations: null },
+    );
+    const routes = createDocsAppRoutes(prefixedSite, {
+      ...options,
+      i18n: createDocsAppI18n(prefixedSite, null),
+      routes: [{ index: true, element: null }],
+    });
+
+    expect(routes.map(({ path }) => path)).toEqual([
+      'en/docs',
+      'uk/docs',
+      '/',
+      undefined,
+    ]);
+
+    const response = routes[2].loader!({} as never) as Response;
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get('Location')).toBe('/en/docs');
+    expect(routes[3].children![0].children![0].path).toBe('*');
+  });
+
+  it('keeps the default locale at `/` without a prefix or base path', () => {
+    const routes = createDocsAppRoutes(site, {
+      ...options,
+      routes: [{ index: true, element: null }],
+    });
+
+    expect(routes.map(({ path }) => path)).toEqual([undefined, 'uk']);
+  });
 });

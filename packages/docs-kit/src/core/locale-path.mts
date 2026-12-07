@@ -1,19 +1,27 @@
 import type { DocsSection, DocsSite } from './docs.types.mjs';
 
-// URLs: the default locale has no prefix (`/ui-core/layout/box`), every other one has its key
-// (`/uk/ui-core/layout/box`). So a static host serves the default language at `/` without a
-// redirect. Paths here are router paths: without the basename (`output.publicPath`).
+// URLs: each locale's pages are under its root path, `/<locale>/<basePath>` (`/uk/ui-core/…`,
+// `/uk/docs/ui-core/…` with `basePath: 'docs'`). The default locale's root has no locale key
+// (`/ui-core/…`), so a static host serves the default language at `/` without a redirect, unless
+// `prefixDefaultLocale`. Paths here are router paths: without the router's basename (see
+// `routerBasename`).
 
+/** A locale's root path: `''` (the default locale, unprefixed), `/uk`, `/en/docs`… */
 function localePrefix(site: DocsSite, locale: string): string {
-  return locale === site.defaultLocale ? '' : `/${locale}`;
+  const localeSegment =
+    locale === site.defaultLocale && !site.prefixDefaultLocale
+      ? ''
+      : `/${locale}`;
+
+  return `${localeSegment}${site.basePath ? `/${site.basePath}` : ''}`;
 }
 
-/** `/`, `/uk` */
+/** `/`, `/uk`, `/en/docs` */
 function localeHomePath(site: DocsSite, locale: string): string {
   return localePrefix(site, locale) || '/';
 }
 
-/** `/ui-core`, `/uk/ui-core/layout/box` */
+/** `/ui-core`, `/uk/ui-core/layout/box`, `/en/docs/ui-core` */
 function sectionPagePath(
   site: DocsSite,
   section: DocsSection,
@@ -25,21 +33,27 @@ function sectionPagePath(
   return `${localePrefix(site, locale)}/${section.path}${pagePath ? `/${pagePath}` : ''}`;
 }
 
-/** The locale a path is in, and the path without its locale prefix */
+/** The locale a path is in, and the path without its locale's root */
 function splitLocalePath(
   site: DocsSite,
   pathname: string,
 ): { locale: string; restPath: string } {
-  const [, firstSegment = ''] = pathname.split('/');
+  // NOTE: the longest root first: an unprefixed default locale's `/docs` is never the start of
+  // `/uk/docs`, but `''` is the start of every path
+  const [match] = Object.keys(site.locales)
+    .map((locale) => ({ locale, root: localePrefix(site, locale) }))
+    .filter(
+      ({ root }) =>
+        root === '' || pathname === root || pathname.startsWith(`${root}/`),
+    )
+    .sort((a, b) => b.root.length - a.root.length);
 
-  if (firstSegment !== site.defaultLocale && firstSegment in site.locales) {
-    return {
-      locale: firstSegment,
-      restPath: pathname.slice(firstSegment.length + 1) || '/',
-    };
-  }
+  if (!match) return { locale: site.defaultLocale, restPath: pathname || '/' };
 
-  return { locale: site.defaultLocale, restPath: pathname || '/' };
+  return {
+    locale: match.locale,
+    restPath: pathname.slice(match.root.length) || '/',
+  };
 }
 
 /** The same page in another locale: `/ui-core/x` → `/uk/ui-core/x` */
@@ -52,6 +66,18 @@ function switchLocalePath(
   const prefix = localePrefix(site, nextLocale);
 
   return restPath === '/' ? prefix || '/' : `${prefix}${restPath}`;
+}
+
+/**
+ * The router's basename, from webpack's `output.publicPath` (`PUBLIC_PATH`): its path
+ * (`/repo/` → `/repo`, a GitHub Pages project site), or `/` when it is a URL
+ * (`https://cdn.example.com/docs/`): then only the scripts and styles are served from there,
+ * and the pages are at the root of the site that serves them.
+ */
+function routerBasename(publicPath: string): string {
+  if (/^([a-z][a-z\d+.-]*:)?\/\//i.test(publicPath)) return '/';
+
+  return publicPath.replace(/\/+$/, '') || '/';
 }
 
 function resolveLocalized<T>(
@@ -72,6 +98,7 @@ export {
   localeHomePath,
   localePrefix,
   resolveLocalized,
+  routerBasename,
   sectionPagePath,
   splitLocalePath,
   switchLocalePath,
