@@ -1,0 +1,8 @@
+{
+  "home": {
+    "overline": "mainset docs",
+    "title": "Build on mainset",
+    "lead": "Guides and references for mainset's packages and services: install a package, call an API, ship.",
+    "description": "The documentation of mainset's packages and services: the UI stack, msAuth and more."
+  }
+}

@@ -33,14 +33,14 @@ jobs:
       # them from PUBLIC_PATH, a URL.
       - name: Build static docs
         run: pnpm run build:static
-        working-directory: apps/ui-core
+        working-directory: apps/docs
         env:
           PUBLIC_PATH: https://mainset.github.io/docs/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: apps/ui-core/dist/static
+          path: apps/docs/dist/static
 
   deploy:
     needs: build

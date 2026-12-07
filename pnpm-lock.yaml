@@ -39,7 +39,7 @@ importers:
         specifier: ^5.1.0
         version: 5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  apps/ui-core:
+  apps/docs:
     dependencies:
       '@mainset/docs-kit':
         specifier: workspace:^
