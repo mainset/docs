@@ -21,9 +21,17 @@ export { DocsSectionLayout } from './DocsSectionLayout.js';
 export {
   DOCS_MAIN__ID,
   DocsHeader,
-  DocsSectionLinks,
+  DocsRepositoryLink,
   DocsShell,
 } from './DocsShell.js';
+export {
+  DocsSectionCards,
+  DocsSectionLinks,
+  DocsSectionMenu,
+  DocsSectionNavigation,
+  useDocsSection,
+} from './DocsSections.js';
+export type { DocsSectionCardsProps } from './DocsSections.js';
 export type { DocsHeaderProps, DocsShellProps } from './DocsShell.js';
 export { DocsSidebar } from './DocsSidebar.js';
 export type { DocsSidebarProps } from './DocsSidebar.js';

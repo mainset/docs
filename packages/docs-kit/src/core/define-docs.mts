@@ -336,13 +336,24 @@ function bindSection(
   definition: DocsSectionDefinition,
   site: DocsSite,
 ): DocsSection {
-  const { id, path = id, label, editUrl } = definition.options;
+  const {
+    id,
+    path = id,
+    label,
+    description,
+    group,
+    repositoryUrl,
+    editUrl,
+  } = definition.options;
   const indexByLocale = new Map<string, DocsSectionLocaleIndex>();
 
   return {
     id,
     path,
     label,
+    description,
+    group,
+    repositoryUrl,
     editUrl,
     pagePath: (pageKey) => toPagePath(definition.categoryByKey, pageKey),
     getLocaleIndex(locale) {
@@ -371,8 +382,26 @@ function defineDocsSite(
     );
   }
 
+  const { groups: groupOptions = {}, ...siteOptions } = options;
+  const groups = Object.entries(groupOptions).map(([id, { label }]) => ({
+    id,
+    label,
+  }));
+  const ungroupedSection = options.sections.find(
+    ({ options: { group } }) => group !== undefined && !(group in groupOptions),
+  );
+
+  if (ungroupedSection) {
+    throw new Error(
+      `[docs-kit] the section "${ungroupedSection.options.id}" is in the group "${ungroupedSection.options.group}", which isn't one of the groups: ${Object.keys(groupOptions).join(', ') || 'none'}`,
+    );
+  }
+
   const site: DocsSite = {
-    ...options,
+    ...siteOptions,
+    groups,
+    sectionNavigation:
+      options.sectionNavigation ?? (groups.length ? 'menu' : 'links'),
     basePath: (options.basePath ?? '').replace(/^\/+|\/+$/g, ''),
     locales: Object.fromEntries(
       Object.entries(options.locales).map(([key, config]) => [

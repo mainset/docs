@@ -30,6 +30,12 @@ import {
 
 interface DocsAppSectionConfig {
   label?: DocsLocalized<string>;
+  /** One sentence on what it documents: the section's card (`DocsSectionCards`) */
+  description?: DocsLocalized<string>;
+  /** The id of its group, one of the config's `groups` */
+  group?: string;
+  /** The source of what it documents: the header's repository link on its pages */
+  repositoryUrl?: string;
   /** URL segment @default the folder name */
   path?: string;
   /** The page's file (`en/01-getting-started/01-introduction.md`) is appended to it */
@@ -39,7 +45,7 @@ interface DocsAppSectionConfig {
 interface DocsAppConfig extends Omit<DocsSiteOptions, 'ui'> {
   /**
    * The sections are the folders `src/pages/<id>/content`; listed here, they come first, in
-   * this order (the others after them, alphabetically), with their label and links
+   * this order (the others after them, alphabetically), with their label, group and links
    */
   sections?: Record<string, DocsAppSectionConfig>;
   /**
@@ -161,6 +167,9 @@ function createDocsAppSite(
       id,
       path: section.path,
       label: section.label ?? humanizeSegment(id),
+      description: section.description,
+      group: section.group,
+      repositoryUrl: section.repositoryUrl,
       content: contentBySection.get(id)!,
       editUrl:
         section.editUrl ??
