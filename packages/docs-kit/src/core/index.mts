@@ -23,5 +23,15 @@ export {
   readPageContent,
   resolvePageLinks,
 } from './page-content.mjs';
+export {
+  findSection,
+  groupSections,
+  repositoryHost,
+} from './site-sections.mjs';
+export type {
+  DocsRepositoryHost,
+  DocsRepositoryHostId,
+  DocsSectionList,
+} from './site-sections.mjs';
 export { UI_STRINGS__BY_LOCALE, resolveUiStrings } from './ui-strings.mjs';
 export type { DocsUiStrings } from './ui-strings.mjs';

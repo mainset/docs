@@ -14,59 +14,59 @@ import {
 import React from 'react';
 import { Link, useLocation } from 'react-router';
 
-import {
-  localeHomePath,
-  resolveLocalized,
-  sectionPagePath,
-} from '../core/locale-path.mjs';
+import { localeHomePath } from '../core/locale-path.mjs';
+import type { DocsRepositoryHostId } from '../core/site-sections.mjs';
+import { repositoryHost } from '../core/site-sections.mjs';
 import { DocsColorSchemeMenu } from './DocsColorSchemeMenu.js';
 import { DocsLocaleMenu } from './DocsLocaleMenu.js';
 import { DocsSearch } from './DocsSearch.js';
+import {
+  DocsSectionLinks,
+  DocsSectionNavigation,
+  useDocsSection,
+} from './DocsSections.js';
 import { useDocs } from './docs-context.js';
 import './docs-shell.scss';
-import { GitHubIcon, MenuIcon } from './icons.js';
+import {
+  BitbucketIcon,
+  CodeIcon,
+  GitHubIcon,
+  GitLabIcon,
+  MenuIcon,
+} from './icons.js';
 
 /** The `id` of the page's `<main>`: the skip link's target */
 const DOCS_MAIN__ID = 'msd-main';
 
-/** Links to every section, the current one marked */
-function DocsSectionLinks({
-  isVertical,
-}: {
-  /** In the menu drawer: a column */
-  isVertical?: boolean;
-}) {
-  const { site, locale, ui } = useDocs();
-  const { pathname } = useLocation();
+const REPOSITORY_ICONS: Record<DocsRepositoryHostId, React.ComponentType> = {
+  github: GitHubIcon,
+  gitlab: GitLabIcon,
+  bitbucket: BitbucketIcon,
+  other: CodeIcon,
+};
+
+/** The source of the current section (its `repositoryUrl`), else the site's; the host's mark */
+function DocsRepositoryLink() {
+  const { site, ui } = useDocs();
+  const section = useDocsSection();
+  const repositoryUrl = section?.repositoryUrl ?? site.repositoryUrl;
+
+  if (!repositoryUrl) return null;
+
+  const host = repositoryHost(repositoryUrl);
+  const RepositoryIcon = REPOSITORY_ICONS[host.id];
 
   return (
-    <Stack
-      stkAs="nav"
-      aria-label={ui.sectionNavigation}
-      flxDirection={isVertical ? 'column' : 'row'}
-      layAlign={isVertical ? 'flex-start' : 'center'}
-      layGapSize="xs"
+    <Button
+      btnAs="a"
+      href={repositoryUrl}
+      btnIsIcon
+      srfTheme="muted"
+      srfVariant="ghost"
+      aria-label={`${ui.repository} (${host.name})`}
     >
-      {site.sections.map((section) => {
-        const sectionPath = sectionPagePath(site, section, locale);
-        const isCurrent =
-          pathname === sectionPath || pathname.startsWith(`${sectionPath}/`);
-
-        return (
-          <Button
-            key={section.id}
-            btnAs={Link}
-            to={sectionPath}
-            btnSize="sm"
-            srfTheme={isCurrent ? 'primary' : 'muted'}
-            srfVariant={isCurrent ? 'soft' : 'ghost'}
-            aria-current={isCurrent ? 'true' : undefined}
-          >
-            {resolveLocalized(section.label, locale, site.defaultLocale)}
-          </Button>
-        );
-      })}
-    </Stack>
+      <RepositoryIcon />
+    </Button>
   );
 }
 
@@ -111,7 +111,7 @@ function DocsHeader({ onOpenNavigation }: DocsHeaderProps) {
               </TextLink>
 
               <Flex flxDisplay={{ base: 'none', md: 'flex' }}>
-                <DocsSectionLinks />
+                <DocsSectionNavigation />
               </Flex>
             </HStack>
           </HStack>
@@ -120,18 +120,7 @@ function DocsHeader({ onOpenNavigation }: DocsHeaderProps) {
             <DocsSearch />
             <DocsLocaleMenu />
             <DocsColorSchemeMenu />
-            {site.repositoryUrl && (
-              <Button
-                btnAs="a"
-                href={site.repositoryUrl}
-                btnIsIcon
-                srfTheme="muted"
-                srfVariant="ghost"
-                aria-label={ui.repository}
-              >
-                <GitHubIcon />
-              </Button>
-            )}
+            <DocsRepositoryLink />
           </HStack>
         </HStack>
       </Container>
@@ -200,5 +189,5 @@ function DocsShell({ navigation, children }: DocsShellProps) {
   );
 }
 
-export { DOCS_MAIN__ID, DocsHeader, DocsSectionLinks, DocsShell };
+export { DOCS_MAIN__ID, DocsHeader, DocsRepositoryLink, DocsShell };
 export type { DocsHeaderProps, DocsShellProps };
