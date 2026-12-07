@@ -1,0 +1,26 @@
+# general
+LICENSE
+.gitignore
+# `ms-docs init`'s .gitignore, without the dot (npm leaves .gitignore files out of packages)
+packages/docs-kit/templates/init/gitignore
+.keep
+
+# configuration files
+.browserslistrc
+
+# package manager
+pnpm-lock.yaml
+.npmrc.example
+
+# packages
+.prettierignore
+.husky
+
+# files
+*.sh
+*.toml
+*.env*
+
+# images
+*.ico
+*.svg

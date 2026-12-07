@@ -1,0 +1,116 @@
+@use '@mainset/ui-core/scss/mixins' as ms;
+
+// ========== Three columns: sidebar · page · "On this page" ==========
+
+.msd-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: var(--msd-page-max-width);
+  margin-inline: auto;
+
+  @include ms.media-up(md) {
+    grid-template-columns: var(--msd-sidebar-width) minmax(0, 1fr);
+  }
+
+  @include ms.media-up(xl) {
+    grid-template-columns:
+      var(--msd-sidebar-width) minmax(0, 1fr)
+      var(--msd-toc-width);
+  }
+}
+
+// NOTE: each side panel scrolls on its own, below the sticky header
+.msd-layout__sidebar,
+.msd-layout__toc {
+  position: sticky;
+  inset-block-start: var(--msd-header-height);
+  align-self: start;
+  block-size: calc(100vh - var(--msd-header-height));
+  padding: var(--ms-space-6) var(--ms-space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.msd-layout__sidebar {
+  display: none;
+  border-inline-end: var(--ms-border-width-base) solid
+    var(--ms-color-border-subtle);
+
+  @include ms.media-up(md) {
+    display: block;
+  }
+}
+
+.msd-layout__toc {
+  display: none;
+
+  @include ms.media-up(xl) {
+    display: block;
+  }
+}
+
+.msd-layout__main {
+  // NOTE: one gutter for the padding and the full-bleed "On this page" bar
+  --msd-main-gutter: var(--ms-space-4);
+
+  min-inline-size: 0;
+  padding: var(--ms-space-6) var(--msd-main-gutter) var(--ms-space-16);
+
+  @include ms.media-up(md) {
+    --msd-main-gutter: var(--ms-space-8);
+  }
+
+  @include ms.media-up(lg) {
+    --msd-main-gutter: var(--ms-space-12);
+  }
+
+  // NOTE: focusable only as the skip link's target, which needs no ring
+  &:focus {
+    outline: none;
+  }
+}
+
+// ========== "On this page", folded ==========
+
+// Below `xl` the panel is a bar under the header: a disclosure whose trigger is the bar and
+// whose own line is the bar's bottom edge
+.msd-toc-disclosure {
+  --ms-disclosure-padding-block: var(--ms-space-3);
+  --ms-disclosure-padding-inline: var(--msd-main-gutter);
+
+  position: sticky;
+  z-index: calc(var(--ms-z-index-sticky) - 1);
+  inset-block-start: var(--msd-header-height);
+  margin: calc(-1 * var(--ms-space-6)) calc(-1 * var(--msd-main-gutter))
+    var(--ms-space-6);
+  background-color: var(--ms-color-bg-default);
+  font-size: var(--ms-font-size-text-sm);
+
+  @include ms.media-up(xl) {
+    display: none;
+  }
+}
+
+.msd-toc-disclosure__summary {
+  min-inline-size: 0;
+}
+
+.msd-toc-disclosure__list {
+  max-block-size: 50vh;
+  overflow-y: auto;
+}
+
+// ========== Page ==========
+
+.msd-article {
+  max-inline-size: var(--msd-content-max-width);
+  margin-inline: auto;
+}
+
+.msd-article__edit {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--ms-spacing-scale-element-base);
+  font-size: var(--ms-font-size-text-sm);
+}
