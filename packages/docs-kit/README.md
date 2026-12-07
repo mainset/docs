@@ -77,8 +77,10 @@ export default defineDocsApp({
   locales: { en: { label: 'English' }, uk: { label: 'Українська' } }, // + lang, dir: 'rtl'
   // every `src/pages/<id>/content` folder is a section; listed ones come first, in this order
   sections: { 'ui-core': { label: 'UI Core' } }, // + path, editUrl; label: { en, uk }
+  // optional, see "Many projects, one site" below: + description, group, repositoryUrl
+  groups: { packages: { label: 'Packages' } },
   logo: <Logo />, // default: the title
-  repositoryUrl: 'https://github.com/org/repo',
+  repositoryUrl: 'https://github.com/org/repo', // GitHub, GitLab, Bitbucket get their mark
   editUrl: 'https://github.com/org/repo/edit/main/docs/src/pages/', // every section's edit links
   url: 'https://org.github.io/repo', // optional: absolute canonical / hreflang links
   // optional, see "URLs" below
@@ -154,7 +156,49 @@ export default Providers;
 
 Your pages use the same frame: `<DocsShell><main id={DOCS_MAIN__ID}>…</main></DocsShell>`
 (`<DocsCenteredMain>` for a message centered below the header, like the home page's), and
-`useDocs()` for the site, the locale and the interface strings.
+`useDocs()` for the site, the locale and the interface strings. Every piece of the chrome is
+exported to compose your own: `DocsHeader`, `DocsSectionNavigation`, `DocsSectionCards`,
+`DocsSearch`, `DocsLocaleMenu`, `DocsColorSchemeMenu`, `DocsRepositoryLink`, `DocsSidebar`,
+`DocsToc`…
+
+### Many projects, one site
+
+One site can document many projects, a section each, the way large docs sites do: one search
+over all of them, links between them checked by the export, one deploy. Give a section a
+`description` and a `group`, and its own `repositoryUrl` when its source isn't the site's:
+
+```tsx
+export default defineDocsApp({
+  // …
+  groups: {
+    packages: { label: { en: 'Packages', uk: 'Пакети' } },
+    services: { label: 'Services' },
+  },
+  sections: {
+    'ui-core': {
+      label: 'UI Core',
+      group: 'packages',
+      description: 'CSS elements, tokens and themes.',
+      repositoryUrl: 'https://github.com/org/ui', // the header's link on its pages
+    },
+    auth: {
+      label: 'Auth',
+      group: 'services',
+      description: 'Sign-in for any app.',
+    },
+  },
+  sectionNavigation: 'menu', // the default with `groups`; 'links' without
+});
+```
+
+- **The header** lists the sections as a link each (`sectionNavigation: 'links'`), or in one
+  menu by group (`'menu'`), which shows the current section. The menu drawer on small screens
+  lists them by group either way.
+- **`<DocsSectionCards />`** renders a card per section, by group (label, description, a link):
+  a home page that leads everywhere. A closed menu holds no links, and the export only finds
+  what is linked, so with `'menu'`, link every section from a page: these cards do.
+- Sections without a group come first. A `group` that isn't in `groups` fails the build.
+- `useDocsSection()` is the current page's section, for your own components.
 
 ### `ms-docs eject`
 

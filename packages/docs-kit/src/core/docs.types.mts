@@ -95,6 +95,12 @@ interface DocsSectionOptions {
   /** URL segment of the section @default id */
   path?: string;
   label: DocsLocalized<string>;
+  /** One sentence on what it documents: the section's card (`DocsSectionCards`) */
+  description?: DocsLocalized<string>;
+  /** The id of its group (`DocsSiteOptions.groups`): sections are listed by group */
+  group?: string;
+  /** The source of what it documents: the header's repository link on its pages */
+  repositoryUrl?: string;
   /**
    * The section's pages: `import.meta.webpackContext('./content', { recursive: true, regExp: /\.(md|json)$/ })`.
    * Its first folder level is the locale: `./en/01-getting-started/01-introduction.md`.
@@ -104,14 +110,33 @@ interface DocsSectionOptions {
   editUrl?: string;
 }
 
+/** A heading the sections are listed under: `Packages`, `APIs`… */
+interface DocsSectionGroupOptions {
+  label: DocsLocalized<string>;
+}
+
+/**
+ * How the header lists the sections: a link per section (a few of them), or one menu, by group
+ * (many). The menu shows no link until it is open, so the static export finds the sections
+ * through a page that links them (`DocsSectionCards` on the home page).
+ */
+type DocsSectionNavigationMode = 'links' | 'menu';
+
 interface DocsSiteOptions {
   title: DocsLocalized<string>;
   defaultLocale: string;
   locales: Record<string, DocsLocaleConfig>;
   /** Overrides of the built-in interface strings, per locale */
   ui?: Record<string, Partial<DocsUiStrings>>;
-  /** Shown as an icon link in the header */
+  /** Shown as an icon link in the header; a section's own `repositoryUrl` wins on its pages */
   repositoryUrl?: string;
+  /**
+   * The headings the sections are listed under, in this order (a section joins one with its
+   * `group`). Sections without a group come first.
+   */
+  groups?: Record<string, DocsSectionGroupOptions>;
+  /** @default 'menu' with `groups`, else 'links' */
+  sectionNavigation?: DocsSectionNavigationMode;
   /**
    * Where the site is published, base path included (`https://mainset.github.io/ui-stack`):
    * makes the canonical and `hreflang` links absolute, as search engines expect
@@ -190,6 +215,10 @@ interface DocsSection {
   id: string;
   path: string;
   label: DocsLocalized<string>;
+  description?: DocsLocalized<string>;
+  /** The id of its group, one of `DocsSite.groups` */
+  group?: string;
+  repositoryUrl?: string;
   editUrl?: string;
   /** A page key's URL inside the section: the categories' `path` applied (the same in every locale) */
   pagePath: (pageKey: string) => string;
@@ -197,11 +226,19 @@ interface DocsSection {
   getLocaleIndex: (locale: string) => DocsSectionLocaleIndex;
 }
 
+interface DocsSectionGroup {
+  id: string;
+  label: DocsLocalized<string>;
+}
+
 interface DocsSite {
   title: DocsLocalized<string>;
   defaultLocale: string;
   locales: Record<string, Required<DocsLocaleConfig>>;
   sections: DocsSection[];
+  /** In the order of the options */
+  groups: DocsSectionGroup[];
+  sectionNavigation: DocsSectionNavigationMode;
   ui?: Record<string, Partial<DocsUiStrings>>;
   repositoryUrl?: string;
   url?: string;
@@ -228,7 +265,10 @@ export type {
   DocsPageFrontmatter,
   DocsPageMeta,
   DocsSection,
+  DocsSectionGroup,
+  DocsSectionGroupOptions,
   DocsSectionLocaleIndex,
+  DocsSectionNavigationMode,
   DocsSectionOptions,
   DocsSite,
   DocsSiteOptions,

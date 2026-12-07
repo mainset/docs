@@ -83,8 +83,59 @@ const GitHubIcon = (props: IconProps) => (
   </svg>
 );
 
+// NOTE: the GitLab and Bitbucket marks, filled like GitHub's (Simple Icons, CC0)
+const FilledMark = ({ children, ...props }: IconProps) => (
+  <svg
+    viewBox="0 0 24 24"
+    width="1em"
+    height="1em"
+    fill="currentColor"
+    aria-hidden="true"
+    focusable="false"
+    {...props}
+  >
+    {children}
+  </svg>
+);
+
+const GitLabIcon = (props: IconProps) => (
+  <FilledMark {...props}>
+    <path d="m23.955 13.587-1.342-4.135-2.664-8.189a.455.455 0 0 0-.867 0L16.418 9.45H7.582L4.919 1.263a.455.455 0 0 0-.867 0L1.388 9.452.046 13.587a.924.924 0 0 0 .331 1.023L12 23.054l11.623-8.443a.92.92 0 0 0 .332-1.024" />
+  </FilledMark>
+);
+
+const BitbucketIcon = (props: IconProps) => (
+  <FilledMark {...props}>
+    <path d="M.778 1.213a.768.768 0 0 0-.768.892l3.263 19.81c.084.5.515.868 1.022.873H19.95a.772.772 0 0 0 .77-.646l3.27-20.03a.768.768 0 0 0-.768-.891zM14.52 15.53H9.522L8.17 8.466h7.561z" />
+  </FilledMark>
+);
+
+/** Any other code host */
+const CodeIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="m16 18 6-6-6-6M8 6l-6 6 6 6" />
+  </Icon>
+);
+
+const ChevronDownIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="m6 9 6 6 6-6" />
+  </Icon>
+);
+
+const ArrowRightIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </Icon>
+);
+
 export {
+  ArrowRightIcon,
+  BitbucketIcon,
+  ChevronDownIcon,
+  CodeIcon,
   GitHubIcon,
+  GitLabIcon,
   GlobeIcon,
   MenuIcon,
   MonitorIcon,
