@@ -1,0 +1,34 @@
+{
+  "repository": "git@github.com:mainset/docs.git",
+  "author": "Yevhen Uzhva <yevhen.uzhva@gmail.com>",
+  "license": "CC-BY-NC-4.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.13.0"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "dev": "pnpm run build:packages && pnpm --filter \"./packages/**\" --filter \"./apps/**\" --parallel dev",
+    "dev:apps": "pnpm --filter \"./apps/**\" dev",
+    "dev:packages": "pnpm --filter \"./packages/**\" dev",
+    "build:packages": "pnpm --filter \"./packages/**\" build",
+    "build:static": "pnpm --filter \"./apps/**\" build:static",
+    "lint": "pnpm run lint:js && pnpm run lint:css",
+    "lint:js": "eslint packages apps",
+    "lint:css": "stylelint \"{packages,apps}/**/*.scss\"",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@mainset/cli": "^0.7.8",
+    "@mainset/dev-stack-fe": "^0.2.5",
+    "cross-env": "^10.1.0",
+    "eslint": "^10.8.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.0",
+    "prettier": "^3.9.6",
+    "stylelint": "^17.14.1",
+    "vitest": "^5.1.0"
+  },
+  "packageManager": "pnpm@10.33.0"
+}

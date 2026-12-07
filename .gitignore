@@ -1,0 +1,16 @@
+# os specific
+.DS_Store
+
+# node specific
+node_modules
+
+# architecture base structure
+dist
+
+# secrets
+.npmrc
+.env*
+!.env.example
+
+# Cloudflare Workers (wrangler's local state)
+.wrangler

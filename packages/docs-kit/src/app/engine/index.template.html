@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+  <head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+
+    <title>Docs</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="<%= htmlWebpackPlugin.files.publicPath %>favicon.svg"
+    />
+
+    <!-- NOTE: the color scheme before the first paint, so a dark page never flashes light:
+         the output of `colorSchemeScript()` from @mainset/react/hooks -->
+    <script>
+      try {
+        var s = localStorage.getItem('ms-color-scheme');
+        document.documentElement.dataset.theme =
+          s === 'light' || s === 'dark'
+            ? s
+            : matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+      } catch (e) {}
+    </script>
+
+    <!-- styles -->
+  </head>
+
+  <body>
+    <div id="msd-root"></div>
+
+    <!-- SPA -->
+  </body>
+</html>

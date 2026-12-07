@@ -1,0 +1,273 @@
+# @mainset/docs-kit
+
+A documentation site from a folder of localized markdown pages: install the kit, write the
+pages, run `ms-cli`. The app engine (entries, server render, HTML template) is the kit's, so it
+updates with the package; the project holds its config, its own pages (the home page among
+them), the markdown pages and translations.
+Server-rendered while you write, exported as static HTML for any static host (GitHub Pages).
+
+- **Two sidebars.** The pages on the start side, folders as collapsible categories; "On this
+  page" on the end side, the heading being read marked as you scroll. A page can list its own
+  headings in the sidebar too (`sidebar.anchors`).
+- **Localized.** One folder per locale; a page missing in a locale shows the default locale's
+  version, with a notice. The interface (search, menus, labels) is translated too.
+- **Your routes.** The docs are route objects next to your own pages, in every locale.
+- **Search** (⌘K / Ctrl+K / `/`) over every page title and heading, language and color scheme
+  menus, previous / next, breadcrumbs, edit links, a menu drawer on small screens.
+- **Fast.** Each page's HTML is a chunk of its own, the code is highlighted at build time, the
+  pages hydrate (no duplicated payload).
+
+## A docs project
+
+```sh
+npx -p @mainset/docs-kit ms-docs init my-docs   # or, in a project: ms-docs init
+cd my-docs && pnpm install && pnpm run dev
+```
+
+`ms-docs init [dir]` creates the project below: the config, the home page and its route, a first
+section, the scripts and dependencies. It never overwrites a file: in an existing project it adds
+only the files it lacks, and only the scripts and dependencies `package.json` lacks.
+
+```
+my-docs/
+├── package.json                  @mainset/docs-kit, @mainset/cli (+ the kit's peers)
+├── config/webpack.config.mjs     export default docsWebpackConfig()
+├── public/favicon.svg
+└── src/
+    ├── docs.config.tsx           export default defineDocsApp({ … })
+    ├── routes.tsx                your pages: the home page (index route), any others
+    ├── pages/
+    │   ├── home/home.page.tsx    the home page (any folder outside `*/content` is yours)
+    │   └── ui-core/content/      ← a section: `src/pages/<section>/content/<locale>/**`
+    ├── i18n/locales/             optional: <locale>/translation.json
+    ├── not-found.tsx             optional: replaces the not-found page
+    ├── providers.tsx             optional: wraps every page (analytics, contexts…)
+    └── styles/global.scss        optional: the app's last CSS (tokens, overrides)
+```
+
+```json
+{
+  "scripts": {
+    "dev": "cross-env NODE_ENV=development ms-cli web-app --exec serve",
+    "build": "ms-cli web-app --exec build",
+    "serve": "ms-cli web-app --exec serve-static",
+    "build:static": "ms-cli web-app --exec build && ms-docs export",
+    "preview:static": "ms-docs preview"
+  }
+}
+```
+
+**`config/webpack.config.mjs`**, the whole app:
+
+```js
+import { docsWebpackConfig } from '@mainset/docs-kit/node';
+
+export default docsWebpackConfig();
+// docsWebpackConfig({ webpack: { … } }): merged last, into both bundles
+```
+
+**`src/docs.config.tsx`:**
+
+```tsx
+import { defineDocsApp } from '@mainset/docs-kit';
+
+export default defineDocsApp({
+  title: 'mainset UI',
+  defaultLocale: 'en',
+  locales: { en: { label: 'English' }, uk: { label: 'Українська' } }, // + lang, dir: 'rtl'
+  // every `src/pages/<id>/content` folder is a section; listed ones come first, in this order
+  sections: { 'ui-core': { label: 'UI Core' } }, // + path, editUrl; label: { en, uk }
+  logo: <Logo />, // default: the title
+  repositoryUrl: 'https://github.com/org/repo',
+  editUrl: 'https://github.com/org/repo/edit/main/docs/src/pages/', // every section's edit links
+  url: 'https://org.github.io/repo', // optional: absolute canonical / hreflang links
+});
+```
+
+**Translations**, `src/i18n/locales/<locale>/translation.json`: your pages' strings
+(`useTranslation()` from `@mainset/docs-kit`, the kit's `react-i18next`, one instance per
+locale) and rewordings of the interface:
+
+```json
+{
+  "home": {
+    "overline": "mainset UI stack",
+    "title": "One design system, any framework",
+    "lead": "CSS elements, tokens and themes…"
+  },
+  "ui": { "search": "Find" }
+}
+```
+
+**`src/routes.tsx`**, your pages, in every locale (relative paths: `/about`, `/uk/about`). The
+home page is the index route: the kit has none, the app fails to start without it. The docs pages and
+the not-found page come after these routes:
+
+```tsx
+const routes: DocsAppRoutes = (locale) => [
+  { index: true, element: <HomePage /> },
+  {
+    path: 'about',
+    element: (
+      <DocsShell>
+        <main id={DOCS_MAIN__ID}>…</main>
+      </DocsShell>
+    ),
+  },
+];
+export default routes;
+```
+
+**Optional files**, each a default export:
+
+```tsx
+// src/providers.tsx
+const Providers: DocsAppProviders = ({ locale, children }) => (
+  <Analytics>{children}</Analytics>
+);
+export default Providers;
+
+// src/not-found.tsx: a component; `DocsNotFoundPage` is the default
+```
+
+Your pages use the same frame: `<DocsShell><main id={DOCS_MAIN__ID}>…</main></DocsShell>`
+(`<DocsCenteredMain>` for a message centered below the header, like the home page's), and
+`useDocs()` for the site, the locale and the interface strings.
+
+### `ms-docs eject`
+
+Copies the engine into the project (`src/index.ssr.ts`, `src/index.csr.ts`,
+`src/index.template.html`, `src/app.{browser,server,routes,constants}.ts(x)`,
+`config/ssr-server.config.mts`), to change what the config doesn't cover. `docsWebpackConfig()`
+then builds the project's copies instead of the kit's; they call the kit's public API
+(`createDocsAppSite`, `createDocsAppRoutes`…), so that logic still updates with the package.
+It never overwrites a file. The engine is the kit's until then: don't add those files by hand.
+
+## Pages of a section
+
+```
+src/pages/ui-core/content/          ← a section (any name)
+├── _categories.json                ← optional: the categories' order, collapsed
+├── en/                             ← a locale: the default one defines the pages
+│   ├── index.md                    → /ui-core
+│   ├── 01-getting-started/         ← a category "Getting started" (the `01-` orders it,
+│   │   │                             it's not in the URL)
+│   │   └── 01-installation.md      → /ui-core/getting-started/installation
+│   └── 02-elements/
+│       ├── index.md                → /ui-core/elements (the category's "Overview")
+│       └── 01-layout/…             ← categories nest
+└── uk/                             → /uk/ui-core/…, same file names
+    ├── _categories.json            ← optional: the categories' labels
+    └── 01-getting-started/01-installation.md
+```
+
+Order: `sidebar.order` in the frontmatter, else the `01-` prefix, else alphabetical; a folder's
+`index.md` comes first.
+
+A category is named after its folder (`02-data-display` → "Data display"). What the folders
+don't give is in two kinds of `_categories.json`, each for every category of the section at
+once, keyed by the folder's path without the `01-` prefixes (the path of its URL):
+
+```jsonc
+// content/_categories.json: the structure, the same in every locale
+{
+  "getting-started": { "collapsed": false },
+  "elements": { "path": "components" } // /ui-core/components/…
+}
+
+// content/uk/_categories.json: a locale's labels, any of them
+{ "getting-started": "Початок роботи", "elements/layout": "Макет" }
+```
+
+`path` (default: the folder's name), its segment of the URL, the same in every locale: the
+keys stay the folders', and so do the links between pages (`../03-elements/….md`), the kit
+points them at the URL. `collapsed` (default `true`: closed until it holds the current page),
+`order` (default: the `01-` prefix). A category without a label in the locale gets the default locale's, else its
+folder's name: the default locale needs a file only to rename a folder (`{ "api": "API" }`). A
+key that names no folder, a label in the structure, a setting among the labels, a `path` that
+isn't one URL segment or two folders at one URL is a build warning. A changed `path` is a new
+URL: the old one isn't redirected.
+
+## Writing pages
+
+````md
+---
+title: Button # default: the `# h1`, then the file name
+description: Short summary # default: the first paragraph (search, <meta>)
+sidebar:
+  label: Button # shorter sidebar label
+  order: 3
+  hidden: false # routable, not listed
+  anchors: true # lists the page's `##` headings under it in the sidebar
+toc: true # `false` hides "On this page"
+---
+
+# Button
+
+Links to other pages are relative `.md` paths: [tokens](../02-theming/04-tokens.md#button).
+
+> [!TIP]
+> GitHub's alerts (NOTE, TIP, IMPORTANT, WARNING, CAUTION) render as ui-core alerts.
+
+```html preview
+<button class="ms-surface ms-surface--variant-solid ms-control ms-button">
+  Live
+</button>
+```
+````
+
+- The frontmatter is a strict subset of YAML: `key: value` lines nested by indentation, values
+  are plain or quoted text, numbers, `true` / `false`. Anything else (lists, multi-line text,
+  `[…]` / `{…}`) fails the build with its line; an unknown field (a typo) is a build warning.
+- `##` / `###` headings make "On this page", with GitHub-compatible ids (the same anchors work on
+  GitHub and on the site).
+- `html preview` code blocks render their HTML above the code: a live example.
+- Code is highlighted by [Shiki](https://shiki.style) at build time, in a light and a dark theme
+  that follow `data-theme`.
+- Tables, links and alerts get ui-core classes. A link to a `.md` file outside the locale folder
+  stays as written and warns at build time.
+
+## Static export
+
+```sh
+ms-cli web-app --exec build && ms-docs export   # → dist/static
+ms-docs preview                                  # serves it like GitHub Pages does
+```
+
+`ms-docs export` renders every page of the SSR build into HTML. It needs no list of routes: from
+`/`, it follows each page's links (and its `hreflang` alternates, so every locale; with a site
+`url` those are absolute, and the export reads them as its own pages), writes
+`404.html` and `.nojekyll`, and **fails on a broken internal link**. For a project site, build and
+export with the same base path: `PUBLIC_PATH=/repo/`.
+
+| Option                 | Default               |
+| ---------------------- | --------------------- |
+| `--out <dir>`          | `dist/static`         |
+| `--entry <path>`       | `/` (repeatable)      |
+| `--not-found <path>`   | `/404`                |
+| `--base <path>`        | `$PUBLIC_PATH` or `/` |
+| `--allow-broken-links` | off                   |
+| `--port <number>`      | `4173` (`preview`)    |
+
+## Entries
+
+| Import                           | Holds                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------ |
+| `@mainset/docs-kit`              | `defineDocsApp`, routes, React components and hooks (browser and server) |
+| `@mainset/docs-kit/node`         | `docsWebpackConfig`, `initDocsApp`, `ejectDocsApp`, `exportStaticSite`…  |
+| `@mainset/docs-kit/global-types` | types for `*.md` modules and `import.meta.webpackContext`                |
+| `ms-docs` (bin)                  | `init`, `export`, `preview`, `eject`                                     |
+
+The pure model (`src/core`: content registry, sidebar tree, locale paths) has no React and no
+Node; the markdown compiler (`src/node`) is a plain function with a thin webpack loader around it,
+so another bundler needs only another wrapper.
+
+## Customizing the look
+
+The chrome is built from `@mainset/react` and ui-core tokens, so a ui-core theme themes it too.
+Its own sizes are tokens: `--msd-header-height`, `--msd-sidebar-width`, `--msd-toc-width`,
+`--msd-content-max-width`, `--msd-page-max-width`: override them, and ui-core's tokens, in
+`src/styles/global.scss` (or `.css`). Every class is `msd-*` (BEM). The CSS loads in this order:
+ui-core's reset, ui-core's stylesheet (every element, the live previews use them), the kit's
+chrome, your components, then `src/styles/global.scss`, so its tokens and classes win. Creating
+the file during `pnpm dev` takes effect without a restart.

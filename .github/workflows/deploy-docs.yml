@@ -1,0 +1,53 @@
+name: Deploy docs
+
+# Manual only: Actions → Deploy docs → Run workflow. A push never changes the published pages.
+on:
+  workflow_dispatch:
+
+# One deployment at a time; a newer push waits instead of cancelling a live deploy
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write # Required to deploy to GitHub Pages
+  id-token: write # Required to verify the deployment origin
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - uses: ./.github/actions/install-and-cache-dependencies
+
+      # The docs apps import @mainset/docs-kit from its dist/ output
+      - uses: ./.github/actions/build-packages
+
+      # Served at https://mainset.github.io/docs/ and proxied as https://docs.mainset.io/docs/
+      - name: Build static docs
+        run: pnpm run build:static
+        working-directory: apps/ui-core
+        env:
+          PUBLIC_PATH: /docs/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/ui-core/dist/static
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
