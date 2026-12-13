@@ -47,11 +47,15 @@ Commit the regenerated `_generated.scss` together with the token change.
 
 ### The palette generator
 
-`SCALE__SOURCES` in `color.tokens.mts` generates every scale (`gray`, `ink`, `violet`, `orange`)
-in OKLCH, through `generatePalette()` (`src/theme/palette.mts`):
+`SCALE__SOURCES` in `color.tokens.mts` generates the hue scales (`ink`, `violet`, `orange`) and
+`NEUTRAL_SCALE__SOURCES` the neutral one (`gray`), in OKLCH, through `generatePalette()`
+(`src/theme/palette.mts`):
 
 - **`SCALE_RAMP__TOKENS`**: one lightness per step for every hue, so step N has about the same
   contrast everywhere, and the share of the scale's peak chroma per step (low at the ends).
+- **`NEUTRAL_RAMP__TOKENS`**: the neutrals' own lightness and chroma per step, placed where the
+  surfaces, borders and text of both schemes need them; its chroma grows toward the dark end
+  (the dark page and cards). Retune a surface here, then check contrast (below).
 - **A source** is a `hue` + peak `chroma`, or an `anchor` color pinned exactly at a `step` (its
   hue and chroma carry across the scale): `violet: { anchor: 'rgb(139 20 253)', step: 500 }`.
 - **Output** is `rgb()` (the 2021 baseline has no `oklch()`); a too-vivid step is reduced to
