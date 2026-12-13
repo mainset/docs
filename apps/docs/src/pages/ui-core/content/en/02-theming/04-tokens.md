@@ -36,7 +36,7 @@ hint of violet), `950` the dark one (not `#000`).
 | `--ms-palette-gray-{step}`      | violet-tinted neutral at the brand hue (297.5°): near white (25) → violet-black (975) |
 | `--ms-palette-ink-{step}`       | violet-tinted neutral: the `secondary` tone                                           |
 | `--ms-palette-violet-{step}`    | the brand scale, `#8b14fd` exactly at 500                                             |
-| `--ms-palette-orange-{step}`    | the warm highlight: the `tertiary` tone                                               |
+| `--ms-palette-magenta-{step}`   | the highlight next to the brand: the `tertiary` tone                                  |
 | `--ms-palette-red-600`          | `rgb(215 34 38)`                                                                      |
 | `--ms-palette-blue-600`         | `rgb(37 99 235)`                                                                      |
 | `--ms-palette-green-600`        | `rgb(22 163 74)`                                                                      |
@@ -79,7 +79,7 @@ section of a long page, or a well.
 | --------- | ---------------------- | ------------------------- |
 | primary   | violet-500             | gray-50                   |
 | secondary | ink-800 / ink-200      | gray-50 / ink-900         |
-| tertiary  | orange-400             | gray-950                  |
+| tertiary  | magenta-500            | gray-50                   |
 | error     | red-600                | gray-50                   |
 | info      | blue-600               | gray-50                   |
 | success   | green-600              | gray-50                   |

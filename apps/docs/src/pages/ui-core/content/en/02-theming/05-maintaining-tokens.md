@@ -47,7 +47,7 @@ Commit the regenerated `_generated.scss` together with the token change.
 
 ### The palette generator
 
-`SCALE__SOURCES` in `color.tokens.mts` generates the hue scales (`ink`, `violet`, `orange`) and
+`SCALE__SOURCES` in `color.tokens.mts` generates the hue scales (`ink`, `violet`, `magenta`) and
 `NEUTRAL_SCALE__SOURCES` the neutral one (`gray`), in OKLCH, through `generatePalette()`
 (`src/theme/palette.mts`):
 
