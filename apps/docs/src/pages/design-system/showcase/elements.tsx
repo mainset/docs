@@ -1,12 +1,12 @@
 import { useTranslation } from '@mainset/docs-kit';
 import {
   Alert,
+  Avatar,
   AvatarGroup,
   Button,
   Field,
   SegmentedControl,
 } from '@mainset/react/components';
-import { Avatar } from '@mainset/react/containers';
 import {
   Badge,
   CardBasic,

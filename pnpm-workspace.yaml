@@ -3,3 +3,14 @@ packages:
   - packages/*
 allowBuilds:
   '@parcel/watcher': true
+
+# TEMPORARY, until @mainset/ui-core / @mainset/react 0.4 are published: both
+# from the ui-stack checkout next to this repository.
+# - ui-core `link:`: live, `pnpm dev` in ui-stack/packages/ui-core rebuilds its
+#   CSS and the docs pick it up (it has no React, so no second copy)
+# - react `file:`: an injected copy, so it resolves react / react-dom from this
+#   workspace (a link would load ui-stack's own React); build it there, then
+#   reinstall here (`pnpm install`) to see a change
+overrides:
+  '@mainset/react': 'file:../ui-stack/packages/react'
+  '@mainset/ui-core': 'link:../ui-stack/packages/ui-core'

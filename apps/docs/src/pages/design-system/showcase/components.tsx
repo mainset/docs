@@ -1,23 +1,21 @@
 import { useTranslation } from '@mainset/docs-kit';
 import {
+  Accordion,
   Breadcrumb,
   Button,
+  Dialog,
   Disclosure,
+  Drawer,
   Field,
+  Menu,
   NavList,
   Pagination,
-} from '@mainset/react/components';
-import {
-  Accordion,
-  Dialog,
-  Drawer,
-  Menu,
   Popover,
   SVGIcon,
   Tabs,
   Tooltip,
-  useToast,
-} from '@mainset/react/containers';
+} from '@mainset/react/components';
+import { useToast } from '@mainset/react/containers';
 import {
   CardBasic,
   Cluster,

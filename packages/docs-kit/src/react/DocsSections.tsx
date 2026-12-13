@@ -1,7 +1,6 @@
 'use client';
 
-import { Button } from '@mainset/react/components';
-import { Menu } from '@mainset/react/containers';
+import { Button, Menu } from '@mainset/react/components';
 import {
   CardBasic,
   Grid,

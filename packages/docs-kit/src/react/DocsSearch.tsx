@@ -1,7 +1,6 @@
 'use client';
 
-import { Button } from '@mainset/react/components';
-import { Dialog } from '@mainset/react/containers';
+import { Button, Dialog } from '@mainset/react/components';
 import { Input, KeyboardKey, TextSection } from '@mainset/react/elements';
 import { useIsClient } from '@mainset/react/hooks';
 import React from 'react';

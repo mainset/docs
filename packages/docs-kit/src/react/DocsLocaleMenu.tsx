@@ -1,7 +1,6 @@
 'use client';
 
-import { Button } from '@mainset/react/components';
-import { Menu } from '@mainset/react/containers';
+import { Button, Menu } from '@mainset/react/components';
 import { TextSection } from '@mainset/react/elements';
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router';

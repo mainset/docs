@@ -1,12 +1,15 @@
 import { useTranslation } from '@mainset/docs-kit';
 import {
+  Accordion,
   Alert,
   Button,
+  Dialog,
   Disclosure,
   Field,
   SegmentedControl,
+  Tabs,
 } from '@mainset/react/components';
-import { Accordion, Dialog, Tabs, useToast } from '@mainset/react/containers';
+import { useToast } from '@mainset/react/containers';
 import {
   Badge,
   HStack,

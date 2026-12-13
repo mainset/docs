@@ -9,8 +9,8 @@ import {
   useDocs,
   useTranslation,
 } from '@mainset/docs-kit';
-import { Button, CloseButton } from '@mainset/react/components';
-import { Drawer, useTheme } from '@mainset/react/containers';
+import { Button, CloseButton, Drawer } from '@mainset/react/components';
+import { useTheme } from '@mainset/react/containers';
 import {
   CardBasic,
   Flex,

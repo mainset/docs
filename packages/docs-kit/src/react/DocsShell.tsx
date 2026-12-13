@@ -1,7 +1,6 @@
 'use client';
 
-import { Button } from '@mainset/react/components';
-import { Drawer } from '@mainset/react/containers';
+import { Button, Drawer } from '@mainset/react/components';
 import {
   Container,
   Flex,

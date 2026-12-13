@@ -4,6 +4,10 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@mainset/react': file:../ui-stack/packages/react
+  '@mainset/ui-core': link:../ui-stack/packages/ui-core
+
 importers:
 
   .:
@@ -45,11 +49,11 @@ importers:
         specifier: workspace:^
         version: link:../../packages/docs-kit
       '@mainset/react':
-        specifier: ^0.3.0
-        version: 0.3.0(browserslist@4.29.6)(lightningcss@1.33.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass-embedded@1.108.2)(sass@1.108.2)
+        specifier: file:../../../ui-stack/packages/react
+        version: file:../ui-stack/packages/react(react-dom@19.3.1(react@19.3.1))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@mainset/ui-core':
-        specifier: ^0.3.0
-        version: 0.3.0(browserslist@4.29.6)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)
+        specifier: link:../../../ui-stack/packages/ui-core
+        version: link:../../../ui-stack/packages/ui-core
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -62,7 +66,7 @@ importers:
     devDependencies:
       '@mainset/bundler-webpack':
         specifier: ^0.5.2
-        version: 0.5.2(@mainset/cli@0.7.8(@mainset/dev-stack-fe@0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3))))(@mainset/dev-stack-fe@0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3)))(@rspack/core@2.1.10(@module-federation/runtime-tools@2.9.7)(@swc/helpers@0.5.24))(js-yaml@4.3.3)(json5@2.2.3)(lightningcss@1.33.0)(sass-embedded@1.108.2)(typescript@5.9.3)
+        version: 0.5.2(@mainset/cli@0.7.8(@mainset/dev-stack-fe@0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3))))(@mainset/dev-stack-fe@0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3)))(@rspack/core@2.1.10(@module-federation/runtime-tools@2.9.7)(@swc/helpers@0.5.24))(js-yaml@4.3.3)(json5@2.2.3)(sass-embedded@1.108.2)(typescript@5.9.3)
       '@mainset/cli':
         specifier: 0.7.8
         version: 0.7.8(@mainset/dev-stack-fe@0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3)))
@@ -81,6 +85,12 @@ importers:
 
   packages/docs-kit:
     dependencies:
+      '@mainset/react':
+        specifier: file:../../../ui-stack/packages/react
+        version: file:../ui-stack/packages/react(react-dom@19.3.1(react@19.3.1))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@mainset/ui-core':
+        specifier: link:../../../ui-stack/packages/ui-core
+        version: link:../../../ui-stack/packages/ui-core
       i18next:
         specifier: 26.7.2
         version: 26.7.2(typescript@5.9.3)
@@ -111,19 +121,13 @@ importers:
         version: 0.3.4(a6a0e5bbd9e3d5d5cca0a298fd9cf92f)
       '@mainset/bundler-webpack':
         specifier: ^0.5.2
-        version: 0.5.2(@mainset/cli@0.7.8(@mainset/dev-stack-fe@0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3))))(@mainset/dev-stack-fe@0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3)))(@rspack/core@2.1.10(@module-federation/runtime-tools@2.9.7)(@swc/helpers@0.5.24))(js-yaml@4.3.3)(json5@2.2.3)(lightningcss@1.33.0)(sass-embedded@1.108.2)(typescript@5.9.3)
+        version: 0.5.2(@mainset/cli@0.7.8(@mainset/dev-stack-fe@0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3))))(@mainset/dev-stack-fe@0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3)))(@rspack/core@2.1.10(@module-federation/runtime-tools@2.9.7)(@swc/helpers@0.5.24))(js-yaml@4.3.3)(json5@2.2.3)(sass-embedded@1.108.2)(typescript@5.9.3)
       '@mainset/cli':
         specifier: ^0.7.8
         version: 0.7.8(@mainset/dev-stack-fe@0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3)))
       '@mainset/dev-stack-fe':
         specifier: ^0.2.5
         version: 0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3))
-      '@mainset/react':
-        specifier: ^0.3.0
-        version: 0.3.0(browserslist@4.29.6)(lightningcss@1.33.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass-embedded@1.108.2)(sass@1.108.2)
-      '@mainset/ui-core':
-        specifier: ^0.3.0
-        version: 0.3.0(browserslist@4.29.6)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)
       '@types/hast':
         specifier: ^3.0.4
         version: 3.0.5
@@ -1256,33 +1260,20 @@ packages:
       prettier: '>=3.6.2 <4.0.0'
       stylelint: '>=17.0.0 <18.0.0'
 
-  '@mainset/react@0.3.0':
-    resolution: {integrity: sha512-YA2H24mOYd38pUAgYGjztHyqe08kPzVrTijn+Z8fRv3RhRcpEvVNTH2pXCRTp+DiB212lf278QvSLwqaLgWaHA==}
+  '@mainset/react@file:../ui-stack/packages/react':
+    resolution: {directory: ../ui-stack/packages/react, type: directory}
     peerDependencies:
       react: '>=19.2.0 <20.0.0'
       react-dom: '>=19.2.0 <20.0.0'
+      react-router: '>=8.0.0 <9.0.0'
+    peerDependenciesMeta:
+      react-router:
+        optional: true
 
   '@mainset/toolkit-js@0.2.1':
     resolution: {integrity: sha512-Sz0fJlJAW75mg/Bh8xHH4y3VI+F0gzwHuEYr4TFWWrbATs/y4d/53K2EIPtP0+fDOWdqVy+Y9ri9niNI1JwQSw==}
     peerDependencies:
       '@mainset/dev-stack-fe': '>=0.2.0 <1.0.0'
-
-  '@mainset/ui-core@0.3.0':
-    resolution: {integrity: sha512-QH+5lfqzecU5vPKAS/XoST6Pr5I3kPOZ29mKWdyZteNBI0NxFhoE0lBcRJs1YuWGklwvehj/zwYwS5q2cUFYgw==}
-    peerDependencies:
-      browserslist: ^4.24.0
-      lightningcss: ^1.29.0
-      sass: ^1.80.0
-      sass-embedded: ^1.80.0
-    peerDependenciesMeta:
-      browserslist:
-        optional: true
-      lightningcss:
-        optional: true
-      sass:
-        optional: true
-      sass-embedded:
-        optional: true
 
   '@module-federation/bridge-react-webpack-plugin@2.9.7':
     resolution: {integrity: sha512-xZmSwmXRtVbYZRyxuQrvJ61gmnUJdtIfDZb0d1Enrrg0nv7+WzwfyLdA8+YO3sQiBz2FkqnOrvXT1fmeP2yDYw==}
@@ -6405,7 +6396,7 @@ snapshots:
       - core-js
       - typescript
 
-  '@mainset/bundler-webpack@0.5.2(@mainset/cli@0.7.8(@mainset/dev-stack-fe@0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3))))(@mainset/dev-stack-fe@0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3)))(@rspack/core@2.1.10(@module-federation/runtime-tools@2.9.7)(@swc/helpers@0.5.24))(js-yaml@4.3.3)(json5@2.2.3)(lightningcss@1.33.0)(sass-embedded@1.108.2)(typescript@5.9.3)':
+  '@mainset/bundler-webpack@0.5.2(@mainset/cli@0.7.8(@mainset/dev-stack-fe@0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3))))(@mainset/dev-stack-fe@0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3)))(@rspack/core@2.1.10(@module-federation/runtime-tools@2.9.7)(@swc/helpers@0.5.24))(js-yaml@4.3.3)(json5@2.2.3)(sass-embedded@1.108.2)(typescript@5.9.3)':
     dependencies:
       '@babel/cli': 8.1.5(@babel/core@8.1.5)
       '@babel/core': 8.1.5
@@ -6428,8 +6419,8 @@ snapshots:
       sass: 1.108.2
       sass-loader: 17.1.1(@rspack/core@2.1.10(@module-federation/runtime-tools@2.9.7)(@swc/helpers@0.5.24))(sass-embedded@1.108.2)(sass@1.108.2)(webpack@5.110.3)
       style-loader: 4.0.0(webpack@5.110.3)
-      terser-webpack-plugin: 5.6.1(lightningcss@1.33.0)(postcss@8.5.34)(webpack@5.110.3)
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      terser-webpack-plugin: 5.6.1(postcss@8.5.34)(webpack@5.110.3)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
       webpack-cli: 7.3.1(js-yaml@4.3.3)(json5@2.2.3)(webpack-dev-server@6.2.0)(webpack@5.110.3)
       webpack-dev-server: 6.2.0(webpack-cli@7.3.1)(webpack@5.110.3)
       webpack-merge: 6.0.1
@@ -6507,28 +6498,18 @@ snapshots:
       - supports-color
       - svelte
 
-  '@mainset/react@0.3.0(browserslist@4.29.6)(lightningcss@1.33.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass-embedded@1.108.2)(sass@1.108.2)':
+  '@mainset/react@file:../ui-stack/packages/react(react-dom@19.3.1(react@19.3.1))(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@floating-ui/react-dom': 2.1.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@mainset/ui-core': 0.3.0(browserslist@4.29.6)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)
+      '@mainset/ui-core': link:../ui-stack/packages/ui-core
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-    transitivePeerDependencies:
-      - browserslist
-      - lightningcss
-      - sass
-      - sass-embedded
+    optionalDependencies:
+      react-router: 8.5.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
   '@mainset/toolkit-js@0.2.1(@mainset/dev-stack-fe@0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3)))':
     dependencies:
       '@mainset/dev-stack-fe': 0.2.5(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@5.9.3))(cross-env@10.1.0)(eslint@10.16.0(jiti@2.7.0))(husky@9.1.7)(lint-staged@17.7.0)(postcss@8.5.34)(prettier@3.10.2)(stylelint@17.16.0(typescript@5.9.3))
-
-  '@mainset/ui-core@0.3.0(browserslist@4.29.6)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)':
-    optionalDependencies:
-      browserslist: 4.29.6
-      lightningcss: 1.33.0
-      sass: 1.108.2
-      sass-embedded: 1.108.2
 
   '@module-federation/bridge-react-webpack-plugin@2.9.7':
     dependencies:
@@ -6578,7 +6559,7 @@ snapshots:
       tapable: 2.3.0
     optionalDependencies:
       typescript: 5.9.3
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
     transitivePeerDependencies:
       - '@rspack/core'
       - bufferutil
@@ -6614,7 +6595,7 @@ snapshots:
       node-fetch: 2.7.0(encoding@0.1.13)
       tapable: 2.3.0
     optionalDependencies:
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
     transitivePeerDependencies:
       - '@rspack/core'
       - bufferutil
@@ -7519,7 +7500,7 @@ snapshots:
       find-up: 5.0.0
     optionalDependencies:
       '@rspack/core': 2.1.10(@module-federation/runtime-tools@2.9.7)(@swc/helpers@0.5.24)
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
 
   bail@2.0.2: {}
 
@@ -7728,7 +7709,7 @@ snapshots:
       schema-utils: 4.8.6(webpack@5.110.3)
       serialize-javascript: 7.1.5
       tinyglobby: 0.2.17
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
 
   cosmiconfig@9.0.2(typescript@5.9.3):
     dependencies:
@@ -7764,7 +7745,7 @@ snapshots:
       semver: 7.8.6
     optionalDependencies:
       '@rspack/core': 2.1.10(@module-federation/runtime-tools@2.9.7)(@swc/helpers@0.5.24)
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
 
   css-select@4.3.0:
     dependencies:
@@ -8467,7 +8448,7 @@ snapshots:
       tapable: 2.3.6
     optionalDependencies:
       '@rspack/core': 2.1.10(@module-federation/runtime-tools@2.9.7)(@swc/helpers@0.5.24)
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
 
   htmlparser2@6.1.0:
     dependencies:
@@ -9237,7 +9218,7 @@ snapshots:
     dependencies:
       schema-utils: 4.8.6(webpack@5.110.3)
       tapable: 2.3.6
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
 
   minimatch@11.0.10:
     dependencies:
@@ -9248,14 +9229,13 @@ snapshots:
     dependencies:
       brace-expansion: 1.1.22
 
-  minimizer-webpack-plugin@5.15.0(lightningcss@1.33.0)(postcss@8.5.34)(webpack@5.110.3):
+  minimizer-webpack-plugin@5.15.0(postcss@8.5.34)(webpack@5.110.3):
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.6(webpack@5.110.3)
       terser: 5.51.4
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
     optionalDependencies:
-      lightningcss: 1.33.0
       postcss: 8.5.34
 
   minipass@7.1.3: {}
@@ -9319,7 +9299,7 @@ snapshots:
     dependencies:
       loader-utils: 2.0.4
       schema-utils: 3.3.0
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
 
   object-assign@4.1.1: {}
 
@@ -9481,7 +9461,7 @@ snapshots:
       semver: 7.8.6
     optionalDependencies:
       '@rspack/core': 2.1.10(@module-federation/runtime-tools@2.9.7)(@swc/helpers@0.5.24)
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
     transitivePeerDependencies:
       - typescript
 
@@ -9917,7 +9897,7 @@ snapshots:
       '@rspack/core': 2.1.10(@module-federation/runtime-tools@2.9.7)(@swc/helpers@0.5.24)
       sass: 1.108.2
       sass-embedded: 1.108.2
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
 
   sass@1.108.2:
     dependencies:
@@ -9949,7 +9929,7 @@ snapshots:
       ajv-formats: 3.0.1(ajv@8.20.0)
       ajv-keywords: 5.1.0(ajv@8.20.0)
     optionalDependencies:
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
 
   selfsigned@5.5.0:
     dependencies:
@@ -10185,7 +10165,7 @@ snapshots:
 
   style-loader@4.0.0(webpack@5.110.3):
     dependencies:
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
 
   stylelint-config-recommended-scss@17.0.1(postcss@8.5.34)(stylelint@17.16.0(typescript@5.9.3)):
     dependencies:
@@ -10311,15 +10291,14 @@ snapshots:
 
   tapable@2.3.6: {}
 
-  terser-webpack-plugin@5.6.1(lightningcss@1.33.0)(postcss@8.5.34)(webpack@5.110.3):
+  terser-webpack-plugin@5.6.1(postcss@8.5.34)(webpack@5.110.3):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
       schema-utils: 4.8.6(webpack@5.110.3)
       terser: 5.51.4
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
     optionalDependencies:
-      lightningcss: 1.33.0
       postcss: 8.5.34
 
   terser@5.51.4:
@@ -10576,7 +10555,7 @@ snapshots:
       envinfo: 7.21.0
       interpret: 3.1.1
       rechoir: 1.0.0
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
       webpack-merge: 6.0.1
     optionalDependencies:
       js-yaml: 4.3.3
@@ -10589,7 +10568,7 @@ snapshots:
       mime-db: 1.54.0
       schema-utils: 4.8.6(webpack@5.110.3)
     optionalDependencies:
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
@@ -10622,7 +10601,7 @@ snapshots:
       webpack-dev-middleware: 8.7.2(webpack@5.110.3)
       ws: 8.23.1
     optionalDependencies:
-      webpack: 5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1)
+      webpack: 5.110.3(postcss@8.5.34)(webpack-cli@7.3.1)
       webpack-cli: 7.3.1(js-yaml@4.3.3)(json5@2.2.3)(webpack-dev-server@6.2.0)(webpack@5.110.3)
     transitivePeerDependencies:
       - bufferutil
@@ -10637,7 +10616,7 @@ snapshots:
 
   webpack-sources@3.7.1: {}
 
-  webpack@5.110.3(lightningcss@1.33.0)(postcss@8.5.34)(webpack-cli@7.3.1):
+  webpack@5.110.3(postcss@8.5.34)(webpack-cli@7.3.1):
     dependencies:
       '@types/estree': 1.0.11
       '@types/json-schema': 7.0.15
@@ -10652,7 +10631,7 @@ snapshots:
       events: 3.3.0
       graceful-fs: 4.2.12
       mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.15.0(lightningcss@1.33.0)(postcss@8.5.34)(webpack@5.110.3)
+      minimizer-webpack-plugin: 5.15.0(postcss@8.5.34)(webpack@5.110.3)
       neo-async: 2.6.2
       schema-utils: 4.8.6(webpack@5.110.3)
       tapable: 2.3.6
