@@ -34,7 +34,7 @@ hint of violet), `950` the dark one (not `#000`).
 | ------------------------------- | ------------------------------------------------------------------------------------- |
 | `--ms-palette-white` / `-black` | `rgb(255 255 255)` / `rgb(0 0 0)`                                                     |
 | `--ms-palette-gray-{step}`      | violet-tinted neutral at the brand hue (297.5°): near white (25) → violet-black (975) |
-| `--ms-palette-ink-{step}`       | violet-tinted neutral: the `secondary` tone                                           |
+| `--ms-palette-ink-{step}`       | a calm violet, more tinted than the grays: the `secondary` tone                       |
 | `--ms-palette-violet-{step}`    | the brand scale, `#8b14fd` exactly at 500                                             |
 | `--ms-palette-magenta-{step}`   | the highlight next to the brand: the `tertiary` tone                                  |
 | `--ms-palette-red-600`          | `rgb(215 34 38)`                                                                      |
@@ -79,7 +79,7 @@ section of a long page, or a well.
 | Tone      | `solid` (light / dark) | `on-solid` (light / dark) |
 | --------- | ---------------------- | ------------------------- |
 | primary   | violet-500             | gray-50                   |
-| secondary | ink-800 / ink-200      | gray-50 / ink-900         |
+| secondary | ink-700 / ink-300      | gray-50 / gray-900        |
 | tertiary  | magenta-500            | gray-50                   |
 | error     | red-600                | gray-50                   |
 | info      | blue-600               | gray-50                   |
@@ -90,6 +90,8 @@ section of a long page, or a well.
 | inverse   | gray-50 / gray-950     | gray-900 / gray-50        |
 
 `solid` and `on-solid` (and `text` / `accent` for the neutral tones) point at palette variables.
+The neutral tones are named after text, so `base` fills with the text color and `inverse` with the
+page color: see [the neutral tones](../02-theming/overview.md#the-neutral-tones-are-named-after-text).
 The other roles are precomputed hex colors, see [Live theming](../02-theming/live-theming.md#how-it-works).
 
 ### Current tone (`--ms-tone-*`): don't set globally

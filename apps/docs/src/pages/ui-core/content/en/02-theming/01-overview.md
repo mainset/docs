@@ -67,6 +67,37 @@ passes) instead of the lighter shade small text needs.
 `.ms-tone-error` on an element re-points `--ms-tone-*` to the error roles for that element
 **and everything inside it**, so children follow without props.
 
+#### The neutral tones are named after text
+
+`base`, `muted` and `inverse` take their names from what they are as **text**, and a tone's fill
+(`bgColor`, a solid button) is that same color. So they flip with the color scheme, and `base` /
+`inverse` read the other way round from what a background name suggests:
+
+| Tone      | As text (`txtColor`)  | As a fill (`bgColor`, solid)                            |
+| --------- | --------------------- | ------------------------------------------------------- |
+| `base`    | body text             | the text color: near-black in light, near-white in dark |
+| `muted`   | secondary text        | a mid gray                                              |
+| `inverse` | text on a `base` fill | the page color: near-white in light, near-black in dark |
+
+- A band that stands out from the page (dark in light mode, light in dark mode; other systems call
+  it an "inverse" surface) is **`bgColor="base"`**, and what sits on it is **`inverse`**: its text
+  (`txtColor="inverse"`) and its controls (`ms-tone-inverse`).
+- `inverse` is never a page background: in both schemes it is the page color itself.
+- The page's own surfaces are the scheme's neutrals below (`bgColor` `sunken` · `default` ·
+  `raised` · `fill`), not tones.
+
+```html
+<!-- dark in light mode, light in dark mode -->
+<footer class="ms-background ms-background--color-base ms-text--color-inverse">
+  <a
+    class="ms-surface ms-surface--variant-solid ms-control ms-button ms-tone-inverse"
+    href="/start"
+  >
+    Get started
+  </a>
+</footer>
+```
+
 ### 3. Variants: how a tone is painted
 
 `.ms-surface--variant-{solid | soft | outlined | ghost}` decides which roles a surface uses.
