@@ -199,6 +199,9 @@
 // ========== Foundations ==========
 
 .dsp-tone-swatch {
+  // NOTE: a column, so a tile stretched by its grid row grows its solid part, never a gap below
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border: var(--ms-border-width-base) solid var(--ms-color-border-subtle);
   border-radius: var(--ms-border-radius-base);
@@ -212,10 +215,16 @@
   > * {
     border-radius: var(--ms-border-radius-sm);
   }
+
+  // the frame comes out of the solid part, so the tile is as tall as the others
+  .dsp-tone-swatch__solid {
+    min-block-size: calc(4.5rem - 2 * var(--ms-space-2));
+  }
 }
 
 .dsp-tone-swatch__solid {
   display: flex;
+  flex: 1 0 auto;
   align-items: flex-end;
   min-block-size: 4.5rem;
   padding: var(--ms-space-3);
