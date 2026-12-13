@@ -39,7 +39,7 @@ const SURFACE_TOKEN_GROUPS = {
     '--ms-color-bg-sunken',
     '--ms-color-bg-default',
     '--ms-color-bg-raised',
-    '--ms-color-bg-muted',
+    '--ms-color-bg-fill',
   ],
   text: [
     '--ms-color-text-base',

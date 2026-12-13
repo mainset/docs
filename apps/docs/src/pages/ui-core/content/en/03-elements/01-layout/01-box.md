@@ -6,7 +6,7 @@ Spacing, background and border utilities, no styles of its own.
 
 ```html preview
 <div
-  class="ms-background ms-background--color-muted ms-border ms-border--radius-base ms-spacing--p-block-xs"
+  class="ms-background ms-background--color-fill ms-border ms-border--radius-base ms-spacing--p-block-xs"
 >
   A box: block padding, a subtle background, rounded corners
 </div>
@@ -16,12 +16,12 @@ Spacing, background and border utilities, no styles of its own.
 
 ```ts
 boxStyleProps({
-  bgColor: 'muted',
+  bgColor: 'fill',
   spcType: 'p',
   spcScale: 'block',
   spcSize: { base: 'sm', md: 'lg' },
 });
-// → { className: 'ms-background ms-background--color-muted ms-border ms-spacing--p-block-sm ms-spacing--p@md',
+// → { className: 'ms-background ms-background--color-fill ms-border ms-spacing--p-block-sm ms-spacing--p@md',
 //     style: { '--ms-spacing-p-at-md': 'var(--ms-spacing-scale-block-lg)' } }
 ```
 

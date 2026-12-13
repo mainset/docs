@@ -44,7 +44,8 @@ hint of violet), `950` the dark one (not `#000`).
 
 ### Neutral semantic tokens: per scheme
 
-Backgrounds are four, by elevation (`bgColor="sunken|default|raised|muted"`); the rest are text,
+Backgrounds are four, by elevation (`bgColor="sunken|default|raised"`) and a quiet fill on any of
+them (`bgColor="fill"`); the rest are text,
 borders and focus. Both schemes step the same way: each surface above the page moves toward
 mid-gray (darker in light, lighter in dark), so a card is one step off the page in either.
 `sunken` is darker than the page in both, by about the same visible step: the alternating
@@ -55,7 +56,7 @@ section of a long page, or a well.
 | `--ms-color-bg-sunken`      | gray-150           | gray-975           | alternating page sections, wells (segmented tracks) |
 | `--ms-color-bg-default`     | gray-50            | gray-950           | the page / theme root: near-white / violet-black    |
 | `--ms-color-bg-raised`      | gray-100           | gray-900           | cards, popovers, dialogs                            |
-| `--ms-color-bg-muted`       | gray-200           | gray-800           | a quiet fill: hover, table stripes, inline code     |
+| `--ms-color-bg-fill`        | gray-200           | gray-800           | a quiet fill: hover, table stripes, inline code     |
 | `--ms-color-text-base`      | gray-900           | gray-100           | body text                                           |
 | `--ms-color-text-muted`     | gray-600           | gray-400           | secondary text                                      |
 | `--ms-color-text-subtle`    | gray-500           | gray-450           | captions, meta (still AA)                           |
@@ -209,7 +210,7 @@ Declared on every theme root, because they point at scheme colors: override them
 | `--ms-input-border-color`        | `var(--ms-color-border-default)` |
 | `--ms-input-border-color-hover`  | `var(--ms-color-border-strong)`  |
 | `--ms-input-background`          | `var(--ms-color-bg-raised)`      |
-| `--ms-input-background-readonly` | `var(--ms-color-bg-muted)`       |
+| `--ms-input-background-readonly` | `var(--ms-color-bg-fill)`        |
 | `--ms-input-placeholder-color`   | `var(--ms-color-text-muted)`     |
 
 Focus uses `--ms-color-focus-ring`, the invalid state `--ms-color-error-accent`.
@@ -302,7 +303,7 @@ h4 `base`, h5 `sm`, h6 `xs`) and `--ms-font-weight-semibold`. Any `txtSize` clas
 | `--ms-menu-padding`                      | `element-sm`                                                      | global     |
 | `--ms-menu-item-gap` / `-padding-*`      | `element-lg` / `element-base` `element-lg`                        | global     |
 | `--ms-menu-item-radius`                  | `var(--ms-border-radius-xs)`                                      | global     |
-| `--ms-menu-item-background-highlight`    | `var(--ms-color-bg-muted)`                                        | per scheme |
+| `--ms-menu-item-background-highlight`    | `var(--ms-color-bg-fill)`                                         | per scheme |
 | `--ms-menu-separator-color`              | `var(--ms-color-border-subtle)`                                   | per scheme |
 | `--ms-menu-group-label-color`            | `var(--ms-color-text-muted)`                                      | per scheme |
 | `--ms-tooltip-max-width`                 | 16rem                                                             | global     |
@@ -356,8 +357,8 @@ Colors come from the surface + tone of the alert.
 | `--ms-table-border-color`                                 | `var(--ms-color-border-subtle)`                                                                      | per scheme |
 | `--ms-table-header-background`                            | `var(--ms-color-bg-raised)` (opaque, for sticky)                                                     | per scheme |
 | `--ms-table-header-color`                                 | `var(--ms-color-text-muted)`                                                                         | per scheme |
-| `--ms-table-stripe-background`                            | `var(--ms-color-bg-muted)`                                                                           | per scheme |
-| `--ms-table-row-background-hover`                         | `var(--ms-color-bg-muted)`                                                                           | per scheme |
+| `--ms-table-stripe-background`                            | `var(--ms-color-bg-fill)`                                                                            | per scheme |
+| `--ms-table-row-background-hover`                         | `var(--ms-color-bg-fill)`                                                                            | per scheme |
 
 A selected row reads `--ms-tone-subtle` directly, so `ms-tone-*` on the table or the row re-colors it.
 
@@ -405,7 +406,7 @@ A selected row reads `--ms-tone-subtle` directly, so `ms-tone-*` on the table or
 | `--ms-icon-tile-size-{sm,base,lg}`                     | 2rem / 2.5rem / 2.75rem                | global              |
 | `--ms-icon-tile-icon-scale`                            | 0.5 (the icon, as a share of the tile) | global              |
 | `--ms-icon-tile-radius` / `-border-width`              | `--ms-border-radius-base` / base width | global              |
-| `--ms-icon-tile-outlined-background` / `-border-color` | `bg-muted` / `border-subtle`           | per scheme          |
+| `--ms-icon-tile-outlined-background` / `-border-color` | `bg-fill` / `border-subtle`            | per scheme          |
 | `--ms-list-item-gap` / `-icon-size` / `-icon-line`     | element-xl / 1em / 1.5em               | global              |
 | `--ms-list-indent` / `-gap`                            | component-lg / element-lg              | global              |
 | `--ms-link-stretched-radius`                           | `var(--ms-border-radius-lg)`           | global              |

@@ -344,7 +344,7 @@
       "color-bg-sunken": "Заглиблений фон",
       "color-bg-default": "Фон сторінки",
       "color-bg-raised": "Фон піднятих поверхонь",
-      "color-bg-muted": "Приглушений фон",
+      "color-bg-fill": "Заливка (наведення, смуги, код)",
       "color-text-base": "Текст",
       "color-text-muted": "Приглушений текст",
       "color-text-subtle": "Ледь помітний текст",

@@ -87,7 +87,7 @@ precomputed, so **override every role you want changed**, in each scheme:
   --ms-color-primary-subtle: #e1eaec;
   --ms-color-primary-subtle-hover: #d0dfe0;
   --ms-color-primary-accent: #0f766e;
-  --ms-color-primary-text: #0b746d;
+  --ms-color-primary-text: #006e67;
 }
 
 [data-theme='dark'] {
@@ -97,7 +97,7 @@ precomputed, so **override every role you want changed**, in each scheme:
   --ms-color-primary-subtle: #171f26;
   --ms-color-primary-subtle-hover: #19282e;
   --ms-color-primary-accent: #10776e;
-  --ms-color-primary-text: #54a794;
+  --ms-color-primary-text: #5bad99;
 }
 
 @media (prefers-color-scheme: dark) {

@@ -9,12 +9,12 @@ Flex presets with a gap. Every Flex / Layout / Spacing prop overrides the preset
   class="ms-flex ms-flex--display-flex ms-flex--flex-direction-column ms-layout ms-layout--gap-size-sm"
 >
   <div
-    class="ms-background ms-background--color-muted ms-border ms-border--radius-base ms-spacing--p-component-xs"
+    class="ms-background ms-background--color-fill ms-border ms-border--radius-base ms-spacing--p-component-xs"
   >
     Stack: one
   </div>
   <div
-    class="ms-background ms-background--color-muted ms-border ms-border--radius-base ms-spacing--p-component-xs"
+    class="ms-background ms-background--color-fill ms-border ms-border--radius-base ms-spacing--p-component-xs"
   >
     two
   </div>
@@ -23,17 +23,17 @@ Flex presets with a gap. Every Flex / Layout / Spacing prop overrides the preset
   class="ms-flex ms-flex--display-flex ms-flex--flex-direction-row ms-layout ms-layout--align-items-center ms-layout--gap-size-sm"
 >
   <div
-    class="ms-background ms-background--color-muted ms-border ms-border--radius-base ms-spacing--p-component-xs"
+    class="ms-background ms-background--color-fill ms-border ms-border--radius-base ms-spacing--p-component-xs"
   >
     HStack: one
   </div>
   <div
-    class="ms-background ms-background--color-muted ms-border ms-border--radius-base ms-spacing--p-component-xs"
+    class="ms-background ms-background--color-fill ms-border ms-border--radius-base ms-spacing--p-component-xs"
   >
     two
   </div>
   <div
-    class="ms-background ms-background--color-muted ms-border ms-border--radius-base ms-spacing--p-component-xs"
+    class="ms-background ms-background--color-fill ms-border ms-border--radius-base ms-spacing--p-component-xs"
   >
     three
   </div>

@@ -6,6 +6,7 @@ import {
   Stack,
   TextSection,
 } from '@mainset/react/elements';
+import { cnx } from '@mainset/ui-core';
 import React from 'react';
 
 // Foundations: the tokens themselves, drawn with their CSS variables, so every swatch, size and
@@ -39,7 +40,14 @@ function ColorsDemo() {
     <Stack layGapSize="lg">
       <Grid grdColumns={{ base: 2, sm: 3, lg: 5 }} layGapSize="sm">
         {SHOWCASE_TONES.map((tone) => (
-          <div key={tone} className="dsp-tone-swatch">
+          <div
+            key={tone}
+            className={cnx(
+              'dsp-tone-swatch',
+              // NOTE: `inverse` is for content on a `base` band, so it's shown on one
+              tone === 'inverse' && 'dsp-tone-swatch--on-base',
+            )}
+          >
             <div
               className="dsp-tone-swatch__solid"
               style={{
@@ -72,7 +80,7 @@ function ColorsDemo() {
       </Grid>
 
       <Grid grdColumns={{ base: 2, md: 4 }} layGapSize="sm">
-        {(['sunken', 'default', 'raised', 'muted'] as const).map((bg) => (
+        {(['sunken', 'default', 'raised', 'fill'] as const).map((bg) => (
           <Stack key={bg} layGapSize="xs">
             <div
               className="dsp-neutral-swatch"

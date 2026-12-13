@@ -340,7 +340,7 @@
       "color-bg-sunken": "Sunken background",
       "color-bg-default": "Page background",
       "color-bg-raised": "Raised background",
-      "color-bg-muted": "Muted background",
+      "color-bg-fill": "Fill (hover, stripes, code)",
       "color-text-base": "Text",
       "color-text-muted": "Muted text",
       "color-text-subtle": "Subtle text",

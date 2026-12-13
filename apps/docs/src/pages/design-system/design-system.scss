@@ -204,6 +204,16 @@
   border-radius: var(--ms-border-radius-base);
 }
 
+.dsp-tone-swatch--on-base {
+  padding: var(--ms-space-2);
+  background-color: var(--ms-color-base-solid);
+  border-color: var(--ms-color-base-solid);
+
+  > * {
+    border-radius: var(--ms-border-radius-sm);
+  }
+}
+
 .dsp-tone-swatch__solid {
   display: flex;
   align-items: flex-end;

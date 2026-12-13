@@ -9,27 +9,27 @@ Auto-fit columns by default; equal columns with `grdColumns`.
   class="ms-grid ms-grid--display-grid ms-grid--columns-3 ms-layout ms-layout--gap-size-sm"
 >
   <div
-    class="ms-grid__item ms-grid__item--col-span-2 ms-background ms-background--color-muted ms-border ms-border--radius-base ms-spacing--p-component-xs"
+    class="ms-grid__item ms-grid__item--col-span-2 ms-background ms-background--color-fill ms-border ms-border--radius-base ms-spacing--p-component-xs"
   >
     col-span-2
   </div>
   <div
-    class="ms-grid__item ms-background ms-background--color-muted ms-border ms-border--radius-base ms-spacing--p-component-xs"
+    class="ms-grid__item ms-background ms-background--color-fill ms-border ms-border--radius-base ms-spacing--p-component-xs"
   >
     2
   </div>
   <div
-    class="ms-grid__item ms-background ms-background--color-muted ms-border ms-border--radius-base ms-spacing--p-component-xs"
+    class="ms-grid__item ms-background ms-background--color-fill ms-border ms-border--radius-base ms-spacing--p-component-xs"
   >
     3
   </div>
   <div
-    class="ms-grid__item ms-background ms-background--color-muted ms-border ms-border--radius-base ms-spacing--p-component-xs"
+    class="ms-grid__item ms-background ms-background--color-fill ms-border ms-border--radius-base ms-spacing--p-component-xs"
   >
     4
   </div>
   <div
-    class="ms-grid__item ms-background ms-background--color-muted ms-border ms-border--radius-base ms-spacing--p-component-xs"
+    class="ms-grid__item ms-background ms-background--color-fill ms-border ms-border--radius-base ms-spacing--p-component-xs"
   >
     5
   </div>

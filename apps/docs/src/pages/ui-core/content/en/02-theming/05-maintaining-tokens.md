@@ -119,7 +119,7 @@ Add a key to both schemes in `SCHEME__TOKENS` (e.g. `'bg-overlay': 'gray-900'`).
 black/white/canvas for each role, per scheme. `text` and `accent` aren't set by an amount but by
 a WCAG contrast target, each on the surfaces it sits on:
 
-- `text` (4.5:1) on the scheme's `bg-muted` (its lightest quiet fill: stripes, menus) and on
+- `text` (4.5:1) on the scheme's `bg-fill` (its lightest quiet fill: stripes, menus) and on
   the tone's own `subtle` fill;
 - `accent` (3:1: borders, focus, display text) on the page (`bg-default`) and cards (`bg-raised`).
 
