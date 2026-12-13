@@ -24,7 +24,8 @@ Literal colors. Elements never read them directly; semantic tokens point at them
 The four scales are generated in OKLCH from one lightness ramp (so step N contrasts about alike in
 every hue) and emitted as `rgb()`; see [Maintaining tokens](../02-theming/maintaining-tokens.md#the-palette-generator).
 Steps: `25 50 75 100 200 300 400 450 500 600 700 800 900 950`. `gray` has a ramp of its own
-(`NEUTRAL_RAMP__TOKENS`): its steps are the surfaces, borders and text of both schemes, and its
+(`NEUTRAL_RAMP__TOKENS`), with two more steps (`150`, `975`, the sunken surfaces): its steps
+are the surfaces, borders and text of both schemes, and its
 chroma grows toward the dark end, so the dark page and cards are a deep violet-ink (`950` `#110e18`,
 `900` `#231e2d`), not a dull gray. Neither end is pure: `50` is the light page (a near-white with a
 hint of violet), `950` the dark one (not `#000`).
@@ -32,7 +33,7 @@ hint of violet), `950` the dark one (not `#000`).
 | Token                           | Value                                                                                 |
 | ------------------------------- | ------------------------------------------------------------------------------------- |
 | `--ms-palette-white` / `-black` | `rgb(255 255 255)` / `rgb(0 0 0)`                                                     |
-| `--ms-palette-gray-{step}`      | violet-tinted neutral at the brand hue (297.5°): near white (25) → violet-black (950) |
+| `--ms-palette-gray-{step}`      | violet-tinted neutral at the brand hue (297.5°): near white (25) → violet-black (975) |
 | `--ms-palette-ink-{step}`       | violet-tinted neutral: the `secondary` tone                                           |
 | `--ms-palette-violet-{step}`    | the brand scale, `#8b14fd` exactly at 500                                             |
 | `--ms-palette-orange-{step}`    | the warm highlight: the `tertiary` tone                                               |
@@ -46,23 +47,25 @@ hint of violet), `950` the dark one (not `#000`).
 Backgrounds are four, by elevation (`bgColor="sunken|default|raised|muted"`); the rest are text,
 borders and focus. Both schemes step the same way: each surface above the page moves toward
 mid-gray (darker in light, lighter in dark), so a card is one step off the page in either.
+`sunken` is darker than the page in both, by about the same visible step: the alternating
+section of a long page, or a well.
 
-| Token                       | Light              | Dark               | Used for                                              |
-| --------------------------- | ------------------ | ------------------ | ----------------------------------------------------- |
-| `--ms-color-bg-sunken`      | gray-200           | gray-950           | a well inside a raised box (segmented tracks, insets) |
-| `--ms-color-bg-default`     | gray-50            | gray-950           | the page / theme root: near-white / violet-black      |
-| `--ms-color-bg-raised`      | gray-100           | gray-900           | cards, popovers, dialogs, alternating page sections   |
-| `--ms-color-bg-muted`       | gray-200           | gray-800           | a quiet fill: hover, table stripes, inline code       |
-| `--ms-color-text-base`      | gray-900           | gray-100           | body text                                             |
-| `--ms-color-text-muted`     | gray-600           | gray-400           | secondary text                                        |
-| `--ms-color-text-subtle`    | gray-500           | gray-450           | captions, meta (still AA)                             |
-| `--ms-color-text-disabled`  | gray-400           | gray-600           |                                                       |
-| `--ms-color-text-inverse`   | gray-50            | gray-900           | text on inverted fills                                |
-| `--ms-color-border-subtle`  | gray-200           | gray-800           | dividers                                              |
-| `--ms-color-border-default` | gray-300           | gray-700           | inputs, cards                                         |
-| `--ms-color-border-strong`  | gray-500           | gray-450           |                                                       |
-| `--ms-color-focus-ring`     | violet-500         | violet-450         | `:focus-visible` outline                              |
-| `--ms-shadow-color`         | `rgb(8 7 6 / 10%)` | `rgb(0 0 0 / 50%)` | used by `--ms-shadow-*`                               |
+| Token                       | Light              | Dark               | Used for                                            |
+| --------------------------- | ------------------ | ------------------ | --------------------------------------------------- |
+| `--ms-color-bg-sunken`      | gray-150           | gray-975           | alternating page sections, wells (segmented tracks) |
+| `--ms-color-bg-default`     | gray-50            | gray-950           | the page / theme root: near-white / violet-black    |
+| `--ms-color-bg-raised`      | gray-100           | gray-900           | cards, popovers, dialogs                            |
+| `--ms-color-bg-muted`       | gray-200           | gray-800           | a quiet fill: hover, table stripes, inline code     |
+| `--ms-color-text-base`      | gray-900           | gray-100           | body text                                           |
+| `--ms-color-text-muted`     | gray-600           | gray-400           | secondary text                                      |
+| `--ms-color-text-subtle`    | gray-500           | gray-450           | captions, meta (still AA)                           |
+| `--ms-color-text-disabled`  | gray-400           | gray-600           |                                                     |
+| `--ms-color-text-inverse`   | gray-50            | gray-900           | text on inverted fills                              |
+| `--ms-color-border-subtle`  | gray-200           | gray-800           | dividers                                            |
+| `--ms-color-border-default` | gray-300           | gray-700           | inputs, cards                                       |
+| `--ms-color-border-strong`  | gray-500           | gray-450           |                                                     |
+| `--ms-color-focus-ring`     | violet-500         | violet-450         | `:focus-visible` outline                            |
+| `--ms-shadow-color`         | `rgb(8 7 6 / 10%)` | `rgb(0 0 0 / 50%)` | used by `--ms-shadow-*`                             |
 
 ### Tone roles: per scheme
 
@@ -81,9 +84,9 @@ mid-gray (darker in light, lighter in dark), so a card is one step off the page 
 | info      | blue-600               | gray-50                   |
 | success   | green-600              | gray-50                   |
 | warning   | yellow-500             | gray-900                  |
-| base      | gray-800 / gray-100    | gray-50 / gray-900        |
+| base      | gray-900 / gray-100    | gray-50 / gray-900        |
 | muted     | gray-600 / gray-400    | gray-50 / gray-950        |
-| inverse   | gray-50 / gray-900     | gray-800 / gray-50        |
+| inverse   | gray-50 / gray-950     | gray-900 / gray-50        |
 
 `solid` and `on-solid` (and `text` / `accent` for the neutral tones) point at palette variables.
 The other roles are precomputed hex colors, see [Live theming](../02-theming/live-theming.md#how-it-works).

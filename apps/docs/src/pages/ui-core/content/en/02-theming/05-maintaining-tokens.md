@@ -55,7 +55,8 @@ Commit the regenerated `_generated.scss` together with the token change.
   contrast everywhere, and the share of the scale's peak chroma per step (low at the ends).
 - **`NEUTRAL_RAMP__TOKENS`**: the neutrals' own lightness and chroma per step, placed where the
   surfaces, borders and text of both schemes need them; its chroma grows toward the dark end
-  (the dark page and cards). Retune a surface here, then check contrast (below).
+  (the dark page and cards). A ramp lists its own steps: this one adds `150` and `975` (the
+  sunken surfaces) to the shared ones. Retune a surface here, then check contrast (below).
 - **A source** is a `hue` + peak `chroma`, or an `anchor` color pinned exactly at a `step` (its
   hue and chroma carry across the scale): `violet: { anchor: 'rgb(139 20 253)', step: 500 }`.
 - **Output** is `rgb()` (the 2021 baseline has no `oklch()`); a too-vivid step is reduced to

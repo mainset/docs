@@ -83,8 +83,8 @@ Each utility paints one property with one role of a named tone, and overrides th
 | `brdColor` | `ms-border--color-*`     | `--ms-color-{tone}-accent` |
 
 They also take the color scheme's neutrals, which follow light / dark and no tone: `bgColor`
-`sunken` · `default` · `raised` · `muted` (`--ms-color-bg-*`, by elevation: a well, the page,
-a card or alternating section, a quiet fill),
+`sunken` · `default` · `raised` · `muted` (`--ms-color-bg-*`, by elevation: an alternating
+section or a well, the page, a card, a quiet fill),
 `txtColor="subtle"` (`--ms-color-text-subtle`, captions) and `brdColor` `subtle` · `default` ·
 `strong` (`--ms-color-border-*`, hairlines).
 
