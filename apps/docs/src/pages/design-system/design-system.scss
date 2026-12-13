@@ -207,21 +207,6 @@
   border-radius: var(--ms-border-radius-base);
 }
 
-.dsp-tone-swatch--on-base {
-  padding: var(--ms-space-2);
-  background-color: var(--ms-color-base-solid);
-  border-color: var(--ms-color-base-solid);
-
-  > * {
-    border-radius: var(--ms-border-radius-sm);
-  }
-
-  // the frame comes out of the solid part, so the tile is as tall as the others
-  .dsp-tone-swatch__solid {
-    min-block-size: calc(4.5rem - 2 * var(--ms-space-2));
-  }
-}
-
 .dsp-tone-swatch__solid {
   display: flex;
   flex: 1 0 auto;
