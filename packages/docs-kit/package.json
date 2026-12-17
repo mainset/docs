@@ -49,8 +49,8 @@
   },
   "devDependencies": {
     "@mainset/builder-rslib": "^0.3.4",
-    "@mainset/bundler-webpack": "^0.5.2",
-    "@mainset/cli": "^0.7.8",
+    "@mainset/bundler-webpack": "^0.5.3",
+    "@mainset/cli": "^0.7.9",
     "@mainset/dev-stack-fe": "^0.2.5",
     "@mainset/react": "^0.3.0",
     "@mainset/ui-core": "^0.3.0",

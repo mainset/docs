@@ -22,8 +22,8 @@
     "react-router": "8.5.1"
   },
   "devDependencies": {
-    "@mainset/bundler-webpack": "^0.5.2",
-    "@mainset/cli": "0.7.8",
+    "@mainset/bundler-webpack": "^0.5.3",
+    "@mainset/cli": "0.7.9",
     "@mainset/dev-stack-fe": "^0.2.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

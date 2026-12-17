@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
-    "@mainset/cli": "^0.7.8",
+    "@mainset/cli": "^0.7.9",
     "@mainset/dev-stack-fe": "^0.2.5",
     "cross-env": "^10.1.0",
     "eslint": "^10.8.0",
