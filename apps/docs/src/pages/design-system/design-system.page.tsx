@@ -30,6 +30,7 @@ import type { PlaygroundState } from './playground-theme';
 import { DEFAULT_PLAYGROUND_STATE, toThemeOptions } from './playground-theme';
 import {
   AccordionDemo,
+  CopyDemo,
   DisclosureDemo,
   NavigationDemo,
   OverlaysDemo,
@@ -157,6 +158,7 @@ const SHOWCASE: ShowcaseGroup[] = [
         Demo: OverlaysDemo,
       },
       { id: 'toasts', Demo: ToastDemo },
+      { id: 'copy', Demo: CopyDemo },
       {
         id: 'navigation',
         docsPageKey: 'elements/navigation/pagination',
