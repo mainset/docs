@@ -97,12 +97,19 @@ jobs:
           TOKEN="$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.$REMOTE_DOMAIN/hosting" | jq -r .value)"
           echo "::add-mask::$TOKEN"
-          jq -n --arg app "$APP_ID" --arg image "$IMAGE" \
+          ANSWER="$(jq -n --arg app "$APP_ID" --arg image "$IMAGE" \
             '{app_id: $app, image: $image, deploy_to: "prod"}' \
             | curl -sS --fail-with-body -X POST "https://api.$REMOTE_DOMAIN/hosting/v1/releases" \
-              -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' --data-binary @-
-          echo
-          echo "Released $IMAGE — the deploy: my.$REMOTE_DOMAIN → Hosting → docs" >> "$GITHUB_STEP_SUMMARY"
+              -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' --data-binary @-)" \
+            || { echo "$ANSWER" >&2; exit 1; }
+          RELEASE="$(jq -r .release.id <<< "$ANSWER")"
+          DEPLOY="$(jq -r '.deploy_id // empty' <<< "$ANSWER")"
+          # NOTE: prod deploys a CI release only when it follows CI (the app's
+          # prod settings → Deploy what CI publishes); otherwise the release waits.
+          if [ -z "$DEPLOY" ]; then
+            echo "::warning::Released $RELEASE but not deployed ($(jq -r .deploy_skipped <<< "$ANSWER")): deploy it in the console, or turn on 'Deploy what CI publishes' for prod"
+          fi
+          echo "Released $RELEASE ($IMAGE), deploy ${DEPLOY:-none}: my.$REMOTE_DOMAIN → Hosting → docs" >> "$GITHUB_STEP_SUMMARY"
         env:
           REMOTE_DOMAIN: ${{ vars.REMOTE_DOMAIN }}
           APP_ID: ${{ vars.HOSTING_DOCS_APP_ID }}
