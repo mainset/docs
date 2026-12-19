@@ -3,7 +3,7 @@
     "overline": "Документація mainset",
     "title": "Створюйте з mainset",
     "lead": "Посібники та довідники для пакетів і сервісів mainset: встановіть пакет, викличте API, запускайте.",
-    "description": "Документація пакетів і сервісів mainset: UI stack, msAuth та інші.",
+    "description": "Документація пакетів і сервісів mainset: UI stack, msAuth, msHosting та інші.",
     "designSystem": "Переглянути дизайн-систему"
   },
   "designSystem": {

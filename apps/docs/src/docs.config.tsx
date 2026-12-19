@@ -40,6 +40,14 @@ export default defineDocsApp({
         uk: 'Реєстрація та вхід для будь-якого застосунку через HTTP API: паролі, Google, сесії.',
       },
     },
+    'ms-hosting': {
+      label: 'msHosting',
+      group: 'services',
+      description: {
+        en: 'Containers and static sites on our servers: releases from CI, rollbacks, managed Postgres.',
+        uk: 'Контейнери й статичні сайти на наших серверах: релізи з CI, відкати, керований Postgres.',
+      },
+    },
   },
   logo: <MainSetLogo />,
   // The header's repository link, on pages without a section's own
