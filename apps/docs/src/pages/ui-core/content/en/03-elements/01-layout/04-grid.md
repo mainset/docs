@@ -54,3 +54,5 @@ Auto-fit columns by default; equal columns with `grdColumns`.
 | `grdAutoFlow` (responsive)     | `row` `column` `row-dense` `column-dense` |
 | item `grdColSpan` (responsive) | 1–12                                      |
 | item `grdIsFullRow`            | spans the whole row                       |
+
+A grid can be a list (`grdAs="ul"`, `ol`): its items are the `li`s, with no bullets or indent.

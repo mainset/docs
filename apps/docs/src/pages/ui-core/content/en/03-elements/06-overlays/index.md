@@ -1,7 +1,7 @@
 # Overlays
 
 Dialogs, drawers, popovers, tooltips and menus. ui-core has their classes and states; the
-behaviour (focus, keyboard, positioning) is script: the [React containers](https://github.com/mainset/ui-stack/blob/main/packages/react/docs/components.md#overlays-containers),
+behaviour (focus, keyboard, positioning) is script: the [React components](https://github.com/mainset/ui-stack/blob/main/packages/react/docs/components.md#overlays-components),
 or your own.
 
 States are attributes, so any script can drive them: `data-state="open" | "closed"` runs the
