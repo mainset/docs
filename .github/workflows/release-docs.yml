@@ -4,9 +4,12 @@ name: Release docs
 # static docs, packs them into an image (files only, nothing runs) and hands
 # it to msHosting as a release of the `docs` app, deployed straight to prod:
 # the docs have no pre-prod. msHosting serves it on mainset.io's own server —
-#   /{lang}/docs/…   the pages
-#   /docs-assets/…   their scripts, styles and fonts (PUBLIC_PATH)
-# the routes of the app's prod environment (my.mainset.io → Hosting → docs).
+#   mainset.io/{lang}/docs/…                    the pages: the routes of the
+#                                               app's prod environment
+#   cdn.mainset.io/hosting/<app id>/prod/…      their scripts, styles and
+#                                               fonts (PUBLIC_PATH): its CDN
+# (my.mainset.io → Hosting → docs → Settings). The CDN keeps the files of the
+# last 10 releases, so a page still open from an earlier one keeps working.
 # Rolling back is the console's: any earlier release, no rebuild.
 on:
   workflow_dispatch:
@@ -37,32 +40,33 @@ jobs:
       - uses: ./.github/actions/build-packages
 
       # NOTE: a URL, not a path: the pages stay at the root (`/en/docs`), only
-      # the scripts and styles move (docs-kit's routerBasename).
+      # the scripts and styles move (docs-kit's routerBasename) — to the
+      # app's prod environment's CDN URL (its Settings in the console).
       - name: Build static docs
         run: pnpm run build:static
         working-directory: apps/docs
         env:
-          PUBLIC_PATH: https://${{ vars.REMOTE_DOMAIN }}/docs-assets/
+          PUBLIC_PATH: https://cdn.${{ vars.REMOTE_DOMAIN }}/hosting/${{ vars.HOSTING_DOCS_APP_ID }}/prod/
 
-      # NOTE: each file at its URL's path (msHosting serves an image's /site
-      # as it is): the pages under /{lang}/docs, the rest under /docs-assets.
+      # NOTE: msHosting serves an image's /site as it is, each file at its
+      # URL's path (the pages under /{lang}/docs), and its /cdn on the CDN.
       # The root's redirect page and 404 aren't routed: mainset.io's own.
-      - name: Lay out the site
+      - name: Lay out the image
         run: |
-          SITE="$RUNNER_TEMP/site"
-          mkdir -p "$SITE/docs-assets"
+          IMAGE="$RUNNER_TEMP/image"
+          mkdir -p "$IMAGE/site" "$IMAGE/cdn"
           cd apps/docs/dist/static
           for LANG_DIR in */docs; do
-            mkdir -p "$SITE/${LANG_DIR%/docs}"
-            cp -R "$LANG_DIR" "$SITE/$LANG_DIR"
+            mkdir -p "$IMAGE/site/${LANG_DIR%/docs}"
+            cp -R "$LANG_DIR" "$IMAGE/site/$LANG_DIR"
           done
           for ASSET in *; do
             case "$ASSET" in index.html|404.html) continue ;; esac
             [ -d "$ASSET/docs" ] && continue
-            cp -R "$ASSET" "$SITE/docs-assets/"
+            cp -R "$ASSET" "$IMAGE/cdn/"
           done
-          printf 'FROM scratch\nCOPY . /site\n' > "$SITE/Dockerfile"
-          find "$SITE" -maxdepth 3 -type d | sort
+          printf 'FROM scratch\nCOPY site /site\nCOPY cdn /cdn\n' > "$IMAGE/Dockerfile"
+          find "$IMAGE" -maxdepth 3 -type d | sort
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -80,7 +84,7 @@ jobs:
         id: push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: ${{ runner.temp }}/site
+          context: ${{ runner.temp }}/image
           push: true
           provenance: false
           tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
