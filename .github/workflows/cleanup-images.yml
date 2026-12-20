@@ -1,0 +1,50 @@
+name: Maintenance · Clean up images
+
+# Deletes old docs images from GitHub Container Registry: every Release docs
+# run pushes one (`ghcr.io/mainset/docs:<commit>`, see release-docs.yml), and
+# private packages count against the account's storage. Keeps the newest 10,
+# as many as msHosting keeps on the server (the agent's KEEP_SITE_RELEASES).
+# NOTE: deploying a release again, a rollback included, pulls its image: a
+# release older than the newest 10 can't be deployed any more. Its deploy fails
+# and what's live keeps serving.
+on:
+  schedule:
+    - cron: '0 3 * * 1' # Mondays, 03:00 UTC
+  # Allows manual trigger from the Actions tab: a dry run by default
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: 'Only list what would be deleted'
+        required: true
+        type: boolean
+        default: true
+
+run-name: Clean up images${{ inputs.dry-run && ' (dry run)' || '' }}
+
+# NOTE: the package must grant this repository the Admin role (package
+# settings → "Manage Actions access"); a package first pushed by this
+# repository's workflow gets it.
+permissions:
+  packages: write # Required to delete package versions
+
+# One cleanup at a time: two would race on the same package
+concurrency:
+  group: cleanup-images
+  cancel-in-progress: false
+
+jobs:
+  cleanup-images:
+    runs-on: ubuntu-latest
+
+    # NOTE: the action, not a plain API script: an image may be an index with
+    # untagged children (platform image, attestation), and deleting those as
+    # "untagged" would break it. Untagged leftovers of their own (a re-run
+    # that pushed the same commit's tag again) go too.
+    steps:
+      - name: Clean up docs images
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
+        with:
+          packages: docs
+          keep-n-tagged: 10
+          delete-untagged: true
+          dry-run: ${{ inputs.dry-run == true }}
