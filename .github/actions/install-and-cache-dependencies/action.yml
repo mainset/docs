@@ -4,11 +4,12 @@ description: Setup Node.js, pnpm, and cache
 runs:
   using: 'composite'
   steps:
-    # Setup Node.js
+    # NOTE: the exact Node the repository's package.json `engines` names, the
+    # same one used locally.
     - name: Set up Node.js
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
-        node-version: 26
+        node-version: 26.15.1
 
     # NOTE: the exact pnpm pinned in the root package.json `packageManager`,
     # the same one used locally — installed with npm, as Node 26 has no

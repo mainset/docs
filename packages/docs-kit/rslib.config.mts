@@ -12,7 +12,7 @@ const srcGlob = (pattern: string) =>
 const generatedConfig = generateReactRslibConfig({
   output: {
     // Oldest supported browsers (root `.browserslistrc`): lowers syntax and prefixes CSS.
-    // NOTE: `src/node` runs in Node only (the markdown compiler, the static export), Node 24
+    // NOTE: `src/node` runs in Node only (the markdown compiler, the static export), Node 26
     // handles everything the 2021 browsers do, so one target fits both halves
     overrideBrowserslist: BROWSERSLIST,
   },
