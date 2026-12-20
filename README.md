@@ -32,7 +32,7 @@ mainset.io/{lang}/docs/{name}/…         a project's docs: ui-core, ms-auth, cl
 mainset.io/{lang}/docs/{name}/api       reference, generated from the OpenAPI spec (to come)
 ```
 
-The export is published to GitHub Pages, so a page is at `https://mainset.github.io/docs/{lang}/docs/…`, and `mainset.io`'s proxy serves it at `https://mainset.io/{lang}/docs/…` (the website repository's `deploy/server/Caddyfile`). The pages load their scripts and styles from `https://mainset.github.io/docs/` (`PUBLIC_PATH`), so links between pages only work through `mainset.io`, not on GitHub Pages itself.
+The export is published to msHosting, mainset's own hosting (the `docs` static-site app in `my.mainset.io` → Hosting), which serves it on `mainset.io`'s server: the pages at `https://mainset.io/{lang}/docs/…`, and their scripts, styles and fonts at `https://mainset.io/docs-assets/…` (`PUBLIC_PATH`). Rolling back is the console's: any earlier release, without a rebuild.
 
 ## Development
 
@@ -48,9 +48,9 @@ The docs' dev server: `apps/docs/.env` (`PORT`, see `.env.example`); `/` redirec
 
 ## CI / CD
 
-| Workflow                               | Does                                                                                                |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `.github/workflows/check-pull-request` | lint, build the packages, test, export every app                                                    |
-| `.github/workflows/deploy-docs`        | run by hand: exports `apps/docs` with `PUBLIC_PATH=https://mainset.github.io/docs/` to GitHub Pages |
+| Workflow                               | Does                                                                                               |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `.github/workflows/check-pull-request` | lint, build the packages, test, export every app                                                   |
+| `.github/workflows/release-docs`       | run by hand, from `main`: exports `apps/docs`, packs it into an image and releases it to msHosting |
 
-GitHub Pages must be enabled with "GitHub Actions" as the source (Settings → Pages), without a custom domain.
+`release-docs` needs the repository variables `REMOTE_DOMAIN` (`mainset.io`) and `HOSTING_DOCS_APP_ID` (the `docs` app's id), and the app's CI settings must name this repository and workflow (the api repository's `deploy/README.md`).

@@ -1,55 +1,28 @@
 name: Install and Cache Dependencies
 description: Setup Node.js, pnpm, and cache
 
-inputs:
-  node-registry-url:
-    description: 'Registry URL for Node.js setup'
-    required: false
-    default: ''
-
 runs:
   using: 'composite'
   steps:
-    # Check and copy .npmrc.example if it exists to authenticate with private registries (if needed)
-    # - name: Copy .npmrc.example to .npmrc if present
-    #   run: |
-    #     if [ -f .npmrc.example ]; then
-    #       echo "📋 Found .npmrc.example, copying to .npmrc ..."
-    #       cp .npmrc.example .npmrc
-    #     fi
-    #   shell: bash
-
-    # Restore pnpm store from cache if GitHub Action been running on commit before
-    - name: Restore pnpm store from cache
-      uses: actions/cache@v4
-      with:
-        path: .pnpm-store
-        key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-        restore-keys: |
-          ${{ runner.os }}-pnpm-store-
-
     # Setup Node.js
     - name: Set up Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
-        node-version: 24
-        registry-url: ${{ inputs.node-registry-url }}
+        node-version: 26
 
-    # Enable corepack and prepare pnpm
-    - name: Enable corepack and prepare pnpm
+    # NOTE: the exact pnpm pinned in the root package.json `packageManager`,
+    # the same one used locally — installed with npm, as Node 26 has no
+    # corepack.
+    - name: Install pnpm
       run: |
-        corepack enable
-        corepack prepare pnpm@latest-10 --activate
+        npm install -g "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1]")"
         pnpm config set store-dir .pnpm-store
       shell: bash
 
-    # NOTE: Caching the pnpm store here speeds up installs for any job using this action,
-    # as long as the cache key matches. The cache is available to other jobs in the same
-    # workflow run, or in future runs for the same commit, once it has been uploaded.
-
-    # Cache pnpm store
+    # Restore the pnpm store from cache, and save it at the end of the job
+    # when the lockfile changed
     - name: Cache pnpm store
-      uses: actions/cache@v4
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .pnpm-store
         key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
@@ -58,7 +31,5 @@ runs:
 
     # Install dependencies
     - name: Install dependencies
-      run: |
-        # pnpm run ci:preinstall
-        pnpm install
+      run: pnpm install --frozen-lockfile
       shell: bash
