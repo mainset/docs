@@ -11,5 +11,6 @@
   "elements/disclosure": "Розкриття",
   "elements/motion": "Рух",
   "elements/data-display": "Відображення даних",
-  "elements/navigation": "Навігація"
+  "elements/navigation": "Навігація",
+  "blocks": "Блоки"
 }

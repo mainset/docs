@@ -90,6 +90,13 @@ interface DocsLocaleConfig {
   dir?: 'ltr' | 'rtl';
 }
 
+/** A locale of the site, its defaults filled in */
+interface DocsSiteLocale {
+  label: string;
+  lang: string;
+  dir: 'ltr' | 'rtl';
+}
+
 interface DocsSectionOptions {
   id: string;
   /** URL segment of the section @default id */
@@ -211,15 +218,9 @@ interface DocsSectionLocaleIndex {
   pageByKey: Map<string, DocsPage>;
 }
 
-interface DocsSection {
-  id: string;
+/** A section of the site: its options (but its content, read into the index), `path` resolved */
+interface DocsSection extends Omit<DocsSectionOptions, 'path' | 'content'> {
   path: string;
-  label: DocsLocalized<string>;
-  description?: DocsLocalized<string>;
-  /** The id of its group, one of `DocsSite.groups` */
-  group?: string;
-  repositoryUrl?: string;
-  editUrl?: string;
   /** A page key's URL inside the section: the categories' `path` applied (the same in every locale) */
   pagePath: (pageKey: string) => string;
   /** Built on first use and cached: the sidebar and pages of the section in one locale */
@@ -234,7 +235,7 @@ interface DocsSectionGroup {
 interface DocsSite {
   title: DocsLocalized<string>;
   defaultLocale: string;
-  locales: Record<string, Required<DocsLocaleConfig>>;
+  locales: Record<string, DocsSiteLocale>;
   sections: DocsSection[];
   /** In the order of the options */
   groups: DocsSectionGroup[];
@@ -271,5 +272,6 @@ export type {
   DocsSectionNavigationMode,
   DocsSectionOptions,
   DocsSite,
+  DocsSiteLocale,
   DocsSiteOptions,
 };

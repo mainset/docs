@@ -62,3 +62,6 @@ Props: `flxDirection`, `flxWrap`, `flxDisplay` (responsive), `layJustify`, `layA
 `flxDisplay` (and `grdDisplay` on a grid) also takes `none`: shown from a breakpoint up with
 `{ base: 'none', lg: 'flex' }`, hidden from it with `{ base: 'flex', md: 'none' }`. One prop holds
 both states, so they never compete in the cascade.
+
+A list laid out by a Stack (`stkAs="ul"`, `ol`) loses its bullets and indent: the layout places
+the items. For bullets, use a [bulleted list](./08-bulleted-list.md).

@@ -3,7 +3,8 @@
 import React from 'react';
 import { Outlet, ScrollRestoration, useHref, useLocation } from 'react-router';
 
-import type { DocsLocaleConfig, DocsSite } from '../core/docs.types.mjs';
+import type { DocsSite, DocsSiteLocale } from '../core/docs.types.mjs';
+import type { DocsDocumentHead } from '../core/document-head.mjs';
 import { resolveLocalized, switchLocalePath } from '../core/locale-path.mjs';
 import type { DocsUiStrings } from '../core/ui-strings.mjs';
 import { resolveUiStrings } from '../core/ui-strings.mjs';
@@ -18,7 +19,7 @@ interface DocsChromeOptions {
 interface DocsContextValue {
   site: DocsSite;
   locale: string;
-  localeConfig: Required<DocsLocaleConfig>;
+  localeConfig: DocsSiteLocale;
   ui: DocsUiStrings;
   siteTitle: string;
   chrome: DocsChromeOptions;
@@ -47,16 +48,22 @@ interface DocsLocaleRouteProps {
 
 /** The root of one locale's routes: provides the docs context, sets `<html lang dir>` */
 function DocsLocaleRoute({ site, locale, chrome }: DocsLocaleRouteProps) {
+  const localeConfig = site.locales[locale];
+
+  if (!localeConfig) {
+    throw new Error(`[docs-kit] "${locale}" is not one of the site's locales`);
+  }
+
   const value = React.useMemo<DocsContextValue>(
     () => ({
       site,
       locale,
-      localeConfig: site.locales[locale],
+      localeConfig,
       ui: resolveUiStrings(locale, site.ui),
       siteTitle: resolveLocalized(site.title, locale, site.defaultLocale),
       chrome,
     }),
-    [site, locale, chrome],
+    [site, locale, localeConfig, chrome],
   );
 
   // NOTE: the same page in every locale (each locale has the same routes), as real URLs:
@@ -65,27 +72,30 @@ function DocsLocaleRoute({ site, locale, chrome }: DocsLocaleRouteProps) {
   const basePath = useHref('/').replace(/\/$/, '');
   const toUrl = (routerPath: string) =>
     `${site.url ? site.url.replace(/\/$/, '') : basePath}${routerPath}`;
-  const alternates = Object.entries(site.locales).map(([key, config]) => ({
-    hreflang: config.lang,
-    href: toUrl(switchLocalePath(site, pathname, key)),
-  }));
+  const head: DocsDocumentHead = {
+    title: value.siteTitle,
+    lang: localeConfig.lang,
+    dir: localeConfig.dir,
+  };
 
-  alternates.push({
-    hreflang: 'x-default',
-    href: toUrl(switchLocalePath(site, pathname, site.defaultLocale)),
-  });
+  if (site.url) head.canonical = toUrl(pathname);
+  // NOTE: only with translations to point to
+  if (Object.keys(site.locales).length > 1) {
+    head.alternates = [
+      ...Object.entries(site.locales).map(([key, config]) => ({
+        hreflang: config.lang,
+        href: toUrl(switchLocalePath(site, pathname, key)),
+      })),
+      {
+        hreflang: 'x-default',
+        href: toUrl(switchLocalePath(site, pathname, site.defaultLocale)),
+      },
+    ];
+  }
 
   return (
     <DocsContext.Provider value={value}>
-      <DocsHead
-        title={value.siteTitle}
-        lang={value.localeConfig.lang}
-        dir={value.localeConfig.dir}
-        canonical={site.url ? toUrl(pathname) : undefined}
-        alternates={
-          Object.keys(site.locales).length > 1 ? alternates : undefined
-        }
-      />
+      <DocsHead {...head} />
       <Outlet />
       {/* NOTE: a new page starts at its top, or at its #heading; back / forward restore */}
       <ScrollRestoration />

@@ -13,11 +13,11 @@ interface PathSegment {
 
 /** `03-layout` → `{ name: 'layout', order: 3 }`; `layout` → `{ name: 'layout', order: undefined }` */
 function parsePathSegment(segment: string): PathSegment {
-  const match = ORDER_PREFIX__REGEX.exec(segment);
+  const [, order, name] = ORDER_PREFIX__REGEX.exec(segment) ?? [];
 
-  return match
-    ? { name: match[2], order: Number(match[1]) }
-    : { name: segment, order: undefined };
+  return name === undefined
+    ? { name: segment, order: undefined }
+    : { name, order: Number(order) };
 }
 
 /**

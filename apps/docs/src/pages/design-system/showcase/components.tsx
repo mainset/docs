@@ -3,6 +3,9 @@ import {
   Accordion,
   Breadcrumb,
   Button,
+  ConfirmDialog,
+  CopyButton,
+  CopyField,
   Dialog,
   Disclosure,
   Drawer,
@@ -12,6 +15,7 @@ import {
   Pagination,
   Popover,
   SVGIcon,
+  Steps,
   Tabs,
   Tooltip,
 } from '@mainset/react/components';
@@ -106,6 +110,17 @@ function OverlaysDemo() {
   const { t } = useTranslation();
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = React.useState(false);
+  const [isDeleting, setIsDeleting] = React.useState(false);
+
+  // NOTE: a stand-in for the real action: the dialog spins, then closes.
+  const deleteProject = () => {
+    setIsDeleting(true);
+    window.setTimeout(() => {
+      setIsDeleting(false);
+      setIsConfirmOpen(false);
+    }, 1200);
+  };
 
   return (
     <Cluster layGapSize="sm">
@@ -162,6 +177,29 @@ function OverlaysDemo() {
       <Button srfVariant="soft" onClick={() => setIsDrawerOpen(true)}>
         {t('designSystem.demo.openDrawer')}
       </Button>
+      <Button
+        srfVariant="soft"
+        srfTheme="error"
+        onClick={() => setIsConfirmOpen(true)}
+      >
+        {t('designSystem.demo.openConfirm')}
+      </Button>
+
+      <ConfirmDialog
+        cfmIsOpen={isConfirmOpen}
+        cfmTitle={t('designSystem.demo.confirmTitle')}
+        cfmConfirmLabel={t('designSystem.demo.delete')}
+        cfmCancelLabel={t('designSystem.demo.cancel')}
+        cfmTypeToConfirm="mainset"
+        cfmTypeToConfirmLabel={t('designSystem.demo.typeToConfirm', {
+          name: 'mainset',
+        })}
+        cfmIsPending={isDeleting}
+        cfmOnConfirm={deleteProject}
+        cfmOnCancel={() => setIsConfirmOpen(false)}
+      >
+        {t('designSystem.demo.confirmText')}
+      </ConfirmDialog>
 
       <Dialog
         dlgIsOpen={isDialogOpen}
@@ -263,9 +301,40 @@ function ToastDemo() {
 function NavigationDemo() {
   const { t } = useTranslation();
   const [page, setPage] = React.useState(4);
+  const [step, setStep] = React.useState(2);
 
   return (
     <Stack layGapSize="lg">
+      <Stack layGapSize="sm">
+        <Steps
+          stpCurrent={step}
+          stpCompletedLabel={t('designSystem.demo.completed')}
+          aria-label={t('designSystem.demo.setup')}
+        >
+          <Steps.Item>{t('designSystem.demo.stepName')}</Steps.Item>
+          <Steps.Item>{t('designSystem.demo.stepWorkspace')}</Steps.Item>
+          <Steps.Item>{t('designSystem.demo.stepApp')}</Steps.Item>
+        </Steps>
+        <Cluster layGapSize="sm">
+          <Button
+            srfVariant="outlined"
+            srfTheme="base"
+            btnSize="sm"
+            disabled={step === 1}
+            onClick={() => setStep(step - 1)}
+          >
+            {t('designSystem.demo.back')}
+          </Button>
+          <Button
+            srfVariant="soft"
+            btnSize="sm"
+            disabled={step === 4}
+            onClick={() => setStep(step + 1)}
+          >
+            {t('designSystem.demo.next')}
+          </Button>
+        </Cluster>
+      </Stack>
       <Breadcrumb>
         <Breadcrumb.Item href="#navigation">
           {t('designSystem.demo.home')}
@@ -310,6 +379,43 @@ function NavigationDemo() {
   );
 }
 
+function CopyDemo() {
+  const { t } = useTranslation();
+  const labels = {
+    cpyCopiedLabel: t('designSystem.demo.copied'),
+    cpyFailedLabel: t('designSystem.demo.copyFailed'),
+  };
+
+  return (
+    <Stack layGapSize="lg" className="dsp-narrow">
+      <Cluster layGapSize="sm">
+        <CopyButton
+          cpyText="ms_sk_example"
+          cpyLabel={t('designSystem.demo.copyKey')}
+          srfVariant="outlined"
+          srfTheme="base"
+          {...labels}
+        />
+        <CopyButton
+          cpyText="ms_sk_example"
+          cpyLabel={t('designSystem.demo.copyKey')}
+          btnIsIcon
+          srfVariant="outlined"
+          srfTheme="base"
+          {...labels}
+        />
+      </Cluster>
+      <CopyField
+        cpfLabel={t('designSystem.demo.appId')}
+        cpfValue="hap_3k9w2m7q4x1z"
+        cpfHint={t('designSystem.demo.appIdHint')}
+        cpyLabel={t('designSystem.demo.copyAppId')}
+        {...labels}
+      />
+    </Stack>
+  );
+}
+
 const ICONS = [SPARK_SVG, HEART_SVG, BELL_SVG, FOLDER_SVG, SETTINGS_SVG];
 const ICON_TONES = [
   'primary',
@@ -349,6 +455,7 @@ function SVGIconDemo() {
 
 export {
   AccordionDemo,
+  CopyDemo,
   DisclosureDemo,
   NavigationDemo,
   OverlaysDemo,

@@ -45,7 +45,7 @@ interface ContentCategory {
 }
 
 interface DocsSectionDefinition {
-  options: DocsSectionOptions;
+  options: Omit<DocsSectionOptions, 'content'>;
   filesByLocale: Map<string, Map<string, ContentFile>>;
   categoryByKey: Map<string, ContentCategory>;
 }
@@ -83,7 +83,7 @@ function readContent(context: DocsContentContext) {
     const [locale, ...segments] = filePath.split('/');
     const fileName = segments.pop();
 
-    if (!fileName) return;
+    if (!locale || !fileName) return;
 
     // NOTE: a locale's labels, beside its top pages; deeper, it's not read
     if (fileName === CATEGORIES_CONFIG__FILE_NAME) {
@@ -167,8 +167,11 @@ function readContent(context: DocsContentContext) {
  *   content: import.meta.webpackContext('./content', { recursive: true, regExp: /\.(md|json)$/ }),
  * });
  */
-function defineDocsSection(options: DocsSectionOptions): DocsSectionDefinition {
-  return { options, ...readContent(options.content) };
+function defineDocsSection({
+  content,
+  ...options
+}: DocsSectionOptions): DocsSectionDefinition {
+  return { options, ...readContent(content) };
 }
 
 type Sortable = { label: string; order: number | undefined; isIndex: boolean };
@@ -336,25 +339,12 @@ function bindSection(
   definition: DocsSectionDefinition,
   site: DocsSite,
 ): DocsSection {
-  const {
-    id,
-    path = id,
-    label,
-    description,
-    group,
-    repositoryUrl,
-    editUrl,
-  } = definition.options;
+  const { options } = definition;
   const indexByLocale = new Map<string, DocsSectionLocaleIndex>();
 
   return {
-    id,
-    path,
-    label,
-    description,
-    group,
-    repositoryUrl,
-    editUrl,
+    ...options,
+    path: options.path ?? options.id,
     pagePath: (pageKey) => toPagePath(definition.categoryByKey, pageKey),
     getLocaleIndex(locale) {
       let index = indexByLocale.get(locale);
@@ -406,7 +396,11 @@ function defineDocsSite(
     locales: Object.fromEntries(
       Object.entries(options.locales).map(([key, config]) => [
         key,
-        { lang: key, dir: 'ltr', ...config },
+        {
+          label: config.label,
+          lang: config.lang ?? key,
+          dir: config.dir ?? 'ltr',
+        },
       ]),
     ),
     sections: [],

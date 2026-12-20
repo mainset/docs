@@ -71,12 +71,13 @@ function decodeHtmlAttribute(value: string) {
  * canonical is missing or relative.
  */
 function readSiteUrl(html: string, pageHref: string, basePath: string) {
-  const canonical = html.match(
+  const canonicalHref = html.match(
     /<link\b[^>]*?\srel="canonical"[^>]*?\shref="(https?:\/\/[^"]*)"/i,
-  );
-  if (!canonical) return null;
+  )?.[1];
 
-  const href = decodeHtmlAttribute(canonical[1]).replace(/\/+$/, '');
+  if (canonicalHref === undefined) return null;
+
+  const href = decodeHtmlAttribute(canonicalHref).replace(/\/+$/, '');
   const routerPath = normalizePathname(`/${pageHref.slice(basePath.length)}`);
   const pagePath = routerPath === '/' ? '' : routerPath;
 
@@ -104,12 +105,14 @@ function extractInternalLinks(
       ? `${basePath}${href.slice(siteUrl.length).replace(/^\/+/, '')}`
       : href;
 
-  for (const match of html.matchAll(/<(?:a|link)\b[^>]*?\shref="([^"]*)"/gi)) {
-    const href = toLocalHref(decodeHtmlAttribute(match[1]));
+  for (const [, rawHref = ''] of html.matchAll(
+    /<(?:a|link)\b[^>]*?\shref="([^"]*)"/gi,
+  )) {
+    const href = toLocalHref(decodeHtmlAttribute(rawHref));
 
     if (!href.startsWith(basePath) || href.startsWith('//')) continue;
 
-    const pathname = normalizePathname(href.split(/[?#]/)[0]);
+    const pathname = normalizePathname(href.replace(/[?#].*$/, ''));
 
     if (!ASSET_EXTENSION__REGEX.test(pathname)) links.add(pathname);
   }

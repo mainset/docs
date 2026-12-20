@@ -1,11 +1,8 @@
 {
-  "extends": [
-    "@mainset/dev-stack-fe/tsconfig--type-only",
-    "@mainset/dev-stack-fe/tschunk--react"
-  ],
+  "extends": ["@mainset/dev-stack-fe/tsconfig--type-only"],
   "compilerOptions": {
+    // the declarations keep their `src/` folder: `dist/types/src/*`, as package.json's exports expect
     "rootDir": ".",
-    "outDir": "./dist/types",
     "types": ["node"]
   },
   "exclude": ["src/**/__tests__/**"],

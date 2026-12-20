@@ -45,23 +45,32 @@ interface CompiledMarkdown {
 const FRONTMATTER__REGEX = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 const DESCRIPTION__MAX_LENGTH = 200;
 
-// GitHub's alert syntax (`> [!NOTE]`), rendered as ui-core alerts: it reads well on GitHub too
-const CALLOUT__REGEX = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/;
-const CALLOUT_TONE__BY_TYPE: Record<string, string> = {
+// GitHub's alert syntax (`> [!NOTE]`), rendered as ui-core alerts: it reads well on GitHub too.
+// A type's tone; the types are this map's keys (the marker in upper case)
+const CALLOUT_TONE__BY_TYPE = {
   note: 'info',
   tip: 'success',
   important: 'primary',
   warning: 'warning',
   caution: 'error',
+} as const;
+
+type CalloutType = keyof typeof CALLOUT_TONE__BY_TYPE;
+
+const CALLOUT__REGEX = new RegExp(
+  String.raw`^\[!(${Object.keys(CALLOUT_TONE__BY_TYPE).join('|').toUpperCase()})\]\s*`,
+);
+const isCalloutType = (type: string): type is CalloutType =>
+  type in CALLOUT_TONE__BY_TYPE;
+const CALLOUT_TITLE__EN: Record<CalloutType, string> = {
+  note: 'Note',
+  tip: 'Tip',
+  important: 'Important',
+  warning: 'Warning',
+  caution: 'Caution',
 };
-const CALLOUT_TITLE__BY_LOCALE: Record<string, Record<string, string>> = {
-  en: {
-    note: 'Note',
-    tip: 'Tip',
-    important: 'Important',
-    warning: 'Warning',
-    caution: 'Caution',
-  },
+const CALLOUT_TITLE__BY_LOCALE: Record<string, Record<CalloutType, string>> = {
+  en: CALLOUT_TITLE__EN,
   uk: {
     note: 'Примітка',
     tip: 'Порада',
@@ -94,14 +103,16 @@ function splitFrontmatter(
   source: string,
   filePath: string,
 ): { frontmatter: DocsPageFrontmatter; body: string; warnings: string[] } {
-  const match = FRONTMATTER__REGEX.exec(source);
+  const [block, yaml] = FRONTMATTER__REGEX.exec(source) ?? [];
 
-  if (!match) return { frontmatter: {}, body: source, warnings: [] };
+  if (block === undefined || yaml === undefined) {
+    return { frontmatter: {}, body: source, warnings: [] };
+  }
 
   try {
     return {
-      ...checkFrontmatter(parseFrontmatter(match[1])),
-      body: source.slice(match[0].length),
+      ...checkFrontmatter(parseFrontmatter(yaml)),
+      body: source.slice(block.length),
     };
   } catch (error) {
     if (!(error instanceof Error)) throw error;
@@ -124,7 +135,7 @@ function resolvePageLink(
   if (!url || url.startsWith('#') || url.startsWith('/') || isExternalUrl(url))
     return null;
 
-  const [linkPath, hash = ''] = url.split('#');
+  const [linkPath = '', hash = ''] = url.split('#');
 
   if (!/\.md$/i.test(linkPath)) return null;
 
@@ -223,15 +234,14 @@ function toCallout(blockquote: Element, locale: string): Element | null {
 
   if (firstText?.type !== 'text') return null;
 
-  const calloutMatch = CALLOUT__REGEX.exec(firstText.value);
+  const [marker, marked = ''] = CALLOUT__REGEX.exec(firstText.value) ?? [];
+  const type = marked.toLowerCase();
 
-  if (!calloutMatch) return null;
+  if (marker === undefined || !isCalloutType(type)) return null;
 
-  const type = calloutMatch[1].toLowerCase();
-  const title = (CALLOUT_TITLE__BY_LOCALE[locale] ??
-    CALLOUT_TITLE__BY_LOCALE.en)[type];
+  const title = (CALLOUT_TITLE__BY_LOCALE[locale] ?? CALLOUT_TITLE__EN)[type];
 
-  firstText.value = firstText.value.slice(calloutMatch[0].length);
+  firstText.value = firstText.value.slice(marker.length);
 
   return element(
     'div',

@@ -1,14 +1,13 @@
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { DocsMarkdownLoaderOptions } from './webpack-loader.mjs';
 
-const MARKDOWN_LOADER__PATH = fileURLToPath(
-  new URL('./webpack-loader.mjs', import.meta.url),
-);
-
-const CATEGORIES_LOADER__PATH = fileURLToPath(
-  new URL('./categories-loader.mjs', import.meta.url),
-);
+// NOTE: the loaders beside this module, joined as a path: a `new URL('./….mjs', import.meta.url)`
+// is an asset to Rslib (>= 1), which copies the `.mts` source to `static/assets/`
+const NODE_DIR = path.dirname(fileURLToPath(import.meta.url));
+const MARKDOWN_LOADER__PATH = path.join(NODE_DIR, 'webpack-loader.mjs');
+const CATEGORIES_LOADER__PATH = path.join(NODE_DIR, 'categories-loader.mjs');
 
 /**
  * The webpack config fragment that turns `*.md` pages into modules (and checks the locales'

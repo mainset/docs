@@ -34,13 +34,17 @@ interface PackageJson {
   peerDependencies?: Record<string, string>;
 }
 
+/** The `package.json` fields `ms-docs init` fills in */
+type ProjectPackageFields = Record<
+  'scripts' | 'dependencies' | 'devDependencies',
+  Record<string, string>
+>;
+
 /** A peer range as a dependency's: `>=0.7.6` → `^0.7.6` (an open range would take any major) */
 const toDependencyRange = (range: string) => range.replace(/^>=(\S+)$/, '^$1');
 
 /** The project's `package.json` fields: the kit, its peers, the build tools, the scripts */
-function projectPackageFields(): Required<
-  Pick<PackageJson, 'scripts' | 'dependencies' | 'devDependencies'>
-> {
+function projectPackageFields(): ProjectPackageFields {
   const kit = JSON.parse(
     fs.readFileSync(path.join(PACKAGE_ROOT, 'package.json'), 'utf8'),
   ) as PackageJson;
@@ -70,7 +74,7 @@ function projectPackageFields(): Required<
 /** {fields} added to {packageJson}, each entry only where it has none */
 function addMissingPackageFields(
   packageJson: PackageJson,
-  fields: ReturnType<typeof projectPackageFields>,
+  fields: ProjectPackageFields,
 ): PackageJson {
   const next = { ...packageJson };
 

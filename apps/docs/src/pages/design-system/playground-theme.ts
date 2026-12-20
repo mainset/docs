@@ -192,16 +192,15 @@ const SPACE_KEYS = [
 
 /** `--ms-spacing-scale-{group}-{size}`, in px */
 const SPACING_SCALE__PX_BY_GROUP = {
-  element: [2, 4, 6, 8, 10],
-  component: [12, 16, 20, 24, 28],
-  block: [32, 40, 48, 56, 64],
-  section: [72, 80, 96, 112, 128],
+  element: { xs: 2, sm: 4, base: 6, lg: 8, xl: 10 },
+  component: { xs: 12, sm: 16, base: 20, lg: 24, xl: 28 },
+  block: { xs: 32, sm: 40, base: 48, lg: 56, xl: 64 },
+  section: { xs: 72, sm: 80, base: 96, lg: 112, xl: 128 },
 } as const;
 type SpacingGroup = keyof typeof SPACING_SCALE__PX_BY_GROUP;
 const SPACING_GROUPS = Object.keys(
   SPACING_SCALE__PX_BY_GROUP,
 ) as SpacingGroup[];
-const SPACING_SIZES = ['xs', 'sm', 'base', 'lg', 'xl'] as const;
 
 /** `--ms-duration-{speed}`, in ms */
 const DURATION__MS_BY_SPEED = {
@@ -548,11 +547,13 @@ function toSpacingTokens(state: PlaygroundState): ThemeCustomProperties {
 
     if (!isSet(factor) || factor === 1) continue;
 
-    SPACING_SIZES.forEach((size, index) => {
+    for (const [size, px] of Object.entries(
+      SPACING_SCALE__PX_BY_GROUP[group],
+    )) {
       tokens[`--ms-spacing-scale-${group}-${size}`] = toRem(
-        SPACING_SCALE__PX_BY_GROUP[group][index] * state.density * factor,
+        px * state.density * factor,
       );
-    });
+    }
   }
 
   return tokens;

@@ -10,6 +10,9 @@ All element rules have zero specificity (`:where()`), or `(0,0,1)` where a tag i
 selector (`h2:where(.ms-heading)`). So utility classes and your own CSS always win, in any load
 order. Customize through the [tokens](../02-theming/04-tokens.md), not by copying rules.
 
+Whole page skeletons (`ms-block-layout`) are [blocks](../04-blocks/index.md), a level above
+elements.
+
 ## Props and classes
 
 Props with a prefix (`spc*`, `flx*`, `lay*`, `grd*`, `ctn*`, `txt*`, `lnk*`, `ctl*`, `spn*`,

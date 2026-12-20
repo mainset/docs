@@ -34,11 +34,11 @@ function containsPage(category: DocsNavCategory, pageKey: string): boolean {
 function findSiblingPages(
   index: DocsSectionLocaleIndex,
   page: DocsPage,
-): { previous?: DocsPage; next?: DocsPage } {
+): { previous: DocsPage | undefined; next: DocsPage | undefined } {
   const listed = index.pages.filter((listedPage) => !listedPage.isHidden);
   const position = listed.findIndex(({ key }) => key === page.key);
 
-  if (position === -1) return {};
+  if (position === -1) return { previous: undefined, next: undefined };
 
   return { previous: listed[position - 1], next: listed[position + 1] };
 }

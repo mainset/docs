@@ -3,7 +3,7 @@
     "overline": "mainset docs",
     "title": "Build on mainset",
     "lead": "Guides and references for mainset's packages and services: install a package, call an API, ship.",
-    "description": "The documentation of mainset's packages and services: the UI stack, msAuth and more.",
+    "description": "The documentation of mainset's packages and services: the UI stack, msAuth, msHosting and more.",
     "designSystem": "Explore the design system"
   },
   "designSystem": {
@@ -112,15 +112,19 @@
       },
       "overlays": {
         "title": "Menus, popovers, tooltips and dialogs",
-        "description": "Everything that opens above the page: positioned next to its trigger, or modal, with focus handled."
+        "description": "Everything that opens above the page: positioned next to its trigger, or modal, with focus handled. A confirm dialog can ask to type a name first."
       },
       "toasts": {
         "title": "Toasts",
         "description": "Short notices that come and go, in a tone. They pause while hovered or focused."
       },
+      "copy": {
+        "title": "Copy",
+        "description": "A value to paste elsewhere: a button that copies it, or a read-only field with one. Both say when it worked."
+      },
       "navigation": {
         "title": "Navigation",
-        "description": "Breadcrumbs, pagination and a navigation list."
+        "description": "Steps, breadcrumbs, pagination and a navigation list."
       },
       "svg-icon": {
         "title": "SVG icon",
@@ -334,7 +338,24 @@
       "home": "Home",
       "projects": "Projects",
       "overview": "Overview",
-      "settings": "Settings"
+      "settings": "Settings",
+      "openConfirm": "Delete project…",
+      "confirmTitle": "Delete mainset?",
+      "confirmText": "Its apps and data go with it. This can’t be undone.",
+      "typeToConfirm": "Type “{{name}}” to confirm",
+      "setup": "Setup",
+      "completed": "completed",
+      "stepName": "Your name",
+      "stepWorkspace": "Your workspace",
+      "stepApp": "Your first app",
+      "back": "Back",
+      "next": "Next",
+      "copyKey": "Copy key",
+      "copied": "Copied",
+      "copyFailed": "Copy failed",
+      "appId": "App id",
+      "appIdHint": "Paste it into your workflow.",
+      "copyAppId": "Copy the app id"
     },
     "tokens": {
       "color-bg-sunken": "Sunken background",
