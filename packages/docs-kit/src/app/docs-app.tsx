@@ -12,7 +12,7 @@ import type { DocsSectionDefinition } from '../core/define-docs.mjs';
 import { defineDocsSection, defineDocsSite } from '../core/define-docs.mjs';
 import type {
   DocsContentContext,
-  DocsLocalized,
+  DocsSectionOptions,
   DocsSite,
   DocsSiteOptions,
 } from '../core/docs.types.mjs';
@@ -28,19 +28,8 @@ import {
 // The docs app: what `@mainset/docs-kit` builds from a project's files. The engine (entries,
 // server render, routes) calls these, so the logic stays in the kit, also after `eject`.
 
-interface DocsAppSectionConfig {
-  label?: DocsLocalized<string>;
-  /** One sentence on what it documents: the section's card (`DocsSectionCards`) */
-  description?: DocsLocalized<string>;
-  /** The id of its group, one of the config's `groups` */
-  group?: string;
-  /** The source of what it documents: the header's repository link on its pages */
-  repositoryUrl?: string;
-  /** URL segment @default the folder name */
-  path?: string;
-  /** The page's file (`en/01-getting-started/01-introduction.md`) is appended to it */
-  editUrl?: string;
-}
+/** A section's options, all optional: its id is the folder name, its content the folder's */
+type DocsAppSectionConfig = Partial<Omit<DocsSectionOptions, 'id' | 'content'>>;
 
 interface DocsAppConfig extends Omit<DocsSiteOptions, 'ui'> {
   /**
@@ -92,14 +81,14 @@ function splitSectionContents(
   const keysBySection = new Map<string, string[]>();
 
   context.keys().forEach((key) => {
-    const match = CONTENT_KEY__REGEX.exec(key);
+    const [, sectionId, rest] = CONTENT_KEY__REGEX.exec(key) ?? [];
 
-    if (!match) return;
+    if (sectionId === undefined || rest === undefined) return;
 
-    const [, sectionId, rest] = match;
+    const sectionKeys = keysBySection.get(sectionId) ?? [];
 
-    if (!keysBySection.has(sectionId)) keysBySection.set(sectionId, []);
-    keysBySection.get(sectionId)!.push(`./${rest}`);
+    sectionKeys.push(`./${rest}`);
+    keysBySection.set(sectionId, sectionKeys);
   });
 
   return new Map(
@@ -164,16 +153,14 @@ function createDocsAppSite(
     const section = sections[id] ?? {};
 
     return defineDocsSection({
+      // NOTE: the config's `editUrl` as the default, a section's own wins
+      ...(editBaseUrl !== undefined && {
+        editUrl: `${editBaseUrl}${id}/content/`,
+      }),
+      ...section,
       id,
-      path: section.path,
       label: section.label ?? humanizeSegment(id),
-      description: section.description,
-      group: section.group,
-      repositoryUrl: section.repositoryUrl,
       content: contentBySection.get(id)!,
-      editUrl:
-        section.editUrl ??
-        (editBaseUrl ? `${editBaseUrl}${id}/content/` : undefined),
     });
   });
 
@@ -271,16 +258,24 @@ function createDocsAppRoutes(
   };
 
   const chrome = { logo };
-  const localeLayout = (locale: string, children: RouteObject[]) => ({
-    element: (
-      <I18nextProvider i18n={i18n[locale]}>
-        <Providers locale={locale}>
-          <Outlet />
-        </Providers>
-      </I18nextProvider>
-    ),
-    children,
-  });
+  const localeLayout = (locale: string, children: RouteObject[]) => {
+    const localeI18n = i18n[locale];
+
+    if (!localeI18n) {
+      throw new Error(`[docs-kit] no i18n instance for the locale "${locale}"`);
+    }
+
+    return {
+      element: (
+        <I18nextProvider i18n={localeI18n}>
+          <Providers locale={locale}>
+            <Outlet />
+          </Providers>
+        </I18nextProvider>
+      ),
+      children,
+    };
+  };
 
   const localizedRoutes = createLocalizedRoutes(
     site,

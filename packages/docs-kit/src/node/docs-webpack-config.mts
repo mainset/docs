@@ -31,8 +31,10 @@ interface DocsWebpackConfigOptions {
   root?: string;
 }
 
-const APP_MODULE_LOADER__PATH = fileURLToPath(
-  new URL('./app-module-loader.mjs', import.meta.url),
+// NOTE: a path, not a `new URL(…)`: see `webpack-config.mts`
+const APP_MODULE_LOADER__PATH = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  'app-module-loader.mjs',
 );
 
 const SCRIPT_EXTENSIONS = ['.tsx', '.ts', '.jsx', '.js'];

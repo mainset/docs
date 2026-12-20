@@ -1,5 +1,7 @@
+import type { LoaderFunction } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
+import { at } from '../../__tests__/test-utils.mjs';
 import type { DocsContentContext } from '../../core/docs.types.mjs';
 import {
   createDocsAppI18n,
@@ -129,16 +131,16 @@ describe('createDocsAppRoutes', () => {
   };
 
   it("puts the project's routes, its home page among them, before the docs pages", () => {
-    const [enRoot] = createDocsAppRoutes(site, {
+    const routes = createDocsAppRoutes(site, {
       ...options,
       routes: (locale) => [
         { index: true, element: locale },
         { path: 'about', element: locale },
       ],
     });
-    const [layout] = enRoot.children!;
+    const layout = at(at(routes, 0).children, 0);
 
-    expect(layout.children!.slice(0, 2)).toEqual([
+    expect(layout.children?.slice(0, 2)).toEqual([
       { index: true, element: 'en' },
       { path: 'about', element: 'en' },
     ]);
@@ -162,7 +164,7 @@ describe('createDocsAppRoutes', () => {
     ).toThrow('src/routes.tsx has no home page for the locale "en"');
   });
 
-  it('redirects `/` to the home page and catches every other URL when each locale has a root', () => {
+  it('redirects `/` to the home page and catches every other URL when each locale has a root', async () => {
     const prefixedSite = createDocsAppSite(
       { ...CONFIG, prefixDefaultLocale: true, basePath: '/docs/' },
       { content: CONTENT, translations: null },
@@ -180,11 +182,17 @@ describe('createDocsAppRoutes', () => {
       undefined,
     ]);
 
-    const response = routes[2].loader!({} as never) as Response;
+    const { loader } = at(routes, 2);
+
+    expect(loader).toBeTypeOf('function');
+
+    const response = (await (loader as LoaderFunction)(
+      {} as never,
+    )) as Response;
 
     expect(response.status).toBe(302);
     expect(response.headers.get('Location')).toBe('/en/docs');
-    expect(routes[3].children![0].children![0].path).toBe('*');
+    expect(at(at(at(routes, 3).children, 0).children, 0).path).toBe('*');
   });
 
   it('keeps the default locale at `/` without a prefix or base path', () => {

@@ -87,8 +87,15 @@ function resolveLocalized<T>(
 ): T {
   if (value && typeof value === 'object' && !Array.isArray(value)) {
     const byLocale = value as Record<string, T>;
+    const localized = byLocale[locale] ?? byLocale[defaultLocale];
 
-    return byLocale[locale] ?? byLocale[defaultLocale];
+    if (localized === undefined) {
+      throw new Error(
+        `[docs-kit] a localized value has neither "${locale}" nor the default locale "${defaultLocale}": ${JSON.stringify(value)}`,
+      );
+    }
+
+    return localized;
   }
 
   return value as T;

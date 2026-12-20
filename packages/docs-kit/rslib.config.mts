@@ -1,4 +1,4 @@
-import type { RslibConfig } from '@mainset/builder-rslib';
+import type { RslibPresetConfig } from '@mainset/builder-rslib';
 import { generateReactRslibConfig } from '@mainset/builder-rslib';
 import { runtimePathById } from '@mainset/cli/runtime';
 import path from 'path';
@@ -27,11 +27,11 @@ const generatedConfig = generateReactRslibConfig({
       ],
     },
   },
-}) as RslibConfig;
+});
 
 // NOTE: ESM only. The browser half is consumed by a bundler and the Node half by webpack /
 // the `ms-docs` bin, all of which import ESM; a CJS copy would only double the package
-const docsKitRslibConfig: RslibConfig = {
+const docsKitRslibConfig: RslibPresetConfig = {
   ...generatedConfig,
   lib: generatedConfig.lib.filter((lib) => lib.format === 'esm'),
 };

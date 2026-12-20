@@ -17,6 +17,12 @@ interface FrontmatterObject {
   [key: string]: FrontmatterValue;
 }
 
+/** An object of the frontmatter, with the indentation of its keys */
+interface FrontmatterLevel {
+  indent: number;
+  object: FrontmatterObject;
+}
+
 class FrontmatterError extends Error {
   /** 1-based, inside the frontmatter block */
   readonly line: number;
@@ -45,25 +51,31 @@ function parseScalar(rawValue: string, line: number): FrontmatterValue {
   const value = rawValue.trim();
 
   if (value.startsWith('"')) {
-    const match = DOUBLE_QUOTED__REGEX.exec(value);
+    const content = DOUBLE_QUOTED__REGEX.exec(value)?.[1];
 
-    if (!match) throw new FrontmatterError('unclosed "double quotes"', line);
+    if (content === undefined) {
+      throw new FrontmatterError('unclosed "double quotes"', line);
+    }
 
-    return match[1].replace(/\\(.)/g, (escape, letter: string) => {
-      if (!(letter in ESCAPED_CHAR__BY_LETTER)) {
+    return content.replace(/\\(.)/g, (escape, letter: string) => {
+      const char = ESCAPED_CHAR__BY_LETTER[letter];
+
+      if (char === undefined) {
         throw new FrontmatterError(`unknown escape "${escape}"`, line);
       }
 
-      return ESCAPED_CHAR__BY_LETTER[letter];
+      return char;
     });
   }
 
   if (value.startsWith("'")) {
-    const match = SINGLE_QUOTED__REGEX.exec(value);
+    const content = SINGLE_QUOTED__REGEX.exec(value)?.[1];
 
-    if (!match) throw new FrontmatterError("unclosed 'single quotes'", line);
+    if (content === undefined) {
+      throw new FrontmatterError("unclosed 'single quotes'", line);
+    }
 
-    return match[1].replace(/''/g, "'");
+    return content.replace(/''/g, "'");
   }
 
   if (UNSUPPORTED_START__REGEX.test(value)) {
@@ -87,10 +99,10 @@ function parseScalar(rawValue: string, line: number): FrontmatterValue {
 /** The text between the `---` lines, as an object. Throws a {FrontmatterError} */
 function parseFrontmatter(source: string): FrontmatterObject {
   const root: FrontmatterObject = {};
-  // NOTE: the objects open at the current line, each with the indentation of its keys
-  const stack: { indent: number; object: FrontmatterObject }[] = [
-    { indent: 0, object: root },
-  ];
+  // NOTE: the object the current line is in, and the ones it's nested in, each with the
+  // indentation of its keys
+  let current: FrontmatterLevel = { indent: 0, object: root };
+  const parents: FrontmatterLevel[] = [];
   // A `key:` with no value: `null`, or an object if the next line is indented deeper
   let pending: {
     object: FrontmatterObject;
@@ -115,26 +127,29 @@ function parseFrontmatter(source: string): FrontmatterObject {
       const object: FrontmatterObject = {};
 
       pending.object[pending.key] = object;
-      stack.push({ indent, object });
+      parents.push(current);
+      current = { indent, object };
     }
 
     pending = null;
 
-    while (stack.length > 1 && indent < stack[stack.length - 1].indent) {
-      stack.pop();
-    }
+    while (indent < current.indent) {
+      const parent = parents.pop();
 
-    const current = stack[stack.length - 1];
+      if (!parent) break;
+      current = parent;
+    }
 
     if (indent !== current.indent) {
       throw new FrontmatterError('unexpected indentation', line);
     }
 
-    const match = KEY_VALUE__REGEX.exec(text.slice(indent));
+    const [, key, rawValue = ''] =
+      KEY_VALUE__REGEX.exec(text.slice(indent)) ?? [];
 
-    if (!match) throw new FrontmatterError('expected "key: value"', line);
-
-    const [, key, rawValue = ''] = match;
+    if (key === undefined) {
+      throw new FrontmatterError('expected "key: value"', line);
+    }
 
     if (Object.prototype.hasOwnProperty.call(current.object, key)) {
       throw new FrontmatterError(`"${key}" is set twice`, line);
@@ -225,13 +240,10 @@ function checkFrontmatter(data: FrontmatterObject): {
       const object = data[key] as FrontmatterObject;
 
       Object.keys(object).forEach((childKey) => {
-        if (childKey in fieldSchema) {
-          checkField(
-            object,
-            childKey,
-            fieldSchema[childKey],
-            `${key}.${childKey}`,
-          );
+        const childType = fieldSchema[childKey];
+
+        if (childType) {
+          checkField(object, childKey, childType, `${key}.${childKey}`);
         } else {
           warnUnknown(`${key}.${childKey}`, Object.keys(fieldSchema));
         }

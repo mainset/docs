@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { at } from '../../__tests__/test-utils.mjs';
 import { defineDocsSection, defineDocsSite } from '../define-docs.mjs';
 import type {
   DocsContentContext,
@@ -60,7 +61,7 @@ const SITE = defineDocsSite({
   sections: [SECTION],
 });
 
-const [section] = SITE.sections;
+const section = at(SITE.sections, 0);
 const labels = (items: { label: string }[]) => items.map(({ label }) => label);
 
 describe('defineDocsSection / defineDocsSite', () => {
@@ -142,12 +143,12 @@ describe('defineDocsSection / defineDocsSite', () => {
     // a category label per locale (`{ default }` JSON modules too), the section's
     // `collapsed` in every locale, the built-in Overview label
     expect(labels(nav)).toEqual(['Introduction', 'Початок роботи', 'Elements']);
-    expect((nav[1] as DocsNavCategory).isCollapsed).toBe(false);
-    expect((nav[2] as DocsNavCategory).items[0].label).toBe('Огляд');
+    expect((at(nav, 1) as DocsNavCategory).isCollapsed).toBe(false);
+    expect(at((at(nav, 2) as DocsNavCategory).items, 0).label).toBe('Огляд');
   });
 
   it("gives a category its `path` in the URL, the folder's name without one", () => {
-    const pathSection = defineDocsSite({
+    const { sections: pathSections } = defineDocsSite({
       title: 'Docs',
       defaultLocale: 'en',
       locales: { en: { label: 'English' }, uk: { label: 'Українська' } },
@@ -167,7 +168,8 @@ describe('defineDocsSection / defineDocsSite', () => {
           }),
         }),
       ],
-    }).sections[0];
+    });
+    const pathSection = at(pathSections, 0);
     const { pageByKey } = pathSection.getLocaleIndex('uk');
 
     expect(
@@ -206,7 +208,13 @@ describe('defineDocsSection / defineDocsSite', () => {
         title: 'Docs',
         defaultLocale: 'en',
         locales: { en: { label: 'English' }, uk: { label: 'Українська' } },
-        sections: [defineDocsSection({ ...SECTION.options, id: 'uk' })],
+        sections: [
+          defineDocsSection({
+            id: 'uk',
+            label: 'uk',
+            content: fakeContext({}),
+          }),
+        ],
       }),
     ).toThrow(/also a locale/);
   });

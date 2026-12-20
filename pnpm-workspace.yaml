@@ -4,13 +4,42 @@ packages:
 allowBuilds:
   '@parcel/watcher': true
 
-# TEMPORARY, until @mainset/ui-core / @mainset/react 0.4 are published: both
-# from the ui-stack checkout next to this repository.
+minimumReleaseAgeExclude:
+  - '@mainset/builder-rslib@0.4.1'
+  - '@mainset/bundler-webpack@0.6.1'
+  - '@mainset/cli@0.8.0'
+  - '@mainset/dev-stack-fe@0.3.0'
+  - '@mainset/toolkit-js@0.2.2'
+  - '@mainset/react@0.4.0'
+  - '@mainset/ui-core@0.4.0'
+  - react-i18next@18.0.4
+  - sass-embedded-all-unknown@2.2.0
+  - sass-embedded-android-arm64@2.2.0
+  - sass-embedded-android-arm@2.2.0
+  - sass-embedded-android-riscv64@2.2.0
+  - sass-embedded-android-x64@2.2.0
+  - sass-embedded-darwin-arm64@2.2.0
+  - sass-embedded-darwin-x64@2.2.0
+  - sass-embedded-linux-arm64@2.2.0
+  - sass-embedded-linux-arm@2.2.0
+  - sass-embedded-linux-musl-arm64@2.2.0
+  - sass-embedded-linux-musl-arm@2.2.0
+  - sass-embedded-linux-musl-riscv64@2.2.0
+  - sass-embedded-linux-musl-x64@2.2.0
+  - sass-embedded-linux-riscv64@2.2.0
+  - sass-embedded-linux-x64@2.2.0
+  - sass-embedded-unknown-all@2.2.0
+  - sass-embedded-win32-arm64@2.2.0
+  - sass-embedded-win32-x64@2.2.0
+  - sass-embedded@2.2.0
+  - sass@2.2.0
+
+# To develop against the ui-stack checkout next to this repository, uncomment:
 # - ui-core `link:`: live, `pnpm dev` in ui-stack/packages/ui-core rebuilds its
 #   CSS and the docs pick it up (it has no React, so no second copy)
 # - react `file:`: an injected copy, so it resolves react / react-dom from this
 #   workspace (a link would load ui-stack's own React); build it there, then
 #   reinstall here (`pnpm install`) to see a change
-overrides:
-  '@mainset/react': 'file:../ui-stack/packages/react'
-  '@mainset/ui-core': 'link:../ui-stack/packages/ui-core'
+# overrides:
+#   '@mainset/react': 'file:../ui-stack/packages/react'
+#   '@mainset/ui-core': 'link:../ui-stack/packages/ui-core'

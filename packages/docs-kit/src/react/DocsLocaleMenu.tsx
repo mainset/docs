@@ -24,7 +24,7 @@ function writeLocaleCookie(name: string, locale: string) {
 
 /** The same page in another language: every locale has the same routes, so it always exists */
 function DocsLocaleMenu() {
-  const { site, locale, ui } = useDocs();
+  const { site, locale, localeConfig, ui } = useDocs();
   const location = useLocation();
   const navigate = useNavigate();
   const locales = Object.entries(site.locales);
@@ -38,7 +38,7 @@ function DocsLocaleMenu() {
           srfTheme="muted"
           srfVariant="ghost"
           btnIconStart={<GlobeIcon />}
-          aria-label={`${ui.language}: ${site.locales[locale].label}`}
+          aria-label={`${ui.language}: ${localeConfig.label}`}
         >
           <TextSection txtSize="sm" txtWeight="medium">
             {locale.toUpperCase()}

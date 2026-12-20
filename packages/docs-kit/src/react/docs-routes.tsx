@@ -117,9 +117,8 @@ async function preloadDocsRoute(
 function useDocsPage(): DocsPage | null {
   const matches = useMatches();
 
-  for (let index = matches.length - 1; index >= 0; index--) {
-    const page = (matches[index].handle as DocsRouteHandle | undefined)
-      ?.msdPage;
+  for (const match of [...matches].reverse()) {
+    const page = (match.handle as DocsRouteHandle | undefined)?.msdPage;
 
     if (page) return page;
   }

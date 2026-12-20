@@ -26,8 +26,8 @@ Options:
   --port <number>      preview: the port (default: 4173)
 `;
 
-async function runDocsCli(argv: string[]) {
-  const { positionals, values } = parseArgs({
+const parseCliArgs = (argv: string[]) =>
+  parseArgs({
     args: argv,
     allowPositionals: true,
     options: {
@@ -41,81 +41,73 @@ async function runDocsCli(argv: string[]) {
     },
   });
 
-  const [command] = positionals;
+type CliArgs = ReturnType<typeof parseCliArgs>;
 
-  if (
-    values.help ||
-    !['init', 'export', 'preview', 'eject'].includes(command ?? '')
-  ) {
-    process.stdout.write(USAGE);
-    process.exit(values.help ? 0 : 1);
-  }
+const reportFailure = (error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+};
 
-  // NOTE: the same `.env` ms-cli loads for the build, so PUBLIC_PATH matches it
-  const envFile = path.join(process.cwd(), '.env');
+function initCommand({ positionals }: CliArgs) {
+  const root = path.resolve(positionals[1] ?? '.');
+  const { created, updated, skipped } = initDocsApp({ root });
+  const list = (title: string, files: string[]) =>
+    files.length
+      ? `\n   ${title}:\n${files.map((file) => `     ${file}`).join('\n')}\n`
+      : '';
+  const cdStep =
+    root === process.cwd()
+      ? ''
+      : `cd ${path.relative(process.cwd(), root)} && `;
 
-  if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
+  console.log(
+    `\n✅ [ms-docs] a docs project in ${root}\n` +
+      list('created', created) +
+      list('completed (scripts, dependencies)', updated) +
+      list('already there, left as they were', skipped) +
+      `\n   Next: ${cdStep}pnpm install && pnpm run dev\n`,
+  );
+}
 
-  if (command === 'init') {
-    const root = path.resolve(positionals[1] ?? '.');
-    const { created, updated, skipped } = initDocsApp({ root });
-    const list = (title: string, files: string[]) =>
-      files.length
-        ? `\n   ${title}:\n${files.map((file) => `     ${file}`).join('\n')}\n`
-        : '';
-    const cdStep =
-      root === process.cwd()
-        ? ''
-        : `cd ${path.relative(process.cwd(), root)} && `;
+function ejectCommand() {
+  try {
+    const { files } = ejectDocsApp();
 
     console.log(
-      `\n✅ [ms-docs] a docs project in ${root}\n` +
-        list('created', created) +
-        list('completed (scripts, dependencies)', updated) +
-        list('already there, left as they were', skipped) +
-        `\n   Next: ${cdStep}pnpm install && pnpm run dev\n`,
+      `\n✅ [ms-docs] the engine is in the project now:\n${files.map((file) => `   ${file}`).join('\n')}\n\n` +
+        "   config/webpack.config.mjs (docsWebpackConfig) builds these instead of the kit's.\n",
     );
-
-    return;
+  } catch (error) {
+    reportFailure(error);
   }
+}
 
-  if (command === 'eject') {
-    try {
-      const { files } = ejectDocsApp();
+// NOTE: the commands get only the options given: `parseArgs` leaves the others out, and
+// they take their defaults
+function previewCommand({ values }: CliArgs) {
+  previewStaticSite({
+    ...(values.out !== undefined && { root: path.resolve(values.out) }),
+    ...(values.port !== undefined && { port: Number(values.port) }),
+    ...(values.base !== undefined && { basePath: values.base }),
+  });
+}
 
-      console.log(
-        `\n✅ [ms-docs] the engine is in the project now:\n${files.map((file) => `   ${file}`).join('\n')}\n\n` +
-          "   config/webpack.config.mjs (docsWebpackConfig) builds these instead of the kit's.\n",
-      );
-    } catch (error) {
-      console.error(error instanceof Error ? error.message : error);
-      process.exit(1);
-    }
-
-    return;
-  }
-
-  if (command === 'preview') {
-    previewStaticSite({
-      root: values.out && path.resolve(values.out),
-      port: values.port ? Number(values.port) : undefined,
-      basePath: values.base,
-    });
-
-    return;
-  }
-
+async function exportCommand({ values }: CliArgs) {
   process.env.NODE_ENV ??= 'production';
 
   const startedAt = Date.now();
 
   try {
     const result = await exportStaticSite({
-      outDir: values.out && path.resolve(values.out),
-      entries: values.entry,
-      notFoundPath: values['not-found'],
-      basePath: values.base,
-      isBrokenLinkAllowed: values['allow-broken-links'],
+      ...(values.out !== undefined && { outDir: path.resolve(values.out) }),
+      ...(values.entry !== undefined && { entries: values.entry }),
+      ...(values['not-found'] !== undefined && {
+        notFoundPath: values['not-found'],
+      }),
+      ...(values.base !== undefined && { basePath: values.base }),
+      ...(values['allow-broken-links'] !== undefined && {
+        isBrokenLinkAllowed: values['allow-broken-links'],
+      }),
     });
 
     result.brokenLinks.forEach(({ href, linkedFrom }) =>
@@ -131,9 +123,35 @@ async function runDocsCli(argv: string[]) {
         ` in ${((Date.now() - startedAt) / 1000).toFixed(1)}s\n`,
     );
   } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-    process.exit(1);
+    reportFailure(error);
   }
+}
+
+const COMMAND__BY_NAME: Record<
+  string,
+  (args: CliArgs) => void | Promise<void>
+> = {
+  init: initCommand,
+  export: exportCommand,
+  preview: previewCommand,
+  eject: ejectCommand,
+};
+
+async function runDocsCli(argv: string[]) {
+  const args = parseCliArgs(argv);
+  const command = COMMAND__BY_NAME[args.positionals[0] ?? ''];
+
+  if (args.values.help || !command) {
+    process.stdout.write(USAGE);
+    process.exit(args.values.help ? 0 : 1);
+  }
+
+  // NOTE: the same `.env` ms-cli loads for the build, so PUBLIC_PATH matches it
+  const envFile = path.join(process.cwd(), '.env');
+
+  if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
+
+  await command(args);
 }
 
 export { runDocsCli };

@@ -31,21 +31,21 @@ const ENGINE_IMPORT__REGEX = /(['"])\.\/([\w.-]+)\.js\1/g;
  */
 function toProjectSource(fileName: string, source: string): string {
   const target = ENGINE_FILE_TARGETS[fileName];
+
+  if (!target) throw new Error(`[docs-kit] not an engine file: ${fileName}`);
+
   const targetDir = path.posix.dirname(target);
 
   return source
     .replace(KIT_IMPORT__REGEX, '$1@mainset/docs-kit$1')
     .replace(ENGINE_IMPORT__REGEX, (match, quote: string, name: string) => {
-      const importedFile = Object.keys(ENGINE_FILE_TARGETS).find(
-        (file) => file.replace(/\.[^.]+$/, '') === name,
+      const imported = Object.entries(ENGINE_FILE_TARGETS).find(
+        ([file]) => file.replace(/\.[^.]+$/, '') === name,
       );
 
-      if (!importedFile) return match;
+      if (!imported) return match;
 
-      const importedTarget = ENGINE_FILE_TARGETS[importedFile].replace(
-        /\.[^.]+$/,
-        '',
-      );
+      const importedTarget = imported[1].replace(/\.[^.]+$/, '');
       const relative = path.posix.relative(targetDir, importedTarget);
 
       return `${quote}${relative.startsWith('.') ? relative : `./${relative}`}${quote}`;

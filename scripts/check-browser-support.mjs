@@ -158,6 +158,7 @@ function* unsafeSelectorLists(css) {
       else if (char === ')') depth--;
       else if (char === ',' && depth === 0) topLevelCommas++;
     }
+
     if (!topLevelCommas) continue;
 
     const pseudo = NEW_PSEUDOS.find((p) => {

@@ -1,8 +1,5 @@
 {
-  "extends": [
-    "@mainset/dev-stack-fe/tsconfig--bundler",
-    "@mainset/dev-stack-fe/tschunk--react"
-  ],
+  "extends": ["@mainset/dev-stack-fe/tsconfig--bundler"],
   "compilerOptions": {
     "outDir": "./dist/esm"
   }

@@ -167,9 +167,9 @@ function DocsPageView() {
       {content ? (
         <DocsArticleContent
           html={html}
-          lang={
-            page.isFallback ? site.locales[page.contentLocale]?.lang : undefined
-          }
+          {...(page.isFallback && {
+            lang: site.locales[page.contentLocale]?.lang ?? page.contentLocale,
+          })}
         />
       ) : (
         <p role="status">{ui.loading}</p>
