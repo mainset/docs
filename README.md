@@ -32,7 +32,7 @@ mainset.io/{lang}/docs/{name}/…         a project's docs: ui-core, ms-auth, cl
 mainset.io/{lang}/docs/{name}/api       reference, generated from the OpenAPI spec (to come)
 ```
 
-The export is published to msHosting, mainset's own hosting (the `docs` static-site app in `my.mainset.io` → Hosting), which serves it on `mainset.io`'s server: the pages at `https://mainset.io/{lang}/docs/…`, and their scripts, styles and fonts at `https://mainset.io/docs-assets/…` (`PUBLIC_PATH`). Rolling back is the console's: any earlier release, without a rebuild.
+The export is published to msHosting, mainset's own hosting (the `docs` static-site app in `my.mainset.io` → Hosting), which serves it on `mainset.io`'s server: the pages at `https://mainset.io/{lang}/docs/…`, and their scripts, styles and fonts on its CDN, at `https://cdn.mainset.io/hosting/<app id>/prod/…` (`PUBLIC_PATH`, the app's CDN URL in its settings). The CDN keeps the files of the last 10 releases, so a page still open from an earlier one keeps working. Rolling back is the console's: any earlier release, without a rebuild.
 
 ## Development
 
