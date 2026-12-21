@@ -1,107 +1,215 @@
 ---
-description: Send a newsletter to an audience - content built from blocks, personalisation, the footer every broadcast carries and why, the sending pace, click stats.
+description: Send a newsletter to an audience - content built from blocks, personalisation, tests, the footer every broadcast carries and why, the sending pace, click stats.
 ---
 
 # Broadcasts
 
 A broadcast is one email to an audience's subscribed contacts: a newsletter, a product update. You
-write it from blocks; msEmail renders it to email-safe HTML, sends it to each contact at your
-workspace's pace, and adds the footer and the unsubscribe headers that bulk mail needs.
+write it from blocks; msEmail renders it to email-safe HTML and a text part, sends one message to
+each contact at your workspace's pace, and adds the footer and the unsubscribe headers that bulk
+mail needs.
 
 ## Before the first one
 
 - **Broadcasts enabled.** mainset enables them per workspace, after looking at where your list
-  comes from. Until then, sending one answers `403 broadcasts_not_enabled`.
-- **A sender profile.** Email → Settings: your company's name and postal address, for the footer.
-  Without them, `422 sender_profile_required`.
+  comes from. Until then, you can write, preview and test drafts, but sending one answers
+  `403 broadcasts_not_enabled`.
+- **A sender profile.** Email → Settings → Sender profile: your company's name and postal address,
+  for the footer. Without them, `422 sender_profile_required`.
 - **A verified domain** for `from`: see [Domains and DNS](./01-domains.md).
 - **Contacts** who agreed to hear from you: see [Contacts](./07-contacts.md).
 
 ## Write it
 
-In the console (Email → Broadcasts), or with `POST /broadcasts`:
+In the console (Email → Broadcasts → **New broadcast**), or with `POST /broadcasts`, which answers
+`201 { broadcast }`, a draft:
 
-```jsonc
+```json
 {
-  "name": "December update",
+  "name": "December news",
   "audience_id": "aud_…",
   "topic_id": "top_…",
   "from": "Acme <news@acme.com>",
-  "reply_to": "hello@acme.com",
-  "subject": "What we shipped in December",
-  "preview_text": "Three things, and a thank-you",
-  "blocks": [/* see Blocks, below */],
+  "reply_to": "support@acme.com",
+  "subject": "{{ first_name | Hello }}, what's new in December",
+  "preview_text": "Three things we shipped this month",
   "track_clicks": true,
+  "blocks": [
+    { "type": "heading", "text": "Hi {{ first_name | there }}", "level": 1 },
+    {
+      "type": "paragraph",
+      "text": "We shipped **three** things this month.\nThe [release notes](https://acme.com/notes) have the details."
+    },
+    {
+      "type": "list",
+      "items": ["Faster *search*", "Dark mode", "CSV exports"],
+      "ordered": false
+    },
+    {
+      "type": "image",
+      "src": "https://cdn.acme.com/december.png",
+      "alt": "The new dashboard",
+      "width": 560,
+      "href": "https://acme.com/dashboard"
+    },
+    { "type": "button", "text": "Try it", "url": "https://acme.com/app" },
+    { "type": "divider" },
+    { "type": "spacer", "size": "sm" },
+    {
+      "type": "paragraph",
+      "text": "Questions? [Write to us](mailto:support@acme.com?subject=December)."
+    }
+  ]
 }
 ```
 
-| Field          | Is                                                                              |
-| -------------- | ------------------------------------------------------------------------------- |
-| `name`         | Yours, to find it again; contacts don't see it                                  |
-| `audience_id`  | Who gets it                                                                     |
-| `topic_id`     | Optional: only the audience's contacts in this [topic](./07-contacts.md#topics) |
-| `from`         | On a verified domain                                                            |
-| `reply_to`     | Optional                                                                        |
-| `subject`      | The subject line                                                                |
-| `preview_text` | Optional: the line mail apps show after the subject                             |
-| `blocks`       | The content, see below                                                          |
-| `track_clicks` | Count clicks on its links, see [Stats](#stats)                                  |
+Only `name` is required at first; the rest can come later, with `PATCH /broadcasts/:id` (`null`
+clears a field). Only a draft can be changed or deleted (`409 broadcast_not_draft`).
 
-A broadcast is a draft until you send it: only a draft can be changed or deleted.
+| Field          | Is                                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------------- |
+| `name`         | Yours, to find it again; never sent. 1–100 characters                                                       |
+| `audience_id`  | Who gets it: one of your workspace's audiences (else a `not_found` issue)                                   |
+| `topic_id`     | Optional: only the audience's contacts in this [topic](./07-contacts.md#topics)                             |
+| `from`         | `address` or `Name <address>`, on a verified domain. Checked when saved, and again for every message        |
+| `reply_to`     | One address, optional                                                                                       |
+| `subject`      | One line of plain text, up to 998 characters, [personalised](#personalisation)                              |
+| `preview_text` | Optional: the line mail apps show after the subject, hidden in the body. Up to 300 characters, personalised |
+| `blocks`       | The content: up to 100 [blocks](#blocks)                                                                    |
+| `track_clicks` | Count clicks on its links (off by default): see [Stats](#stats)                                             |
+
+A broadcast also has `id`, `status`, `scheduled_at`, `started_at`, `finished_at`,
+`recipient_count` (messages enqueued so far, one per contact), `failure_reason`, `created_at` and
+`updated_at`.
 
 ### Blocks
 
-The content is a list of blocks, never raw HTML. msEmail renders them to HTML that mail apps
-display alike (tables and inline styles), with a text version.
+The content is a list of blocks, each an object with a `type`, never raw HTML. msEmail renders them
+to HTML that mail apps display alike (tables and inline styles), and the text part from the same
+blocks.
 
-| Block       | Fields                                                        |
-| ----------- | ------------------------------------------------------------- |
-| `heading`   | `text`, `level`: 1, 2 or 3                                    |
-| `paragraph` | `text`, with `**bold**`, `*italic*` and `[a link](https://…)` |
-| `list`      | `items`, `ordered`                                            |
-| `button`    | `text`, `url`                                                 |
-| `image`     | `src` (`https:`), `alt`, `width`?, `href`?                    |
-| `divider`   |                                                               |
-| `spacer`    | `size`: `sm`, `md` or `lg`                                    |
+| `type`      | Fields                                                                                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `heading`   | `text`: one line, up to 300 characters. `level`: `1`, `2` or `3` (default `2`)                                                                          |
+| `paragraph` | `text`: up to 5,000 characters, with inline markup and line breaks (`\n`)                                                                               |
+| `list`      | `items`: 1–50, each one line of up to 1,000 characters, with inline markup. `ordered`: default `false`                                                  |
+| `button`    | `text`: one line, up to 100 characters. `url`: a link                                                                                                   |
+| `image`     | `src`: an `https:` URL. `alt`: one line, up to 300 characters (empty for a decorative image). `width`: 1–600 pixels, optional. `href`: a link, optional |
+| `divider`   | None                                                                                                                                                    |
+| `spacer`    | `size`: `sm`, `md` or `lg` (default `md`)                                                                                                               |
 
-- Text is always escaped: what you type is shown, never run as HTML.
-- URLs are `https:` (`http:` is allowed too, and `mailto:` in links). An image's `src` is
-  `https:` only.
+- **Text is plain text,** always escaped: what you type is shown, never run as HTML.
+- **Inline markup**, in paragraphs and list items: `**bold**`, `*italic*` and `[text](url)`. Write
+  `\*`, `\[`, `\]`, `\{`, `\}` or `\\` for the character itself; markup left open stays as typed.
+  Markup is read from what you wrote, before contacts' values go in: a contact named
+  `[win](https://…)` or `<b>` shows as text.
+- **Links and buttons** take `https:`, `http:` or `mailto:` (an address, with `subject` and `body`
+  only); **images** `https:` only. A web URL names a domain (never an IP address or a single label),
+  has no user name or password, and no spaces, quotes, angle brackets, backslashes or control
+  characters, so a scheme can't hide behind one. Anything else is a `url_not_allowed` or
+  `invalid_url` issue.
+- **Size:** the rendered HTML and text together fit in 512 KiB, or 384 KiB with `track_clicks`
+  (tracked links are longer). Checked when you send: a `too_large` issue on `blocks`.
+
+A block that breaks a rule is a `400 validation_failed`, with an issue per field and its path:
+`blocks.2.url`.
 
 ### Personalisation
 
-Write `{{ first_name }}`, `{{ last_name }}` or `{{ email }}` in a broadcast's text, and each contact
-gets their own. Give a fallback for contacts without one: `Hi {{ first_name | there }}` is "Hi Ann"
-for Ann, and "Hi there" for a contact without a first name.
+Write `{{ first_name }}`, `{{ last_name }}` or `{{ email }}` in the `subject`, the `preview_text` or
+any block's text (never in a URL), and each contact gets their own.
+
+Give a fallback for contacts without one: `Hi {{ first_name | there }}` is "Hi Ann" for Ann, and
+"Hi there" for a contact whose first name is missing or blank. A fallback is plain text, up to 100
+characters; without one, nothing stands in. Any other `{{ … }}` is an `unknown_variable` issue when
+you save.
 
 ## Check it, then send it
 
-1. **Preview:** `POST /broadcasts/:id/preview` answers `{ html, text }` as a contact would get
-   them, with sample values.
-2. **Test:** `POST /broadcasts/:id/test` `{ "to": ["you@acme.com"] }` sends it to up to 5 of your
-   confirmed [sandbox recipients](./03-sending-levels.md#sandbox-recipients). Tests count against
-   your limits.
-3. **Send:** `POST /broadcasts/:id/send`, now or with `{ "scheduled_at": "…" }`. In the console,
-   sending asks you to confirm it's you.
+1. **Preview:** `POST /broadcasts/:id/preview` answers `{ subject, html, text }` as a contact gets
+   them: a sample person (Jane Doe), or the contact you name with `{ "contact_id": "con_…" }`.
+   Links aren't tracked in a preview, and its footer's links are a test's.
+2. **Test:** `POST /broadcasts/:id/test` `{ "to": ["you@acme.com"] }`, below.
+3. **Send:** `POST /broadcasts/:id/send`, below.
 
-Until it's all out, `POST /broadcasts/:id/cancel` stops it: a scheduled broadcast doesn't start, and
-a sending one stops sending what isn't on its way yet.
+### Tests
+
+A test sends the broadcast as it will go, one email to each of 1–5 addresses:
+`202 { "data": [{ "id": "msg_…", "status": "queued" }] }`.
+
+- Tests go only to your workspace's **confirmed sandbox recipients**, at every sending level: you
+  test on addresses you've shown you hold, never on your list (`403 recipient_not_allowed`, with
+  `details.fields`). Add them in Email → Settings → Sandbox recipients.
+- A test needs a complete draft, the sender profile and a verified `from`, but not broadcasts to
+  be enabled.
+- It's personalised as the sample person, but `{{ email }}` is the recipient's. Its subject starts
+  `[Test] `.
+- It goes out like any email: your pause, limits, suppressions (both scopes) and log. It counts
+  against your daily limit and as usage.
+- Its footer links say it's a test, and change nothing. Tests aren't in the stats.
+
+### Send
+
+`POST /broadcasts/:id/send` sends a draft now, or at `{ "scheduled_at": "…" }` (in the future, at
+most 30 days ahead). In the console (**Send…**), it asks you to confirm it's you. It answers
+`202 { broadcast }`, now `scheduled`. The first check that fails answers:
+
+1. the draft is complete: `audience_id`, `from`, `subject` and at least one block
+   (`400 validation_failed`, a `required` issue each);
+2. broadcasts are enabled (`403 broadcasts_not_enabled`);
+3. the sender profile has your company's name and postal address (`422 sender_profile_required`);
+4. sending isn't paused (`403 sending_paused`);
+5. `from` is on a verified domain (`422 domain_not_verified`, `403 domain_not_allowed`);
+6. the rendered size (`too_large`), and no link known to be malicious (`422 unsafe_link`).
+
+## Statuses
+
+```
+draft ──send──► scheduled ──due──► sending ──► sent
+                    │                 ├──► cancelled
+                    └──► cancelled    └──► failed (failure_reason)
+```
+
+| Status      | Means                                                                        |
+| ----------- | ---------------------------------------------------------------------------- |
+| `draft`     | Being written: the only status that can be changed or deleted                |
+| `scheduled` | Waiting for `scheduled_at`, or for the job to start it within seconds        |
+| `sending`   | Its messages are being enqueued, batch by batch (`started_at`)               |
+| `sent`      | Every recipient has a message (`finished_at`). How they fare is in the stats |
+| `cancelled` | You cancelled it                                                             |
+| `failed`    | Stopped: `failure_reason` says why                                           |
+
+`failure_reason` is the code of what stopped it: `broadcasts_not_enabled`,
+`sender_profile_required`, `sending_paused`, `domain_not_verified`, `domain_not_allowed`,
+`unsafe_link`, `validation_failed` (its content can't be sent as it is), `audience_deleted`, or
+`bounce_rate` (the [early stop](#the-early-stop)).
+
+**Cancel** a `scheduled` or `sending` broadcast with `POST /broadcasts/:id/cancel`: it answers
+`{ broadcast }`, now `cancelled`; any other answers `409 not_cancellable`. A sending broadcast stops
+enqueuing; the batch already enqueued (at most 5 seconds' worth) still goes.
 
 ## Who gets it
 
-The audience's `subscribed` contacts, in the topic if the broadcast has one, minus every
-[suppressed](./04-suppressions.md) address. `pending` contacts (not confirmed yet) and
-`unsubscribed`, `bounced` and `complained` ones get nothing.
+When it starts, msEmail checks the send's conditions again, and a broadcast that fails them now is
+`failed`. Then it goes to the audience's `subscribed` contacts, in the topic if it has one (an
+opt-out topic: unless they left it; an opt-in one: if they joined it), whose address has no
+[suppression](./04-suppressions.md) of either scope.
+
+Contacts are read batch by batch: one who unsubscribes before their turn is skipped, and one added
+meanwhile may still get it. `pending`, `unsubscribed`, `bounced` and `complained` contacts get
+nothing.
 
 ## The footer, and why it stays
 
 Every broadcast ends with a footer you can't remove:
 
 - your company's name and postal address, from the sender profile;
-- a link to the contact's preferences, where they choose their [topics](./07-contacts.md#topics);
+- a link to the contact's preferences, where they choose their [topics](./07-contacts.md#topics),
+  or unsubscribe from everything;
 - an unsubscribe link.
 
-And every message carries two headers ([RFC 8058](https://www.rfc-editor.org/rfc/rfc8058)):
+And every message carries two headers ([RFC 8058](https://www.rfc-editor.org/rfc/rfc8058)), which
+you can't set yourself:
 
 ```
 List-Unsubscribe: <https://…/u/…>
@@ -117,49 +225,82 @@ They're there because the law and the mailbox providers ask for them:
   and Gmail and Yahoo require it of bulk senders.
 
 They protect your reputation too: someone who can't find how to unsubscribe presses "Report spam"
-instead, and complaints are what pause sending. An unsubscribe is honoured at once: the contact is
-`unsubscribed` from every audience, and the address is suppressed.
+instead, and complaints are what pause sending.
+
+**An unsubscribe is honoured at once, and stops broadcasts only.** The contact is `unsubscribed`
+from every audience, and the address gets a suppression of scope `broadcast`: your transactional
+mail, a password reset or a receipt, still reaches them. See
+[Suppressions](./04-suppressions.md#two-scopes-all-mail-or-broadcasts-only).
 
 The unsubscribe and preferences pages, like tracked clicks, are on a link domain of msEmail's own,
-never on mainset's domains. Opening the unsubscribe or preferences link shows a page with a button;
-nothing changes until the person presses it, so a mail scanner that follows links can't unsubscribe
-anyone. The one-click `POST` from a mail app unsubscribes at once.
+never on mainset's domains. They name your company, never the person's address, so a forwarded
+email's links reveal nothing about who it was for. The preferences page lets a subscribed contact
+choose topics; it never subscribes anyone again. Opening the unsubscribe or preferences link
+shows a page with a button; nothing changes until the person presses it, so a mail scanner that
+follows links can't unsubscribe anyone. The one-click `POST` from a mail app unsubscribes at once.
 
 ## Sending pace
 
-msEmail sends a broadcast in batches, no faster than your workspace's per-second limit (see
-[Sending levels and limits](./03-sending-levels.md)), so a large audience takes a while.
+msEmail enqueues a broadcast's messages in batches of 5 seconds' worth at your workspace's
+per-second limit (at most 250), paced so they don't use up your API's allowance: your transactional
+sends and your broadcast each get the per-second limit. A workspace sends one broadcast at a time;
+the next waits for it.
 
-**The early stop.** The first send to a new list stops if, after 500 messages, more than 5 % have
-bounced: the broadcast is `failed`, with `failure_reason: bounce_rate`. A list that bounces that
-much is likely old, or wasn't collected with consent, and sending the rest would get your workspace
-paused. Clean the list, and confirm it with double opt-in.
+**The daily limit** counts broadcast messages like any send. When it runs out, the broadcast waits,
+still `sending`, and goes on once the rolling 24 hours have room. No recipient is failed or skipped
+for it. See [Sending levels and limits](./03-sending-levels.md).
+
+**It stops** (`failed`, with the reason) if, while it's sending, the workspace is paused, broadcasts
+are turned off, the sender profile is cleared or the domain is gone. Messages already enqueued go
+on as [any email](./02-sending.md#statuses) (a pause fails them).
+
+### The early stop
+
+The first broadcast to an audience that no broadcast was `sent` to before holds after its first 500
+messages, for 10 minutes and until the relay has answered for them. If more than 5 % of its sent
+messages bounced, then or before any later batch, it stops: `failed`, with
+`failure_reason: bounce_rate`. A list that bounces that much is likely old, or wasn't collected
+with consent, and sending the rest would get your workspace paused. Clean the list, and confirm it
+with double opt-in.
 
 ## Stats
 
-`GET /broadcasts/:id/stats`: `recipients`, `sent`, `delivered`, `bounced`, `complained`,
-`unsubscribed` and `clicked`. The console shows them on the broadcast's page.
+`GET /broadcasts/:id/stats` answers `{ stats }`, counting the broadcast's messages to contacts
+(never its tests). The console shows them on the broadcast's page.
+
+| Field          | Counts                                                                   |
+| -------------- | ------------------------------------------------------------------------ |
+| `recipients`   | Messages enqueued: one per contact                                       |
+| `sent`         | Handed to the relay                                                      |
+| `delivered`    | Delivered (the ones marked as spam too: they arrived)                    |
+| `bounced`      | Bounced                                                                  |
+| `complained`   | Marked as spam                                                           |
+| `unsubscribed` | Unsubscribed through this broadcast: its link, or a mail app's one-click |
+| `clicked`      | Contacts who followed a tracked link at least once                       |
+
+All but `recipients` come from the email log, so they last as long as it does: 30 days.
 
 **Clicks, not opens.** msEmail doesn't track opens. Counting opens needs a hidden image in every
 email, which tracks people without asking, and mail apps that load images in advance (Apple Mail's
 privacy protection, for one) make the numbers meaningless anyway. A click is something a person
 did.
 
-With `track_clicks`, each link goes through msEmail's link domain, which records the click (once
-per recipient and link, as an `email.clicked` [webhook](./06-webhooks.md)) and redirects to your
-URL. The link is signed, so it only ever leads where your broadcast pointed.
+With `track_clicks`, each link in the blocks goes through msEmail's link domain (`mailto:` links
+and the footer's never do), which records the click (once per recipient and link, as an
+`email.clicked` [webhook](./06-webhooks.md)) and redirects to your URL. The link is signed, so it
+only ever leads where your broadcast pointed.
 
 ## Routes
 
-| Route                          | Permission | Notes                                                                     |
-| ------------------------------ | ---------- | ------------------------------------------------------------------------- |
-| `GET /broadcasts`              | `read`     |                                                                           |
-| `POST /broadcasts`             | `manage`   | A draft                                                                   |
-| `GET /broadcasts/:id`          | `read`     |                                                                           |
-| `PATCH /broadcasts/:id`        | `manage`   | Drafts only                                                               |
-| `DELETE /broadcasts/:id`       | `manage`   | Drafts only                                                               |
-| `POST /broadcasts/:id/preview` | `read`     | `{ html, text }`, with sample values                                      |
-| `POST /broadcasts/:id/test`    | `manage`   | `{ to }`: up to 5 sandbox recipients                                      |
-| `POST /broadcasts/:id/send`    | `manage`   | `{ scheduled_at? }`                                                       |
-| `POST /broadcasts/:id/cancel`  | `manage`   | A scheduled one, or what a sending one hasn't sent yet                    |
-| `GET /broadcasts/:id/stats`    | `read`     | `recipients, sent, delivered, bounced, complained, unsubscribed, clicked` |
+| Route                          | Permission | Answers                                                                      |
+| ------------------------------ | ---------- | ---------------------------------------------------------------------------- |
+| `GET /broadcasts`              | `read`     | `{ broadcasts, next_cursor }`, newest first                                  |
+| `POST /broadcasts`             | `manage`   | `201 { broadcast }`, a draft                                                 |
+| `GET /broadcasts/:id`          | `read`     | `{ broadcast }`                                                              |
+| `PATCH /broadcasts/:id`        | `manage`   | `{ broadcast }`. A draft only (`409 broadcast_not_draft`)                    |
+| `DELETE /broadcasts/:id`       | `manage`   | `204`. A draft only                                                          |
+| `POST /broadcasts/:id/preview` | `read`     | `{ contact_id? }`. `{ subject, html, text }`                                 |
+| `POST /broadcasts/:id/test`    | `manage`   | `{ to }`: 1–5 confirmed sandbox recipients. `202 { data: [{ id, status }] }` |
+| `POST /broadcasts/:id/send`    | `manage`   | `{ scheduled_at? }`. `202 { broadcast }`, now `scheduled`                    |
+| `POST /broadcasts/:id/cancel`  | `manage`   | `{ broadcast }`, now `cancelled`. Else `409 not_cancellable`                 |
+| `GET /broadcasts/:id/stats`    | `read`     | `{ stats }`                                                                  |

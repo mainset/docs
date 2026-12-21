@@ -11,8 +11,8 @@ description: Verify a domain, confirm a sandbox recipient, create an API key and
 ## 1. Add your domain
 
 msEmail sends only from domains you've verified. In the console (your workspace → Email →
-Domains), add the domain you send from, such as `acme.com`. Once it's verified, mail can go from
-any address on it or on a subdomain of it: `hello@acme.com`, `billing@eu.acme.com`.
+Domains), **Add domain**: the domain you send from, such as `acme.com`. Once it's verified, mail
+can go from any address on it or on a subdomain of it: `hello@acme.com`, `billing@eu.acme.com`.
 
 The console lists the DNS records to publish at your DNS provider:
 
@@ -30,7 +30,7 @@ Cloudflare.
 
 ## 2. Wait for verification
 
-msEmail checks the records every 5 minutes; **Verify** on the domain's page checks at once. New
+msEmail checks the records every 5 minutes; **Verify now** on the domain's page checks at once. New
 records usually show within minutes, sometimes in a few hours. The domain is `verified` once both
 DKIM and the MAIL FROM are.
 
@@ -48,11 +48,14 @@ When you're ready to send to anyone, ask for production access:
 
 ## 4. Create an API key
 
-Email → API keys → create a key. The console asks you to confirm it's you with your passkey, then
-shows the key, `ms_ek_…`, **once**: copy it into your backend's secrets, as `MS_EMAIL_API_KEY`.
+Email → API keys → **Create API key**. The console asks you to confirm it's you with your passkey,
+then shows the key, `ms_ek_…`, **once**: copy it into your backend's secrets, as
+`MS_EMAIL_API_KEY`.
 
-- **`full`** reads, sends and manages: pick it for this quickstart, to read the email back below.
-- **`sending`** only sends, and can be held to one domain: give your app this one in production.
+- **Full access** (`full`) reads, sends and manages: pick it for this quickstart, to read the email
+  back below.
+- **Sending** (`sending`) only sends, and can be held to one domain: give your app this one in
+  production.
 
 > [!WARNING]
 > An API key is for your server only. Never put it in a browser, a mobile app or a repository: send

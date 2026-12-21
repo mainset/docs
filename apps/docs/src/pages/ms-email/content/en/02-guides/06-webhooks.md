@@ -11,9 +11,9 @@ msEmail's.
 
 ## Add an endpoint
 
-In the console: Email → Webhooks → add one, with its URL and the events it gets. The console asks
-you to confirm it's you, then shows the signing secret, `whsec_…`, **once**: keep it with your
-app's secrets, as `MS_EMAIL_WEBHOOK_SECRET`. With the API:
+In the console: Email → Webhooks → **Add webhook**, with its URL and the events it gets. The
+console asks you to confirm it's you, then shows the signing secret, `whsec_…`, **once**: keep it
+with your app's secrets, as `MS_EMAIL_WEBHOOK_SECRET`. With the API:
 
 ```bash
 curl https://api.mainset.io/email/v1/webhooks \
@@ -25,17 +25,40 @@ curl https://api.mainset.io/email/v1/webhooks \
   }'
 ```
 
-`201 { webhook, secret }`. A workspace can have up to 10 webhooks.
+`201 { webhook, secret }`. A workspace can have up to 10 webhooks
+(`403 webhook_limit_reached`).
 
-**The URL:**
+`events` lists one or more [event types](#events), each once. There is no wildcard: an event type
+added to msEmail later is never sent to an endpoint that didn't ask for it.
 
-- `https://` only, without a user name or password, and without a `#fragment`.
-- Public addresses only. Every address the host resolves to is checked when msEmail connects, not
-  only when you save the URL: loopback, private networks, link-local, CGNAT, multicast, reserved
-  and cloud metadata addresses are refused. To try webhooks on your machine, use a tunnel that
-  gives it a public HTTPS URL.
+### The URL
+
+msEmail checks the URL when you save it (`400 validation_failed` on `url`, with the issue code in
+brackets), and again before every delivery:
+
+- `https://` only (`scheme_not_allowed`), at most 2,048 characters (`invalid_url`), without a user
+  name or password (`credentials_not_allowed`) and without a `#fragment`
+  (`fragment_not_allowed`). Any port.
+- A public host name (`host_not_allowed`): never a single label such as `intranet`, nothing
+  under `localhost`, `local`, `internal`, `test`, `example`, `invalid`, `home`, `lan`, `corp` and
+  the like, and none of msEmail's own hosts.
+- Or a public IP address, however it's written (`address_not_allowed`).
+
+**When it connects,** msEmail checks every address the host resolves to, in the lookup the
+connection itself uses, so what was checked is what it connects to. An address that isn't public
+fails the attempt (`address_not_allowed`): loopback, private networks, link-local and cloud
+metadata (`169.254.0.0/16`), CGNAT (`100.64.0.0/10`), documentation and benchmarking ranges,
+multicast and reserved ones; in IPv6, anything outside `2000::/3`, and the Teredo, 6to4 and
+documentation ranges. IPv4-mapped and NAT64 addresses count as the IPv4 address in them.
+
+To try webhooks on your machine, use a tunnel that gives it a public HTTPS URL.
+
+### The call
+
+- msEmail waits **10 seconds** in all, to connect and for the answer, and reads at most 64 KiB of
+  the answer, keeping none of it.
 - Redirects are **not** followed: give the final URL.
-- msEmail waits up to **10 seconds** for an answer, and reads at most 64 KiB of it.
+- No cookies, no credentials, no proxy.
 - Any `2xx` answer means delivered. Anything else, or no answer in time, is retried.
 
 ## A delivery
@@ -44,6 +67,7 @@ curl https://api.mainset.io/email/v1/webhooks \
 POST /webhooks/ms-email HTTP/1.1
 Host: app.acme.com
 Content-Type: application/json
+User-Agent: msEmail-Webhooks/1
 webhook-id: whd_…
 webhook-timestamp: 1766311200
 webhook-signature: v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=
@@ -59,15 +83,17 @@ webhook-signature: v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=
     "tags": { "category": "welcome" },
     "broadcast_id": null,
     "recipient": "ann@example.com",
-    "bounce": { "type": "…", "sub_type": "…" }
+    "bounce": { "type": "permanent", "sub_type": "General" }
   }
 }
 ```
 
-- `webhook-id` is the delivery's id, the same on every retry: use it to skip a delivery you've
-  handled already.
-- `webhook-timestamp` is when it was sent, in seconds since the epoch.
-- `webhook-signature` is `v1,` and the base64 HMAC-SHA256 of `<webhook-id>.<webhook-timestamp>.<body>`.
+- `webhook-id` is the delivery's id, the same on every retry: use it to tell a retry from a new
+  event, and to skip a delivery you've handled already.
+- `webhook-timestamp` is this attempt's, in seconds since the epoch: each retry has a new one, and
+  a new signature.
+- `webhook-signature` is `v1,` and the base64 HMAC-SHA256 of
+  `<webhook-id>.<webhook-timestamp>.<body>`.
 
 ## Verify the signature
 
@@ -180,63 +206,95 @@ Any Standard Webhooks library verifies these deliveries too.
 
 ## Events
 
-| Type                     | When                                                                                    |
-| ------------------------ | --------------------------------------------------------------------------------------- |
-| `email.scheduled`        | An email with `scheduled_at` was accepted                                               |
-| `email.sent`             | The relay accepted the email                                                            |
-| `email.delivered`        | A recipient's mail server accepted it                                                   |
-| `email.delivery_delayed` | A recipient's mail server deferred it; the relay keeps trying                           |
-| `email.bounced`          | It bounced for a recipient. `bounce.type` says whether for good                         |
-| `email.complained`       | A recipient marked it as spam                                                           |
-| `email.rejected`         | The relay refused to send it                                                            |
-| `email.failed`           | It didn't go out: the email's `last_error` says why                                     |
-| `email.suppressed`       | A recipient was left out, being suppressed                                              |
-| `email.cancelled`        | A scheduled email was cancelled                                                         |
-| `email.clicked`          | A recipient clicked a tracked link in a broadcast, once per recipient and link (`link`) |
-| `domain.verified`        | A domain became verified                                                                |
-| `domain.failed`          | A domain became failed: not verified in time, or its records were removed               |
-| `contact.subscribed`     | A contact subscribed                                                                    |
-| `contact.unsubscribed`   | A contact unsubscribed                                                                  |
+| Type                     | When                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| `email.scheduled`        | An email with `scheduled_at` was accepted                                       |
+| `email.sent`             | The relay accepted the email                                                    |
+| `email.delivered`        | A recipient's mail server accepted it                                           |
+| `email.delivery_delayed` | A recipient's mail server deferred it; the relay keeps trying                   |
+| `email.bounced`          | It bounced for a recipient. `bounce.type` says whether for good                 |
+| `email.complained`       | A recipient marked it as spam                                                   |
+| `email.rejected`         | The relay refused to send it to a recipient                                     |
+| `email.failed`           | It didn't go out: the email's `last_error` says why                             |
+| `email.suppressed`       | A recipient was left out, being suppressed                                      |
+| `email.cancelled`        | A scheduled email was cancelled                                                 |
+| `email.clicked`          | A recipient followed a tracked link in a broadcast: once per recipient and link |
+| `domain.verified`        | A domain became verified                                                        |
+| `domain.failed`          | A domain became failed: not verified in time, or its records were removed       |
+| `contact.subscribed`     | A contact became subscribed, or joined a topic on the preferences page          |
+| `contact.unsubscribed`   | A contact unsubscribed, or left a topic on the preferences page                 |
 
 What's in `data`:
 
-- **`email.*`:** `email_id`, `from`, `to`, `subject` (`null` for a
-  [sensitive](./02-sending.md#sensitive-content) email), `tags` and `broadcast_id`; and, as the type
-  has them, `recipient`, `bounce` (`type`, `sub_type`) and `link`.
+- **`email.*`:**
+  - `email_id`, `from`;
+  - `to`: always a list of strings, the email's `to` addresses (never `cc` or `bcc`), even when
+    there's one;
+  - `subject`: `null` for a [sensitive](./02-sending.md#sensitive-content) email;
+  - `tags`: an object, `{}` when there are none;
+  - `broadcast_id`: the broadcast the email is part of (a test too), else `null`;
+  - `recipient`: the one address the event is about, in `email.delivered`, `.delivery_delayed`,
+    `.bounced`, `.complained`, `.rejected`, `.suppressed` and `.clicked`;
+  - `bounce` (`email.bounced`): `type` is `permanent`, `transient` or `undetermined`; `sub_type` is
+    the relay's own reason, as it gives it (`General`, `NoEmail`, `MailboxFull`…), up to 64
+    characters;
+  - `link` (`email.clicked`): the URL followed.
 - **`domain.*`:** `domain_id`, `name`.
-- **`contact.*`:** `contact_id`, `email`, `audience_ids`, and `topic_id` when it was about one
-  topic.
+- **`contact.*`:** `contact_id`, `email` and its `audience_ids` at the time. When the contact's
+  status changed (added as subscribed, double opt-in confirmed, subscribed again, unsubscribed),
+  there's no `topic_id`; when they joined or left one topic, `topic_id` says which.
 
 ## Retries
 
 A delivery that fails is retried after 5 seconds, 5 minutes, 30 minutes, 2 hours, 5 hours, 10
-hours and 10 hours: about 28 hours in all. Then it's `failed`.
+hours and 10 hours: about 28 hours in all. Then it's `failed`, and its `last_error` says why:
 
-After **5 days** of nothing but failures, the webhook is disabled, and the console says why. Fix
-the endpoint, then enable it again: Email → Webhooks, or `PATCH /webhooks/:id`
-`{ "enabled": true }`.
+| `last_error`            | Means                                                  |
+| ----------------------- | ------------------------------------------------------ |
+| `http_error`            | Not a `2xx`: `last_status` says which                  |
+| `redirect_not_followed` | A redirect: give the final URL                         |
+| `timeout`               | No answer within 10 seconds                            |
+| `dns_failed`            | The host name didn't resolve                           |
+| `connection_failed`     | The connection failed                                  |
+| `tls_failed`            | The TLS handshake failed: check the certificate        |
+| `address_not_allowed`   | The host resolved to an address that isn't public      |
+| `webhook_disabled`      | The webhook was disabled before this delivery went out |
 
-Each webhook's recent deliveries, with their status, attempts, last HTTP status and times, are in
-the console and at `GET /webhooks/:id/deliveries`. The payloads are never shown there: they name
-recipients, so they're stored encrypted, and deleted with the delivery after 30 days.
+Or one of the URL's issue codes above, if the URL stopped passing.
+
+**A webhook whose attempts have all failed for 5 days is disabled** (`disabled_reason: "failing"`),
+and the console says so. Any success ends the run of failures. A disabled webhook gets no new
+deliveries, and those still waiting fail with `webhook_disabled`. Fix the endpoint, then turn it
+back on: Email → Webhooks, or `PATCH /webhooks/:id` `{ "enabled": true }`, which clears
+`disabled_reason`.
+
+Each webhook's deliveries are in the console and at `GET /webhooks/:id/deliveries`, newest first:
+`{ id, event_type, status, attempts, last_status, last_error, last_attempt_at, next_attempt_at,
+delivered_at, created_at }`, where `status` is `pending`, `delivered` or `failed`. The payloads are
+never shown: they name recipients, so they're stored encrypted, and deleted with the delivery after
+30 days.
 
 ## Rotate the secret
 
-If a secret may have leaked: Email → Webhooks → the webhook → rotate the secret, or
-`POST /webhooks/:id/rotate-secret`. The new secret is shown once, and **the old one stops working
-at once**: deliveries fail until your app has the new one, and are retried on the schedule above.
-Update your app's secret right away.
+If a secret may have leaked: Email → Webhooks → the webhook → **Rotate secret**, or
+`POST /webhooks/:id/rotate-secret`. It answers `200 { webhook, secret }`: the new secret, shown
+once. **The old one stops working at once**, for retries already due too: deliveries fail until
+your app has the new secret, and are retried on the schedule above. Update your app's secret right
+away.
 
 ## Manage webhooks
 
-| Route                              | Permission | Notes                                              |
-| ---------------------------------- | ---------- | -------------------------------------------------- |
-| `GET /webhooks`                    | `read`     | Never the secret                                   |
-| `POST /webhooks`                   | `manage`   | `{ url, events }`. `201 { webhook, secret }`, once |
-| `GET /webhooks/:id`                | `read`     |                                                    |
-| `PATCH /webhooks/:id`              | `manage`   | `{ url?, events?, enabled? }`                      |
-| `DELETE /webhooks/:id`             | `manage`   |                                                    |
-| `POST /webhooks/:id/rotate-secret` | `manage`   | The new secret, once. The old one stops at once    |
-| `GET /webhooks/:id/deliveries`     | `read`     | Status, attempts, the last HTTP status, times      |
+| Route                              | Permission | Answers                                                                    |
+| ---------------------------------- | ---------- | -------------------------------------------------------------------------- |
+| `GET /webhooks`                    | `read`     | `{ webhooks, next_cursor }`, newest first. Never a secret                  |
+| `POST /webhooks`                   | `manage`   | `{ url, events }`. `201 { webhook, secret }`: the secret, once             |
+| `GET /webhooks/:id`                | `read`     | `{ webhook }`                                                              |
+| `PATCH /webhooks/:id`              | `manage`   | `{ url?, events?, enabled? }`. `{ webhook }`                               |
+| `DELETE /webhooks/:id`             | `manage`   | `204`, with its deliveries                                                 |
+| `POST /webhooks/:id/rotate-secret` | `manage`   | `200 { webhook, secret }`: the new secret, once. The old one stops at once |
+| `GET /webhooks/:id/deliveries`     | `read`     | `{ deliveries, next_cursor }`, newest first. Never the payload             |
+
+A webhook: `{ id, url, events, enabled, disabled_reason, created_at, updated_at }`.
+`disabled_reason` is `failing` when msEmail disabled it, else `null`.
 
 In the console, adding a webhook and rotating its secret ask you to confirm it's you.

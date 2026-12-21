@@ -32,6 +32,9 @@ it as spam. msEmail keeps that record per workspace:
 - **Your own suppression list.** An address that bounced or complained about your mail is
   suppressed for your workspace only. Someone who marked another customer's mail as spam still gets
   yours.
+- **Unsubscribing stops broadcasts, never your product's mail.** Someone who unsubscribes from your
+  newsletter still gets their password resets and receipts. See
+  [Suppressions](./02-guides/04-suppressions.md).
 - **Only your own domains.** You send only from domains you've verified: your DKIM signs the mail,
   bounces go to your own MAIL FROM, and DMARC aligns with your domain.
 - **No shared link domains.** Unsubscribe pages and tracked clicks in broadcasts are served on a
@@ -49,18 +52,18 @@ doubling every 7 days up to 50,000 (**grown**). See
 
 ## Concepts
 
-| Thing       | Looks like | Notes                                                                                   |
-| ----------- | ---------- | --------------------------------------------------------------------------------------- |
-| Domain      | `dom_…`    | A domain you send from, once its DNS records are verified.                              |
-| API key     | `ms_ek_…`  | **Server only.** Shown once. `full`, or `sending` only (optionally held to one domain). |
-| Email       | `msg_…`    | One message, to up to 50 recipients, each with a delivery status of its own.            |
-| Suppression | `sup_…`    | An address the workspace never sends to again: a hard bounce, a complaint…              |
-| Template    | `tpl_…`    | A subject and content with `{{ variables }}`, escaped for you.                          |
-| Webhook     | `whk_…`    | Your HTTPS endpoint, told about deliveries, bounces, clicks… Signed.                    |
-| Contact     | `con_…`    | A person you may send broadcasts to, with the proof of their consent.                   |
-| Audience    | `aud_…`    | A list of contacts, with double opt-in by default.                                      |
-| Topic       | `top_…`    | A kind of broadcast a contact can leave while keeping the others.                       |
-| Broadcast   | `bro_…`    | A newsletter to an audience, built from blocks.                                         |
+| Thing       | Looks like | Notes                                                                                     |
+| ----------- | ---------- | ----------------------------------------------------------------------------------------- |
+| Domain      | `dom_…`    | A domain you send from, once its DNS records are verified.                                |
+| API key     | `ms_ek_…`  | **Server only.** Shown once. `full`, or `sending` only (optionally held to one domain).   |
+| Email       | `msg_…`    | One message, to up to 50 recipients, each with a delivery status of its own.              |
+| Suppression | `sup_…`    | An address the workspace stops sending to: all mail, or broadcasts only (an unsubscribe). |
+| Template    | `tpl_…`    | A subject and content with `{{ variables }}`, escaped for you.                            |
+| Webhook     | `whk_…`    | Your HTTPS endpoint, told about deliveries, bounces, clicks… Signed.                      |
+| Contact     | `con_…`    | A person you may send broadcasts to, with the proof of their consent.                     |
+| Audience    | `aud_…`    | A list of contacts, with double opt-in by default.                                        |
+| Topic       | `top_…`    | A kind of broadcast a contact can leave while keeping the others.                         |
+| Broadcast   | `bro_…`    | A newsletter to an audience, built from blocks.                                           |
 
 ## Roles
 

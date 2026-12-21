@@ -1,5 +1,5 @@
 ---
-description: The people you send broadcasts to - contacts with the proof of their consent, audiences with double opt-in, topics they can leave one by one, and deleting their data.
+description: The people you send broadcasts to - contacts with the proof of their consent, audiences with double opt-in, topics they can leave one by one, subscribing again, and deleting their data.
 sidebar:
   label: Contacts and audiences
 ---
@@ -7,7 +7,7 @@ sidebar:
 # Contacts, audiences and topics
 
 [Broadcasts](./08-broadcasts.md) go to contacts: people who agreed to hear from you, with the proof
-that they did.
+that they did. In the console, they're all on Email → Contacts.
 
 | Thing    | Is                                                                                    |
 | -------- | ------------------------------------------------------------------------------------- |
@@ -21,13 +21,37 @@ that they did.
 curl https://api.mainset.io/email/v1/audiences \
   -H "Authorization: Bearer $MS_EMAIL_API_KEY" \
   -H 'Content-Type: application/json' \
-  -d '{ "name": "Newsletter", "double_opt_in": true }'
+  -d '{ "name": "Newsletter", "double_opt_in": true, "from": "Acme <news@acme.com>" }'
 ```
 
-**Double opt-in** is on by default. A contact added to such an audience is `pending`, and gets an
-email with a link to confirm; once they press **Confirm**, they're `subscribed`. The link is valid
-for 7 days. It proves the address is theirs and that they meant it, which keeps typos, fake
-sign-ups and spam traps off your list: the bounces and complaints that would pause your sending.
+It answers `201 { audience }`, with its `contact_count` and `subscribed_count`.
+
+- `name` is unique in the workspace (`409 audience_name_taken`). Up to 100 audiences
+  (`403 audience_limit_reached`).
+- `double_opt_in` is on unless you turn it off; `from` is required while it's on (see below).
+- An audience a broadcast is `scheduled` or `sending` to can't be deleted (`409 audience_in_use`,
+  with `details.broadcast_id`).
+
+### Double opt-in
+
+A contact added to a double opt-in audience is `pending`, and gets an email with a link to confirm;
+once they press **Confirm** on the page it opens, they're `subscribed`. It proves the address is
+theirs and that they meant it, which keeps typos, fake sign-ups and spam traps off your list: the
+bounces and complaints that would pause your sending. Without double opt-in, a new contact is
+`subscribed` at once. It's decided when the contact is added: joining such an audience later
+changes nothing.
+
+**The confirmation comes from you,** not from mainset: from the audience's `from`, an address on
+one of your verified domains, naming your company from the sender profile (Email → Settings;
+`422 sender_profile_required` without it). It goes out like any of your emails, through your
+sandbox, limits and log:
+
+- msEmail writes it, and its link is hidden in your log (it's `sensitive`).
+- In the sandbox, it reaches only your sandbox recipients.
+- If it can't be sent (the sandbox, a limit, a pause), the contact isn't added either.
+- The link is valid for 7 days, and a new one replaces the last. To send it again:
+  `POST /contacts/:id/confirmation`, at most 3 a day per contact (`429 too_many_requests`).
+- A `pending` contact that never confirms is deleted 30 days after its link expired.
 
 ## Add a contact
 
@@ -49,6 +73,9 @@ curl https://api.mainset.io/email/v1/contacts \
   }'
 ```
 
+It answers `201 { contact }`. An address that's a contact already answers `409 contact_exists`,
+with `details.contact_id`.
+
 | Field                     | Notes                                                               |
 | ------------------------- | ------------------------------------------------------------------- |
 | `email`                   | Required                                                            |
@@ -56,6 +83,14 @@ curl https://api.mainset.io/email/v1/contacts \
 | `audience_ids`            | The audiences to add it to                                          |
 | `topics`                  | `{ "<topic id>": true \| false }`: in or out of each topic          |
 | `consent`                 | Required: see below                                                 |
+
+A contact: `id`, `email`, `first_name`, `last_name`, `status`, `audience_ids`, `topics` (its own
+choices; a topic not there is at its default), `consent` (in `GET /contacts/:id` only),
+`confirmed_at`, `unsubscribed_at`, `created_at`, `updated_at`.
+
+**A new contact for a suppressed address** starts as the suppression says (`complained`,
+`unsubscribed` or `bounced`), and nobody is mailed. An address you suppressed yourself (`manual`)
+gets no status from it, but no mail reaches it, a confirmation included.
 
 ### Consent
 
@@ -68,26 +103,62 @@ show it; msEmail keeps it with the contact, encrypted.
 | `source` | Required: `form` (your sign-up form), `import`, `api` or `existing_customer` |
 | `text`   | The wording next to the checkbox or button the person used                   |
 | `ip`     | The IP address they agreed from                                              |
-| `at`     | When they agreed                                                             |
+| `at`     | When they agreed: now if left out, and never in the future                   |
 
-`GET /contacts/:id` includes the consent.
+Confirming through a double opt-in link adds when and from which IP they confirmed.
 
 ## Statuses
+
+The status is the contact's, one for all its audiences:
+
+```
+pending ──confirm──► subscribed ──unsubscribe──► unsubscribed ──confirm again──► subscribed
+any ──hard bounce──► bounced        any ──complaint──► complained
+```
 
 | Status         | Means                                                                    |
 | -------------- | ------------------------------------------------------------------------ |
 | `pending`      | Added to a double opt-in audience, not confirmed yet: gets no broadcasts |
 | `subscribed`   | Gets broadcasts                                                          |
-| `unsubscribed` | Unsubscribed: from every audience at once                                |
+| `unsubscribed` | Unsubscribed: gets no broadcasts, from any audience                      |
 | `bounced`      | Their address bounced for good                                           |
 | `complained`   | They marked your mail as spam                                            |
 
-Unsubscribing, through a broadcast's link or its one-click header, sets `unsubscribed` for every
-audience, and adds an `unsubscribe` [suppression](./04-suppressions.md). Bounces and complaints set
-the status from the suppression that follows them.
+**Unsubscribing**, through a broadcast's link, a mail app's one-click button, or
+`PATCH /contacts/:id` `{ "status": "unsubscribed" }`, takes effect at once, for every audience. It
+adds an `unsubscribe` [suppression](./04-suppressions.md) of scope `broadcast`: your transactional
+mail to the address still goes.
 
-`PATCH /contacts/:id` changes a contact's name, audiences and topics, but it **can't subscribe
-someone who unsubscribed**: only they can, by subscribing again.
+A complaint makes any contact `complained`; a hard bounce makes a `pending` or `subscribed` one
+`bounced`.
+
+## Subscribing again
+
+Subscribing again is the person's own act, never yours: `PATCH` can't do it, and `POST /contacts`
+for the same address is a `409 contact_exists`. When someone who unsubscribed signs up on your form
+again:
+
+1. Call `POST /contacts/:id/confirmation` with their new `consent`:
+
+   ```bash
+   curl https://api.mainset.io/email/v1/contacts/con_…/confirmation \
+     -H "Authorization: Bearer $MS_EMAIL_API_KEY" \
+     -H 'Content-Type: application/json' \
+     -d '{ "consent": { "source": "form", "text": "Send me Acme product news by email.", "ip": "203.0.113.7" } }'
+   ```
+
+2. msEmail answers `202 { "status": "sent" }`, and emails them a confirmation link, from the
+   `from` of one of the contact's audiences (a double opt-in one first;
+   `409 audience_sender_required` if none has one). It's transactional mail, so their unsubscribe
+   doesn't stop it. The contact stays `unsubscribed` meanwhile, and the new consent waits apart
+   from the old one.
+3. Only their press of **Confirm** makes them `subscribed` again: the new consent replaces the old,
+   and the unsubscribe suppression is lifted. If they unsubscribe in between, the link stops
+   working.
+
+This mail goes past someone's unsubscribe, so it's rare by rule: at most **2 in 30 days** per
+contact (`429 too_many_requests`), on top of the 3 a day every confirmation has. A `complained` or
+`bounced` contact can't be asked (`409 contact_not_confirmable`).
 
 ## Topics
 
@@ -104,33 +175,39 @@ curl https://api.mainset.io/email/v1/topics \
 
 - **`default_subscribed: true`** (opt-out): every subscribed contact is in the topic until they
   leave it.
-- **`default_subscribed: false`** (opt-in): only the contacts who joined it, with `topics` on the
+- **`default_subscribed: false`** (opt-in): only the contacts who join it, with `topics` on the
   contact or on the preferences page.
+
+`default_subscribed` is required, and set once: `PATCH` changes only `name` and `description`.
+Names are unique (`409 topic_name_taken`), up to 50 topics (`403 topic_limit_reached`), and a
+topic a broadcast is `scheduled` or `sending` to can't be deleted (`409 topic_in_use`).
 
 ## Deleting a contact
 
-`DELETE /contacts/:id` erases the contact: its address, name and consent. Use it when someone asks
-you to delete their data.
+`DELETE /contacts/:id` (`204`) erases the contact: its details, consent, audiences and topic
+choices. Use it when someone asks you to delete their data.
 
-If they unsubscribed or complained, that suppression stays, holding only what's needed to recognize
-the address (a keyed hash, and the address encrypted). So the person won't get your mail again if
-the address comes back in a later import.
+Every suppression of the address stays (`unsubscribe`, `complaint`, `hard_bounce`, `manual`),
+holding only what's needed to recognize the address: a keyed hash, and the address encrypted. The
+person's no still stands: if the address comes back in a later import, the new contact starts from
+those suppressions.
 
 ## Routes
 
-| Route                                           | Permission | Notes                                                                 |
-| ----------------------------------------------- | ---------- | --------------------------------------------------------------------- |
-| `GET /contacts`                                 | `read`     | Filters: `?audience_id=`, `?status=`, `?email=`                       |
-| `POST /contacts`                                | `manage`   | `{ email, first_name?, last_name?, audience_ids?, topics?, consent }` |
-| `GET /contacts/:id`                             | `read`     | With its consent                                                      |
-| `PATCH /contacts/:id`                           | `manage`   | Name, audiences, topics                                               |
-| `DELETE /contacts/:id`                          | `manage`   | Erases it                                                             |
-| `GET /audiences`, `GET /audiences/:id`          | `read`     |                                                                       |
-| `POST /audiences`                               | `manage`   | `{ name, double_opt_in }`                                             |
-| `PATCH /audiences/:id`, `DELETE /audiences/:id` | `manage`   |                                                                       |
-| `GET /topics`                                   | `read`     |                                                                       |
-| `POST /topics`                                  | `manage`   | `{ name, description?, default_subscribed }`                          |
-| `PATCH /topics/:id`, `DELETE /topics/:id`       | `manage`   |                                                                       |
+| Route                                   | Permission        | Answers                                                                                                              |
+| --------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `GET /contacts`                         | `read`            | `{ contacts, next_cursor }`, newest first, without `consent`. `?audience_id=`, `?status=`, `?email=`                 |
+| `POST /contacts`                        | `manage`          | `201 { contact }`                                                                                                    |
+| `GET /contacts/:id`                     | `read`            | `{ contact }`, with its consent                                                                                      |
+| `PATCH /contacts/:id`                   | `manage`          | `first_name`, `last_name` (`null` clears), `audience_ids` (the new set), `topics` (merged), `status: "unsubscribed"` |
+| `DELETE /contacts/:id`                  | `manage`          | `204`                                                                                                                |
+| `POST /contacts/:id/confirmation`       | `manage`          | `{ consent? }`. `202 { status }`: the confirmation link again, or a request to subscribe again (`consent` required)  |
+| `GET /audiences`                        | `read`            | `{ audiences }`: all of them, newest first                                                                           |
+| `POST /audiences`                       | `manage`          | `{ name, double_opt_in?, from? }`. `201 { audience }`                                                                |
+| `GET`, `PATCH`, `DELETE /audiences/:id` | `read` / `manage` | `{ audience }`; `DELETE`: `204`                                                                                      |
+| `GET /topics`                           | `read`            | `{ topics }`: all of them                                                                                            |
+| `POST /topics`                          | `manage`          | `{ name, description?, default_subscribed }`. `201 { topic }`                                                        |
+| `GET`, `PATCH`, `DELETE /topics/:id`    | `read` / `manage` | `{ topic }`; `PATCH` takes `name`, `description`; `DELETE`: `204`                                                    |
 
 Contacts count as usage while subscribed: see [Usage](./09-usage-and-retention.md).
 [Webhooks](./06-webhooks.md) tell you as contacts subscribe and unsubscribe.

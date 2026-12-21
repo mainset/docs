@@ -6,8 +6,9 @@ description: Every route of msEmail's public API, with its permission and answer
 
 **Base URL:** `https://api.mainset.io/email/v1`
 
-- **JSON in and out**, with `Content-Type: application/json`. Fields are snake_case. Unknown fields
-  are refused (`400 validation_failed`), so a typo fails loudly.
+- **JSON in and out**, with `Content-Type: application/json`, in UTF-8. Fields are snake_case.
+  Unknown fields are refused (`400 validation_failed`), so a typo fails loudly.
+- **A body** is at most 1 MB, or 5 MB for `POST /emails/batch` (`413 payload_too_large`).
 - **Dates** are ISO 8601, in UTC: `2026-12-21T10:00:00Z`.
 - **Every response** has an `X-Request-Id` header: include it when reporting a problem.
 
@@ -37,17 +38,17 @@ a repository: if one does, create a new key, switch your app to it, and revoke t
 
 Each key has a permission, and so does each role in the workspace:
 
-| Permission | Can                                                                                           | Owner | Member | Key `full` | Key `sending` |
-| ---------- | --------------------------------------------------------------------------------------------- | :---: | :----: | :--------: | :-----------: |
-| `read`     | See emails, domains, suppressions, templates, webhooks (never a secret), contacts, broadcasts |   ✓   |   ✓    |     ✓      |               |
-| `send`     | `POST /emails`, `POST /emails/batch`, cancel a scheduled email                                |   ✓   |        |     ✓      |       ✓       |
-| `manage`   | Everything else                                                                               |   ✓   |        |     ✓      |               |
+| Permission | Can                                                                                                  | Owner | Member | Key `full` | Key `sending` |
+| ---------- | ---------------------------------------------------------------------------------------------------- | :---: | :----: | :--------: | :-----------: |
+| `read`     | See emails, domains, suppressions, templates, webhooks (never a secret), contacts, broadcasts, usage |   ✓   |   ✓    |     ✓      |               |
+| `send`     | `POST /emails`, `POST /emails/batch`, cancel a scheduled email                                       |   ✓   |        |     ✓      |       ✓       |
+| `manage`   | Everything else                                                                                      |   ✓   |        |     ✓      |               |
 
 - **A `sending` key can be held to one domain:** its `from` must then be on that domain
   (`403 domain_not_allowed`). Deleting the domain deletes the keys held to it.
 - **Missing the permission:** `403 permission_denied`, with `details.permission`.
 - **Console only**, whatever the key: API keys and the audit log, settings and production access,
-  sandbox recipients, usage. A leaked key can't make more keys or lift its own limits.
+  sandbox recipients. A leaked key can't make more keys or lift its own limits.
 
 Give each app the least it needs: a `sending` key held to its domain for an app that only sends; a
 `full` key for tools that manage domains, templates or contacts.
@@ -57,20 +58,21 @@ Give each app the least it needs: a `sending` key held to its domain for an app 
 In the console, a few actions ask for your passkey first: creating an API key, adding a webhook or
 rotating its secret, asking for production access, and sending a broadcast. Without a fresh
 confirmation, the answer is `401 step_up_required`, and the console asks you to confirm, then
-sends the request again. Someone whose role can't do the action at all gets the `403` first.
+sends the request again. A confirmation counts only in the workspace you made it in. Someone whose
+role can't do the action at all gets the `403` first.
 
 Add a passkey before you need one: the account menu → **Security**.
 
 ## Ids
 
-| Prefix  | Identifies  | Prefix | Identifies       |
-| ------- | ----------- | ------ | ---------------- |
-| `msg_`  | email       | `whk_` | webhook          |
-| `dom_`  | domain      | `whd_` | webhook delivery |
-| `ekey_` | API key     | `con_` | contact          |
-| `sup_`  | suppression | `aud_` | audience         |
-| `tpl_`  | template    | `top_` | topic            |
-| `bro_`  | broadcast   |        |                  |
+| Prefix  | Identifies  | Prefix | Identifies        |
+| ------- | ----------- | ------ | ----------------- |
+| `msg_`  | email       | `whk_` | webhook           |
+| `dom_`  | domain      | `whd_` | webhook delivery  |
+| `ekey_` | API key     | `con_` | contact           |
+| `sup_`  | suppression | `aud_` | audience          |
+| `tpl_`  | template    | `top_` | topic             |
+| `bro_`  | broadcast   | `sbx_` | sandbox recipient |
 
 Webhook signing secrets are `whsec_…`. An id of another workspace answers as if it didn't exist:
 `404 email_not_found`, `404 domain_not_found`…
@@ -132,13 +134,18 @@ Branch on `code`; `message` is for people and may change. Some errors add `detai
 
 ## Emails
 
-| Route                     | Permission | Answers                                                                   |
-| ------------------------- | ---------- | ------------------------------------------------------------------------- |
-| `POST /emails`            | `send`     | `202 { id, status }`: `queued`, `scheduled` or `suppressed`               |
-| `POST /emails/batch`      | `send`     | Up to 100 emails, as an array. `202 { data: [{ id, status }] }`, in order |
-| `GET /emails`             | `read`     | `{ emails, next_cursor }`. `?status=`, `?tag=key:value`                   |
-| `GET /emails/:id`         | `read`     | `{ email }`: with its recipients, events, and content while it's kept     |
-| `POST /emails/:id/cancel` | `send`     | `200 { id, status: "cancelled" }`. Not `scheduled`: `409 not_cancellable` |
+| Route                     | Permission | Answers                                                                               |
+| ------------------------- | ---------- | ------------------------------------------------------------------------------------- |
+| `POST /emails`            | `send`     | `202 { id, status }`: `queued`, `scheduled` or `suppressed`                           |
+| `POST /emails/batch`      | `send`     | 1–100 emails, as an array, all or nothing. `202 { data: [{ id, status }] }`, in order |
+| `GET /emails`             | `read`     | `{ emails, next_cursor }`. `?status=`, `?tag=key:value`                               |
+| `GET /emails/:id`         | `read`     | `{ email }`: with its recipients, events, and content while it's kept                 |
+| `POST /emails/:id/cancel` | `send`     | `200 { id, status: "cancelled" }`. Not `scheduled`: `409 not_cancellable`             |
+
+- An email sent here is transactional: only suppressions of scope `all` leave a recipient out.
+- **A batch** counts as one request for the per-second limit, and every recipient for the daily
+  one. A refused email is named by its index: an issue `path` such as `[1].to`, or
+  `details.index`. See [Batches](../02-guides/02-sending.md#batches).
 
 The fields, the checks and the statuses: [Sending](../02-guides/02-sending.md).
 
@@ -154,78 +161,92 @@ The fields, the checks and the statuses: [Sending](../02-guides/02-sending.md).
 
 A domain: `id`, `name`, `status`, `mail_from_domain`, `mail_from_status`, `dmarc_status`, `records`
 (each `type`, `name`, `value`, `priority` on an MX, `purpose`, `required`, `status`), `created_at`,
-`verified_at`. What each means: [Domains and DNS](../02-guides/01-domains.md).
+`verified_at`. What each means: [Domains and DNS](../02-guides/01-domains.md). When the relay can't
+be reached, the answer is `503 relay_unavailable`: try again.
 
 ## Suppressions
 
-| Route                      | Permission | Answers                                                                 |
-| -------------------------- | ---------- | ----------------------------------------------------------------------- |
-| `GET /suppressions`        | `read`     | `{ suppressions, next_cursor }`. `?email=` looks one address up         |
-| `POST /suppressions`       | `manage`   | `{ email }`. `201 { suppression }`, or `200` if it's suppressed already |
-| `DELETE /suppressions/:id` | `manage`   | `204`. A `complaint` or an `unsubscribe`: `409 suppression_locked`      |
+| Route                      | Permission | Answers                                                                                                        |
+| -------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------- |
+| `GET /suppressions`        | `read`     | `{ suppressions, next_cursor }`. `?email=` looks one address up                                                |
+| `POST /suppressions`       | `manage`   | `{ email }`: reason `manual`, scope `all`. `201 { suppression }`, or `200` if it's suppressed in `all` already |
+| `DELETE /suppressions/:id` | `manage`   | `204`. A `complaint` or an `unsubscribe`: `409 suppression_locked`                                             |
 
-See [Suppressions](../02-guides/04-suppressions.md).
+A suppression: `id`, `email`, `scope` (`all` or `broadcast`), `reason`, `message_id`, `created_at`.
+One address can have two, one per scope. See [Suppressions](../02-guides/04-suppressions.md).
 
 ## Templates
 
-| Route                   | Permission | Notes                             |
-| ----------------------- | ---------- | --------------------------------- |
-| `GET /templates`        | `read`     |                                   |
-| `POST /templates`       | `manage`   | `{ name, subject, html?, text? }` |
-| `GET /templates/:id`    | `read`     |                                   |
-| `PATCH /templates/:id`  | `manage`   |                                   |
-| `DELETE /templates/:id` | `manage`   |                                   |
+| Route                   | Permission | Answers                                                                             |
+| ----------------------- | ---------- | ----------------------------------------------------------------------------------- |
+| `GET /templates`        | `read`     | `{ templates, next_cursor }`, without `html` and `text`                             |
+| `POST /templates`       | `manage`   | `{ name, subject, html?, text? }`. `201 { template }`                               |
+| `GET /templates/:id`    | `read`     | `{ template }`                                                                      |
+| `PATCH /templates/:id`  | `manage`   | `{ name?, subject?, html?, text? }`. `{ template }`. `null` clears `html` or `text` |
+| `DELETE /templates/:id` | `manage`   | `204`. Emails sent with it keep their content                                       |
 
-See [Templates](../02-guides/05-templates.md).
+A template: `id`, `name`, `subject`, `html`, `text`, `variables`, `created_at`, `updated_at`. See
+[Templates](../02-guides/05-templates.md).
 
 ## Webhooks
 
-| Route                              | Permission | Notes                                                          |
-| ---------------------------------- | ---------- | -------------------------------------------------------------- |
-| `GET /webhooks`                    | `read`     | Never the secret                                               |
-| `POST /webhooks`                   | `manage`   | `{ url, events }`. `201 { webhook, secret }`: the secret, once |
-| `GET /webhooks/:id`                | `read`     |                                                                |
-| `PATCH /webhooks/:id`              | `manage`   | `{ url?, events?, enabled? }`                                  |
-| `DELETE /webhooks/:id`             | `manage`   |                                                                |
-| `POST /webhooks/:id/rotate-secret` | `manage`   | The new secret, once. The old one stops at once                |
-| `GET /webhooks/:id/deliveries`     | `read`     | Status, attempts, the last HTTP status, times                  |
+| Route                              | Permission | Answers                                                                                |
+| ---------------------------------- | ---------- | -------------------------------------------------------------------------------------- |
+| `GET /webhooks`                    | `read`     | `{ webhooks, next_cursor }`. Never the secret                                          |
+| `POST /webhooks`                   | `manage`   | `{ url, events }`. `201 { webhook, secret }`: the secret, once                         |
+| `GET /webhooks/:id`                | `read`     | `{ webhook }`                                                                          |
+| `PATCH /webhooks/:id`              | `manage`   | `{ url?, events?, enabled? }`. `{ webhook }`                                           |
+| `DELETE /webhooks/:id`             | `manage`   | `204`, with its deliveries                                                             |
+| `POST /webhooks/:id/rotate-secret` | `manage`   | `200 { webhook, secret }`: the new secret, once. The old one stops at once             |
+| `GET /webhooks/:id/deliveries`     | `read`     | `{ deliveries, next_cursor }`: status, attempts, the last HTTP status and error, times |
 
 See [Webhooks](../02-guides/06-webhooks.md).
 
 ## Contacts, audiences, topics
 
-| Route                                           | Permission | Notes                                                                 |
-| ----------------------------------------------- | ---------- | --------------------------------------------------------------------- |
-| `GET /contacts`                                 | `read`     | `?audience_id=`, `?status=`, `?email=`                                |
-| `POST /contacts`                                | `manage`   | `{ email, first_name?, last_name?, audience_ids?, topics?, consent }` |
-| `GET /contacts/:id`                             | `read`     | With its consent                                                      |
-| `PATCH /contacts/:id`                           | `manage`   | Name, audiences, topics                                               |
-| `DELETE /contacts/:id`                          | `manage`   | Erases it                                                             |
-| `GET /audiences`, `GET /audiences/:id`          | `read`     |                                                                       |
-| `POST /audiences`                               | `manage`   | `{ name, double_opt_in }`                                             |
-| `PATCH /audiences/:id`, `DELETE /audiences/:id` | `manage`   |                                                                       |
-| `GET /topics`                                   | `read`     |                                                                       |
-| `POST /topics`                                  | `manage`   | `{ name, description?, default_subscribed }`                          |
-| `PATCH /topics/:id`, `DELETE /topics/:id`       | `manage`   |                                                                       |
+| Route                                        | Permission       | Answers                                                                                                |
+| -------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------ |
+| `GET /contacts`                              | `read`           | `{ contacts, next_cursor }`. `?audience_id=`, `?status=`, `?email=`. Without `consent`                 |
+| `POST /contacts`                             | `manage`         | `{ email, first_name?, last_name?, audience_ids?, topics?, consent }`. `201 { contact }`               |
+| `GET /contacts/:id`                          | `read`           | `{ contact }`, with its `consent`                                                                      |
+| `PATCH /contacts/:id`                        | `manage`         | Name, audiences, topics, or `status: "unsubscribed"`. `{ contact }`                                    |
+| `DELETE /contacts/:id`                       | `manage`         | `204`: erases it. Its address's suppressions stay                                                      |
+| `POST /contacts/:id/confirmation`            | `manage`         | `{ consent? }`. `202 { status: "sent" }`: the confirmation link again, or a request to subscribe again |
+| `GET /audiences`                             | `read`           | `{ audiences }`, all of them                                                                           |
+| `POST /audiences`                            | `manage`         | `{ name, double_opt_in?, from? }`. `201 { audience }`                                                  |
+| `GET /audiences/:id`, `PATCH /audiences/:id` | `read`, `manage` | `{ audience }`                                                                                         |
+| `DELETE /audiences/:id`                      | `manage`         | `204`. Not while a broadcast goes to it: `409 audience_in_use`                                         |
+| `GET /topics`                                | `read`           | `{ topics }`, all of them                                                                              |
+| `POST /topics`                               | `manage`         | `{ name, description?, default_subscribed }`. `201 { topic }`                                          |
+| `GET /topics/:id`, `PATCH /topics/:id`       | `read`, `manage` | `{ topic }`. PATCH takes `name` and `description` only                                                 |
+| `DELETE /topics/:id`                         | `manage`         | `204`. Not while a broadcast goes to it: `409 topic_in_use`                                            |
 
 See [Contacts, audiences and topics](../02-guides/07-contacts.md).
 
 ## Broadcasts
 
-| Route                          | Permission | Notes                                                                     |
-| ------------------------------ | ---------- | ------------------------------------------------------------------------- |
-| `GET /broadcasts`              | `read`     |                                                                           |
-| `POST /broadcasts`             | `manage`   | A draft                                                                   |
-| `GET /broadcasts/:id`          | `read`     |                                                                           |
-| `PATCH /broadcasts/:id`        | `manage`   | Drafts only                                                               |
-| `DELETE /broadcasts/:id`       | `manage`   | Drafts only                                                               |
-| `POST /broadcasts/:id/preview` | `read`     | `{ html, text }`, with sample values                                      |
-| `POST /broadcasts/:id/test`    | `manage`   | `{ to }`: up to 5 sandbox recipients                                      |
-| `POST /broadcasts/:id/send`    | `manage`   | `{ scheduled_at? }`                                                       |
-| `POST /broadcasts/:id/cancel`  | `manage`   | A scheduled one, or what a sending one hasn't sent yet                    |
-| `GET /broadcasts/:id/stats`    | `read`     | `recipients, sent, delivered, bounced, complained, unsubscribed, clicked` |
+| Route                          | Permission | Answers                                                                                            |
+| ------------------------------ | ---------- | -------------------------------------------------------------------------------------------------- |
+| `GET /broadcasts`              | `read`     | `{ broadcasts, next_cursor }`                                                                      |
+| `POST /broadcasts`             | `manage`   | `201 { broadcast }`, a draft                                                                       |
+| `GET /broadcasts/:id`          | `read`     | `{ broadcast }`                                                                                    |
+| `PATCH /broadcasts/:id`        | `manage`   | `{ broadcast }`. A draft only: `409 broadcast_not_draft`                                           |
+| `DELETE /broadcasts/:id`       | `manage`   | `204`. A draft only                                                                                |
+| `POST /broadcasts/:id/preview` | `read`     | `{ contact_id? }`. `{ subject, html, text }`                                                       |
+| `POST /broadcasts/:id/test`    | `manage`   | `{ to }`: 1–5 confirmed sandbox recipients. `202 { data: [{ id, status }] }`                       |
+| `POST /broadcasts/:id/send`    | `manage`   | `{ scheduled_at? }`. `202 { broadcast }`, now `scheduled`                                          |
+| `POST /broadcasts/:id/cancel`  | `manage`   | `{ broadcast }`, now `cancelled`. Not `scheduled` or `sending`: `409 not_cancellable`              |
+| `GET /broadcasts/:id/stats`    | `read`     | `{ stats }`: `recipients`, `sent`, `delivered`, `bounced`, `complained`, `unsubscribed`, `clicked` |
 
 See [Broadcasts](../02-guides/08-broadcasts.md).
+
+## Usage
+
+| Route        | Permission | Answers                                                       |
+| ------------ | ---------- | ------------------------------------------------------------- |
+| `GET /usage` | `read`     | `?from=&to=`: UTC days, inclusive. `{ period, meters, days }` |
+
+A `sending` key can't read it. See [Usage and retention](../02-guides/09-usage-and-retention.md).
 
 ## In the console only
 
@@ -238,6 +259,5 @@ These are the console's, at `my.mainset.io/<workspace>/email`, and no API key ca
 | Sending level, limits and pause   |   ✓   | to see |
 | Sender profile, production access |   ✓   | to see |
 | Sandbox recipients                |   ✓   | to see |
-| Usage                             |   ✓   |   ✓    |
 
 The audit log lists actions and ids, never personal data.

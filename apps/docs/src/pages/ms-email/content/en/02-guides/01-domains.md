@@ -18,7 +18,7 @@ Once `acme.com` is verified, mail can go from any address on it or on any subdom
 
 ## Add a domain
 
-In the console (Email → Domains → Add), or with the API:
+In the console (Email → Domains → **Add domain**), or with the API:
 
 ```bash
 curl https://api.mainset.io/email/v1/domains \
@@ -115,7 +115,7 @@ DMARC is optional to send, and required to leave the sandbox. The domain's `dmar
 
 ## Verification
 
-msEmail checks a new domain every 5 minutes, for 72 hours. To check at once: **Verify** on the
+msEmail checks a new domain every 5 minutes, for 72 hours. To check at once: **Verify now** on the
 domain's page, or
 
 ```bash
@@ -136,7 +136,7 @@ It answers the domain, as it stands after the check: at most once per 10 seconds
 `mail_from_status` has the same values for the MAIL FROM alone, and every record has a `status` of
 its own: the console marks which record is missing.
 
-**Expiry.** A domain not verified within 72 hours expires: it stays `failed`, **Verify** answers
+**Expiry.** A domain not verified within 72 hours expires: it stays `failed`, verifying answers
 `409 conflict`, and the name is free again. Delete it, add it again, and publish the records it
 then lists.
 

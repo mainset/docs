@@ -31,8 +31,8 @@ curl https://api.mainset.io/email/v1/emails \
 | `to`           | Required. One address as a string, or a list of them. Bare addresses only, without names                                                                                                                                                                                  |
 | `cc`, `bcc`    | As `to`, optional. `to`, `cc` and `bcc` together: at most **50** addresses, and each appears once (case-insensitively)                                                                                                                                                    |
 | `reply_to`     | A string or a list of bare addresses, at most 10                                                                                                                                                                                                                          |
-| `subject`      | 1–998 characters, no control characters but tab. Required unless a template gives it                                                                                                                                                                                      |
-| `html`, `text` | At least one, unless you send a template (then neither). Together at most 512 KiB (UTF-8). Send both: msEmail doesn't derive a text version from your HTML                                                                                                                |
+| `subject`      | 1–998 characters, no control characters but tab. Required, unless you send a template: then the template's subject is the email's, and a `subject` given too is refused                                                                                                   |
+| `html`, `text` | At least one. Together at most 512 KiB (UTF-8). Send both: msEmail doesn't derive a text version from your HTML. With a template, its content is the email's, and either given too is refused                                                                             |
 | `headers`      | Up to **10** headers of your own, see [Headers](#headers)                                                                                                                                                                                                                 |
 | `tags`         | Up to 10 `key: value` pairs, see [Tags](#tags)                                                                                                                                                                                                                            |
 | `scheduled_at` | When to send it: an ISO 8601 time in the future, at most 30 days ahead. See [Scheduling](#scheduling)                                                                                                                                                                     |
@@ -62,7 +62,9 @@ A field that breaks a rule answers `400 validation_failed`, and `details.issues`
 }
 ```
 
-Unknown fields are refused too, so a typo fails loudly instead of being ignored.
+Unknown fields are refused too, so a typo fails loudly instead of being ignored. A `subject`,
+`html` or `text` sent with a `template` is a `not_allowed` issue on that field: the template's
+content is never merged with the send's.
 
 ### Headers
 
@@ -164,8 +166,8 @@ cancelled one stops counting.
 
 ## Batches
 
-`POST /emails/batch` takes up to 100 emails in one request: a JSON array of bodies as for
-`POST /emails`.
+`POST /emails/batch` takes 1 to 100 emails in one request, a JSON array of bodies as for
+`POST /emails`, and accepts them together or not at all.
 
 ```bash
 curl https://api.mainset.io/email/v1/emails/batch \
@@ -187,12 +189,62 @@ curl https://api.mainset.io/email/v1/emails/batch \
 }
 ```
 
-- Every item is checked before any is accepted: one invalid item refuses the whole batch with
-  `400`, and the details say which item.
-- One `Idempotency-Key` covers the whole batch.
-- The per-second limit counts the batch as one request; the daily limit counts all its
-  recipients.
-- The answer lists the emails in the order you sent them. The request is at most 5 MB.
+The answer lists the emails in the order you sent them; each is `queued`, `scheduled` or
+`suppressed`.
+
+- **Size:** the request is at most **5 MB** of JSON (`413 payload_too_large`; a compressed body
+  counts as it inflates). Each email keeps its own limits (512 KiB of content, 50 recipients…), so
+  100 large emails don't fit: send them in parts.
+- **All or nothing:** a refused batch sends nothing, and counts against no limit.
+- **Checks:** those of `POST /emails`, in the same order. Every email's fields are checked first,
+  and every problem of every email is reported at once. Then each later check runs over the emails
+  in order, and the first email refused answers for the batch.
+- **Limits:** the per-second limit counts the batch as one request; the daily limit counts every
+  recipient of every email.
+- **Links:** one check covers the whole batch: links on more than 500 hosts across it are refused
+  (`422 unsafe_link`).
+- **`Idempotency-Key`** covers the batch: the same key and batch answer the same ids, with
+  `Idempotent-Replayed: true`. A key used for a batch can't be used for a single email, or the
+  other way round (`409 idempotency_key_reused`).
+
+**When an email is refused,** the error says which, by its index in the array (from 0). Its fields:
+`400 validation_failed`, with each issue's `path` starting with `[<index>]` (`[3]` alone for the
+email itself, such as one that isn't an object):
+
+```json
+{
+  "error": {
+    "code": "validation_failed",
+    "message": "Request is invalid",
+    "details": {
+      "issues": [
+        { "path": "[1].to", "code": "invalid_address", "message": "…" },
+        {
+          "path": "[3]",
+          "code": "invalid_type",
+          "message": "Expected an object"
+        }
+      ]
+    }
+  }
+}
+```
+
+Any later check answers with its own status and code, and `details.index`:
+
+```json
+{
+  "error": {
+    "code": "recipient_not_allowed",
+    "message": "…",
+    "details": { "index": 2, "fields": ["to.0"] }
+  }
+}
+```
+
+A refusal of the batch as a whole has no `index`: a body that isn't a list of 1–100 emails
+(`400 validation_failed`, path `""`), a bad `Idempotency-Key` (path `Idempotency-Key`),
+`409 idempotency_key_reused`, the limits' `429`s, and `422 unsafe_link`.
 
 ## Sensitive content
 
@@ -208,24 +260,29 @@ The recipients, status and events are kept as for any email.
 
 The first check that fails answers:
 
-| #   | Check                                                               | Fails with                                                                 |
-| --- | ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 1   | The API key is valid, and its workspace may use msEmail             | `401 api_key_required`, `401 invalid_api_key`, `404 product_not_available` |
-| 2   | The key has the `send` permission, then every field is valid        | `403 permission_denied`, `400 validation_failed`                           |
-| 3   | The `Idempotency-Key` was used before: the first answer is replayed | `409 idempotency_key_reused` for another request                           |
-| 4   | `from` is on a verified domain, and the key may use it              | `422 domain_not_verified`, `403 domain_not_allowed`                        |
-| 5   | Sending isn't paused for the workspace                              | `403 sending_paused`                                                       |
-| 6   | In the sandbox: every recipient is a confirmed sandbox recipient    | `403 recipient_not_allowed`, with `details.fields` (`["to.1"]`)            |
-| 7   | The per-second and daily limits                                     | `429 sending_rate_exceeded`, `429 daily_quota_exceeded`                    |
-| 8   | No link in the content is known to be malicious                     | `422 unsafe_link`                                                          |
+| #   | Check                                                               | Fails with                                                                              |
+| --- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 1   | The API key is valid, and its workspace may use msEmail             | `401 api_key_required`, `401 invalid_api_key`, `404 product_not_available`              |
+| 2   | The key has the `send` permission, then every field is valid        | `403 permission_denied`, `400 validation_failed`                                        |
+| 3   | The `Idempotency-Key` was used before: the first answer is replayed | `409 idempotency_key_reused` for another request                                        |
+| 4   | With a `template`: it renders                                       | `404 template_not_found`, `422 template_variable_missing`, `422 template_render_failed` |
+| 5   | `from` is on a verified domain, and the key may use it              | `422 domain_not_verified`, `403 domain_not_allowed`                                     |
+| 6   | Sending isn't paused for the workspace                              | `403 sending_paused`                                                                    |
+| 7   | In the sandbox: every recipient is a confirmed sandbox recipient    | `403 recipient_not_allowed`, with `details.fields` (`["to.1"]`)                         |
+| 8   | The per-second and daily limits                                     | `429 sending_rate_exceeded`, `429 daily_quota_exceeded`                                 |
+| 9   | No link in the content is known to be malicious                     | `422 unsafe_link`                                                                       |
 
-A template's missing variable is a `422 template_variable_missing`. A link check that gets no answer
-in time doesn't hold your email up; an email linking to more than 500 different hosts is refused
-as `unsafe_link`.
+A replay needs neither the template nor its variables any more. Every check after the template's
+reads the rendered content. A link check that gets no answer in time doesn't hold your email up;
+an email linking to more than 500 different hosts is refused as `unsafe_link`.
 
 Then [suppressed](./04-suppressions.md) recipients are left out: the email goes to the others, and
 each left-out recipient's status is `suppressed`. When every recipient is suppressed, nothing is
 sent: the answer's status is `suppressed`, and it isn't counted as usage.
+
+An email sent with `POST /emails` is transactional: only suppressions of scope `all` (hard bounces,
+complaints, addresses you suppressed) leave a recipient out. Someone who unsubscribed from your
+broadcasts still gets it.
 
 ## Statuses
 
@@ -246,8 +303,8 @@ scheduled ─► queued ─► sent ─► per recipient: delivered │ delayed 
 
 A queued email the relay can't take yet is retried for about 2 hours, then fails. It fails too if
 the workspace's sending is paused or its domain is deleted before it goes out, or once it has
-waited 24 hours. A recipient suppressed meanwhile is left out. `last_error` is a sentence ending in a code:
-`The relay refused it (message_rejected)`.
+waited 24 hours. A recipient suppressed meanwhile is left out. `last_error` is a sentence ending
+in a code: `The relay refused it (message_rejected)`.
 
 Delivery is at least once: in rare failures an email can go out twice. It's counted once.
 
@@ -280,7 +337,8 @@ Each item: `id`, `from`, `subject` (`null` for a sensitive email), `status`, `re
 `GET /emails/:id` adds `sensitive`, `last_error`, `to`, `cc`, `bcc`, `reply_to`, the
 `recipients` with their status, the `events` (oldest first), and `html` and `text` while they're
 kept (72 hours; never for a sensitive email). Event types: `queued`, `scheduled`, `sent`, `failed`,
-`cancelled`, `suppressed`, `delivered`, `delivery_delayed`, `bounced`, `complained`, `rejected`.
-An event's `detail` holds codes, such as the bounce type, and never an address.
+`cancelled`, `suppressed`, `delivered`, `delivery_delayed`, `bounced`, `complained`, `rejected`,
+and for a broadcast's message `clicked` and `unsubscribed`. An event's `detail` holds codes, the
+bounce type or a clicked link, and never an address.
 
 Emails are kept for 30 days: [Usage and retention](./09-usage-and-retention.md).

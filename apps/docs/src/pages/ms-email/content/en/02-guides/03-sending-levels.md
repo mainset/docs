@@ -61,12 +61,17 @@ per-second limit stays at 50.
 - **`429 sending_rate_exceeded`**: the per-second limit, counted in requests (a
   [batch](./02-sending.md#batches) is one).
 - **`429 daily_quota_exceeded`**: the daily limit, counted in recipients of the emails accepted in
-  the last 24 hours. Cancelled emails and wholly suppressed ones don't count.
+  the last 24 hours. Cancelled emails and wholly suppressed ones don't count. Broadcasts and their
+  tests count like any send.
 
 Both come with a `Retry-After` header and `details.retry_after_seconds`: when to try again. Nothing
 is queued for you: retry the request then, with the same `Idempotency-Key`. The daily limit can
 mean hours to wait, so keep the email in your own queue rather than holding a request open. A
 retry example is in [Sending](./02-sending.md#idempotency).
+
+A broadcast that reaches the daily limit doesn't fail: it waits, still `sending`, and goes on once
+the rolling 24 hours have room. No recipient is failed or skipped for it. See
+[Broadcasts](./08-broadcasts.md#sending-pace).
 
 ## The API's rate limits
 
@@ -108,4 +113,5 @@ workspace's mail. To stay well under the thresholds:
 
 [Broadcasts](./08-broadcasts.md) need more than a level: mainset enables them per workspace, after
 looking at where your list comes from, and they need the sender profile (your company's name and
-postal address) in Email → Settings.
+postal address) in Email → Settings. Their messages count against the same daily limit as your
+transactional mail.
