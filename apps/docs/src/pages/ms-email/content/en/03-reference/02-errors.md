@@ -127,7 +127,7 @@ counts as it inflates. An email's `html` and `text` together are at most 512 KiB
 | `domain_not_verified`       | `from` isn't on a verified domain of the workspace. Verify it, or check its status: it may have failed later                |
 | `template_variable_missing` | The template uses variables the send didn't give: `details.variables` lists them                                            |
 | `template_render_failed`    | The rendered template can't be an email: an empty or too long subject, or content over 512 KiB. `details.issues` says which |
-| `unsafe_link`               | A link in the content is known to be malicious, or the content links to more than 500 hosts                                 |
+| `unsafe_link`               | Where links are checked: a link in the content is known to be malicious, or it links to more than 500 hosts                 |
 | `sender_profile_required`   | Broadcasts and confirmation emails need your company's name and postal address: Email → Settings                            |
 
 ### 429 Too Many Requests

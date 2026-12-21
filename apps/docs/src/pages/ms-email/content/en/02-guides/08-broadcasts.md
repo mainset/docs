@@ -160,7 +160,8 @@ most 30 days ahead). In the console (**Send…**), it asks you to confirm it's y
 3. the sender profile has your company's name and postal address (`422 sender_profile_required`);
 4. sending isn't paused (`403 sending_paused`);
 5. `from` is on a verified domain (`422 domain_not_verified`, `403 domain_not_allowed`);
-6. the rendered size (`too_large`), and no link known to be malicious (`422 unsafe_link`).
+6. the rendered size (`too_large`), and, where links are checked, no link known to be malicious
+   (`422 unsafe_link`).
 
 ## Statuses
 

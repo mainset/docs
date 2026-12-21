@@ -201,8 +201,8 @@ The answer lists the emails in the order you sent them; each is `queued`, `sched
   in order, and the first email refused answers for the batch.
 - **Limits:** the per-second limit counts the batch as one request; the daily limit counts every
   recipient of every email.
-- **Links:** one check covers the whole batch: links on more than 500 hosts across it are refused
-  (`422 unsafe_link`).
+- **Links:** where links are checked, one check covers the whole batch: links on more than 500
+  hosts across it are refused (`422 unsafe_link`).
 - **`Idempotency-Key`** covers the batch: the same key and batch answer the same ids, with
   `Idempotent-Replayed: true`. A key used for a batch can't be used for a single email, or the
   other way round (`409 idempotency_key_reused`).
@@ -270,11 +270,12 @@ The first check that fails answers:
 | 6   | Sending isn't paused for the workspace                              | `403 sending_paused`                                                                    |
 | 7   | In the sandbox: every recipient is a confirmed sandbox recipient    | `403 recipient_not_allowed`, with `details.fields` (`["to.1"]`)                         |
 | 8   | The per-second and daily limits                                     | `429 sending_rate_exceeded`, `429 daily_quota_exceeded`                                 |
-| 9   | No link in the content is known to be malicious                     | `422 unsafe_link`                                                                       |
+| 9   | Where links are checked: none is known to be malicious              | `422 unsafe_link`                                                                       |
 
 A replay needs neither the template nor its variables any more. Every check after the template's
-reads the rendered content. A link check that gets no answer in time doesn't hold your email up;
-an email linking to more than 500 different hosts is refused as `unsafe_link`.
+reads the rendered content. Link checking is being rolled out: until it's on, check 9 passes every
+email. Once it's on, a check that gets no answer in time doesn't hold your email up, and an email
+linking to more than 500 different hosts is refused as `unsafe_link`.
 
 Then [suppressed](./04-suppressions.md) recipients are left out: the email goes to the others, and
 each left-out recipient's status is `suppressed`. When every recipient is suppressed, nothing is
