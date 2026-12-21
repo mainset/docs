@@ -13,8 +13,9 @@ console.
 | `verified` | The owner [asks for production access](#leaving-the-sandbox); mainset approves | Anyone                                                       | 1,000                  | 10         |
 | `grown`    | Automatically, after clean weeks: [growing](#growing)                          | Anyone                                                       | doubles, up to 50,000  | 50         |
 
-**Recipients are counted, not requests:** one email to 3 addresses is 3. Your level and limits are
-in the console: Email → Settings.
+**The daily limit counts recipients:** one email to 3 addresses is 3. **The per-second limit counts
+requests:** one `POST /emails`, or one batch, is 1 however many recipients it has. Your level and
+limits are in the console: Email → Settings.
 
 ## Sandbox recipients
 

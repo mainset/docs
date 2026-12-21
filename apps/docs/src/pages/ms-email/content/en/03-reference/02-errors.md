@@ -191,7 +191,7 @@ A refusal of the batch as a whole has no index: a body that isn't a list of 1–
 | A broadcast                              | A name of up to 100 characters, a `preview_text` of up to 300, up to 100 blocks |
 | A broadcast's test                       | 1–5 confirmed sandbox recipients                                                |
 
-What a workspace may send (recipients per day and per second) is its sending level's: see
+What a workspace may send (recipients per day, requests per second) is its sending level's: see
 [Sending levels and limits](../02-guides/03-sending-levels.md).
 
 ## Rate limits
