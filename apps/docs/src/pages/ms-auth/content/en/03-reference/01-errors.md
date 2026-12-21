@@ -36,15 +36,24 @@ the same time for both.
 
 ## Rate limits
 
-| What                  | Limit                                                             |
-| --------------------- | ----------------------------------------------------------------- |
-| Sign-up               | 20 per hour per IP                                                |
-| Sign-in               | 50 per 15 min per IP; 10 per 15 min per account (existing or not) |
-| Password reset emails | 10 per hour per IP; 3 per hour per account                        |
-| Verification emails   | 5 per hour per user                                               |
-| Confirming a link     | 30 per 15 min per IP                                              |
-| Token endpoint        | 300 per 15 min per IP                                             |
-| Social sign-in        | 60 per 15 min per IP                                              |
+| What                  | Limit                                                                          |
+| --------------------- | ------------------------------------------------------------------------------ |
+| Sign-up               | 20 per hour per IP; 300 per hour per app                                       |
+| Sign-in               | 50 per 15 min per IP                                                           |
+| Failed sign-ins       | 10 per 15 min per account and IP; 100 per 15 min per account (existing or not) |
+| Password reset emails | 10 per hour per IP; 3 per hour per account                                     |
+| Emails to one address | 3 per hour per app and kind of email                                           |
+| Emails per app        | 1,000 per day                                                                  |
+| Verification emails   | 5 per hour per user                                                            |
+| Confirming a link     | 30 per 15 min per IP                                                           |
+| Token endpoint        | 300 per 15 min per IP                                                          |
+| Social sign-in        | 60 per 15 min per IP                                                           |
 
 From your backend, [forward the user's IP](../01-getting-started/01-quickstart.md#from-your-backend-forward-the-users-ip),
-or every user counts as your server.
+or every user counts as your server. A forwarded IP moves only the per-IP limits: the per-app and
+per-address ones hold whatever IP you send. An IPv6 address counts by its /64.
+
+Only failed sign-ins count against an account: the right password gets through until that account
+and IP (or the account) has used up its failures, so others' wrong guesses don't lock its owner
+out. Past an email limit the email is skipped, not refused: the answer is the same as when it goes
+out, so it says nothing about which accounts exist.

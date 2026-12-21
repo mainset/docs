@@ -8,8 +8,7 @@ A managed database is a Postgres 18 database with its own role, on the server yo
 
 ## Create and attach
 
-1. Hosting → Databases → new database. Name: lowercase letters, digits and inner hyphens. Its URL
-   is shown once; you rarely need it.
+1. Hosting → Databases → new database. Name: lowercase letters, digits and inner hyphens.
 2. Attach it to one environment of a web service. That environment gets `DATABASE_URL` on its
    next deploy: deploy it.
 
@@ -35,9 +34,12 @@ const pool = new pg.Pool({
 - The server's Postgres is reachable only from environments with a database attached, and their
   roles can't open each other's databases.
 
-## Password and URL
+## Password
 
-- **Reveal**: shows the URL again. Every reveal is in Activity.
+The password is made by mainset and never shown: your app gets it inside `DATABASE_URL`, and the
+database accepts connections only from the environment it's attached to, so nobody needs to see
+it — and nobody can leak it.
+
 - **Rotate password**: sets a new one, then redeploys what uses the database.
 
 ## Detach and delete
