@@ -61,7 +61,8 @@ confirmation, the answer is `401 step_up_required`, and the console asks you to 
 sends the request again. A confirmation counts only in the workspace you made it in. Someone whose
 role can't do the action at all gets the `403` first.
 
-Add a passkey before you need one: the account menu → **Security**.
+Add a passkey before you need one: the account menu → **Security**
+([Passkeys and step-up](/en/docs/ms-secrets/guides/passkeys-and-step-up)).
 
 ## Ids
 

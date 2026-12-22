@@ -125,8 +125,9 @@ with a link that cancels it in one click.
 
 While it waits, any of these cancels it, and you get an email saying how:
 
-- **the email's link:** it opens `https://my.mainset.io/cancel-mfa-reset?token=…`, which cancels
-  at once, without signing in. It works once, while the reset is pending;
+- **the email's link:** it opens `https://my.mainset.io/cancel-mfa-reset?token=…`, where one
+  click on **Cancel the reset** cancels it, without signing in. Opening the page alone changes
+  nothing (mail scanners open links too). It works once, while the reset is pending;
 - **a passkey or a recovery code:** signing in, or confirming it's you, with either. Whoever still
   has one didn't lose them all.
 
