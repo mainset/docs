@@ -39,6 +39,7 @@ The app → Releases → **Add an image**: `ghcr.io/mainset/billing@sha256:…`.
 picked above, **Deploy to pre-prod**. The deploy's page shows each step's log as it runs.
 
 When `pre-prod` looks right, pick `prod` → Deploys → **Promote from pre-prod**: `prod` gets the
-very same image, with its own variables.
+very same image, with its own variables and secrets. Every change to `prod` asks you to confirm it's
+you with your passkey, so [add one](/en/docs/ms-secrets/guides/passkeys-and-step-up) first.
 
 Next: [publish releases from CI](../02-guides/03-releases-from-ci.md), so a push does this for you.
