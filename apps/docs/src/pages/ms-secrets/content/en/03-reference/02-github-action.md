@@ -1,10 +1,10 @@
 ---
-description: The reference of mainset/secrets-action - what it needs, its inputs and outputs, what it does with values, and its errors.
+description: The reference of mainset/gh-actions/secrets - what it needs, its inputs and outputs, what it does with values, and its errors.
 ---
 
 # The GitHub Action
 
-`mainset/secrets-action@v1` fetches one secret group into a GitHub Actions job, with the job's
+`mainset/gh-actions/secrets@v1` fetches one secret group into a GitHub Actions job, with the job's
 OIDC token. Which runs may fetch which group is the group's CI access: see
 [GitHub Actions](../02-guides/03-github-actions.md).
 
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: mainset/secrets-action@v1
+      - uses: mainset/gh-actions/secrets@v1
         with:
           group: sgr_0123456789abcdef
       - run: ./deploy.sh # the group's secrets are environment variables here
@@ -50,7 +50,7 @@ It's plain Node (the runner's `node24`), with no dependencies: nothing else runs
 
 ```yaml
 - id: secrets
-  uses: mainset/secrets-action@v1
+  uses: mainset/gh-actions/secrets@v1
   with:
     group: sgr_0123456789abcdef
     export: files

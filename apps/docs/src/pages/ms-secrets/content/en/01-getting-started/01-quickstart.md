@@ -90,7 +90,7 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
-      - uses: mainset/secrets-action@v1
+      - uses: mainset/gh-actions/secrets@v1
         with:
           group: sgr_0123456789abcdef
       - run: ./deploy.sh # STRIPE_SECRET_KEY is in its environment

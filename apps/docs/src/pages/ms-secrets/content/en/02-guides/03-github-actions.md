@@ -13,7 +13,7 @@ nothing to rotate when someone leaves.
 
 1. An owner grants a repository access to a group in the console, optionally pinning the GitHub
    environment, the branch and the workflow file.
-2. The job has `permissions: id-token: write`, and runs `mainset/secrets-action@v1` with the
+2. The job has `permissions: id-token: write`, and runs `mainset/gh-actions/secrets@v1` with the
    group's id.
 3. The action asks GitHub for an OIDC token for msSecrets (audience
    `https://api.mainset.io/secrets`), and sends it with the group's id.
@@ -96,7 +96,7 @@ jobs:
     environment: production # the grant's environment
     steps:
       - uses: actions/checkout@v4
-      - uses: mainset/secrets-action@v1
+      - uses: mainset/gh-actions/secrets@v1
         with:
           group: sgr_0123456789abcdef
       - run: ./deploy.sh # STRIPE_KEY and the group's other secrets are in its environment
@@ -106,7 +106,7 @@ The group's id (`sgr_…`) is in the console. Every input and output, and every 
 [the action's reference](../03-reference/02-github-action.md).
 
 In a workflow that fetches a prod group, pin the action by its commit SHA too, like any other
-action: `uses: mainset/secrets-action@<commit sha> # v1`. A tag can be moved; a SHA can't.
+action: `uses: mainset/gh-actions/secrets@<commit sha> # v1`. A tag can be moved; a SHA can't.
 
 ## Environment variables or files
 
@@ -123,7 +123,7 @@ failed or not:
 
 ```yaml
 - id: secrets
-  uses: mainset/secrets-action@v1
+  uses: mainset/gh-actions/secrets@v1
   with:
     group: sgr_0123456789abcdef
     export: files
