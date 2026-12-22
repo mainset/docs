@@ -38,7 +38,7 @@ Revealing a secret, changing secret bindings or which CI may publish releases, a
 group need a fresh confirmation with a passkey. Without one, the answer is `401` with
 `step_up_required`, and the `WWW-Authenticate` header says what to confirm
 (`error="insufficient_user_authentication"`, with the `scope`). The console asks you, then sends
-the request again; see [Secrets](../02-guides/06-secrets.md#confirming-its-you).
+the request again; see [Secrets](/en/docs/ms-secrets/guides/groups-and-secrets#confirming-its-you).
 
 ## Limits
 
