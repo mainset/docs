@@ -18,7 +18,7 @@ msSecrets безкоштовний для кожного робочого про
 | Що             | Де                                          |
 | -------------- | ------------------------------------------- |
 | Консоль        | `https://my.mainset.io/<workspace>/secrets` |
-| GitHub Actions | `mainset/secrets-action@v1`                 |
+| GitHub Actions | `mainset/gh-actions/secrets@v1`                 |
 
 > [!NOTE]
 > Поки що група потрапляє до застосунків у msHosting (сам msHosting поки внутрішній) і в GitHub
