@@ -1,94 +1,111 @@
 ---
-description: Keep API keys and other secrets in secret groups, bind them to environments, and see or check a value safely.
+description: Secret groups and their tiers, entered, generated and sealed secrets, versions, checksums and Check a value, and what a reveal shows, emails and records.
 ---
 
-# Secrets
+# Secret groups and secrets
 
-A secret is a value your app reads from its environment but nobody should read off a screen: an
-API key, a signing key, an OAuth client secret. Secrets live in **secret groups**; a group is
-**bound** to environments, and every environment it's bound to gets its secrets as environment
-variables on its next deploy.
+A secret is a value your app or your CI needs, but nobody should read off a screen: an API key, a
+signing key, an OAuth client secret. Secrets live in **secret groups**, and a group goes where it's
+needed as a whole: [bound to msHosting environments](./02-ms-hosting.md), or
+[fetched by GitHub Actions](./03-github-actions.md).
 
-```js
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-```
+Every change on this page is an owner's, and asks you to
+[confirm it's you](./04-passkeys-and-step-up.md) with your passkey.
 
 ## Secret groups
 
-Hosting → Secrets → new group. A group belongs to the workspace and has a **tier**:
+Secrets → create a group:
 
-- **prod**: can be bound only to `prod` environments;
-- **non-prod**: can be bound only to the others (`pre-prod`).
+| Field       | Notes                                                                     |
+| ----------- | ------------------------------------------------------------------------- |
+| Name        | 1–40 lowercase letters, digits and inner hyphens, unique in the workspace |
+| Description | Optional                                                                  |
+| Tier        | `prod` or `non_prod`, for life                                            |
 
-The tier never changes, and the two are encrypted with different keys. Give production and
-pre-production their own values, in two groups: a release built from any branch can reach
-pre-prod, so pre-prod must never hold a production key.
+**The tier** decides which key encrypts the group's values, and where they may go:
 
-One group can serve many apps (e.g. `payments` bound to the `prod` of your API and of your
-worker), and an environment can have several groups. A name must be unique in each environment:
-binding a group whose secret clashes with another group's or with a plain variable is refused
-(`variable_conflict`, with the names), and so is adding a clashing secret to a bound group.
+- a **prod** group binds only to `prod` environments, and its CI access must pin a GitHub
+  environment and a branch, on GitHub-hosted runners, never for a pull request;
+- a **non-prod** group binds only to the other environments (`pre-prod`), and its CI access can be
+  looser.
 
-Changes reach an environment on its **next deploy**.
+Keep production's values in prod groups, and give pre-production values of its own, in a non-prod
+group: pre-prod, and CI runs outside the prod rules, never reach a prod group.
 
-## Two kinds of secrets
+One group can serve many apps (e.g. `stripe-prod` bound to the `prod` of your API and of your
+worker), and an environment can have several groups.
 
-| Kind          | How it's made                                                       | Can you see it?                            |
-| ------------- | ------------------------------------------------------------------- | ------------------------------------------ |
-| **Entered**   | you paste it: keys other services gave you                          | yes, after confirming it's you (see below) |
-| **Generated** | **Generate** makes a random 32-byte value (base64url) your app uses | never: **Generate** again to rotate it     |
+A group can be renamed, and deleted once nothing uses it: unbind it and remove its CI access first
+(`409 secret_group_in_use` otherwise).
+
+## Secrets
+
+| Field | Notes                                                                                                                                                                               |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name  | An environment variable name: upper-case letters, digits and underscores, not starting with a digit, up to 128. Not one msHosting sets itself (`PORT`, `DATABASE_URL`, `HOSTING_…`) |
+| Value | Up to 32 KiB (32,768 bytes of UTF-8)                                                                                                                                                |
+
+## Two kinds, and sealing
+
+| Kind          | How it's made                                                  | Can a person see it?                                                      |
+| ------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **Entered**   | You paste it: keys other services gave you                     | An owner, after confirming with a passkey (see [Reveal](#reveal-a-value)) |
+| **Generated** | **Generate** makes a random value, for what only your apps use | Never. **Generate** again to rotate it                                    |
 
 Generated secrets suit anything only your own apps need, such as a session or webhook signing
-secret: nobody has to see them, so nobody can leak them by screenshot or copy-paste.
+secret: nobody has to see them, so nobody can leak them by screenshot or copy-paste. A generated
+secret can't be overwritten with a typed value (`409 secret_is_generated`): generate a new one.
 
-**Seal** an entered secret to make it like a generated one: it can never be shown again, only
-replaced. Sealing can't be undone.
+**Seal** an entered secret to make it like a generated one for people: it can never be shown
+again. Sealing can't be undone (`400 cannot_unseal`). A sealed secret's value can still be
+replaced, and it stays sealed.
 
-## See a value
+Apps and CI runs get every secret of a group they may have, generated and sealed ones too.
 
-Owners can show an entered, unsealed secret. mainset asks you to confirm it's you with your
-passkey (Touch ID, Windows Hello, your phone…), then shows the value for 30 seconds. Every view
-is in Activity, and each confirmation is emailed to you.
+## Versions
 
-Most of the time you don't need to see a value at all:
+Every new value, set or generated, is the secret's next **version** (1, 2, …), with who set it and
+when. msSecrets keeps the current value only: there is no earlier value to go back to.
 
-- **The checksum** next to each secret (`3f9a·c21b`) is the same for the same value across the
-  workspace's groups: compare prod's and pre-prod's at a glance. It's a keyed checksum, so it
-  can't be used to guess a value.
-- **Check a value**: paste the key from the other service's dashboard; mainset answers whether it
-  matches, without showing anything.
+A secret in a group bound to msHosting environments reaches them on their next deploy: see
+[Secrets in msHosting](./02-ms-hosting.md#a-change-needs-a-deploy).
 
-## Confirming it's you
+## You rarely need to see a value
 
-Showing a value, binding or unbinding a group, deleting a group and changing which CI may publish
-releases ask you to confirm with your passkey (or a recovery code). The confirmation lasts 5
-minutes, for this browser tab only.
+- **The checksum** next to each secret (`3f9a·c21b`) is a keyed checksum of its value: the same
+  value has the same checksum in every group of your workspace. Compare prod's and pre-prod's at a
+  glance. It's keyed with your workspace's own key, so it can't be used to guess a value.
+- **Check a value**: paste the key from the other service's dashboard, and msSecrets answers ✓ or ✗
+  (it matches, or it doesn't), nothing more. It works for every secret, generated and sealed ones
+  too, and compares keyed checksums, never decrypting the stored value.
 
-Add a passkey first: account menu → **Security**. A passkey is a key your device keeps (Touch ID,
-Windows Hello, Android or Samsung Pass, a security key) and unlocks with your fingerprint, face or
-device PIN. mainset never gets the key or your fingerprint, only a signature. It works only on
-`my.mainset.io`, so a look-alike site can't phish it.
+Check a value is for owners, needs no passkey, and is limited to 30 checks per 15 minutes per
+person and 20 per 15 minutes per secret. Each check is in the [audit log](./06-audit-log.md), with
+whether it matched.
 
-- With your first passkey you get **10 recovery codes**. Each works once, in place of a passkey:
-  keep them offline (printed, or in your password manager).
-- Add a second passkey on another device, so losing one device doesn't lock you out.
-- Once you have a passkey, signing in to mainset asks for it too, after your password or Google.
-- Adding or removing a passkey, new recovery codes and every use of one are emailed to you.
+## Reveal a value
 
-## How secrets are kept
+An owner can reveal an **entered**, unsealed secret:
 
-- Every value is encrypted before it's stored, with keys held by a separate key service
-  (OpenBao) on its own server: the database alone can't decrypt anything, and every decryption is
-  logged there.
-- Values exist in plain text only in the deploy that starts your container, and in your
-  container's environment. The deploy log masks every value of 8 characters or more, in what your
-  release command and a failing container print too.
-- Activity records every change, view and check: who, when, from where — never a value.
+1. The console asks you to confirm it's you with your passkey (or a recovery code).
+2. The reveal is written to the [audit log](./06-audit-log.md) before the value leaves msSecrets.
+3. The console shows the value for **30 seconds**, then hides it. The answer is never cached by
+   the browser or a proxy.
 
-## Migrating from secret variables
+Confirming to see values emails you, and the workspace's other owners: "Ana confirmed it's them in
+Acme on mainset, to view secret values". A reveal is never silent: not to a co-owner, and
+not to someone with a stolen session. The confirmation lasts 5 minutes, so a few reveals in a row
+ask once, and email once.
 
-Variables used to have a "secret" switch. New variables can't be secret any more
-(`use_secret_groups`). Secret variables you already have keep working: mainset's operators move
-them into one group per environment, bound to it, with the same values. They arrive **sealed**:
-they were never shown before, and aren't now. Running containers aren't touched, and the next
-deploy reads the values from the group.
+The secret then shows when it was last revealed, and by whom.
+
+Reveals are limited to 30 per 15 minutes per person and 200 a day per workspace. A generated or
+sealed secret answers `409 secret_not_revealable`.
+
+## When a value leaked
+
+Changing it here isn't enough: a leaked value must be changed **where it was issued** (in Stripe's
+dashboard, say). Then set the new value here, and deploy what uses it. For a generated secret,
+**Generate** again.
+
+The audit log says who revealed each value, and when.

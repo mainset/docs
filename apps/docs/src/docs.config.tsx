@@ -48,6 +48,14 @@ export default defineDocsApp({
         uk: 'Контейнери й статичні сайти на наших серверах: релізи з CI, відкати, керований Postgres.',
       },
     },
+    'ms-secrets': {
+      label: 'msSecrets',
+      group: 'services',
+      description: {
+        en: 'API keys and passwords for your apps and CI: kept encrypted, never shown without a passkey.',
+        uk: 'API-ключі й паролі для ваших застосунків і CI: зберігаються зашифрованими, без ключа доступу не показуються.',
+      },
+    },
     'ms-email': {
       label: 'msEmail',
       group: 'services',
