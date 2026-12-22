@@ -48,6 +48,14 @@ export default defineDocsApp({
         uk: 'Контейнери й статичні сайти на наших серверах: релізи з CI, відкати, керований Postgres.',
       },
     },
+    'ms-email': {
+      label: 'msEmail',
+      group: 'services',
+      description: {
+        en: 'Transactional email through an API, and broadcasts: your own domains, your own reputation.',
+        uk: 'Транзакційні листи через API і розсилки: ваші власні домени, ваша власна репутація.',
+      },
+    },
   },
   logo: <MainSetLogo />,
   // The header's repository link, on pages without a section's own
