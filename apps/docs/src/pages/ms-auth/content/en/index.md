@@ -18,14 +18,15 @@ with the public keys.
 
 ## Concepts
 
-| Thing         | Looks like | Notes                                                                                 |
-| ------------- | ---------- | ------------------------------------------------------------------------------------- |
-| App           | `app_…`    | Public. Your project: its users exist only in it.                                     |
-| Secret key    | `ms_sk_…`  | **Server only.** Shown once. Rotate by creating a new one, then revoking the old one. |
-| User          | `usr_…`    | An end user of one app.                                                               |
-| Session       | `ses_…`    | One sign-in on one device: 30 days with `remember_me`, 1 day without.                 |
-| Access token  | JWT        | Proves who is calling. Lives 15 minutes.                                              |
-| Refresh token | `ms_rt_…`  | Gets new tokens for a session. **Single use**: every refresh returns a new one.       |
+| Thing          | Looks like | Notes                                                                                 |
+| -------------- | ---------- | ------------------------------------------------------------------------------------- |
+| App            | `app_…`    | Public. Your project: its users exist only in it.                                     |
+| Secret key     | `ms_sk_…`  | **Server only.** Shown once. Rotate by creating a new one, then revoking the old one. |
+| User           | `usr_…`    | An end user of one app.                                                               |
+| Session        | `ses_…`    | One sign-in on one device: 30 days with `remember_me`, 1 day without.                 |
+| Access token   | JWT        | Proves who is calling. Lives 15 minutes.                                              |
+| Refresh token  | `ms_rt_…`  | Gets new tokens for a session. **Single use**: every refresh returns a new one.       |
+| Security event | —          | A line of a user's [security log](./02-guides/05-security-events.md), kept 400 days.  |
 
 > [!NOTE]
 > The same email in two apps is two unrelated users: a token, link or key of one app does

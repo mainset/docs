@@ -18,6 +18,13 @@ The app → CI:
 | Workflow                | Optional: the only workflow file that may publish, its whole path: `mainset/billing/.github/workflows/release.yml` |
 | Prod branch             | Releases for `prod` come only from this ref. Default `refs/heads/main`.                                            |
 
+Saving or removing these settings asks you to
+[confirm it's you](../03-reference/01-errors.md#confirming-its-you) with your passkey: they decide
+what may reach `prod`.
+
+A workflow that needs secrets of its own can fetch a secret group with the same OIDC token: see
+[msSecrets in GitHub Actions](/en/docs/ms-secrets/guides/github-actions).
+
 ## 2. Publish from the workflow
 
 ```yaml

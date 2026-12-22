@@ -21,25 +21,30 @@ release, without a rebuild.
 
 ## Concepts
 
-| Thing       | Looks like | Notes                                                                                            |
-| ----------- | ---------- | ------------------------------------------------------------------------------------------------ |
-| App         | `hap_…`    | A `web_service` or a `static_site`, in one workspace.                                            |
-| Environment | `env_…`    | `prod` or `pre-prod`: its own settings, variables, routes and deploys.                           |
-| Release     | `rel_…`    | An image pinned by digest (`…@sha256:…`) and its commit. Promoting deploys the same bytes.       |
-| Deploy      | `dep_…`    | A release run in an environment, with that moment's config: by CI, by hand, rollback or promote. |
-| Route       | `rte_…`    | A host and a path the proxy sends to an environment: `api.mainset.io/billing`.                   |
-| Database    | `pgd_…`    | A Postgres database with its own role, attached to one environment as `DATABASE_URL`.            |
+| Thing        | Looks like | Notes                                                                                            |
+| ------------ | ---------- | ------------------------------------------------------------------------------------------------ |
+| App          | `hap_…`    | A `web_service` or a `static_site`, in one workspace.                                            |
+| Environment  | `env_…`    | `prod` or `pre-prod`: its own settings, variables, routes and deploys.                           |
+| Release      | `rel_…`    | An image pinned by digest (`…@sha256:…`) and its commit. Promoting deploys the same bytes.       |
+| Deploy       | `dep_…`    | A release run in an environment, with that moment's config: by CI, by hand, rollback or promote. |
+| Route        | `rte_…`    | A host and a path the proxy sends to an environment: `api.mainset.io/billing`.                   |
+| Database     | `pgd_…`    | A Postgres database with its own role, attached to one environment as `DATABASE_URL`.            |
+| Secret group | `sgr_…`    | From [msSecrets](/en/docs/ms-secrets): bound to an environment, its secrets go into its deploys. |
 
 ## Roles
 
-| Can                                                                     | Owner | Member |
-| ----------------------------------------------------------------------- | :---: | :----: |
-| See apps, settings, variables (not secrets), deploys and logs, Activity |   ✓   |   ✓    |
-| Deploy a release, roll back, promote                                    |   ✓   |   ✓    |
-| Change apps, settings, variables and secrets, routes, CI, databases     |   ✓   |        |
+| Can                                                                  | Owner | Member |
+| -------------------------------------------------------------------- | :---: | :----: |
+| See apps, settings, variables, deploys and logs, databases, Activity |   ✓   |   ✓    |
+| Deploy a release, roll back, promote                                 |   ✓   |   ✓    |
+| Change apps, settings, variables, routes, CI, databases              |   ✓   |        |
 
-Secrets are write-only for everyone: once saved, nobody can read them back. Every change, by a
-person, CI or msHosting itself, is in the workspace's Activity, which can't be edited.
+A change to `prod`, and a few that can't be undone, also ask you to confirm it's you with your
+passkey: see [Confirming it's you](./03-reference/01-errors.md#confirming-its-you). Every change,
+by a person, CI or msHosting itself, is in the workspace's Activity, which can't be edited.
+
+Secrets (API keys, tokens, passwords) live in [msSecrets](/en/docs/ms-secrets), in secret groups
+bound to your environments: see [Secrets in msHosting](/en/docs/ms-secrets/guides/ms-hosting).
 
 ## Where to start
 
@@ -47,3 +52,5 @@ person, CI or msHosting itself, is in the workspace's Activity, which can't be e
 2. [Releases from CI](./02-guides/03-releases-from-ci.md): publish from GitHub Actions.
 3. [Web services](./02-guides/01-web-services.md) or [static sites](./02-guides/02-static-sites.md):
    what your image needs.
+4. [Secrets in msHosting](/en/docs/ms-secrets/guides/ms-hosting): API keys and passwords, from
+   msSecrets.

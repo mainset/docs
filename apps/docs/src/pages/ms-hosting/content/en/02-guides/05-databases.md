@@ -13,7 +13,8 @@ A managed database is a Postgres 18 database with its own role, on the server yo
    next deploy: deploy it.
 
 An environment has at most one database, and a database is attached to one environment at a
-time. Give `prod` and `pre-prod` a database each.
+time. Give `prod` and `pre-prod` a database each. Attaching, detaching and deleting a database ask
+you to [confirm it's you](../03-reference/01-errors.md#confirming-its-you) with your passkey.
 
 ```js
 import pg from 'pg';

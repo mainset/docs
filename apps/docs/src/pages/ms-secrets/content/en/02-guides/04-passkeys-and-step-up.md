@@ -1,0 +1,136 @@
+---
+description: Passkeys and recovery codes on your mainset account, which actions ask you to confirm it's you, what's emailed, your security log, and what to do when a passkey is lost.
+---
+
+# Passkeys and step-up
+
+Right before something sensitive, such as revealing a secret or deploying to prod, mainset asks you
+to **confirm it's you** with your passkey, even though you're signed in. That's a step-up: a stolen
+password or session cookie alone can't reveal or redirect your secrets.
+
+Using msSecrets at all (any change, any reveal) needs a passkey, so add one first.
+
+## Passkeys
+
+A passkey is a key your device keeps (Touch ID, Windows Hello, Android, iCloud Keychain, Google
+Password Manager, Samsung Pass, a security key), unlocked by your fingerprint, face or device PIN.
+None of those ever leaves your device: mainset gets a signature, never the key. And the browser
+signs only for the real `my.mainset.io`, so a look-alike site can't phish it.
+
+Account menu → **Security**:
+
+- **Your first passkey** needs a recent sign-in, in the last 15 minutes: a borrowed laptop or a
+  stolen cookie shouldn't be enough to take over your second factor. If the console says so, sign
+  in again.
+- **Another passkey, and removing one,** ask you to confirm with a passkey you already have.
+- **The last passkey can't be removed**: once on, MFA stays on. To replace a device, add the new one
+  first.
+- Up to 20 passkeys per account. Add a second one on another device, so losing one doesn't lock you
+  out.
+
+Once you have a passkey, signing in with your password or Google asks for it too.
+
+## Recovery codes
+
+With your first passkey you get **10 recovery codes**, shown once, like `7k2m9-xq4ht` (in any case,
+with or without the dash). Each works **once**, in place of a passkey: to sign in, or to confirm
+it's you. Keep them offline: printed, or in your password manager.
+
+**New recovery codes** (Security, with a confirmation) replace the whole set: the old ones stop
+working.
+
+## What asks you to confirm
+
+A confirmation is for one kind of action, in this session, and lasts **5 minutes**: the console
+asks once, and doesn't ask again for the same kind while it lasts. A product's confirmation is for
+one workspace too: made in one, it never works in another.
+
+Your role is checked first: an action your role can't do at all is refused (`403`), and never asks
+for a passkey.
+
+**msSecrets:**
+
+| Action                                                                                   | Who    | Confirm           |
+| ---------------------------------------------------------------------------------------- | ------ | ----------------- |
+| See groups (secrets' names, kinds, checksums, bindings), CI access, usage, the audit log | member | —                 |
+| Check a value                                                                            | owner  | —                 |
+| Reveal a value                                                                           | owner  | to view values    |
+| Create, rename, delete a group; set, generate, seal, delete a secret                     | owner  | to change secrets |
+| Bind a group to an environment, unbind it; grant CI access, remove it                    | owner  | to change secrets |
+
+**msHosting**, for changes to `prod` (pre-prod stays one click), and for what can't be undone:
+
+| Action                                                             | Who           |
+| ------------------------------------------------------------------ | ------------- |
+| Deploy, roll back, promote to prod                                 | member, owner |
+| Add a release in the console that deploys to prod                  | owner         |
+| Add or remove a prod route                                         | owner         |
+| Set or delete a prod variable, change prod's settings              | owner         |
+| Change or remove an app's CI settings (which repository publishes) | owner         |
+| Delete an app; delete, attach or detach a database                 | owner         |
+
+**Elsewhere:** changing your own passkeys and recovery codes, and in msEmail, creating API keys and
+webhooks, asking for production access and sending broadcasts.
+
+## What's emailed
+
+So that if it wasn't you, you know at once, your account's email address gets:
+
+- a passkey added, a passkey removed;
+- new recovery codes, and a recovery code used (with how many remain);
+- a confirmation to change your passkeys or recovery codes;
+- a confirmation **to view secret values**: to you, and to the workspace's other owners.
+
+Each says when (in UTC), from which browser and IP.
+
+## Your security log
+
+Account menu → **Security** also lists what happened to your account, newest first: sign-ins and
+failed sign-ins, passkeys added and removed, recovery codes made and used, confirmations, password
+resets, sessions ended, MFA resets. Each with when, the IP and the browser.
+
+- It's written with the act itself: there's no change without its entry.
+- Kept for 400 days, and nobody can change it, not even mainset's own service.
+- Never a password, a code, a token or a secret.
+- The browser is named from a fixed list (`Chrome on macOS`), never copied from what the request
+  claimed: a failed sign-in's text is whoever tried's own words.
+
+What happened in a workspace's msSecrets is in its [audit log](./06-audit-log.md).
+
+## Lost a passkey
+
+- **You have another passkey:** sign in with it, add a passkey on the new device, and remove the
+  lost one.
+- **You have recovery codes:** sign in with your password (or Google) and a recovery code. Add a
+  passkey on your device, confirming with another recovery code, then remove the lost passkey and
+  make new recovery codes.
+
+## Lost every passkey and every recovery code
+
+Ask mainset's support for an **MFA reset**. Nobody can start one from a signed-in session, so
+someone holding a stolen session can't either.
+
+1. Support checks it's you, then asks for the reset. Your email address must be verified, since
+   the emails below must reach you: if it isn't, reset your password first (the reset link verifies
+   it).
+2. At once, your account's address gets an email: who asked, when, when it takes effect, and a
+   **Cancel the reset** link.
+3. **72 hours later**, the reset removes every passkey and recovery code of the account, and ends
+   every session. You get an email, sign in with your password (or Google) alone, and add a new
+   passkey.
+
+Nothing shortens the 72 hours: not support, not anyone. That's the protection: someone who talks
+support into a reset, with a stolen password say, still has to get past 72 hours of you knowing,
+with a link that cancels it in one click.
+
+While it waits, any of these cancels it, and you get an email saying how:
+
+- **the email's link:** it opens `https://my.mainset.io/cancel-mfa-reset?token=…`, where one
+  click on **Cancel the reset** cancels it, without signing in. Opening the page alone changes
+  nothing (mail scanners open links too). It works once, while the reset is pending;
+- **a passkey or a recovery code:** signing in, or confirming it's you, with either. Whoever still
+  has one didn't lose them all.
+
+If you didn't ask for it, cancel it with the link and tell support. A reset cancelled by mistake is
+asked for again, and waits 72 hours again. If a reset you didn't ask for went through, reset your
+password.

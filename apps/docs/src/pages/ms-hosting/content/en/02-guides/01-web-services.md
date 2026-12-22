@@ -19,14 +19,14 @@ A web service is your image, run as a container that answers HTTP on one port.
 
 ## What the container gets
 
-| Variable              | Value                                         |
-| --------------------- | --------------------------------------------- |
-| your variables        | the environment's variables and secrets       |
-| `PORT`                | the port to listen on                         |
-| `HOSTING_ENVIRONMENT` | `prod` or `pre-prod`                          |
-| `HOSTING_RELEASE_ID`  | the release (`rel_…`)                         |
-| `HOSTING_COMMIT_SHA`  | the commit it was built from                  |
-| `DATABASE_URL`        | with a [database](./05-databases.md) attached |
+| Variable              | Value                                                                  |
+| --------------------- | ---------------------------------------------------------------------- |
+| your variables        | the environment's variables, and the secrets of the groups bound to it |
+| `PORT`                | the port to listen on                                                  |
+| `HOSTING_ENVIRONMENT` | `prod` or `pre-prod`                                                   |
+| `HOSTING_RELEASE_ID`  | the release (`rel_…`)                                                  |
+| `HOSTING_COMMIT_SHA`  | the commit it was built from                                           |
+| `DATABASE_URL`        | with a [database](./05-databases.md) attached                          |
 
 Requests keep their path: a route on `/billing` sends `/billing/invoices` as it is. The visitor's
 IP is in `X-Forwarded-For`, set by mainset's proxy; trust one proxy hop (in Express,
@@ -34,7 +34,8 @@ IP is in `X-Forwarded-For`, set by mainset's proxy; trust one proxy hop (in Expr
 
 ## Settings
 
-The app → Settings, per environment. They apply from the next deploy.
+The app → Settings, per environment. They apply from the next deploy. In `prod`, changing them asks
+you to [confirm it's you](../03-reference/01-errors.md#confirming-its-you).
 
 | Setting                  | Notes                                                                                                        |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------ |
@@ -63,12 +64,22 @@ If a step fails, the new container is removed and the old one keeps serving.
 > A rollback deploys an earlier release; it never undoes a migration. Make every migration work
 > with the version before it too: add first, and remove only once no running version uses it.
 
-## Variables and secrets
+## Variables
 
-The app → Variables, per environment. Names are upper-case letters, digits and underscores
-(`STRIPE_KEY`); `PORT`, `DATABASE_URL` and names starting with `HOSTING_` are msHosting's own.
-Values are up to 32 KiB, and an environment holds up to 200.
+The app → Variables, per environment: plain settings your app reads, such as `LOG_LEVEL`. Names are
+upper-case letters, digits and underscores; `PORT`, `DATABASE_URL` and names starting with
+`HOSTING_` are msHosting's own. Values are up to 32 KiB. Changes apply from the next deploy, and
+each deploy records the config it ran with. In `prod`, setting or deleting a variable asks you to
+[confirm it's you](../03-reference/01-errors.md#confirming-its-you).
 
-A **secret** is encrypted, and nobody can read it back, in the console or the API. To change one,
-save a new value. Changes apply from the next deploy, and each deploy records the config it ran
-with.
+Every member can see variables. Keep API keys, passwords and signing keys in
+[msSecrets](/en/docs/ms-secrets/guides/ms-hosting) instead: a secret group bound to the
+environment gives the container its secrets as variables too, or as files. A new variable can't be
+secret any more (`use_secret_groups`); the secret ones you already have keep working until
+mainset's operators move them into msSecrets, as
+[Secret variables from before](/en/docs/ms-secrets/guides/ms-hosting#secret-variables-from-before)
+explains.
+
+A name is set once per environment: a variable and a bound secret never share one
+(`409 variable_conflict`), and an environment holds up to 200 names, its variables and bound
+secrets together.
