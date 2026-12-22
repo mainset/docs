@@ -55,6 +55,12 @@ const stripeKey = readFileSync(process.env.STRIPE_SECRET_KEY_FILE, 'utf8');
 
 The release command, such as your migrations, gets the same files.
 
+Files live in the server's memory only, so a server restart empties them. An app with environment
+variables just starts again; an app with files is deployed again automatically, with the release
+that was live, and is down until that deploy is live: usually about a minute, its release command
+included. Choose environment variables where that minute matters more than keeping the value out
+of the environment.
+
 ## A change needs a deploy
 
 Secrets reach a container when it's deployed, never afterwards: a running container keeps what it
