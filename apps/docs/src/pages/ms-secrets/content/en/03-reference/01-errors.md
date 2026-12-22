@@ -63,6 +63,7 @@ confirm: `audience` (`ms-secrets`), `scope` (`secrets:reveal` or `secrets:manage
 | `secret_group_not_found` | No such group in this workspace                        |
 | `secret_not_found`       | No such secret in this group                           |
 | `binding_not_found`      | Unbinding a group that isn't bound to that environment |
+| `ci_access_not_found`    | Removing a CI grant the group doesn't have             |
 
 ## 409 Conflict
 
@@ -71,6 +72,7 @@ confirm: `audience` (`ms-secrets`), `scope` (`secrets:reveal` or `secrets:manage
 | `limit_reached`           | A free-tier limit: `details.limit` says which, `details.max` its size. See [Limits and usage](../02-guides/05-limits-and-usage.md) |
 | `secret_group_name_taken` | The workspace has a group of this name                                                                                             |
 | `secret_group_in_use`     | Deleting a group still bound or granted to CI: unbind it and remove its CI access first                                            |
+| `ci_access_exists`        | The group already grants this repository the same access (same environment, ref and workflow)                                      |
 | `secret_is_generated`     | Typing a value over a generated secret: generate a new value instead                                                               |
 | `secret_not_revealable`   | Revealing a generated or sealed secret: it's never shown. Use its checksum, or Check a value                                       |
 | `hosting_not_available`   | Binding or unbinding where the workspace has no msHosting                                                                          |
