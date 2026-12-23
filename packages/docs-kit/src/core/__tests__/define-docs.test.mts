@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from '@mainset/cli/test';
 
 import { at } from '../../__tests__/test-utils.mjs';
 import { defineDocsSection, defineDocsSite } from '../define-docs.mjs';

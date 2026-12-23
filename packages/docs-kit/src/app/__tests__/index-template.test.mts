@@ -1,6 +1,6 @@
+import { describe, expect, it } from '@mainset/cli/test';
 import { colorSchemeScript } from '@mainset/react/hooks';
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
 
 const template = readFileSync(
   new URL('../engine/index.template.html', import.meta.url),

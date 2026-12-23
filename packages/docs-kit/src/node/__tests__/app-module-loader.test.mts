@@ -1,7 +1,7 @@
+import { afterEach, describe, expect, it } from '@mainset/cli/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
 
 import docsAppModuleLoader from '../app-module-loader.mjs';
 import type { DocsAppModule } from '../app-module-loader.mjs';
