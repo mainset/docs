@@ -44,11 +44,13 @@ changes nothing.
 **The confirmation comes from you,** not from mainset: from the audience's `from`, an address on
 one of your verified domains, naming your company from the sender profile (Email → Settings;
 `422 sender_profile_required` without it). It goes out like any of your emails, through your
-sandbox, limits and log:
+limits and log:
 
 - msEmail writes it, and its link is hidden in your log (it's `sensitive`).
-- In the sandbox, it reaches only your sandbox recipients.
-- If it can't be sent (the sandbox, a limit, a pause), the contact isn't added either.
+- Its link is on your own [link domain](./01-domains.md#link-domains)
+  (`409 link_domain_required` without one). A workspace in the sandbox can't have one yet, so there
+  you can't use double opt-in: leave the sandbox first.
+- If it can't be sent (no link domain, a limit, a pause), the contact isn't added either.
 - The link is valid for 7 days, and a new one replaces the last. To send it again:
   `POST /contacts/:id/confirmation`, at most 3 a day per contact (`429 too_many_requests`).
 - A `pending` contact that never confirms is deleted 30 days after its link expired.
@@ -74,7 +76,8 @@ curl https://api.mainset.io/email/v1/contacts \
 ```
 
 It answers `201 { contact }`. An address that's a contact already answers `409 contact_exists`,
-with `details.contact_id`.
+with `details.contact_id`. A workspace can have up to 10,000 contacts, whatever their status
+(`403 contact_limit_reached`).
 
 | Field                     | Notes                                                               |
 | ------------------------- | ------------------------------------------------------------------- |

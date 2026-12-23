@@ -201,8 +201,8 @@ The answer lists the emails in the order you sent them; each is `queued`, `sched
   in order, and the first email refused answers for the batch.
 - **Limits:** the per-second limit counts the batch as one request; the daily limit counts every
   recipient of every email.
-- **Links:** where links are checked, one check covers the whole batch: links on more than 500
-  hosts across it are refused (`422 unsafe_link`).
+- **Links** are checked once for the batch: a malicious one names its email, by `details.index`. See
+  [Link checks](#link-checks).
 - **`Idempotency-Key`** covers the batch: the same key and batch answer the same ids, with
   `Idempotent-Replayed: true`. A key used for a batch can't be used for a single email, or the
   other way round (`409 idempotency_key_reused`).
@@ -244,7 +244,7 @@ Any later check answers with its own status and code, and `details.index`:
 
 A refusal of the batch as a whole has no `index`: a body that isn't a list of 1–100 emails
 (`400 validation_failed`, path `""`), a bad `Idempotency-Key` (path `Idempotency-Key`),
-`409 idempotency_key_reused`, the limits' `429`s, and `422 unsafe_link`.
+`409 idempotency_key_reused`, and the limits' `429`s.
 
 ## Sensitive content
 
@@ -260,22 +260,20 @@ The recipients, status and events are kept as for any email.
 
 The first check that fails answers:
 
-| #   | Check                                                               | Fails with                                                                              |
-| --- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| 1   | The API key is valid, and its workspace may use msEmail             | `401 api_key_required`, `401 invalid_api_key`, `404 product_not_available`              |
-| 2   | The key has the `send` permission, then every field is valid        | `403 permission_denied`, `400 validation_failed`                                        |
-| 3   | The `Idempotency-Key` was used before: the first answer is replayed | `409 idempotency_key_reused` for another request                                        |
-| 4   | With a `template`: it renders                                       | `404 template_not_found`, `422 template_variable_missing`, `422 template_render_failed` |
-| 5   | `from` is on a verified domain, and the key may use it              | `422 domain_not_verified`, `403 domain_not_allowed`                                     |
-| 6   | Sending isn't paused for the workspace                              | `403 sending_paused`                                                                    |
-| 7   | In the sandbox: every recipient is a confirmed sandbox recipient    | `403 recipient_not_allowed`, with `details.fields` (`["to.1"]`)                         |
-| 8   | The per-second and daily limits                                     | `429 sending_rate_exceeded`, `429 daily_quota_exceeded`                                 |
-| 9   | Where links are checked: none is known to be malicious              | `422 unsafe_link`                                                                       |
+| #   | Check                                                                     | Fails with                                                                                          |
+| --- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 1   | The API key is valid and not suspended, and its workspace may use msEmail | `401 api_key_required`, `401 invalid_api_key`, `403 api_key_suspended`, `404 product_not_available` |
+| 2   | The key has the `send` permission, then every field is valid              | `403 permission_denied`, `400 validation_failed`                                                    |
+| 3   | The `Idempotency-Key` was used before: the first answer is replayed       | `409 idempotency_key_reused` for another request                                                    |
+| 4   | With a `template`: it renders                                             | `404 template_not_found`, `422 template_variable_missing`, `422 template_render_failed`             |
+| 5   | `from` is on a verified domain, and the key may use it                    | `422 domain_not_verified`, `403 domain_not_allowed`                                                 |
+| 6   | Sending isn't paused for the workspace                                    | `403 sending_paused`                                                                                |
+| 7   | In the sandbox: every recipient is a confirmed sandbox recipient          | `403 recipient_not_allowed`, with `details.fields` (`["to.1"]`)                                     |
+| 8   | The per-second and daily limits                                           | `429 sending_rate_exceeded`, `429 daily_quota_exceeded`                                             |
+| 9   | No link in it is known to be malicious                                    | `422 unsafe_link`                                                                                   |
 
 A replay needs neither the template nor its variables any more. Every check after the template's
-reads the rendered content. Link checking is being rolled out: until it's on, check 9 passes every
-email. Once it's on, a check that gets no answer in time doesn't hold your email up, and an email
-linking to more than 500 different hosts is refused as `unsafe_link`.
+reads the rendered content.
 
 Then [suppressed](./04-suppressions.md) recipients are left out: the email goes to the others, and
 each left-out recipient's status is `suppressed`. When every recipient is suppressed, nothing is
@@ -284,6 +282,20 @@ sent: the answer's status is `suppressed`, and it isn't counted as usage.
 An email sent with `POST /emails` is transactional: only suppressions of scope `all` (hard bounces,
 complaints, addresses you suppressed) leave a recipient out. Someone who unsubscribed from your
 broadcasts still gets it.
+
+## Link checks
+
+The links in an email's HTML and text are looked up in Google's
+[Web Risk](https://docs.cloud.google.com/web-risk/docs/lookup-api) lists of malware and phishing. An
+email with a known one is refused: `422 unsafe_link`, and nothing is queued.
+
+- **Google sees** a link's scheme, host and path, never its query or fragment: those can hold a
+  token or name a person. For a [sensitive](#sensitive-content) email, and where a part of the path
+  looks like a token, an id or an address, only the host.
+- **When Google doesn't answer** within 3 seconds, your email isn't held up: it goes.
+- **An email with links to more than 100 hosts** is refused too.
+- **Three emails refused for a malicious link in 24 hours pause the workspace**, until a person at
+  mainset has looked. If you email what your users write, check it before you send it.
 
 ## Statuses
 
@@ -304,7 +316,9 @@ scheduled ─► queued ─► sent ─► per recipient: delivered │ delayed 
 
 A queued email the relay can't take yet is retried for about 2 hours, then fails. It fails too if
 the workspace's sending is paused or its domain is deleted before it goes out, or once it has
-waited 24 hours. A recipient suppressed meanwhile is left out. `last_error` is a sentence ending
+waited 24 hours. While its API key is
+[suspended](./03-sending-levels.md#a-key-that-suddenly-sends-too-much) it's held: it goes out once
+the key is resumed. A recipient suppressed meanwhile is left out. `last_error` is a sentence ending
 in a code: `The relay refused it (message_rejected)`.
 
 Delivery is at least once: in rare failures an email can go out twice. It's counted once.
@@ -334,6 +348,9 @@ Each item: `id`, `from`, `subject` (`null` for a sensitive email), `status`, `re
 `tags`, `created_at`, `sent_at`, `scheduled_at`. Filter by `status` and by one `tag`
 (`key:value`); page with `limit` and `cursor`
 ([pagination](../03-reference/01-api.md#pagination)).
+
+An email msAuth sent from your app's
+[own address](/en/docs/ms-auth/guides/emails) is in the log too, with `"sent_by": "mainset"`.
 
 `GET /emails/:id` adds `sensitive`, `last_error`, `to`, `cc`, `bcc`, `reply_to`, the
 `recipients` with their status, the `events` (oldest first), and `html` and `text` while they're

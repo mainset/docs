@@ -37,15 +37,17 @@ it as spam. msEmail keeps that record per workspace:
   [Suppressions](./02-guides/04-suppressions.md).
 - **Only your own domains.** You send only from domains you've verified: your DKIM signs the mail,
   bounces go to your own MAIL FROM, and DMARC aligns with your domain.
-- **No shared link domains.** Unsubscribe pages and tracked clicks in broadcasts are served on a
-  domain of msEmail's own, never on mainset's. A spammer's links can't get a shared domain
-  blocklisted under your mail.
+- **No shared link domains.** Unsubscribe pages and tracked clicks are on
+  [a subdomain of yours](./02-guides/01-domains.md#link-domains), such as `links.acme.com`. A
+  spammer's links can't get a shared domain blocklisted under your mail: there is none.
+- **A stolen key is stopped.** A key that suddenly sends far more than ever before is suspended, and
+  what it queued is [held until you decide](./02-guides/03-sending-levels.md#a-key-that-suddenly-sends-too-much).
 
 ## Sending levels
 
 Every workspace starts in the **sandbox**: it sends only to addresses it has confirmed, up to 100
-recipients a day. When you're ready, ask for production access in the console; once mainset
-approves it, the workspace is **verified** and sends to anyone, up to 1,000 recipients a day. After
+recipients a day. When you're ready, ask for production access in the console. It's free: once
+mainset approves it, the workspace is **verified** and sends to anyone, up to 1,000 recipients a day. After
 7 days of clean sending (few bounces, fewer complaints), the daily limit doubles, and keeps
 doubling every 7 days up to 50,000 (**grown**). See
 [Sending levels and limits](./02-guides/03-sending-levels.md).
@@ -73,7 +75,8 @@ doubling every 7 days up to 50,000 (**grown**). See
 | Send, and cancel a scheduled email                                                   |   ✓   |        |
 | Change domains, templates, webhooks, contacts, broadcasts, settings; manage API keys |   ✓   |        |
 
-API keys have permissions of their own: see [API keys and permissions](./03-reference/01-api.md#api-keys-and-permissions).
+[Inviting people](/en/docs/ms-secrets/guides/members-and-invitations) is the workspace's, in the
+console. API keys have permissions of their own: see [API keys and permissions](./03-reference/01-api.md#api-keys-and-permissions).
 
 ## Where to start
 

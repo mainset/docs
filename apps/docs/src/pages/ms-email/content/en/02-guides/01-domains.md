@@ -1,5 +1,5 @@
 ---
-description: Add a sending domain, publish its DKIM, MAIL FROM and DMARC records, and keep it verified.
+description: Add a sending domain, publish its DKIM, MAIL FROM and DMARC records, keep it verified, and give your links a domain of their own.
 ---
 
 # Domains and DNS
@@ -56,6 +56,7 @@ It answers `201` with the domain and the records to publish:
       "status": "pending"
     }
   ],
+  "link_domain": null,
   "created_at": "2026-12-21T10:00:00.000Z",
   "verified_at": null
 }
@@ -155,10 +156,82 @@ A domain belongs to one workspace across msEmail:
 - A claim never verified within 72 hours can be taken: when anyone adds the name after that, the
   old claim is removed, with API keys held to it. Verify your domain in time.
 
+## Link domains
+
+Some emails carry links msEmail answers: the unsubscribe and preferences pages, double opt-in
+confirmations, and tracked clicks. They live on a subdomain of yours, such as `links.acme.com`.
+Nobody else's links are there, so nobody else can get it blocklisted.
+
+**You need one for** broadcasts, their tests and double opt-in: without it, they answer
+`409 link_domain_required`. Every other email goes without.
+
+A workspace [out of the sandbox](./03-sending-levels.md#leaving-the-sandbox) can add one to a
+verified domain. In the console: Email → Domains → the domain → **Add link domain**. With the API:
+
+```bash
+curl -X PUT https://api.mainset.io/email/v1/domains/dom_…/link-domain \
+  -H "Authorization: Bearer $MS_EMAIL_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{ "subdomain": "links" }'
+```
+
+It answers the domain, with its `link_domain` and one more record to publish:
+
+```json
+{
+  "link_domain": {
+    "host": "links.acme.com",
+    "status": "pending",
+    "failure": null
+  },
+  "records": [
+    {
+      "type": "CNAME",
+      "name": "links.acme.com",
+      "value": "customers.mainset.net",
+      "purpose": "links",
+      "required": false,
+      "status": "pending"
+    }
+  ]
+}
+```
+
+- **Point the CNAME straight at the value.** On Cloudflare, set it to **DNS only**. A record that
+  goes through another name, or is flattened to addresses, isn't found.
+- **msEmail gets the certificate.** If your domain has CAA records, they may have to allow it.
+- **The subdomain** is one word (`a-z`, `0-9`, `-`), used for nothing else. Not `send`, and not a
+  domain you send from (`subdomain_in_use`).
+
+| `status`  | Means                                                                                                         |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
+| `pending` | Waiting for the record and the certificate. Looked for every minute at first, then less often, for 7 days     |
+| `active`  | New links are on it. Checked once a day: keep the record                                                      |
+| `failed`  | Not there after 7 days, or gone for 3. `failure` says why. Fix it, then send the same `PUT`, or **Check now** |
+
+| `failure`              | Means                                                           |
+| ---------------------- | --------------------------------------------------------------- |
+| `cname_missing`        | The record wasn't found, or doesn't point straight at the value |
+| `not_validated`        | It couldn't get a certificate: a CAA record may not allow it    |
+| `host_refused`         | This name can't be used: choose another subdomain               |
+| `provider_unavailable` | Something on our side didn't answer: try again                  |
+
+**Which one an email uses:** the link domain of its `from` domain, or of the closest domain above
+it that has one. With one on `acme.com`, mail from `news.acme.com` uses it too.
+
+> [!WARNING]
+> Links in email you've already sent live there too, unsubscribe links included. Changing the
+> subdomain, removing it (`DELETE /domains/:id/link-domain`) or deleting the DNS record breaks
+> them.
+
+When a link domain stops working, a broadcast that needs it [waits](./08-broadcasts.md#when-it-waits)
+rather than go out with dead links.
+
 ## Delete a domain
 
 Email → Domains → the domain → Delete, or `DELETE /domains/:id` (`204`). Sending from it stops at
-once: emails still waiting to go out from it fail, and **API keys held to it are deleted**.
+once: emails still waiting to go out from it fail, its link domain stops answering, and **API keys
+held to it are deleted**.
 
 When msEmail can't reach the relay to add, check or delete a domain, the answer is
 `503 relay_unavailable`: try again shortly.

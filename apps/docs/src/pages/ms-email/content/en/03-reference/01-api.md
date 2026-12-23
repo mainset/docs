@@ -20,11 +20,12 @@ Every request carries an API key:
 Authorization: Bearer ms_ek_…
 ```
 
-| Answer                      | When                                                     |
-| --------------------------- | -------------------------------------------------------- |
-| `401 api_key_required`      | No key                                                   |
-| `401 invalid_api_key`       | A malformed, unknown or revoked key: all answer the same |
-| `404 product_not_available` | The key's workspace doesn't have msEmail (early access)  |
+| Answer                      | When                                                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `401 api_key_required`      | No key                                                                                                                    |
+| `401 invalid_api_key`       | A malformed, unknown or revoked key: all answer the same                                                                  |
+| `403 api_key_suspended`     | The key [suddenly sent too much](../02-guides/03-sending-levels.md#a-key-that-suddenly-sends-too-much), and was suspended |
+| `404 product_not_available` | The key's workspace doesn't have msEmail (early access)                                                                   |
 
 ## API keys and permissions
 
@@ -50,13 +51,16 @@ Each key has a permission, and so does each role in the workspace:
 - **Console only**, whatever the key: API keys and the audit log, settings and production access,
   sandbox recipients. A leaked key can't make more keys or lift its own limits.
 
-Give each app the least it needs: a `sending` key held to its domain for an app that only sends; a
-`full` key for tools that manage domains, templates or contacts.
+> [!IMPORTANT]
+> Give each app the least it needs. An app that sends gets a `sending` key, held to its domain. A
+> `full` key also reads your contacts and can send a broadcast to all of them: keep it for tools that
+> manage those, and out of your app.
 
 ### Confirming it's you
 
-In the console, a few actions ask for your passkey first: creating an API key, adding a webhook or
-rotating its secret, asking for production access, and sending a broadcast. Without a fresh
+In the console, a few actions ask for your passkey first: creating an API key or resuming a
+suspended one, adding a webhook or rotating its secret, asking for production access or broadcasts,
+resuming paused sending, and sending a broadcast. Without a fresh
 confirmation, the answer is `401 step_up_required`, and the console asks you to confirm, then
 sends the request again. A confirmation counts only in the workspace you made it in. Someone whose
 role can't do the action at all gets the `403` first.
@@ -152,26 +156,28 @@ The fields, the checks and the statuses: [Sending](../02-guides/02-sending.md).
 
 ## Domains
 
-| Route                      | Permission | Answers                                                                          |
-| -------------------------- | ---------- | -------------------------------------------------------------------------------- |
-| `GET /domains`             | `read`     | `{ domains, next_cursor }`                                                       |
-| `POST /domains`            | `manage`   | `{ name }`. `201`, the domain, with the records to publish                       |
-| `GET /domains/:id`         | `read`     | The domain                                                                       |
-| `POST /domains/:id/verify` | `manage`   | Checks now; the domain. Once per 10 s per domain. An expired one: `409 conflict` |
-| `DELETE /domains/:id`      | `manage`   | `204`. Keys held to it are deleted                                               |
+| Route                             | Permission | Answers                                                                                  |
+| --------------------------------- | ---------- | ---------------------------------------------------------------------------------------- |
+| `GET /domains`                    | `read`     | `{ domains, next_cursor }`                                                               |
+| `POST /domains`                   | `manage`   | `{ name }`. `201`, the domain, with the records to publish                               |
+| `GET /domains/:id`                | `read`     | The domain                                                                               |
+| `POST /domains/:id/verify`        | `manage`   | Checks now; the domain. Once per 10 s per domain. An expired one: `409 conflict`         |
+| `DELETE /domains/:id`             | `manage`   | `204`. Its link domain goes, and keys held to it are deleted                             |
+| `PUT /domains/:id/link-domain`    | `manage`   | `{ subdomain }`. The domain: sets its link domain, replaces it, or checks it now         |
+| `DELETE /domains/:id/link-domain` | `manage`   | `204`. Links in email already sent stop working. `404 link_domain_not_found` without one |
 
 A domain: `id`, `name`, `status`, `mail_from_domain`, `mail_from_status`, `dmarc_status`, `records`
-(each `type`, `name`, `value`, `priority` on an MX, `purpose`, `required`, `status`), `created_at`,
-`verified_at`. What each means: [Domains and DNS](../02-guides/01-domains.md). When the relay can't
+(each `type`, `name`, `value`, `priority` on an MX, `purpose`, `required`, `status`), `link_domain`
+(`null`, or `host`, `status`, `failure`), `created_at`, `verified_at`. What each means: [Domains and DNS](../02-guides/01-domains.md). When the relay can't
 be reached, the answer is `503 relay_unavailable`: try again.
 
 ## Suppressions
 
-| Route                      | Permission | Answers                                                                                                        |
-| -------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------- |
-| `GET /suppressions`        | `read`     | `{ suppressions, next_cursor }`. `?email=` looks one address up                                                |
-| `POST /suppressions`       | `manage`   | `{ email }`: reason `manual`, scope `all`. `201 { suppression }`, or `200` if it's suppressed in `all` already |
-| `DELETE /suppressions/:id` | `manage`   | `204`. A `complaint` or an `unsubscribe`: `409 suppression_locked`                                             |
+| Route                      | Permission | Answers                                                                                                                             |
+| -------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /suppressions`        | `read`     | `{ suppressions, next_cursor }`. `?email=` looks one address up                                                                     |
+| `POST /suppressions`       | `manage`   | `{ email }`: reason `manual`, scope `all`. `201 { suppression }`, or `200` if it's suppressed in `all` already                      |
+| `DELETE /suppressions/:id` | `manage`   | `204`. A `complaint` or an `unsubscribe`: `409 suppression_locked`. SES not answering: `503 relay_unavailable`, and nothing changes |
 
 A suppression: `id`, `email`, `scope` (`all` or `broadcast`), `reason`, `message_id`, `created_at`.
 One address can have two, one per scope. See [Suppressions](../02-guides/04-suppressions.md).
@@ -253,12 +259,14 @@ A `sending` key can't read it. See [Usage and retention](../02-guides/09-usage-a
 
 These are the console's, at `my.mainset.io/<workspace>/email`, and no API key can reach them:
 
-| What                              | Owner | Member |
-| --------------------------------- | :---: | :----: |
-| API keys                          |   ✓   |        |
-| The audit log: who changed what   |   ✓   |        |
-| Sending level, limits and pause   |   ✓   | to see |
-| Sender profile, production access |   ✓   | to see |
-| Sandbox recipients                |   ✓   | to see |
+| What                                                       | Owner | Member |
+| ---------------------------------------------------------- | :---: | :----: |
+| API keys                                                   |   ✓   |        |
+| The audit log: who changed what                            |   ✓   |        |
+| Sending level, limits and pause                            |   ✓   | to see |
+| Sender profile; asking for production access or broadcasts |   ✓   | to see |
+| Resuming a suspended key, or sending paused for its volume |   ✓   |        |
+| Sandbox recipients                                         |   ✓   | to see |
 
-The audit log lists actions and ids, never personal data.
+The audit log lists actions and ids, and who did them, with their IP address and browser. It's kept
+for 400 days. When a person at mainset decided something, it says `mainset`.
