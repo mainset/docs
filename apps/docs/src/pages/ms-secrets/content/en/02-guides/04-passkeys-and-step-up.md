@@ -69,8 +69,13 @@ for a passkey.
 | Change or remove an app's CI settings (which repository publishes) | owner         |
 | Delete an app; delete, attach or detach a database                 | owner         |
 
-**Elsewhere:** changing your own passkeys and recovery codes, and in msEmail, creating API keys and
-webhooks, asking for production access and sending broadcasts.
+**Elsewhere:**
+
+- changing your own passkeys and recovery codes;
+- [inviting people to a workspace](./07-members-and-invitations.md), changing their role, removing
+  them (owners);
+- in msEmail: creating API keys and webhooks, asking for production access or broadcasts, resuming a
+  suspended key or paused sending, and sending broadcasts (owners).
 
 ## What's emailed
 
@@ -79,7 +84,8 @@ So that if it wasn't you, you know at once, your account's email address gets:
 - a passkey added, a passkey removed;
 - new recovery codes, and a recovery code used (with how many remain);
 - a confirmation to change your passkeys or recovery codes;
-- a confirmation **to view secret values**: to you, and to the workspace's other owners.
+- a confirmation **to view secret values**: to you, and to the workspace's other owners;
+- a confirmation to change who is in a workspace: to its other owners.
 
 Each says when (in UTC), from which browser and IP.
 
