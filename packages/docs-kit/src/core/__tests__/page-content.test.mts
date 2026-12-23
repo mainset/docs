@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from '@mainset/cli/test';
 
 import type { DocsPage } from '../docs.types.mjs';
 import {

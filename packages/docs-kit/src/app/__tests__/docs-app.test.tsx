@@ -1,5 +1,5 @@
+import { describe, expect, it } from '@mainset/cli/test';
 import type { LoaderFunction } from 'react-router';
-import { describe, expect, it } from 'vitest';
 
 import { at } from '../../__tests__/test-utils.mjs';
 import type { DocsContentContext } from '../../core/docs.types.mjs';
