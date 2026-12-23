@@ -18,7 +18,8 @@ need it aren't sent.
 2. Take the workspace out of msEmail's sandbox:
    [ask for production access](/en/docs/ms-email/guides/sending-levels#leaving-the-sandbox). It's
    free.
-3. In the console: your app → **Emails** → **Your own address**, such as `no-reply@acme.com`.
+3. In the console: your app → **Email** → **Send from**. Pick the domain and the name before the
+   `@`, such as `no-reply`. Only verified domains are listed.
 
 The emails are then from `Acme <no-reply@acme.com>`, where `Acme` is your app's name, and their
 links go straight to your page. They are your workspace's emails in every way: in msEmail's log,
@@ -39,7 +40,7 @@ An app that signs people in with Google only, and sends no emails, needs none of
 ### When an email doesn't arrive
 
 A sign-up or a password reset answers the same whether or not its email could go: the answer never
-says who has an account. So look in the console: your app → **Emails** shows the last 7 days, and
+says who has an account. So look in the console: your app → **Email** shows the last 7 days, and
 the last problem:
 
 | Problem                                         | What to do                                                                         |
