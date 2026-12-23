@@ -4,10 +4,6 @@ description: Verify a domain, confirm a sandbox recipient, create an API key and
 
 # Quickstart
 
-> [!NOTE]
-> msEmail is in early access: it's available to selected workspaces. For any other workspace, the
-> API answers `404 product_not_available`.
-
 ## 1. Add your domain
 
 msEmail sends only from domains you've verified. In the console (your workspace → Email →

@@ -92,7 +92,7 @@ Failed authentications are limited per IP: see [Rate limits](#rate-limits).
 
 | Code                    | Means                                                                                                                                                                                                        |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `product_not_available` | The workspace doesn't have msEmail: it's in early access, for selected workspaces                                                                                                                            |
+| `product_not_available` | The workspace can't use msEmail                                                                                                                                                                              |
 | `workspace_not_found`   | In the console: no such workspace, or you're not a member of it                                                                                                                                              |
 | `<thing>_not_found`     | No such id in this workspace: `email`, `domain`, `suppression`, `template`, `webhook`, `contact`, `audience`, `topic`, `broadcast`, `link_domain`, `api_key` or `sandbox_recipient`. Emails are kept 30 days |
 | `route_not_found`       | No such endpoint: check the method and the path                                                                                                                                                              |

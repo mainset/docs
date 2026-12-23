@@ -25,7 +25,7 @@ Authorization: Bearer ms_ek_…
 | `401 api_key_required`      | No key                                                                                                                    |
 | `401 invalid_api_key`       | A malformed, unknown or revoked key: all answer the same                                                                  |
 | `403 api_key_suspended`     | The key [suddenly sent too much](../02-guides/03-sending-levels.md#a-key-that-suddenly-sends-too-much), and was suspended |
-| `404 product_not_available` | The key's workspace doesn't have msEmail (early access)                                                                   |
+| `404 product_not_available` | The key's workspace can't use msEmail                                                                                     |
 
 ## API keys and permissions
 

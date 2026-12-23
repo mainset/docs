@@ -12,10 +12,6 @@ msEmail is email for your product, in two layers:
 
 Every feature is in the API first, with an API key; the console uses the same API.
 
-> [!NOTE]
-> msEmail is in early access: it's available to selected workspaces. For any other workspace, the
-> API answers `404 product_not_available`.
-
 | What     | Where                                     |
 | -------- | ----------------------------------------- |
 | Base URL | `https://api.mainset.io/email/v1`         |

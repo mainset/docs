@@ -17,6 +17,8 @@ console.
 requests:** one `POST /emails`, or one batch, is 1 however many recipients it has. Your level and
 limits are in the console: Email → Settings.
 
+If you use msAuth, the email it sends to your apps' users counts towards your daily limit too.
+
 ## Sandbox recipients
 
 In the sandbox, a workspace sends only to addresses that have confirmed they want its test mail.
