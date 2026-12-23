@@ -46,6 +46,7 @@ the same time for both.
 | Emails per app        | 1,000 per day                                                                  |
 | Verification emails   | 5 per hour per user                                                            |
 | Confirming a link     | 30 per 15 min per IP                                                           |
+| Opening our link page | 120 per 15 min per IP                                                          |
 | Token endpoint        | 300 per 15 min per IP                                                          |
 | Social sign-in        | 60 per 15 min per IP                                                           |
 
@@ -56,4 +57,5 @@ per-address ones hold whatever IP you send. An IPv6 address counts by its /64.
 Only failed sign-ins count against an account: the right password gets through until that account
 and IP (or the account) has used up its failures, so others' wrong guesses don't lock its owner
 out. Past an email limit the email is skipped, not refused: the answer is the same as when it goes
-out, so it says nothing about which accounts exist.
+out, so it says nothing about which accounts exist. The same goes for an email that can't be sent:
+see [When an email doesn't arrive](../02-guides/04-emails.md#when-an-email-doesnt-arrive).

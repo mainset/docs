@@ -16,12 +16,12 @@ can go from any address on it or on a subdomain of it: `hello@acme.com`, `billin
 
 The console lists the DNS records to publish at your DNS provider:
 
-| Type      | Name                          | Value                                      | Why                                             |
-| --------- | ----------------------------- | ------------------------------------------ | ----------------------------------------------- |
-| CNAME × 3 | `<token>._domainkey.acme.com` | `<token>.dkim.amazonses.com`               | DKIM: your domain signs your mail               |
-| MX        | `send.acme.com`               | `feedback-smtp.eu-central-1.amazonses.com` | MAIL FROM, priority 10: bounces come back here  |
-| TXT       | `send.acme.com`               | `v=spf1 include:amazonses.com ~all`        | SPF for the MAIL FROM                           |
-| TXT       | `_dmarc.acme.com`             | `v=DMARC1; p=none;`                        | DMARC: recommended, needed to leave the sandbox |
+| Type      | Name                          | Value                                      | Why                                            |
+| --------- | ----------------------------- | ------------------------------------------ | ---------------------------------------------- |
+| CNAME × 3 | `<token>._domainkey.acme.com` | `<token>.dkim.amazonses.com`               | DKIM: your domain signs your mail              |
+| MX        | `send.acme.com`               | `feedback-smtp.eu-central-1.amazonses.com` | MAIL FROM, priority 10: bounces come back here |
+| TXT       | `send.acme.com`               | `v=spf1 include:amazonses.com ~all`        | SPF for the MAIL FROM                          |
+| TXT       | `_dmarc.acme.com`             | `v=DMARC1; p=none;`                        | DMARC: needed to leave the sandbox             |
 
 Copy them from the console: the DKIM tokens are your domain's own. The MX and SPF records go on
 `send.acme.com`, so the mail you receive at `acme.com` isn't affected.
@@ -43,7 +43,8 @@ recipients a day. Email → Settings → Sandbox recipients: add your own addres
 arrives, and press **Confirm**. The link is valid for 7 days. A workspace can have up to 10
 sandbox recipients.
 
-When you're ready to send to anyone, ask for production access:
+When you're ready to send to anyone, ask for production access. It's free, and a person answers,
+usually within a working day:
 [Sending levels and limits](../02-guides/03-sending-levels.md#leaving-the-sandbox).
 
 ## 4. Create an API key

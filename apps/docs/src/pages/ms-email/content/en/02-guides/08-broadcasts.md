@@ -11,12 +11,14 @@ mail needs.
 
 ## Before the first one
 
-- **Broadcasts enabled.** mainset enables them per workspace, after looking at where your list
-  comes from. Until then, you can write, preview and test drafts, but sending one answers
-  `403 broadcasts_not_enabled`.
+- **Broadcasts enabled.** You [ask for them](./03-sending-levels.md#broadcasts) in Email → Settings,
+  and mainset looks at where your list comes from. Until then, you can write, preview and test
+  drafts, but sending one answers `403 broadcasts_not_enabled`.
 - **A sender profile.** Email → Settings → Sender profile: your company's name and postal address,
   for the footer. Without them, `422 sender_profile_required`.
-- **A verified domain** for `from`: see [Domains and DNS](./01-domains.md).
+- **A verified domain** for `from`, with a [link domain](./01-domains.md#link-domains), where the
+  unsubscribe pages and tracked links live (`409 link_domain_required`). You can write and preview
+  without one.
 - **Contacts** who agreed to hear from you: see [Contacts](./07-contacts.md).
 
 ## Write it
@@ -79,8 +81,8 @@ clears a field). Only a draft can be changed or deleted (`409 broadcast_not_draf
 | `track_clicks` | Count clicks on its links (off by default): see [Stats](#stats)                                             |
 
 A broadcast also has `id`, `status`, `scheduled_at`, `started_at`, `finished_at`,
-`recipient_count` (messages enqueued so far, one per contact), `failure_reason`, `created_at` and
-`updated_at`.
+`recipient_count` (messages enqueued so far, one per contact), `paused_reason` (what it
+[waits for](#when-it-waits)), `failure_reason`, `created_at` and `updated_at`.
 
 ### Blocks
 
@@ -140,8 +142,9 @@ A test sends the broadcast as it will go, one email to each of 1–5 addresses:
 - Tests go only to your workspace's **confirmed sandbox recipients**, at every sending level: you
   test on addresses you've shown you hold, never on your list (`403 recipient_not_allowed`, with
   `details.fields`). Add them in Email → Settings → Sandbox recipients.
-- A test needs a complete draft, the sender profile and a verified `from`, but not broadcasts to
-  be enabled.
+- A test needs a complete draft, the sender profile, a verified `from` and its link domain, but not
+  broadcasts to be enabled. A workspace in the sandbox can't have a link domain yet, so there it has
+  the preview only.
 - It's personalised as the sample person, but `{{ email }}` is the recipient's. Its subject starts
   `[Test] `.
 - It goes out like any email: your pause, limits, suppressions (both scopes) and log. It counts
@@ -160,8 +163,8 @@ most 30 days ahead). In the console (**Send…**), it asks you to confirm it's y
 3. the sender profile has your company's name and postal address (`422 sender_profile_required`);
 4. sending isn't paused (`403 sending_paused`);
 5. `from` is on a verified domain (`422 domain_not_verified`, `403 domain_not_allowed`);
-6. the rendered size (`too_large`), and, where links are checked, no link known to be malicious
-   (`422 unsafe_link`).
+6. `from`'s domain has a working link domain (`409 link_domain_required`, with `details.domain`);
+7. the rendered size (`too_large`), and no link known to be malicious (`422 unsafe_link`).
 
 ## Statuses
 
@@ -182,8 +185,9 @@ draft ──send──► scheduled ──due──► sending ──► sent
 
 `failure_reason` is the code of what stopped it: `broadcasts_not_enabled`,
 `sender_profile_required`, `sending_paused`, `domain_not_verified`, `domain_not_allowed`,
-`unsafe_link`, `validation_failed` (its content can't be sent as it is), `audience_deleted`, or
-`bounce_rate` (the [early stop](#the-early-stop)).
+`unsafe_link`, `validation_failed` (its content can't be sent as it is), `audience_deleted`,
+`bounce_rate` (the [early stop](#the-early-stop)), `link_domain_required` or `api_key_suspended` (it
+[waited](#when-it-waits) 24 hours), or `api_key_revoked`.
 
 **Cancel** a `scheduled` or `sending` broadcast with `POST /broadcasts/:id/cancel`: it answers
 `{ broadcast }`, now `cancelled`; any other answers `409 not_cancellable`. A sending broadcast stops
@@ -233,8 +237,8 @@ from every audience, and the address gets a suppression of scope `broadcast`: yo
 mail, a password reset or a receipt, still reaches them. See
 [Suppressions](./04-suppressions.md#two-scopes-all-mail-or-broadcasts-only).
 
-The unsubscribe and preferences pages, like tracked clicks, are on a link domain of msEmail's own,
-never on mainset's domains. They name your company, never the person's address, so a forwarded
+The unsubscribe and preferences pages, like tracked clicks, are on your own
+[link domain](./01-domains.md#link-domains), which nobody else's mail shares. They name your company, never the person's address, so a forwarded
 email's links reveal nothing about who it was for. The preferences page lets a subscribed contact
 choose topics; it never subscribes anyone again. Opening the unsubscribe or preferences link
 shows a page with a button; nothing changes until the person presses it, so a mail scanner that
@@ -242,10 +246,9 @@ follows links can't unsubscribe anyone. The one-click `POST` from a mail app uns
 
 ## Sending pace
 
-msEmail enqueues a broadcast's messages in batches of 5 seconds' worth at your workspace's
-per-second limit (at most 250), paced so they don't use up your API's allowance: your transactional
-sends and your broadcast each get the per-second limit. A workspace sends one broadcast at a time;
-the next waits for it.
+A broadcast goes out at up to half of your workspace's per-second limit, so your transactional mail
+always has the other half: a password reset never waits behind a newsletter. When your API sends
+more, the broadcast slows down. A workspace sends one broadcast at a time; the next waits for it.
 
 **The daily limit** counts broadcast messages like any send. When it runs out, the broadcast waits,
 still `sending`, and goes on once the rolling 24 hours have room. No recipient is failed or skipped
@@ -254,6 +257,18 @@ for it. See [Sending levels and limits](./03-sending-levels.md).
 **It stops** (`failed`, with the reason) if, while it's sending, the workspace is paused, broadcasts
 are turned off, the sender profile is cleared or the domain is gone. Messages already enqueued go
 on as [any email](./02-sending.md#statuses) (a pause fails them).
+
+### When it waits
+
+Two things hold a broadcast instead of failing it. `paused_reason` says which, and the console too:
+
+| `paused_reason`        | It goes on once                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `link_domain_required` | `from`'s domain has a working link domain again                                                              |
+| `api_key_suspended`    | the API key that sent it, [suspended](./03-sending-levels.md#a-key-that-suddenly-sends-too-much), is resumed |
+
+After 24 hours it's `failed`: a newsletter nobody expects days later is worse. Revoking a suspended
+key fails its broadcasts at once (`api_key_revoked`).
 
 ### The early stop
 
@@ -279,15 +294,16 @@ with double opt-in.
 | `unsubscribed` | Unsubscribed through this broadcast: its link, or a mail app's one-click |
 | `clicked`      | Contacts who followed a tracked link at least once                       |
 
-All but `recipients` come from the email log, so they last as long as it does: 30 days.
+The numbers stay with the broadcast. Its messages leave the log after 30 days, and a delivery, a
+complaint or a click after that isn't counted any more.
 
 **Clicks, not opens.** msEmail doesn't track opens. Counting opens needs a hidden image in every
 email, which tracks people without asking, and mail apps that load images in advance (Apple Mail's
 privacy protection, for one) make the numbers meaningless anyway. A click is something a person
 did.
 
-With `track_clicks`, each link in the blocks goes through msEmail's link domain (`mailto:` links
-and the footer's never do), which records the click (once per recipient and link, as an
+With `track_clicks`, each link in the blocks goes through your link domain (`mailto:` links and the
+footer's never do), which records the click (once per recipient and link, as an
 `email.clicked` [webhook](./06-webhooks.md)) and redirects to your URL. The link is signed, so it
 only ever leads where your broadcast pointed.
 

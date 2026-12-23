@@ -11,13 +11,17 @@ In the console (your workspace → msAuth), create an app and copy its secret ke
 - **Allowed origins**: the web origins whose browsers may call the API directly
   (`https://shop.example`). Not needed when only your backend calls msAuth.
 - **Email verification and password reset pages**: your pages the emails link to (see
-  [Emails](../02-guides/04-emails.md)).
+  [Emails](../02-guides/04-emails.md)). No page, no email.
+- **Your own address** the emails come from, before real users sign up: without it, they reach only
+  your workspace's members (see
+  [Send from your own address](../02-guides/04-emails.md#send-from-your-own-address)).
 - **Allowed redirect URLs**: where social sign-in may return to, matched exactly (see
   [Sign in with Google](../02-guides/03-google-sign-in.md)).
 - **Sign-in methods**: email + password (the password's length, whether the email must be
   verified first) and Google.
 
-URLs must be `https`, except on `localhost`.
+URLs must be `https`, except on `localhost`. An app's name can't pass for a well-known brand's: it's
+who its emails are from.
 
 ## 2. Sign a user up
 

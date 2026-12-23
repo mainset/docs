@@ -37,3 +37,4 @@ with the public keys.
 1. [Quickstart](./01-getting-started/01-quickstart.md): create an app, sign a user up and in.
 2. [Sessions](./02-guides/01-sessions.md): keep the user signed in, and sign them out.
 3. [Verify requests](./02-guides/02-verify-requests.md): check the access token on your backend.
+4. [Emails](./02-guides/04-emails.md): send them from your own address, before you launch.

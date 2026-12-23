@@ -91,6 +91,8 @@ A suppression: `id`, `email`, `scope`, `reason`, `message_id` (the email that ca
 
 Remove a `hard_bounce` only when you know the address works again, such as when its owner fixed a
 typo in their account. Sending to an address that bounces again counts against your bounce rate.
+msEmail lifts it at Amazon SES too; if SES doesn't answer, nothing changes and you get
+`503 relay_unavailable`: try again.
 
 A `complaint` or an `unsubscribe` can't be removed through the API or the console: it's the
 person's own choice.
