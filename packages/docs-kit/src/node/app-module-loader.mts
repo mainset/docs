@@ -15,6 +15,8 @@ interface DocsAppModuleLoaderOptions {
   module: DocsAppModule;
   /** The project's folder (`process.cwd()` of ms-cli) */
   root: string;
+  /** `PAGES_PATH`, for `public-path`. NOTE: an option, so webpack's cache sees it change */
+  pagesPath?: string | undefined;
 }
 
 interface LoaderContext {
@@ -40,11 +42,13 @@ const APP_FOLDER_MODULE__BY_NAME: Record<
 };
 
 function docsAppModuleLoader(this: LoaderContext): string {
-  const { module, root } = this.getOptions();
+  const { module, root, pagesPath } = this.getOptions();
 
-  // NOTE: webpack's `output.publicPath` at runtime: the router's basename follows it
-  if (module === 'public-path')
-    return 'export default __webpack_public_path__;\n';
+  // NOTE: the router's basename follows it: `PAGES_PATH`, or webpack's `output.publicPath` at
+  // runtime
+  if (module === 'public-path') {
+    return `export default ${pagesPath ? JSON.stringify(pagesPath) : '__webpack_public_path__'};\n`;
+  }
 
   // NOTE: imported last by the engine (`app.styles`), so the project's CSS comes after ui-core,
   // the kit's chrome and the project's components, and overrides their tokens and classes

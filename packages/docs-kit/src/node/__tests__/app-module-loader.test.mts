@@ -22,10 +22,10 @@ function createProject(files: Record<string, string>): string {
 }
 
 /** The module's source, and the files the loader asked webpack to watch for */
-function load(module: DocsAppModule, root: string) {
+function load(module: DocsAppModule, root: string, pagesPath?: string) {
   const missing: string[] = [];
   const source = docsAppModuleLoader.call({
-    getOptions: () => ({ module, root }),
+    getOptions: () => ({ module, root, pagesPath }),
     addMissingDependency: (file) => missing.push(file),
   });
 
@@ -36,6 +36,17 @@ afterEach(() => {
   projects
     .splice(0)
     .forEach((root) => fs.rmSync(root, { recursive: true, force: true }));
+});
+
+describe('docsAppModuleLoader(): public-path', () => {
+  it("is webpack's own, or the pages' path when the build has one", () => {
+    const root = createProject({});
+
+    expect(load('public-path', root).source).toBe(
+      'export default __webpack_public_path__;\n',
+    );
+    expect(load('public-path', root, '/').source).toBe('export default "/";\n');
+  });
 });
 
 describe('docsAppModuleLoader(): global-styles', () => {

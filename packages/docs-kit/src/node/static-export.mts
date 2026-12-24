@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { routerBasename } from '../core/locale-path.mjs';
+import { assetsFolder, pagesBasePath } from './export-paths.mjs';
 
 // Static export of an `ms-cli` SSR build (`ms-cli web-app --exec build`): every page the site
 // links to, rendered once, written as plain HTML files a static host serves as they are
@@ -23,7 +23,7 @@ interface StaticExportOptions {
   notFoundPath?: string;
   /**
    * The pages' base path, the router's basename
-   * @default the path of `PUBLIC_PATH` (`/repo/`), `/` when it is a URL (see `routerBasename`)
+   * @default `PAGES_PATH`, or the path of `PUBLIC_PATH` (`/repo/`), `/` when that is a URL
    */
   basePath?: string;
   /** Report broken links without failing @default false */
@@ -206,7 +206,7 @@ async function exportStaticSite({
   outDir = path.join(root, 'dist', 'static'),
   entries = ['/'],
   notFoundPath = '/404',
-  basePath: rawBasePath = routerBasename(process.env.PUBLIC_PATH || '/'),
+  basePath: rawBasePath = pagesBasePath(process.env),
   isBrokenLinkAllowed = false,
 }: StaticExportOptions = {}): Promise<StaticExportResult> {
   const basePath = normalizeBasePath(rawBasePath);
@@ -215,7 +215,7 @@ async function exportStaticSite({
 
   // Step 1: the build's assets (scripts, styles, fonts, images), minus the SSR template
   fs.rmSync(outDir, { recursive: true, force: true });
-  fs.cpSync(publicDir, outDir, {
+  fs.cpSync(publicDir, path.join(outDir, assetsFolder(process.env)), {
     recursive: true,
     filter: (source) =>
       path.relative(publicDir, source) !== SSR_TEMPLATE__FILE_NAME,

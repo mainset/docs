@@ -21,7 +21,8 @@ Options:
   --out <dir>          output folder (default: dist/static)
   --entry <path>       where crawling starts, repeatable (default: /)
   --not-found <path>   rendered into 404.html (default: /404)
-  --base <path>        the pages' base path (default: the path of $PUBLIC_PATH, / when it is a URL)
+  --base <path>        the pages' base path (default: $PAGES_PATH, or the path of $PUBLIC_PATH,
+                       / when that is a URL)
   --allow-broken-links report broken links without failing
   --port <number>      preview: the port (default: 4173)
 `;
@@ -146,7 +147,7 @@ async function runDocsCli(argv: string[]) {
     process.exit(args.values.help ? 0 : 1);
   }
 
-  // NOTE: the same `.env` ms-cli loads for the build, so PUBLIC_PATH matches it
+  // NOTE: the same `.env` ms-cli loads for the build, so its paths match (export-paths.mts)
   const envFile = path.join(process.cwd(), '.env');
 
   if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
