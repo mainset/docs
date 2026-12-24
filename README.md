@@ -32,7 +32,16 @@ mainset.io/{lang}/docs/{name}/…         a project's docs: ui-core, ms-auth, cl
 mainset.io/{lang}/docs/{name}/api       reference, generated from the OpenAPI spec (to come)
 ```
 
-The export is published to msHosting, mainset's own hosting (the `docs` static-site app in `my.mainset.io` → Hosting), which serves it on `mainset.io`'s server: the pages at `https://mainset.io/{lang}/docs/…`, and their scripts, styles and fonts on its CDN, at `https://cdn.mainset.io/hosting/<app id>/prod/…` (`PUBLIC_PATH`, the app's CDN URL in its settings). The CDN keeps the files of the last 10 releases, so a page still open from an earlier one keeps working. Rolling back is the console's: any earlier release, without a rebuild.
+The docs are deployed to msHosting as any customer's static site, in an app with an address of its own (`docs-….mset.to`). `mainset.io` fetches them from there, on the same paths, so a reader's browser only talks to `mainset.io`:
+
+```
+mainset.io/{lang}/docs/…  ─► docs-….mset.to/{lang}/docs/…   the pages
+mainset.io/docs-assets/…  ─► docs-….mset.to/docs-assets/…   their scripts, styles and fonts
+```
+
+It fetches nothing else, so whatever a page loads has to be under one of the two. That's what `PAGES_PATH=/` and `PUBLIC_PATH=/docs-assets/` are for (docs-kit's README). Which address it asks is the website repository's `DOCS_HOST` (its `deploy/README.md` → The docs).
+
+A page still open from an earlier release keeps working: msHosting keeps the files with a hash in their name for two more releases. Rolling back is the console's (`my.mainset.io` → Hosting → the app → Deploys → Deploy a release), without a rebuild.
 
 ## Development
 
@@ -48,9 +57,22 @@ The docs' dev server: `apps/docs/.env` (`PORT`, see `.env.example`); `/` redirec
 
 ## CI / CD
 
-| Workflow                               | Does                                                                                               |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `.github/workflows/check-pull-request` | lint, build the packages, test, export every app                                                   |
-| `.github/workflows/release-docs`       | run by hand, from `main`: exports `apps/docs`, packs it into an image and releases it to msHosting |
+| Workflow                               | Does                                                                                                       |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/check-pull-request` | lint, build the packages, test, export every app                                                           |
+| `.github/workflows/release-docs`       | run by hand, from `main`: exports `apps/docs` and deploys it to msHosting with `mainset/gh-actions/deploy` |
 
-`release-docs` needs the repository variables `REMOTE_DOMAIN` (`mainset.io`) and `HOSTING_DOCS_APP_ID` (the `docs` app's id), and the app's CI settings must name this repository and workflow (the api repository's `deploy/README.md`).
+`release-docs` needs:
+
+- **the repository variable `HOSTING_DOCS_APP_ID`:** the app's id (`hap_…`), a static site with a `prod` environment;
+- **in the app → CI,** this repository, this workflow file and the branch `main`. The first run introduces the repository, and an owner connects it: [Connecting a repository](apps/docs/src/pages/ms-hosting/content/en/02-guides/03-releases-from-ci.md#connecting-a-repository);
+- **in the app's `prod` settings, Deploy what CI publishes,** on. Otherwise the release waits in the console for somebody to deploy it.
+
+To look at an export as it's released:
+
+```sh
+pnpm run build:packages
+cd apps/docs
+PAGES_PATH=/ PUBLIC_PATH=/docs-assets/ pnpm run build:static   # dist/static
+PAGES_PATH=/ PUBLIC_PATH=/docs-assets/ pnpm run preview:static
+```
