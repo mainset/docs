@@ -25,14 +25,16 @@ This is the short version. What counts is the acceptable use policy:
 
 ## What happens then
 
-mainset takes the app offline, or everything in the workspace. A person decides that, or one of two rules:
+mainset takes the whole app offline, `prod` and `pre-prod`, or everything in the workspace. A person decides that,
+or one of two rules:
 
-| Rule finds                                                               | Why                                                     |
-| ------------------------------------------------------------------------ | ------------------------------------------------------- |
-| 90 % of its CPU used for 6 hours, with 60 requests or fewer in that time | It looks like mining                                    |
-| The app's address on Google's lists of dangerous sites                   | Browsers warn about it, and soon about the whole domain |
+| Rule finds                                                                                 | Why                                                     |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| 90 % of its CPU used for 6 hours, with 60 requests or fewer in that time                   | It looks like mining                                    |
+| The app's address, or a page of it that was reported, on Google's lists of dangerous sites | Browsers warn about it, and soon about the whole domain |
 
-A person at mainset is told each time a rule stops something.
+A person at mainset is told each time a rule stops something, and can start it again. That rule then leaves the app
+alone for a week.
 
 > [!TIP]
 > An app that calculates for hours with hardly a visitor looks like a miner. If yours does that for a good
@@ -43,7 +45,7 @@ a person or a rule found it.
 
 While it's stopped:
 
-- it can't be started or deployed to, and its app can't be deleted and gets no new images;
+- the app can't be started, deployed to or deleted, and gets no new images;
 - the workspace can't get new apps (`stopped_for_abuse`);
 - your other apps go on, unless the whole workspace is stopped.
 
@@ -59,7 +61,8 @@ new keys.
 
 Did you find something on an `mset.to` address that shouldn't be there?
 [Report it](https://my.mainset.io/report-abuse), or write to [abuse@mainset.io](mailto:abuse@mainset.io). You
-don't need an account. Tell us:
+don't need an account. The form takes only addresses that end in `.mset.to`: for anything else, write to us. Tell
+us:
 
 - the whole address of the page, not only its beginning;
 - what's wrong with it, and how you came across it;
