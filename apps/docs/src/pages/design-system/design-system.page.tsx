@@ -29,12 +29,20 @@ import './design-system.scss';
 import type { PlaygroundState } from './playground-theme';
 import { DEFAULT_PLAYGROUND_STATE, toThemeOptions } from './playground-theme';
 import {
+  PageHeaderDemo,
+  PricingDemo,
+  SettingsSectionDemo,
+  SignInDemo,
+} from './showcase/blocks';
+import {
   AccordionDemo,
+  CodeBlockDemo,
+  CommandPaletteDemo,
+  ContextMenuDemo,
   CopyDemo,
   DisclosureDemo,
   NavigationDemo,
   OverlaysDemo,
-  SVGIconDemo,
   TabsDemo,
   ToastDemo,
 } from './showcase/components';
@@ -45,12 +53,20 @@ import {
   ButtonsDemo,
   CardsDemo,
   ChoicesDemo,
+  DetailsDemo,
+  EmptyStateDemo,
   InputsDemo,
   ProgressDemo,
   SegmentedAndSliderDemo,
+  StatsDemo,
   TableDemo,
   TextDemo,
 } from './showcase/elements';
+import {
+  ComboboxDemo,
+  FileUploadDemo,
+  NumbersAndDatesDemo,
+} from './showcase/fields';
 import {
   ColorsDemo,
   ElevationDemo,
@@ -59,6 +75,7 @@ import {
   TypographyDemo,
 } from './showcase/foundations';
 import { SlidersIcon } from './showcase/icons';
+import { SelectionDemo } from './showcase/selection';
 
 // ========== What the page shows ==========
 
@@ -71,7 +88,7 @@ interface ShowcaseItem {
 }
 
 interface ShowcaseGroup {
-  id: 'foundations' | 'elements' | 'components';
+  id: 'foundations' | 'elements' | 'components' | 'blocks';
   items: ShowcaseItem[];
 }
 
@@ -103,7 +120,11 @@ const SHOWCASE: ShowcaseGroup[] = [
         docsPageKey: 'elements/typography/link',
         Demo: TextDemo,
       },
-      { id: 'badges', Demo: BadgesDemo },
+      {
+        id: 'badges',
+        docsPageKey: 'elements/data-display/badge',
+        Demo: BadgesDemo,
+      },
       { id: 'inputs', docsPageKey: 'elements/forms/field', Demo: InputsDemo },
       {
         id: 'choices',
@@ -122,6 +143,11 @@ const SHOWCASE: ShowcaseGroup[] = [
       },
       { id: 'cards', docsPageKey: 'elements/layout/card', Demo: CardsDemo },
       {
+        id: 'stats',
+        docsPageKey: 'elements/data-display/stat',
+        Demo: StatsDemo,
+      },
+      {
         id: 'progress',
         docsPageKey: 'elements/data-display/progress',
         Demo: ProgressDemo,
@@ -130,6 +156,16 @@ const SHOWCASE: ShowcaseGroup[] = [
         id: 'table',
         docsPageKey: 'elements/data-display/table',
         Demo: TableDemo,
+      },
+      {
+        id: 'details',
+        docsPageKey: 'elements/data-display/description-list',
+        Demo: DetailsDemo,
+      },
+      {
+        id: 'empty-state',
+        docsPageKey: 'elements/data-display/empty-state',
+        Demo: EmptyStateDemo,
       },
       {
         id: 'avatars',
@@ -141,6 +177,26 @@ const SHOWCASE: ShowcaseGroup[] = [
   {
     id: 'components',
     items: [
+      {
+        id: 'numbers-and-dates',
+        docsPageKey: 'elements/forms/date-picker',
+        Demo: NumbersAndDatesDemo,
+      },
+      {
+        id: 'combobox',
+        docsPageKey: 'elements/forms/combobox',
+        Demo: ComboboxDemo,
+      },
+      {
+        id: 'file-upload',
+        docsPageKey: 'elements/forms/file-upload',
+        Demo: FileUploadDemo,
+      },
+      {
+        id: 'selection',
+        docsPageKey: 'elements/data-display/selection-bar',
+        Demo: SelectionDemo,
+      },
       { id: 'tabs', docsPageKey: 'elements/disclosure/tabs', Demo: TabsDemo },
       {
         id: 'accordion',
@@ -157,14 +213,45 @@ const SHOWCASE: ShowcaseGroup[] = [
         docsPageKey: 'elements/overlays/dialog',
         Demo: OverlaysDemo,
       },
+      {
+        id: 'context-menu',
+        docsPageKey: 'elements/overlays/menu',
+        Demo: ContextMenuDemo,
+      },
+      {
+        id: 'command-palette',
+        docsPageKey: 'elements/overlays/command-palette',
+        Demo: CommandPaletteDemo,
+      },
       { id: 'toasts', Demo: ToastDemo },
+      {
+        id: 'code-block',
+        docsPageKey: 'elements/typography/code-block',
+        Demo: CodeBlockDemo,
+      },
       { id: 'copy', Demo: CopyDemo },
       {
         id: 'navigation',
         docsPageKey: 'elements/navigation/pagination',
         Demo: NavigationDemo,
       },
-      { id: 'svg-icon', Demo: SVGIconDemo },
+    ],
+  },
+  {
+    id: 'blocks',
+    items: [
+      {
+        id: 'page-header',
+        docsPageKey: 'blocks/page-header',
+        Demo: PageHeaderDemo,
+      },
+      {
+        id: 'settings-section',
+        docsPageKey: 'blocks/settings-section',
+        Demo: SettingsSectionDemo,
+      },
+      { id: 'sign-in', docsPageKey: 'blocks/sign-in', Demo: SignInDemo },
+      { id: 'pricing', docsPageKey: 'blocks/pricing', Demo: PricingDemo },
     ],
   },
 ];

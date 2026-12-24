@@ -9,7 +9,7 @@
   "designSystem": {
     "title": "Design system",
     "description": "Every color, size, element and component of mainset's UI Core on one page, with a panel that re-themes them live.",
-    "lead": "What mainset's UI is built from, on one page: the tokens first, then the elements made of them, then the components made of those. Change the tokens in the panel and the whole page follows.",
+    "lead": "What mainset's UI is built from, on one page: the tokens first, then the elements made of them, then the components and blocks made of those. Change the tokens in the panel and the whole page follows.",
     "onThisPage": "On this page",
     "docsLink": "Docs",
     "footer": "The panel uses the same runtime theming your app can use:",
@@ -26,11 +26,15 @@
       },
       "elements": {
         "title": "Elements",
-        "description": "The building blocks: one element each, styled by ui-core classes, rendered by @mainset/react."
+        "description": "The building blocks, styled by ui-core classes and rendered by @mainset/react."
       },
       "components": {
         "title": "Components",
         "description": "Elements put together, with their own behaviour: keyboard, focus and overlays included."
+      },
+      "blocks": {
+        "title": "Blocks",
+        "description": "Whole parts of a page, made of the elements and components above. Fill them in, or copy their source and change it."
       }
     },
     "sections": {
@@ -56,23 +60,23 @@
       },
       "buttons": {
         "title": "Buttons",
-        "description": "Tone (which color) and variant (how it's painted) are independent. Sizes match inputs of the same size."
+        "description": "A button is plain by default. Give the main action of a view the solid variant, and only that one. Tone and variant are independent, and sizes match inputs of the same size."
       },
       "text-and-links": {
         "title": "Text and links",
         "description": "Links take the current tone's text color; inline code and keyboard keys sit in running text."
       },
       "badges": {
-        "title": "Badges",
-        "description": "Short labels for statuses and counts, in any tone and variant."
+        "title": "Badges and tags",
+        "description": "A badge says what state something is in, in any tone and variant. A tag is a value someone chose and can take away."
       },
       "inputs": {
         "title": "Inputs",
-        "description": "Native inputs, selects and text areas. A field adds its label, hint and error, and wires them up for assistive tech."
+        "description": "Native inputs, selects and text areas. A field adds a label, a hint and an error; an input group adds an icon, a unit or a clear button inside the frame."
       },
       "choices": {
         "title": "Checkboxes, radios and switches",
-        "description": "Native controls in the current tone: a tone on any ancestor recolors them."
+        "description": "Native controls in the current tone. A radio can be a card when an option needs a sentence more."
       },
       "segmented-control-and-slider": {
         "title": "Segmented control and slider",
@@ -92,7 +96,7 @@
       },
       "table": {
         "title": "Table",
-        "description": "Data tables: sizes, stripes, hover, a frame, selected rows and sortable columns."
+        "description": "Data tables: sizes, stripes, hover, a frame, selected rows and sortable columns. On a phone the rows can stack, each value with its column's name."
       },
       "avatars": {
         "title": "Avatars and icon tiles",
@@ -126,9 +130,61 @@
         "title": "Navigation",
         "description": "Steps, breadcrumbs, pagination and a navigation list."
       },
-      "svg-icon": {
-        "title": "SVG icon",
-        "description": "Any SVG, put in one sprite once and referenced everywhere. Icons take the text's size and color."
+      "stats": {
+        "title": "Stats and meters",
+        "description": "One number with its label, and an amount used against a limit. Numbers are written the way the page's language writes them. A meter changes its tone near the limit."
+      },
+      "details": {
+        "title": "Details and timeline",
+        "description": "The facts about one thing, and what happened to it, in order."
+      },
+      "empty-state": {
+        "title": "Empty state",
+        "description": "What a list shows when it has nothing: what goes here, and the action that adds the first one."
+      },
+      "numbers-and-dates": {
+        "title": "Numbers, dates and codes",
+        "description": "Fields that know what's typed in them: a number with its currency, a day or a period with a calendar, a one-time code."
+      },
+      "combobox": {
+        "title": "Combobox",
+        "description": "Finds one option, or several, in a list too long to scan. It searches as you type."
+      },
+      "file-upload": {
+        "title": "File upload",
+        "description": "Choose files or drop them. The list shows their progress and errors. In this demo nothing leaves your browser."
+      },
+      "selection": {
+        "title": "Row selection",
+        "description": "Pick rows, a range with Shift, and act on all of them from the bar that appears."
+      },
+      "context-menu": {
+        "title": "Context menu",
+        "description": "The menu of a thing, opened by a right-click. Everything in it is in a visible menu too."
+      },
+      "command-palette": {
+        "title": "Command palette",
+        "description": "One search over everything a person can open or do here, usable from the keyboard alone."
+      },
+      "code-block": {
+        "title": "Code block",
+        "description": "A command or a file, with a copy button. Long lines scroll."
+      },
+      "page-header": {
+        "title": "Page header",
+        "description": "The top of a page: its title, a sentence and its actions, the main one last."
+      },
+      "settings-section": {
+        "title": "Settings section",
+        "description": "A group of settings with its buttons in the footer. A dangerous action gets a section of its own."
+      },
+      "sign-in": {
+        "title": "Sign in",
+        "description": "Signing in or up: a logo, other ways in and your own form."
+      },
+      "pricing": {
+        "title": "Pricing",
+        "description": "Plans side by side. At most one is highlighted, and only its button is solid."
       }
     },
     "tones": {
@@ -147,7 +203,8 @@
       "solid": "Solid",
       "soft": "Soft",
       "outlined": "Outlined",
-      "ghost": "Ghost"
+      "ghost": "Ghost",
+      "plain": "Plain"
     },
     "panel": {
       "title": "Customize",
@@ -234,8 +291,17 @@
       "reducedMotion": "Your system asks for reduced motion, so animations stay off on this page. The setting still goes into the exported theme.",
       "focusGroup": "Focus and opacity",
       "pressGroup": "Press",
-      "buttonEdge": "Button edge shadow",
-      "hoverGroup": "Hover"
+      "buttonEdge": "Lit edge of solid buttons",
+      "hoverGroup": "Hover",
+      "presets": "Brand color",
+      "presetNames": {
+        "violet": "Violet (built-in)",
+        "ink": "Ink",
+        "blue": "Blue",
+        "teal": "Teal",
+        "orange": "Orange",
+        "rose": "Rose"
+      }
     },
     "export": {
       "title": "Export theme",
@@ -355,7 +421,129 @@
       "copyFailed": "Copy failed",
       "appId": "App id",
       "appIdHint": "Paste it into your workflow.",
-      "copyAppId": "Copy the app id"
+      "copyAppId": "Copy the app id",
+      "publish": "Publish",
+      "publishMore": "More ways to publish",
+      "publishLater": "Schedule for later",
+      "saveDraft": "Save as a draft",
+      "tags": {
+        "design": "Design",
+        "remote": "Remote",
+        "kyiv": "Kyiv"
+      },
+      "remove": "Remove",
+      "restore": "Bring them back",
+      "clear": "Clear",
+      "close": "Close",
+      "searchHint": "Name or number",
+      "address": "Address",
+      "visibility": "Who can see it",
+      "visibilityHint": "You can change it later.",
+      "visibilityTeam": "The team",
+      "visibilityTeamHint": "Everyone in the workspace",
+      "visibilityLink": "Anyone with the link",
+      "visibilityLinkHint": "No account needed",
+      "emptyTitle": "No projects yet",
+      "emptyText": "A project keeps its files, people and settings together.",
+      "newProject": "New project",
+      "revenue": "Revenue",
+      "revenueHint": "+8% on last month",
+      "openInvoices": "Open invoices",
+      "openInvoicesHint": "3 are overdue",
+      "seats": "Seats",
+      "seatsHint": "From 1 to 25",
+      "storage": "Storage",
+      "reference": "Number",
+      "history": "History",
+      "paidText": "By card",
+      "opened": "Opened by the customer",
+      "sent": "Sent",
+      "decrease": "Decrease",
+      "increase": "Increase",
+      "budget": "Monthly budget",
+      "dueDate": "Due date",
+      "period": "Billing period",
+      "periods": {
+        "month": "January",
+        "quarter": "First quarter",
+        "year": "Whole year"
+      },
+      "dates": {
+        "choose": "Choose a date",
+        "previousMonth": "Previous month",
+        "nextMonth": "Next month",
+        "presets": "Periods",
+        "invalid": "Enter a valid date",
+        "unavailable": "This date is not available",
+        "day": "DD",
+        "month": "MM",
+        "year": "YYYY"
+      },
+      "code": "One-time code",
+      "codeHint": "Try any six digits, typed or pasted.",
+      "timeZone": "Time zone",
+      "cities": {
+        "kyiv": "Kyiv",
+        "warsaw": "Warsaw",
+        "lisbon": "Lisbon",
+        "newYork": "New York",
+        "vancouver": "Vancouver"
+      },
+      "continents": {
+        "europe": "Europe",
+        "america": "North America"
+      },
+      "notify": "Notify",
+      "notifyHint": "They get an email about every payment.",
+      "noResults": "Nothing found",
+      "results_one": "{{count}} result",
+      "results_other": "{{count}} results",
+      "files": "Files",
+      "filesTitle": "Choose files or drop them here",
+      "filesHint": "Any type, up to 50 MB each",
+      "fileTooLarge": "{{name}} is larger than 50 MB.",
+      "fileFailed": "The connection was lost.",
+      "project": "Project",
+      "owner": "Owner",
+      "selectAll": "Select all",
+      "select": "Select {{name}}",
+      "selected_one": "{{count}} selected",
+      "selected_other": "{{count}} selected",
+      "clearSelection": "Clear the selection",
+      "archive": "Archive",
+      "projectActions": "Actions for Storefront",
+      "contextMenuHint": "Right-click the card",
+      "openPalette": "Search or run a command",
+      "palettePlaceholder": "Find a section or an action…",
+      "goTo": "Go to",
+      "copyCode": "Copy the code",
+      "projectsLead": "Everything your team is working on.",
+      "settingsLead": "Shown to everyone in the workspace.",
+      "settingsNote": "Last saved yesterday",
+      "projectName": "Name",
+      "deleteProject": "Delete the project",
+      "signIn": "Sign in",
+      "withPasskey": "Continue with a passkey",
+      "or": "or",
+      "newHere": "New here?",
+      "createAccount": "Create an account",
+      "plans": {
+        "start": "Start free",
+        "try": "Try it for 14 days",
+        "period": "a month",
+        "free": {
+          "lead": "For a first project.",
+          "first": "One project",
+          "second": "1 GB of storage",
+          "third": "Help by email"
+        },
+        "team": {
+          "lead": "For people who work together.",
+          "first": "Unlimited projects",
+          "second": "100 GB of storage",
+          "third": "Roles and an activity log"
+        }
+      }
     },
     "tokens": {
       "color-bg-sunken": "Sunken background",
@@ -394,10 +582,11 @@
       "opacity-disabled": "Disabled opacity",
       "opacity-backdrop": "Backdrop opacity",
       "button-press-scale": "Pressed button scale",
-      "button-press-offset": "Pressed button offset",
       "hover-lift-distance": "Hover lift",
       "hover-zoom-scale": "Hover zoom",
-      "hover-nudge-distance": "Hover nudge (arrows)"
+      "hover-nudge-distance": "Hover nudge (arrows)",
+      "button-background": "Plain button background",
+      "button-border-color": "Plain button border"
     }
   }
 }

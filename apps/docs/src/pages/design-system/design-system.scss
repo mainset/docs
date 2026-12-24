@@ -177,23 +177,34 @@
   }
 }
 
-.dsp-code {
-  max-block-size: 50vh;
-  margin: 0;
-  padding: var(--ms-space-4);
-  overflow: auto;
-  border: var(--ms-border-width-base) solid var(--ms-color-border-subtle);
-  border-radius: var(--ms-border-radius-sm);
-  background-color: var(--ms-color-bg-sunken);
-  font-family: var(--ms-font-family-text-mono);
-  font-size: var(--ms-font-size-text-xs);
-  line-height: 1.6;
-  white-space: pre;
+// The presets of the brand color: native radios, drawn as dots of their colors
+.dsp-preset {
+  display: inline-flex;
 
-  &:focus-visible {
-    outline: var(--ms-focus-ring-width) solid var(--ms-color-focus-ring);
-    outline-offset: var(--ms-focus-ring-offset);
+  // NOTE: the room for the ring of the chosen one, which the folding section would cut off
+  padding: 4px;
+  cursor: pointer;
+}
+
+.dsp-preset__dot {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 50%;
+
+  :checked + & {
+    box-shadow:
+      0 0 0 2px var(--ms-color-bg-raised),
+      0 0 0 4px currentcolor;
   }
+
+  :focus-visible + & {
+    outline: var(--ms-focus-ring-width) solid var(--ms-color-focus-ring);
+    outline-offset: 4px;
+  }
+}
+
+.dsp-export-code .ms-code-block__pre {
+  max-block-size: 50vh;
 }
 
 // ========== Foundations ==========
