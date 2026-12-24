@@ -1,0 +1,94 @@
+---
+description: The five sizes, what changing one does, the graphs of an app and the advice beside them, and how the month's credit and traffic are counted.
+---
+
+# Sizes and usage
+
+## Sizes
+
+A web service has a size in each environment: the memory and the CPU it may use.
+
+| Size | Memory | CPU |
+| ---- | ------ | --- |
+| S    | 512 MB | 0.5 |
+| M    | 1 GB   | 1   |
+| L    | 2 GB   | 1   |
+| XL   | 4 GB   | 2   |
+| 2XL  | 8 GB   | 4   |
+
+- **Memory is a hard limit.** An app that needs more is ended at once, and started again.
+- **CPU slows down.** An app that wants more waits for its turn, and answers later.
+- **Your workspace has a limit for all apps together.** The 1 GB a workspace gets at first is two apps of
+  size S, or one of size M. `prod` and `pre-prod` count each on its own. Stopped apps don't count.
+- **A static site has no size,** and uses no memory.
+
+New apps start with S. A small Node.js app is fine with it.
+
+## Changing the size
+
+The app → **Settings** → **Size** → **Resize and deploy**. That deploys the version that's live once more: it
+starts at the new size beside the old one, and takes over once it answers. For `prod` the console asks for
+your passkey.
+
+It runs at one size until you change it. Nothing grows by itself.
+
+A bigger size is refused if your workspace hasn't got the memory (`memory_limit_reached`), or if its credit
+wouldn't last a day at that size (`not_enough_credit`). What runs can always be replaced at the same size or
+a smaller one, so a fix gets out in any case.
+
+## The graphs
+
+The app → **Usage** shows the last hour, day, 7 or 14 days:
+
+| Graph    | What it shows                                                                       |
+| -------- | ----------------------------------------------------------------------------------- |
+| Memory   | The most the app used at once, and the limit of its size. `/tmp` counts too         |
+| CPU      | How much it used on average, and the limit of its size                              |
+| Traffic  | What it sent: to visitors, and to the services it calls. What it gets isn't counted |
+| Requests | How many came in                                                                    |
+
+It's measured every minute, and kept for 14 days. The first numbers are there a minute after the app starts.
+**A gap isn't a zero:** the app didn't run then, or nobody measured it.
+
+A static site has traffic and requests only.
+
+## When the size is too small
+
+Beside the graphs, the console says when the last 24 hours show it, and which size would help:
+
+| It says                       | When                                                                      |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| Its memory is nearly full     | It used 85 % or more for 10 minutes in a row                              |
+| It ran out of memory          | It was ended for that, once is enough                                     |
+| It needs more CPU than it has | It waited for a quarter of each minute or longer, for 10 minutes in a row |
+
+If its memory grows for days and never goes down, a bigger size only buys time. The app is keeping something
+it should let go.
+
+## This month's usage
+
+**Hosting** → **Usage** shows what the workspace used this month, app by app, and what's left. Two things run
+out, each on its own:
+
+- **Traffic:** everything your apps send, to visitors and to other services.
+- **Credit:** what running your apps costs mainset, in euros. Nobody is charged for it.
+
+What takes credit:
+
+| What          | Price                | How it's counted                                                                                        |
+| ------------- | -------------------- | ------------------------------------------------------------------------------------------------------- |
+| Memory        | €1.60 a month per GB | The memory of the app's size, for as long as it runs. How much of it the app really uses doesn't matter |
+| Traffic       | €1 per TB            | What your apps send                                                                                     |
+| Stored images | €0.02 a month per GB | Every release whose image is kept                                                                       |
+| CPU, requests | Nothing              | They're there for the graphs                                                                            |
+
+**Example:** `prod` and `pre-prod`, both of size S, run all month. Together that's 1 GB, so about €1.60 of the
+€2 you get.
+
+A workspace that stays within its memory, traffic and storage doesn't use up its credit. What happens if it
+does: [when it's used up](./08-access-and-limits.md#when-its-used-up).
+
+## A limit of your own
+
+**Hosting** → **Usage** → **A limit of your own**. An owner can set less than the month's credit. At that
+amount all apps stop until the next month, or until you raise it. With 0, everything stops now.

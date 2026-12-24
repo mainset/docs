@@ -1,0 +1,102 @@
+---
+description: An app's address, what a request brings with it, why long connections are cut, cookies on mset.to, and what an app can call.
+---
+
+# Addresses and network
+
+## The address
+
+Each environment gets one, as soon as the app exists:
+
+| Environment | Address                                |
+| ----------- | -------------------------------------- |
+| `prod`      | `https://my-shop-x7k2p9qd.mset.to`     |
+| `pre-prod`  | `https://my-shop-pre-m3v8t1zc.mset.to` |
+
+- **It never changes,** not even when you rename the app. Nobody else ever gets it, not even after the app is
+  deleted.
+- **You can't choose it,** or add another. A domain of your own isn't possible yet.
+- **A name that visitors might trust** isn't in it. An app called `paypal-tools` or `login` gets
+  `app-x7k2p9qd.mset.to`. That's against phishing. In the console the app keeps its name.
+- **Without a running app it answers 404:** before the first deploy, and while it's stopped.
+
+HTTPS is there from the start, and there's nothing to set up. `http://` goes to `https://`.
+
+## Cookies
+
+> [!WARNING]
+> Never set a cookie for `mset.to`. Other customers' apps are on that domain too, and would get it.
+
+Leave `Domain` out, and the cookie is for your app's own address only. A name that begins with `__Host-` makes
+the browser insist on it:
+
+```
+Set-Cookie: __Host-session=…; Path=/; Secure; HttpOnly; SameSite=Lax
+```
+
+It works the other way round too: another app can set a cookie for all of `mset.to`, and a visitor's browser
+then sends it to yours. So don't trust a cookie only because it's there. One whose name begins with `__Host-`
+can't come from another app.
+
+## Requests
+
+Requests come in through Cloudflare. What your app sees:
+
+| Header              | What it says                                                   |
+| ------------------- | -------------------------------------------------------------- |
+| `X-Forwarded-For`   | The visitor's IP address, just the one. A visitor can't set it |
+| `X-Forwarded-Proto` | `https`                                                        |
+| `X-Forwarded-Host`  | Your app's address                                             |
+
+Other headers that name a visitor's address (`X-Real-IP`, `Forwarded`, `CF-…`) are taken out, and so is every
+header with an underscore in its name.
+
+| Limit                              | How much    |
+| ---------------------------------- | ----------- |
+| A request's body                   | 100 MB      |
+| A request's headers                | 64 KB       |
+| Until your app begins its answer   | 125 seconds |
+| The upload and the answer together | 10 minutes  |
+
+- **Caching:** Cloudflare keeps what your `Cache-Control` allows it to. Without that header it keeps nothing.
+- **Status codes:** a code that no standard or common server uses is answered as the first of its kind: 299
+  as 200, 477 as 400.
+
+## Long connections
+
+> [!IMPORTANT]
+> A WebSocket can be cut at any moment. It happens at your own deploys, and also when another customer deploys
+> an app on the same server.
+
+Any other request has 10 minutes. Server-sent events, a stream or a slow download that takes longer is cut
+then, and at your own deploys. So your code has to expect it:
+
+- **Connect again by itself.** Wait a little before, and longer after each try. `EventSource` in a browser
+  does it by itself. `WebSocket` doesn't.
+- **Pick up where it stopped.** Let the client say what it saw last, so that nothing is lost in between.
+- **For work that takes minutes,** answer at once with a job's id, and let the client ask for the result.
+
+## What an app can call
+
+Anything on the internet, except:
+
+| Closed                         | Why                                                                                                                          |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Ports 25, 465 and 587          | They are for mail, and spam from one app would hurt everyone. Use a mail service's API, such as [msEmail](/en/docs/ms-email) |
+| IPv6                           | Apps call over IPv4 only                                                                                                     |
+| Private and reserved addresses | Nothing of yours is there. That's also why one app can't reach another but by its public address                             |
+
+And within limits:
+
+| What             | Limit for each app             |
+| ---------------- | ------------------------------ |
+| Sending          | 100 Mbit/s                     |
+| Sending over UDP | 10 Mbit/s                      |
+| New connections  | 100 a second, 1,000 in a burst |
+| Open connections | 4,096                          |
+| DNS lookups      | 200 a second                   |
+
+An app that opens a new connection for every request gets there soon. Keep connections open and use them
+again: a pool for the database, `keep-alive` for HTTP.
+
+The addresses your app calls from are on the console's **Databases** page. Other customers' apps share them.

@@ -1,45 +1,190 @@
 ---
-description: Create an msHosting app in the console, give it a route, and deploy its first release.
+description: From sign-up to a live URL. Ask for access, create an app, add one workflow file to your GitHub repository, and connect the repository.
 ---
 
 # Quickstart
 
-## 1. Create an app
+This takes a Node.js app or a static site from your GitHub repository to a live URL. You need an owner's
+role in a workspace, and it's yours if you create one.
 
-In the console (your workspace → Hosting → Apps), create an app:
+## 1. Sign up
 
-- **Name**: lowercase letters, digits and inner hyphens, up to 40. It names the app's containers.
-- **Kind**: a **web service** runs your image and answers on its port; a **static site** serves
-  the files in the image's `/site` folder.
-- **Environments**: `prod`, `pre-prod`, or both.
+1. [Sign up](https://my.mainset.io/signup), and create a workspace.
+2. **Confirm your email** with the link we send you. Without it you can't ask for access or connect a
+   repository.
+3. **Add a passkey:** account menu → **Security** → **Add a passkey**. It's a key your device keeps,
+   unlocked by your fingerprint, face or PIN. The console asks for it before whatever can change `prod`.
+   Keep the recovery codes you get with it. More in
+   [Passkeys and step-up](/en/docs/ms-secrets/guides/passkeys-and-step-up).
 
-## 2. Add a route
+## 2. Ask for access
 
-The app → Settings → Routes. A route is a host and a path, and covers everything under the path:
-`api.mainset.io` + `/billing` gets `/billing` and `/billing/*`. The console lists the hosts and
-paths your routes may use; paths of mainset's own services (`/auth`, `/hosting`) are reserved,
-and two apps can't share a path or each other's sub-paths.
+Your workspace → **Hosting** → **Settings** → **Ask for access**. Say in a few sentences what you'll run
+and who uses it, give a link that shows who you are, and accept the terms.
 
-## 3. Build an image
+A person at mainset reads every request, and the workspace's owners get an email with the answer. We
+can't promise how long that takes. You don't have to wait for it: steps 3 to 6 work without access.
 
-The image must be **pinned by digest** and built for **`linux/arm64`** (mainset's servers are
-Arm):
+## 3. Create an app
 
-```bash
-docker buildx build --platform linux/arm64 -t ghcr.io/mainset/billing:v1 --push .
-docker buildx imagetools inspect ghcr.io/mainset/billing:v1   # its Digest: sha256:…
+**Hosting** → **Apps** → **New app**:
+
+- **Name:** 1 to 40 lowercase letters and digits, with hyphens between them, such as `my-shop`. It's part
+  of the app's address.
+- **Kind:** **Web service** for a Node.js app, **Static site** for ready-made files.
+- **Environments:** leave both. `pre-prod` is where a push goes first, `prod` is for your visitors.
+- **Size** (web services only): leave S. The two environments then use 1 GB of memory together, which is
+  all that access gives you at first.
+
+The app opens on **First steps**. Each environment already has its address, and answers 404 until its
+first deploy.
+
+## 4. Get the code ready
+
+### A Node.js app
+
+Without a `Dockerfile`, msHosting builds the app from its `package.json`. Four things have to be there:
+
+1. **A `start` script** that runs the app. A `build` script runs before it, if you have one.
+2. **The lockfile, committed:** `package-lock.json`, `pnpm-lock.yaml` or `yarn.lock`.
+3. **The app listens on the port in `PORT`,** on all interfaces, not on `localhost` only.
+4. **`/healthz` answers with status 200.** That's how msHosting knows that a new version works.
+
+This is a whole app that does all of it:
+
+```js
+// server.js, started by "start": "node server.js"
+import { createServer } from 'node:http';
+
+createServer((request, response) => {
+  if (request.url === '/healthz') {
+    response.end('ok');
+    return;
+  }
+
+  response.setHeader('content-type', 'text/html; charset=utf-8');
+  response.end('<h1>Hello from msHosting</h1>');
+}).listen(process.env.PORT ?? 3000);
 ```
 
-What the image needs: [web services](../02-guides/01-web-services.md),
-[static sites](../02-guides/02-static-sites.md).
+```json
+{
+  "name": "my-shop",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node server.js" }
+}
+```
 
-## 4. Release and deploy
+Run `npm install` once to make its lockfile, and commit that too.
 
-The app → Releases → **Add an image**: `ghcr.io/mainset/billing@sha256:…`. Then, with `pre-prod`
-picked above, **Deploy to pre-prod**. The deploy's page shows each step's log as it runs.
+> [!TIP]
+> If you can't add `/healthz`, use a path that's there and needs no sign-in, such as `/`. Set it in the
+> app → **Settings** → **Health check**, for `pre-prod` and for `prod`, before the first push.
 
-When `pre-prod` looks right, pick `prod` → Deploys → **Promote from pre-prod**: `prod` gets the
-very same image, with its own variables and secrets. Every change to `prod` asks you to confirm it's
-you with your passkey, so [add one](/en/docs/ms-secrets/guides/passkeys-and-step-up) first.
+### A static site
 
-Next: [publish releases from CI](../02-guides/03-releases-from-ci.md), so a push does this for you.
+The site's build has to make a folder with an `index.html` in it, such as `dist`. There's nothing else to
+do. [Static sites](../02-guides/02-static-sites.md) says which file is served at which URL.
+
+## 5. Add the workflow file
+
+Copy the file from the console, where your app's id is filled in, and save it as
+`.github/workflows/deploy.yml`. For a Node.js app, or one with a `Dockerfile`:
+
+```yaml
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+# A newer push waits for the deploy before it.
+concurrency: deploy-pre-prod
+
+permissions:
+  contents: read # the checkout
+  id-token: write # the token that says which repository this is
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04-arm # what msHosting's servers run
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mainset/gh-actions/deploy@v1
+        with:
+          app-id: hap_0123456789abcdef # yours is in the console
+          deploy-to: pre-prod
+```
+
+For a static site, your own steps build it, and the action gets the folder. The `steps` are then:
+
+```yaml
+steps:
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    with:
+      persist-credentials: false
+  - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+    with:
+      node-version: 26
+  - run: npm ci && npm run build
+  - uses: mainset/gh-actions/deploy@v1
+    with:
+      app-id: hap_0123456789abcdef # yours is in the console
+      site-dir: dist # the folder with index.html
+      deploy-to: pre-prod
+```
+
+If you push to another branch than `main`, change it in the file's first lines.
+
+Commit it, and push. **This first run fails, and it should:** msHosting doesn't know your
+repository yet. The run says `release_not_allowed`.
+
+## 6. Connect the repository
+
+The app's **First steps** now show the repository that the run came from, and so does its **CI** tab. Check
+that it's yours, choose **Connect**, and confirm with your passkey.
+
+> [!WARNING]
+> Read the owner and the name letter by letter. Your app's id is in the workflow file, and anybody can
+> read that in a public repository. So a stranger's repository can show up here too, with a name that
+> looks like yours. The one you connect can deploy to your app.
+
+## 7. Run it again
+
+Once you have the email that says your workspace has access: on GitHub, open the failed run, and choose
+**Re-run jobs** → **Re-run all jobs**.
+
+The run builds the app, deploys it to `pre-prod` and waits until it's live. The address is in its summary
+and in the console, such as `https://my-shop-pre-m3v8t1zc.mset.to`. Open it: that's your app.
+
+From now on, every push to that branch does the same.
+
+## 8. Go to prod
+
+In the app, pick **Prod** → **Deploys** → **Promote from Pre-prod**, and confirm with your passkey. `prod`
+gets the very version you've just seen, at an address of its own: `https://my-shop-x7k2p9qd.mset.to`.
+
+To send each push straight to `prod` instead, see
+[Which environment a push goes to](../02-guides/03-releases-from-ci.md#which-environment-a-push-goes-to).
+
+## When something goes wrong
+
+What the run or the deploy's log says, and what to do:
+
+| It says                                                     | Do this                                                                                                                                                            |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `release_not_allowed`, though you connected the repository  | Compare the app's id in the workflow file with the one in the console, and the repository with the one that's connected                                            |
+| `access_required`                                           | Your workspace has no access yet. Run it again once you have the email                                                                                             |
+| `No OIDC token for this job`                                | The workflow has no `id-token: write` under `permissions`                                                                                                          |
+| `package.json has no start script`, `No lockfile`           | [Get the code ready](#4-get-the-code-ready): add the script, commit the lockfile                                                                                   |
+| `The new container didn't answer /healthz within 90s`       | The app runs, but not on `PORT`, only on `localhost`, or without that path. Fix it, or change the [health check](../02-guides/01-web-services.md#the-health-check) |
+| `The new container stopped before it was healthy`           | The app ended with an error. Its last lines are in the deploy's log, in the console                                                                                |
+| `EROFS`, or `read-only file system`, in the app's own words | An app can write to `/tmp` only. See [Files](../02-guides/01-web-services.md#files)                                                                                |
+| Nothing: the site is live, but its first page is a 404      | `site-dir` isn't the folder with `index.html`                                                                                                                      |
+
+Next: [variables and what your app gets](../02-guides/01-web-services.md), a
+[database](../02-guides/05-databases.md), and [your secrets](/en/docs/ms-secrets/guides/ms-hosting).

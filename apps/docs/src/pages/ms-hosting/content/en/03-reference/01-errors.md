@@ -1,79 +1,180 @@
 ---
-description: The error shape, every error code by status, the limits and the rate limits.
+description: Every error code of msHosting by what you were doing, what asks you to confirm it's you, who may do what, and the rate limits.
 ---
 
 # Errors and limits
 
-## Errors
+The console says an error in words, and the deploy action prints its code:
 
-Every error has the same shape:
+```
+msHosting refused: access_required — Your workspace can’t run apps yet: ask mainset for access first
+```
+
+Look the code up here. In an answer of the API, every error has the same shape:
 
 ```json
 {
   "error": {
-    "code": "route_taken",
-    "message": "This path is taken"
+    "code": "app_limit_reached",
+    "message": "Your workspace can have up to 5 apps",
+    "details": { "limit": 5, "used": 5 }
   }
 }
 ```
 
-Branch on `code`; `message` is for people and may change. Every response has an `X-Request-Id`
-header: include it when reporting a problem.
+Go by `code`: `message` is for people, and may change. Every answer has an `X-Request-Id` header. Give us
+that when you report a problem.
 
-| Status | Codes                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 400    | `validation_failed` (with `details.issues[]`), `invalid_json`, `image_not_allowed`, `invalid_app_name`, `invalid_database_name`, `invalid_variable_name`, `reserved_variable_name`, `value_too_long`, `use_secret_groups` (a new variable can't be secret: use a secret group in msSecrets), `invalid_cpus`, `invalid_commit_sha`, `invalid_ci_binding`, `not_a_web_service`, `route_not_allowed` (with `details.reason`: `invalid_route`, `outside_route_spaces`, `reserved`) |
-| 401    | `access_token_required`, `invalid_token` (sign in again), `invalid_ci_token`, `step_up_required` (confirm it's you, see below)                                                                                                                                                                                                                                                                                                                                                 |
-| 403    | `permission_denied` (the workspace's owner only), `email_not_verified` and `owner_email_not_verified` ([releases from CI](../02-guides/03-releases-from-ci.md)), `origin_not_allowed`, `release_not_allowed`, `app_limit_reached`, `route_limit_reached`, `variable_limit_reached`, `database_limit_reached`                                                                                                                                                                   |
-| 404    | `workspace_not_found`, `app_not_found`, `environment_not_found`, `release_not_found`, `deploy_not_found`, `variable_not_found`, `route_not_found`, `database_not_found`                                                                                                                                                                                                                                                                                                        |
-| 409    | `app_name_taken`, `route_taken`, `nothing_to_promote`, `database_name_taken`, `database_attached`, `database_not_ready`, `database_on_another_node`, `environment_has_database`, `variable_conflict` (with `details.names`)                                                                                                                                                                                                                                                    |
-| 413    | `payload_too_large`                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| 429    | `too_many_requests`, with `Retry-After` and `details.retry_after_seconds`                                                                                                                                                                                                                                                                                                                                                                                                      |
-| 500    | `internal_error`                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| 503    | `secrets_unavailable`: the key service can't be reached; try again shortly. Running apps aren't affected. `auth_unavailable`: who's asking, or whose the workspace is, can't be checked right now; try again shortly                                                                                                                                                                                                                                                           |
+What a deploy itself can fail with isn't here, but in
+[When a deploy fails](../02-guides/04-deploys-and-rollbacks.md#when-a-deploy-fails).
 
-Secret groups, and their bindings to your environments, are msSecrets': see
-[its errors](/en/docs/ms-secrets/reference/errors).
+## From GitHub Actions
+
+| Code                           | Status | What it means, and what to do                                                                                                                                                                                                                                         |
+| ------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `release_not_allowed`          | 403    | This run may not release this app, or there's no such app. On the first run that's expected: [connect the repository](../02-guides/03-releases-from-ci.md#connecting-a-repository). Later: check [who may deploy](../02-guides/03-releases-from-ci.md#who-may-deploy) |
+| `access_required`              | 403    | The workspace has no access yet: [ask for it](../02-guides/08-access-and-limits.md#ask-for-access)                                                                                                                                                                    |
+| `owner_email_not_verified`     | 403    | No owner of the workspace has a confirmed email. Confirm yours in the console, and run the job again                                                                                                                                                                  |
+| `invalid_ci_token`             | 401    | GitHub's token is wrong, too old, or was used before. Run the job again                                                                                                                                                                                               |
+| `image_storage_limit_reached`  | 403    | The images that have to stay fill your storage. Wait a day, delete an app you don't need, or make the images smaller                                                                                                                                                  |
+| `push_limit_reached`           | 403    | You pushed as much as you may in a day. It goes on after midnight UTC                                                                                                                                                                                                 |
+| `stopped_for_abuse`            | 409    | mainset stopped the app: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong)                                                                                                                                                              |
+| `invalid_registry_credentials` | 401    | The password for the registry has expired: it's good for an hour. Run the job again                                                                                                                                                                                   |
+| `ci_keys_unavailable`          | 503    | GitHub's keys can't be fetched right now. Run the job again in a few minutes                                                                                                                                                                                          |
+| `registry_unavailable`         | 503    | The registry doesn't answer. Run the job again in a few minutes                                                                                                                                                                                                       |
+
+A push of an image can also fail for a minute or so on Sundays at 03:30 UTC, when the registry is cleaned up.
+Run the job again.
+
+## The image
+
+| Code                           | Status | What it means, and what to do                                                                                                                        |
+| ------------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `image_too_large`              | 400    | More than 1 GB, compressed. Start from a slim base, and leave the build tools out with a second stage                                                |
+| `image_platform_not_supported` | 400    | It's for another processor. Leave the action's `platforms` out, or build for `linux/arm64`                                                           |
+| `image_platform_unknown`       | 400    | It doesn't say which processor it's for. Build it with the deploy action                                                                             |
+| `image_not_supported`          | 400    | It isn't an image that can run                                                                                                                       |
+| `image_not_found`              | 400    | It isn't in the registry. Run the job again                                                                                                          |
+| `image_not_allowed`            | 400    | It isn't from this app's own place in mainset's registry. Images from elsewhere can't be deployed                                                    |
+| `release_image_deleted`        | 409    | The release's image is gone, [as old ones are](../02-guides/03-releases-from-ci.md#images). Deploy a newer one, or run the job for that commit again |
+
+## Deploying and starting
+
+| Code                       | Status | What it means, and what to do                                                                                                                                         |
+| -------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `memory_limit_reached`     | 403    | All that runs together would need more memory than your workspace has. Pick a smaller size, or stop something. `limit_mb`, `used_mb` and `needed_mb` have the numbers |
+| `not_enough_credit`        | 403    | The credit that's left wouldn't last a day at this size. New credit comes on the first of the month                                                                   |
+| `environment_stopped`      | 409    | It's stopped. `reasons` says by whom: `owner` (someone in your workspace), `budget` (credit or traffic), `abuse` or `access` (mainset), `closing`                     |
+| `nothing_to_promote`       | 409    | Nothing is live in `pre-prod`                                                                                                                                         |
+| `workspace_closing`        | 409    | The workspace is being closed, and gets nothing new                                                                                                                   |
+| `budget_check_unavailable` | 503    | mainset can't check budgets right now, so nothing new starts. What runs goes on. Try again in a few minutes                                                           |
+
+## Apps and settings
+
+| Code                 | Status | What it means, and what to do                                                                                               |
+| -------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `invalid_app_name`   | 400    | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                  |
+| `app_name_taken`     | 409    | Your workspace has an app with this name                                                                                    |
+| `app_limit_reached`  | 403    | Your workspace has as many apps as it may. Delete one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get) |
+| `size_required`      | 400    | Pick one of the [five sizes](../02-guides/07-sizes-and-usage.md#sizes)                                                      |
+| `invalid_ci_binding` | 400    | The repository, its numbers, the workflow file or the branch isn't written as it should be. `field` says which              |
+| `email_not_verified` | 403    | Confirm your own email first: open the link we sent you                                                                     |
+
+## Variables
+
+| Code                     | Status | What it means, and what to do                                                                      |
+| ------------------------ | ------ | -------------------------------------------------------------------------------------------------- |
+| `invalid_variable_name`  | 400    | A name has upper-case letters, digits and underscores, and doesn't begin with a digit              |
+| `reserved_variable_name` | 400    | `PORT` and names that begin with `HOSTING_` are msHosting's own                                    |
+| `value_too_long`         | 400    | More than 32,768 characters                                                                        |
+| `variable_conflict`      | 409    | The environment has this name already, from a variable, a secret or a database. `names` lists them |
+| `variable_limit_reached` | 403    | An environment can have 200 names, with its secrets and databases                                  |
+| `use_secret_groups`      | 400    | A variable can't be secret. Put the value in [msSecrets](/en/docs/ms-secrets/guides/ms-hosting)    |
+
+## Databases
+
+| Code                       | Status | What it means, and what to do                                                                                                               |
+| -------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `access_required`          | 403    | A workspace needs access before it can connect one                                                                                          |
+| `database_url_invalid`     | 400    | msHosting can't read the URL, usually because of a [special character in the password](../02-guides/05-databases.md#which-urls-are-refused) |
+| `database_url_unreachable` | 400    | An app can't get to [an address like this](../02-guides/05-databases.md#which-urls-are-refused)                                             |
+| `database_engine_differs`  | 400    | The new URL is of another kind of database. Connect it as a new one                                                                         |
+| `invalid_database_name`    | 400    | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                                  |
+| `database_name_taken`      | 409    | Your workspace has a database with this name                                                                                                |
+| `database_attached`        | 409    | Detach it first                                                                                                                             |
+| `not_a_web_service`        | 400    | A static site can't have a database                                                                                                         |
+| `database_limit_reached`   | 403    | A workspace can have 20                                                                                                                     |
+| `databases_not_available`  | 403    | mainset doesn't run databases for you. Connect one you have                                                                                 |
+
+## Access and usage
+
+| Code                   | Status | What it means, and what to do                                                                                  |
+| ---------------------- | ------ | -------------------------------------------------------------------------------------------------------------- |
+| `requirements_not_met` | 409    | Something is missing before you can ask for access. `missing` says what: `confirmed_email` or `terms_accepted` |
+| `terms_changed`        | 409    | There's a new version of the terms. Load the page again, and read them                                         |
+| `conflict`             | 409    | Someone changed it just now, or your request is waiting already. Load the page again                           |
+| `limit_over_credit`    | 400    | Your own limit can't be more than the month's credit                                                           |
+
+## Signing in, and what you may do
+
+| Code                                     | Status | What it means, and what to do                                       |
+| ---------------------------------------- | ------ | ------------------------------------------------------------------- |
+| `access_token_required`, `invalid_token` | 401    | Sign in again                                                       |
+| `step_up_required`                       | 401    | [Confirm it's you](#confirming-its-you). The console asks by itself |
+| `permission_denied`                      | 403    | Your role can't do this: [who may do what](#who-may-do-it)          |
+| `workspace_not_found`                    | 404    | There's no such workspace, or you aren't in it                      |
+| `product_not_available`                  | 404    | msHosting isn't there for this workspace                            |
+
+## Anything
+
+| Code                                                                                                                          | Status | What it means, and what to do                                                                 |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------- |
+| `app_not_found`, `environment_not_found`, `release_not_found`, `deploy_not_found`, `variable_not_found`, `database_not_found` | 404    | It isn't there, or it isn't your workspace's                                                  |
+| `validation_failed`                                                                                                           | 400    | Some fields aren't valid. `issues` lists them                                                 |
+| `invalid_json`, `invalid_request`, `invalid_url`                                                                              | 400    | The request can't be read                                                                     |
+| `payload_too_large`                                                                                                           | 413    | The request is too big                                                                        |
+| `too_many_requests`                                                                                                           | 429    | See [Rate limits](#rate-limits). `Retry-After` and `retry_after_seconds` say how long to wait |
+| `internal_error`                                                                                                              | 500    | Something broke on our side. Try again, and tell us if it stays                               |
+| `auth_unavailable`, `secrets_unavailable`                                                                                     | 503    | A part of mainset doesn't answer right now. Running apps aren't affected. Try again soon      |
+
+What msSecrets answers is in [its own list](/en/docs/ms-secrets/reference/errors).
+
+## Who may do it
+
+| Action                                                               | Owner | Member |
+| -------------------------------------------------------------------- | :---: | :----: |
+| See everything                                                       |   ✓   |   ✓    |
+| Deploy, roll back, promote, stop, start                              |   ✓   |   ✓    |
+| Create, rename and delete apps; change settings, sizes and variables |   ✓   |        |
+| Connect a repository, connect and attach databases                   |   ✓   |        |
+| Ask for access, accept the terms, set a limit of your own            |   ✓   |        |
+
+**A confirmed email** is needed to connect a repository and to ask for access. Releases from GitHub Actions work
+only while at least one owner has one.
 
 ### Confirming it's you
 
-A change to `prod`, and a few changes that can't be undone, need a fresh confirmation with your
-passkey (or a recovery code), made in the last 5 minutes. `pre-prod` needs none: it's there to try
-things.
+Some actions ask for your passkey, or a recovery code, even though you're signed in. A confirmation lasts 5
+minutes, and is for one workspace. So [add a passkey](/en/docs/ms-secrets/guides/passkeys-and-step-up) before you
+start.
 
-| Action                                                      | Who           |
-| ----------------------------------------------------------- | ------------- |
-| Deploy, roll back or promote to `prod`                      | member, owner |
-| Add a release in the console that deploys to `prod` at once | owner         |
-| Add or remove a `prod` route                                | owner         |
-| Set or delete a `prod` variable, change `prod`'s settings   | owner         |
-| Set or remove the app's CI settings                         | owner         |
-| Delete an app; delete, attach or detach a database          | owner         |
+| Asks for it                                                                                  | Doesn't                 |
+| -------------------------------------------------------------------------------------------- | ----------------------- |
+| In `prod`: deploy, roll back, promote, stop, start, change the size, a setting or a variable | The same in `pre-prod`  |
+| Connect a repository, disconnect it                                                          | Create or rename an app |
+| Delete an app                                                                                | Accept new terms        |
+| Connect, change, attach, detach or delete a database                                         | Look at anything        |
+| Ask for access, set a limit of your own                                                      |                         |
 
-Without one, the answer is `401` with `step_up_required`, and the `WWW-Authenticate` header says
-what to confirm (`error="insufficient_user_authentication"`, with the `scope`, `hosting:manage`).
-The console asks you, then sends the request again. A confirmation is for one workspace, and one
-made for msHosting never passes in msSecrets, nor the other way round. Your role is checked first:
-a member gets `403 permission_denied` for an owner's action, never a prompt. See
-[Passkeys and step-up](/en/docs/ms-secrets/guides/passkeys-and-step-up).
-
-## Limits
-
-| What                       | Limit                                         |
-| -------------------------- | --------------------------------------------- |
-| Apps per workspace         | 50                                            |
-| Databases per workspace    | 20                                            |
-| Routes per environment     | 20                                            |
-| Variables per environment  | 200 with the bound secrets, up to 32 KiB each |
-| CPUs, memory per container | 0.1–4, 64–8192 MB                             |
-| Static site per release    | 100,000 files, 2 GiB                          |
+Your role is looked at first: nobody is asked for a passkey for something they may not do anyway.
 
 ## Rate limits
 
-| What                           | Limit                        |
-| ------------------------------ | ---------------------------- |
-| Changes in the console         | 120 per 15 min per person    |
-| Releases from CI               | 60 per 15 min per repository |
-| CI calls, failed ones included | 120 per 15 min per IP        |
+| What                          | Limit                                  |
+| ----------------------------- | -------------------------------------- |
+| Changes in the console        | 120 in 15 minutes, for each person     |
+| Deploys from GitHub Actions   | 60 in 15 minutes, for each repository  |
+| All calls from GitHub Actions | 120 in 15 minutes, for each IP address |
 
-msSecrets' limits and rate limits: [Limits and usage](/en/docs/ms-secrets/guides/limits-and-usage).
+What a workspace and an app can have:
+[Access and limits](../02-guides/08-access-and-limits.md#fixed-limits).

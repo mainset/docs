@@ -1,54 +1,69 @@
 ---
-description: Ship a static site as an image of files: where each file goes, its URLs, and how it's cached.
+description: Deploy a built static site. Which file is served at which URL, the 404 page, caching, what stays from earlier versions, and the limits.
 ---
 
 # Static sites
 
-A static site is an image that holds files: msHosting copies its `/site` folder to the server,
-and the proxy serves it. Nothing in the image runs.
+A static site is a folder of files. Your workflow builds it, and the deploy action gets the folder
+([the workflow file](./03-releases-from-ci.md#a-static-site)). msHosting serves the files, and runs nothing
+of yours: a site has no size, no variables and no health check, and uses none of your memory.
 
-## The image
+> [!WARNING]
+> Everything in the folder is on the internet, for anybody to read. Give the action the folder your build
+> makes, never the project itself.
 
-Each file goes **at its URL's path** under `/site`. For a site on `mainset.io/en/docs`:
+What the site needs to know, such as the address of your API, goes into its files when they are built.
 
-```
-/site/en/docs/index.html          → /en/docs
-/site/en/docs/guides/index.html   → /en/docs/guides
-/site/en/docs/main.3f9a2c1b.js    → /en/docs/main.3f9a2c1b.js
-```
+## Which file is served where
 
-A page can also be a file of its own: `/site/en/docs/guides.html` serves `/en/docs/guides` too.
+A file is served at its own path in the folder. Each page has one URL, without a slash at the end:
 
-The image needs nothing but the files, for any CPU:
+| File                                 | URL                 |
+| ------------------------------------ | ------------------- |
+| `index.html`                         | `/`                 |
+| `guides/index.html` or `guides.html` | `/guides`           |
+| `main.3f9a2c1b.js`                   | `/main.3f9a2c1b.js` |
 
-```dockerfile
-FROM scratch
-COPY dist /site
-```
+- **`/guides/` goes to `/guides`,** with a permanent redirect that keeps the query.
+- **Begin links with a slash:** `/guides/start`. On `/guides`, a link to `start` leads to `/start`, not to
+  `/guides/start`.
+- **Files and folders that begin with a dot are never served,** but for `/.well-known/`: `security.txt`,
+  `assetlinks.json` and the like are there.
 
-One image can serve several routes: `/en/docs` and `/uk/docs`, and a path for its scripts and
-styles. Give the app a route for each.
+## A page that isn't there
 
-## URLs
+A visitor gets your own `404.html`, from the top of the folder, with status 404. The address in the browser
+stays the one that's missing, so links in that page have to begin with a slash too. Without a `404.html` the
+answer is empty.
 
-- **One URL per page, without a trailing slash**: `/en/docs/` redirects to `/en/docs`,
-  permanently, and the query string stays.
-- **Prefer root-relative links** (`/en/docs/guides`). A relative link on `/en/docs` resolves
-  against `/en/`, not `/en/docs/`.
-- **Files starting with `.` are never served.** A path that matches no file answers `404`.
+> [!IMPORTANT]
+> An unknown path never gets `index.html`. In an app that makes its pages in the browser (React Router, Vue
+> Router), a link to `/orders/42` answers 404. Let the build write a file for each page, keep the route in
+> the part after `#`, or deploy it as a [web service](./01-web-services.md) that answers every path.
 
 ## Caching
 
-| File                                                                              | `Cache-Control`                       |
-| --------------------------------------------------------------------------------- | ------------------------------------- |
-| A content hash in its name (`.` + 8 or more hex digits + `.`): `main.3f9a2c1b.js` | `public, max-age=31536000, immutable` |
-| Anything else, HTML included                                                      | `no-cache`: revalidated every time    |
+| File                                                                                            | `Cache-Control`                                           |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| With a hash of its content in the name: a dot, 8 or more hex digits, a dot (`main.3f9a2c1b.js`) | `public, max-age=31536000, immutable`: kept for a year    |
+| Everything else, pages included                                                                 | `no-cache`: the browser asks each time if it's still good |
+| A page or file that isn't there                                                                 | `no-store`                                                |
 
-So name every asset by its content (any bundler can), and a deploy reaches every visitor at
-once.
+Vite's usual names (`index-DiwrgTda.js`) are `no-cache` too: from the name alone, nobody can tell such a
+hash from a word. To have a bundler's files kept for a year, tell it to write the hash as hex digits,
+between two dots.
 
-## Limits and checks
+## Pages that were open during a deploy
 
-Before a release goes live, its files are checked: regular files and folders only (no links,
-devices, `..` or absolute paths), at most 100,000 files and 2 GiB. A release that fails the
-checks never goes live. The last 10 releases stay on the server, so a rollback is instant.
+A page that's open in a browser may still ask for the scripts of the version it came from. So files with a
+hash in their name, Vite's too, stay for two more releases. Pages, and all other files, are the new
+version's at once.
+
+## Limits
+
+- 20,000 files and as many folders, 512 MB in all.
+- Files and folders only: no links.
+- The action refuses a folder with `.git`, `.env`, `node_modules` or `package.json` at its top: that's a
+  project, and not a built site.
+
+A site that breaks a limit isn't deployed, and the version before it goes on being served.

@@ -1,101 +1,207 @@
 ---
-description: Publish releases from GitHub Actions with the run's OIDC token: no deploy key, pinned to your repository and workflow.
+description: Deploy from GitHub Actions without a key. The workflow file, how the app is built, its image, connecting a repository, and who may deploy.
 ---
 
 # Releases from CI
 
-GitHub Actions publishes a release with the token GitHub signs for the run (OIDC). msHosting
-checks it against the app's CI settings, so there is no deploy key to create, store or leak.
+A push to GitHub runs your workflow. In it, mainset's deploy action builds the app, publishes it as a
+release and deploys it. There's no key to create, store or leak: GitHub signs a token for each run that says
+which repository, branch and workflow file it is, and msHosting lets only yours in.
 
-## 1. Connect the repository
+Only GitHub Actions can deploy, for now.
 
-The app → CI:
+## The workflow file
 
-| Field                   | Value                                                                                                              |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Repository              | `owner/name`                                                                                                       |
-| Repository id, Owner id | Numeric: `gh api repos/<owner>/<name> --jq '.id, .owner.id'`. A renamed or re-registered repository doesn't match. |
-| Workflow                | Optional: the only workflow file that may publish, its whole path: `mainset/billing/.github/workflows/release.yml` |
-| Prod branch             | Releases for `prod` come only from this ref. Default `refs/heads/main`.                                            |
-
-Saving or removing these settings asks you to
-[confirm it's you](../03-reference/01-errors.md#confirming-its-you) with your passkey: they decide
-what may reach `prod`. Saving them also takes a confirmed email (`403 email_not_verified`).
-
-A workflow that needs secrets of its own can fetch a secret group with the same OIDC token: see
-[msSecrets in GitHub Actions](/en/docs/ms-secrets/guides/github-actions).
-
-## 2. Publish from the workflow
+This one is for a Node.js app, or any app with a `Dockerfile`. Save it as `.github/workflows/deploy.yml`. The
+console shows it with your app's id filled in.
 
 ```yaml
-name: Release
+name: Deploy
 
 on:
   push:
     branches: [main]
 
+# A newer push waits for the deploy before it.
+concurrency: deploy-pre-prod
+
 permissions:
-  contents: read
-  packages: write # to push the image
-  id-token: write # the OIDC token
+  contents: read # the checkout
+  id-token: write # the token that says which repository this is
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
+  deploy:
+    runs-on: ubuntu-24.04-arm # what msHosting's servers run
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - id: push
-        uses: docker/build-push-action@v6
+          persist-credentials: false # no later step needs it, and the build could read it
+      - uses: mainset/gh-actions/deploy@v1
         with:
-          platforms: linux/arm64
-          push: true
-          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
-
-      - name: Publish the release
-        env:
-          DIGEST: ${{ steps.push.outputs.digest }}
-        run: |
-          TOKEN=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.mainset.io/hosting" | jq -r .value)
-          echo "::add-mask::$TOKEN"
-          curl -sS --fail-with-body -X POST https://api.mainset.io/hosting/v1/releases \
-            -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
-            -d "{\"app_id\":\"hap_…\",\"image\":\"ghcr.io/${GITHUB_REPOSITORY,,}@$DIGEST\",\"deploy_to\":\"pre-prod\"}"
+          app-id: hap_0123456789abcdef # yours is in the console
+          deploy-to: pre-prod
 ```
 
-The CI tab shows this step with your app's id filled in.
+`ubuntu-24.04-arm` matters. On an Intel runner (`ubuntu-latest`) the build works too, but slowly: the
+runner has to act as an Arm processor.
 
-It answers `201`:
+### A static site
 
-```json
-{ "release": { "id": "rel_…" }, "deploy_id": "dep_…", "deploy_skipped": null }
+Your own steps build the site, and the action gets the folder:
+
+```yaml
+steps:
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    with:
+      persist-credentials: false
+  - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+    with:
+      node-version: 26
+  - run: npm ci && npm run build
+  - uses: mainset/gh-actions/deploy@v1
+    with:
+      app-id: hap_0123456789abcdef # yours is in the console
+      site-dir: dist # the folder with index.html
+      deploy-to: pre-prod
 ```
 
-- **`deploy_to`** is optional: without it, the release just waits in the app's Releases.
-- It deploys only where the environment has **Deploy what CI publishes** on (by default
-  `pre-prod` only). Otherwise `deploy_id` is `null` and `deploy_skipped` is `"auto_deploy_off"`:
-  deploy or promote it in the console.
+## The action's inputs and outputs
 
-## What is checked
+| Input        | Notes                                                                                                    |
+| ------------ | -------------------------------------------------------------------------------------------------------- |
+| `app-id`     | Required. The app's id (`hap_…`). It isn't a secret                                                      |
+| `deploy-to`  | `prod` or `pre-prod`. Without it the release is only published, and you deploy it in the console         |
+| `context`    | The folder to build. The repository's root, unless you say otherwise                                     |
+| `dockerfile` | The Dockerfile. `Dockerfile` in the context, unless you say otherwise                                    |
+| `build-args` | Arguments of the build, a `NAME=value` on each line. **Never a secret:** they can be read from the image |
+| `platforms`  | What to build for. Leave it out: the action asks msHosting                                               |
+| `site-dir`   | The folder of a built static site. Not together with `context`, `dockerfile` or `build-args`             |
 
-- The repository and its owner, **by id**.
-- The workflow file, when the CI settings pin one.
-- For `prod`, the ref: only the prod branch.
-- The token's audience (`https://api.mainset.io/hosting`) and expiry. Each token publishes once.
-- The image: pinned by digest, from an allowed registry (`ghcr.io/mainset/`).
+All folders are given from the repository's root.
 
-A run that fails any of these gets `403 release_not_allowed`, the same answer as for an app that
-doesn't exist, or `401 invalid_ci_token`.
+| Output       | What                                                     |
+| ------------ | -------------------------------------------------------- |
+| `url`        | The environment's address. It's in the run's summary too |
+| `release-id` | The release (`rel_…`)                                    |
+| `deploy-id`  | The deploy (`dep_…`), if something was deployed          |
+| `image`      | The image, by its digest                                 |
 
-**Releases from CI work only while an owner of the workspace has a confirmed email.** Until one has,
-the connected repository gets `403 owner_email_not_verified`: confirm yours in the console, and run
-the job again. If someone else had signed up with your address, and you took the account over (by
-resetting its password, by setting a new one with the confirmation link, or with Google),
-repositories connected before that are disconnected: connect your own again.
+The step waits until the deploy is over, 15 minutes at most:
+
+| What happened                                                     | The step                                             |
+| ----------------------------------------------------------------- | ---------------------------------------------------- |
+| It's live                                                         | Succeeds                                             |
+| The app didn't start, or didn't answer its health check           | Fails, with the reason. What was live still is       |
+| A newer deploy took its place                                     | Succeeds, with a warning                             |
+| The environment doesn't deploy what CI publishes, or it's stopped | Succeeds, with a warning. The release is there       |
+| It isn't over after 15 minutes                                    | Fails. The deploy goes on: look at it in the console |
+
+## How the app is built
+
+The action builds on GitHub's machine, never on mainset's servers. What it does depends on what's in the
+`context` folder.
+
+### With a Dockerfile
+
+It builds your `Dockerfile`. Beyond [what every web service has to do](./01-web-services.md#what-it-has-to-do):
+
+- **At most 1 GB, compressed.** Start from a slim base, and leave the build tools out with a second stage.
+- **List `.git` and `.env*` in `.dockerignore`** if you `COPY . .`. What is copied is in the image.
+
+### A Node.js app without a Dockerfile
+
+`package.json` says what to do:
+
+1. It installs exactly what the lockfile says: `package-lock.json`, `pnpm-lock.yaml` or `yarn.lock`. For
+   pnpm, `package.json` needs its exact version: `"packageManager": "pnpm@10.1.0"`. Of Yarn, only version 1
+   works.
+2. It runs the `build` script, if there is one. `build-args` are variables then, for what a page's scripts
+   need to know (`VITE_API_URL=…`).
+3. It removes the development dependencies.
+4. In the container, `npm start` runs the app, as a user without special rights and with
+   `NODE_ENV=production`.
+
+**Which Node.js:** the major version in `.nvmrc`, `.node-version` or `engines.node`. Without one of them, 26.
+
+`.git`, `node_modules` and `.env.local` never get into the image, and neither does what your `.dockerignore`
+lists. A `.env` that you committed does.
+
+Another language, a repository with several apps, or an app that needs a system package takes a `Dockerfile`.
+
+## Connecting a repository
+
+An app takes releases from one repository. You don't have to look anything up: the first run introduces it.
+
+1. Add the workflow file, and push. The run fails with `release_not_allowed`.
+2. The app → **CI** shows the repository, for a day after its run.
+3. Check that it's yours, choose **Connect**, and confirm with your passkey.
+4. Run the job again on GitHub.
+
+> [!WARNING]
+> The app's id is in the workflow file, and in a public repository anybody can read that. So a stranger's
+> repository can show up here, with a name that looks like yours. Read the owner and the name letter by
+> letter: the one you connect can deploy to your app.
+
+Two things are settled as you connect it, and you can change both later in the app → **CI**:
+
+- **The prod branch** is the one that the run was on.
+- **The workflow file** can be any in the repository, unless you choose **Only this workflow file may deploy**.
+
+You can also connect a repository before its first run: choose **Type it in by hand**. The console then asks
+for its number and its owner's, because a name can change hands and a number can't:
+
+```bash
+gh api repos/acme/my-shop --jq '.id, .owner.id'
+```
+
+It takes an owner of the workspace with a [confirmed email](../03-reference/01-errors.md#who-may-do-it).
+While a repository is connected, no other is shown: to have one introduce itself, disconnect the old one
+first.
+
+## Who may deploy
+
+A run gets in when all of this is true:
+
+- it's from the repository you connected, by its number and its owner's. A repository that was renamed still
+  works. One that has a new owner doesn't, nor does a new repository with the old name;
+- it uses the workflow file named in the app → CI. If none is named, any of the repository's may. The file is
+  named with its repository, so after renaming that, change it here too;
+- for `prod`, it runs on the prod branch, which the app → CI names too. A run for a pull request never
+  deploys to `prod`;
+- an owner of the workspace has a confirmed email.
+
+Whoever can push to your prod branch can deploy to `prod`. Protect that branch on GitHub.
+
+## Which environment a push goes to
+
+`deploy-to` says where, and the environment has to allow it: the app → **Settings** → **Deploy what CI
+publishes**. At first it's on for `pre-prod` and off for `prod`.
+
+- **`pre-prod` first, then you promote:** `deploy-to: pre-prod`. That's how a new app is set up, when it has
+  both environments.
+- **Each push straight to `prod`:** turn the setting on for `prod`, and write `deploy-to: prod` and
+  `concurrency: deploy-prod`.
+- **You decide each time:** leave `deploy-to` out, and [deploy the release](./04-deploys-and-rollbacks.md)
+  in the console.
+
+## Your own secrets in a workflow
+
+A step that needs a token of another service can get it from msSecrets, with the same kind of proof:
+[msSecrets in GitHub Actions](/en/docs/ms-secrets/guides/github-actions).
+
+## Images
+
+Each release is an image in mainset's registry. Only your app's runs can put one there, and you can't deploy
+an image from another registry.
+
+- **What stays:** what's live or ran last in each environment, what you pushed in the last day, the last 10
+  versions each environment ran, and the app's 10 newest releases.
+- **What goes:** everything older. When your images take more than your workspace may store, the older ones
+  of those 10 go too. The release stays in the list, marked **Image deleted**, and can't be deployed any more.
+- **A push is refused** when what has to stay fills your storage alone (`image_storage_limit_reached`), or
+  when you pushed three times your storage in a day (`push_limit_reached`).
+  [How much you have](./08-access-and-limits.md#what-you-get).
+
+To keep images small and pushes quick, copy what changes often last in your `Dockerfile`: a layer that hasn't
+changed isn't pushed again.

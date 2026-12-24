@@ -44,8 +44,8 @@ export default defineDocsApp({
       label: 'msHosting',
       group: 'services',
       description: {
-        en: 'Containers and static sites on our servers: releases from CI, rollbacks, managed Postgres.',
-        uk: 'Контейнери й статичні сайти на наших серверах: релізи з CI, відкати, керований Postgres.',
+        en: 'Node.js apps, containers and static sites on our servers, deployed from GitHub Actions without a key.',
+        uk: 'Застосунки Node.js, контейнери й статичні сайти на наших серверах: розгортання з GitHub Actions без ключів.',
       },
     },
     'ms-secrets': {
@@ -68,8 +68,9 @@ export default defineDocsApp({
   logo: <MainSetLogo />,
   // The header's repository link, on pages without a section's own
   repositoryUrl: 'https://github.com/mainset/docs',
-  // The site's pages are mainset.io's `/{lang}/docs/…` (mainset.io's proxy serves them from
-  // GitHub Pages): every language in the URL, English too, as on the rest of mainset.io
+  // The site's pages are mainset.io's `/{lang}/docs/…` (mainset.io's proxy fetches them, on the
+  // same paths, from the docs' own app on msHosting): every language in the URL, English too, as
+  // on the rest of mainset.io
   prefixDefaultLocale: true,
   basePath: 'docs',
   // The canonical and `hreflang` links are full URLs from it, as search engines require

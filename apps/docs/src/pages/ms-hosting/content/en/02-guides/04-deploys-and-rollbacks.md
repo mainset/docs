@@ -1,45 +1,84 @@
 ---
-description: Environments, deploying a release, promoting pre-prod to prod, and rolling back.
+description: Prod and pre-prod, deploying a release, promoting it, rolling back, stopping and starting, and what to do when a deploy fails or waits.
 ---
 
 # Deploys and rollbacks
 
-## Environments
+## Two environments
 
-`prod` and `pre-prod` are two copies of the app: their own settings, variables, routes and
-deploys. A release belongs to the app, so both can run it.
+`prod` and `pre-prod` are two copies of the app. Each has its own address, settings, variables, secrets and
+databases, and runs its own version. A release belongs to the app, so both can run it.
+
+`prod` is for your visitors, so what changes it asks for your passkey:
+[Confirming it's you](../03-reference/01-errors.md#confirming-its-you). `pre-prod` is for trying things, and
+asks for nothing.
+
+> [!NOTE]
+> `pre-prod` isn't private. Whoever has its address can open it.
 
 ## Deploying
 
-A deploy runs one release in one environment, with the environment's config of that moment. It
-starts:
+A deploy puts one release into one environment, with the variables and settings of that moment.
 
-| Trigger  | How                                                                          |
-| -------- | ---------------------------------------------------------------------------- |
-| CI       | a [release from CI](./03-releases-from-ci.md) with `deploy_to`               |
-| By hand  | the app → Deploys → **Deploy a release**, or Releases → **Deploy to …**      |
-| Promote  | `prod` → Deploys → **Promote from pre-prod**: the release live in `pre-prod` |
-| Rollback | deploying a release the environment ran before                               |
+| What you want                          | How                                                                                                   |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Deploy what you push                   | [The workflow](./03-releases-from-ci.md) does it                                                      |
+| Take what runs in `pre-prod` to `prod` | **Prod** → **Deploys** → **Promote from Pre-prod**. It's the same image, with the variables of `prod` |
+| Deploy any version                     | **Deploys** → **Deploy a release**, or **Releases** → **Deploy to …**                                 |
+| Go back to an earlier version          | The same: pick the earlier release. See [Rolling back](#rolling-back)                                 |
+| Apply a changed variable or setting    | **Deploys** → **Redeploy**, which the console offers when it's needed                                 |
 
-Deploying to `prod`, by hand, by promoting or by rolling back, asks you to
-[confirm it's you](../03-reference/01-errors.md#confirming-its-you) with your passkey, whatever your
-role.
+Owners and members can do all of it. Each deploy has a page with its log, live.
 
-One deploy runs per environment at a time. A newer one replaces those still waiting; the one
-already running finishes first. Each deploy's page shows its steps' log, live.
+One deploy runs in an environment at a time. If several wait, only the newest runs, and the others are
+**Superseded**.
+
+What happens in a deploy: [step by step](./01-web-services.md#a-deploy-step-by-step).
 
 ## Rolling back
 
-The app → Deploys → **Deploy a release**, and pick an earlier one: the console marks a release
-that ran here before as a rollback. Nothing is rebuilt: the same image, by digest, goes
-through the same steps as any deploy, so it's zero-downtime too. Static sites keep their last 10
-releases on the server.
+Pick an earlier release in **Deploys** → **Deploy a release**. Nothing is built again: the very same image
+starts beside what's live and takes over once it answers.
 
-A rollback runs the release with the **current** variables, secrets and settings, and doesn't undo
-migrations (see [Web services](./01-web-services.md#a-deploy-step-by-step)).
+- **It runs with today's variables, secrets and settings,** not with those it had then.
+- **It doesn't undo database migrations.** See [The release command](./01-web-services.md#the-release-command).
+- **Its image has to be there still.** The last 10 versions each environment ran are kept, as far as
+  [your storage](./03-releases-from-ci.md#images) goes.
+
+## Stopping and starting
+
+**Stop** takes an environment offline: its address answers 404, and it uses no memory and no traffic.
+Settings, variables and releases stay. **Start** deploys the version that ran last again, with today's
+settings.
+
+While it's stopped nothing is deployed to it, and a release from CI only waits in **Releases**.
+
+mainset can stop an app too, when the month's
+[credit or traffic is used up](./08-access-and-limits.md#when-its-used-up), or for
+[what it does](./09-what-isnt-allowed.md#what-happens-then). The console says which of them it was.
 
 ## When a deploy fails
 
-The old version keeps serving: a failed deploy changes nothing. The deploy's log says which step
-failed and why: the image couldn't be pulled, the release command exited with an error, or the
-health check didn't pass in time.
+What was live goes on serving, and nothing has changed. The deploy's page says why:
+
+| It says                                                   | It means                                                                                                     |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `The new container didn't answer /healthz within 90s`     | The app started, and its [health check](./01-web-services.md#the-health-check) didn't get a `2xx` or a `3xx` |
+| `The new container stopped before it was healthy`         | The app ended by itself, usually with an error                                                               |
+| `The release command failed (exit code 1)`                | Your [release command](./01-web-services.md#the-release-command) ended with an error                         |
+| `The environment was stopped before this deploy was live` | Someone stopped it, or the month's credit or traffic ran out meanwhile                                       |
+
+For the first two, the log has the last 50 lines the app printed, and for the third what the command printed.
+Where it printed the value of a variable or a secret, the log has `[redacted]`. Values under 8 characters
+stay as they are.
+
+## When a deploy waits
+
+**Waiting for room** means that no server has room for it right now. It starts by itself once one has, and
+what was live goes on serving. You don't have to do anything.
+
+## Deleting an app
+
+The app → **Settings** → **Delete app**. Both environments stop at once, and their addresses, variables,
+releases and history are gone for good. Nobody else ever gets the addresses. Its databases stay in the
+workspace's list.
