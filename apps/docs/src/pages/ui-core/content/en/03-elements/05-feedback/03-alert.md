@@ -21,9 +21,19 @@
       />
     </svg>
   </span>
-  <div class="ms-alert__content">
-    <p class="ms-alert__title">Payment failed</p>
-    <div class="ms-alert__description">Your card was declined.</div>
+  <div class="ms-alert__body">
+    <div class="ms-alert__content">
+      <p class="ms-alert__title">Payment failed</p>
+      <div class="ms-alert__description">Your card was declined.</div>
+    </div>
+    <div class="ms-alert__actions">
+      <button
+        type="button"
+        class="ms-background ms-border ms-surface ms-surface--hover-all ms-control ms-control--size-sm ms-button"
+      >
+        Update card
+      </button>
+    </div>
   </div>
 </div>
 <div
@@ -43,9 +53,11 @@
       <path d="M5.5 8.2l1.75 1.75L10.6 6.4" />
     </svg>
   </span>
-  <div class="ms-alert__content">
-    <p class="ms-alert__title">Saved</p>
-    <div class="ms-alert__description">Your changes are live.</div>
+  <div class="ms-alert__body">
+    <div class="ms-alert__content">
+      <p class="ms-alert__title">Saved</p>
+      <div class="ms-alert__description">Your changes are live.</div>
+    </div>
   </div>
 </div>
 ```
@@ -58,18 +70,21 @@
   role="alert"
 >
   <span class="ms-alert__icon" aria-hidden="true">…</span>
-  <div class="ms-alert__content">
-    <p class="ms-alert__title">Payment failed</p>
-    <div class="ms-alert__description">Your card was declined.</div>
+  <div class="ms-alert__body">
+    <div class="ms-alert__content">
+      <p class="ms-alert__title">Payment failed</p>
+      <div class="ms-alert__description">Your card was declined.</div>
+    </div>
+    <div class="ms-alert__actions">…</div>
   </div>
-  <div class="ms-alert__actions">…</div>
 </div>
 ```
 
 Colors come from the surface + tone (`surfaceRecipe({ srfTheme, srfVariant })`): the fill and the
 icon take the tone, the text stays dark. Give every alert an icon (or say the kind in words), so
 the tone isn't told by color alone. Use `role="alert"` for urgent messages, `role="status"` for the
-rest.
+rest. Where the alert is narrow — on a phone, in a dialog or a card — the actions go under the text;
+that's what `ms-alert__body` is for.
 
 Toasts are alerts with `ms-toast` (a raised panel with a shadow, enter / exit animations) in an
 `<ol class="ms-toast-region">`, fixed in the block-end / inline-end corner. Announce them through
