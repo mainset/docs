@@ -92,9 +92,10 @@ otherwise it would reach everyone, the people who had left the topic included. W
 `PATCH /broadcasts/:id`, send either:
 
 - `{ "topic_id": "top_…" }`: another topic;
-- `{ "topic_deleted": false }`: the whole audience.
+- `{ "topic_id": null, "topic_deleted": false }`: the whole audience.
 
-`{ "topic_id": null }` alone doesn't choose anything. You can still preview and test the draft.
+`{ "topic_id": null }` alone doesn't choose anything, and `{ "topic_deleted": false }` without a
+`topic_id` is refused (`400 validation_failed`). You can still preview and test the draft.
 
 ### Blocks
 
