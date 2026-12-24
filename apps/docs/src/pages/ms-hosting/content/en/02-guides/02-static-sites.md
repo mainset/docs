@@ -16,7 +16,8 @@ What the site needs to know, such as the address of your API, goes into its file
 
 ## Which file is served where
 
-A file is served at its own path in the folder. Each page has one URL, without a slash at the end:
+A file is served at its own path in the folder. A page is also at a URL without its ending, and that's the one
+to link to:
 
 | File                                 | URL                 |
 | ------------------------------------ | ------------------- |
@@ -25,6 +26,8 @@ A file is served at its own path in the folder. Each page has one URL, without a
 | `main.3f9a2c1b.js`                   | `/main.3f9a2c1b.js` |
 
 - **`/guides/` goes to `/guides`,** with a permanent redirect that keeps the query.
+- **`/guides.html` and `/guides/index.html` answer too,** with the same page. So that search engines list it once,
+  name its URL in the page: `<link rel="canonical" href="https://…/guides">`.
 - **Begin links with a slash:** `/guides/start`. On `/guides`, a link to `start` leads to `/start`, not to
   `/guides/start`.
 - **Files and folders that begin with a dot are never served,** but for `/.well-known/`: `security.txt`,
@@ -62,8 +65,8 @@ between two dots.
 ## Pages that were open during a deploy
 
 A page that's open in a browser may still ask for the scripts of the version it came from. So files with a
-hash in their name, Vite's too, stay for two more releases. Pages, and all other files, are the new
-version's at once.
+hash in their name stay for two more releases. Of Vite's usual names, only `.js`, `.mjs` and `.css` do. Pages
+and all other files, its images and fonts among them, are the new version's at once.
 
 ## Limits
 

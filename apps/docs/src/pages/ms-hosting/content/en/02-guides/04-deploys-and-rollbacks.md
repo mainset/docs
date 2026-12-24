@@ -62,17 +62,19 @@ mainset can stop an app too, when the month's
 
 What was live goes on serving, and nothing has changed. The deploy's page says why:
 
-| It says                                                                    | It means                                                                                                        |
-| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `The new version wasn’t healthy within 90s: nothing answered on port 3000` | The app started, and doesn't listen where it should: on the port in `PORT`, on `0.0.0.0`                        |
-| `The new version wasn’t healthy within 90s: /healthz answered 503`         | The app answered its [health check](./01-web-services.md#the-health-check), and not with what counts as healthy |
-| `The new container stopped before it was healthy`                          | The app ended by itself, usually with an error                                                                  |
-| `The release command failed (exit code 1)`                                 | Your [release command](./01-web-services.md#the-release-command) ended with an error                            |
-| `The image’s own settings … at most 32 KB here`                            | The labels' names, `ENV`, `EXPOSE` and `CMD` of your image are too long together. Put long values in a file     |
-| `The environment was stopped before this deploy was live`                  | Someone stopped it, or the month's credit or traffic ran out meanwhile                                          |
+| It says                                                                                              | It means                                                                                                        |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `The new version wasn’t healthy within 90s: nothing answered on port 3000`                           | The app started, and doesn't listen where it should: on the port in `PORT`, on `0.0.0.0`                        |
+| `The new version wasn’t healthy within 90s: /healthz answered 503`                                   | The app answered its [health check](./01-web-services.md#the-health-check), and not with what counts as healthy |
+| `The new container stopped before it was healthy`                                                    | The app ended by itself, usually with an error                                                                  |
+| `The release command failed (exit code 1)`                                                           | Your [release command](./01-web-services.md#the-release-command) ended with an error                            |
+| `The image’s own settings … at most 32 KB here`                                                      | The labels' names, `ENV`, `EXPOSE` and `CMD` of your image are too long together. Put long values in a file     |
+| `The image is too big: this server takes 2048 MB at most, unpacked`                                  | Start from a slim base, and leave the build tools out with a second stage                                       |
+| `This has too many files: 200,000 at most`                                                           | The image has more, usually in `node_modules`. Leave the development dependencies out                           |
+| `The environment was stopped before this deploy started`, or `… was live`, or `… during this deploy` | Someone stopped it, or the month's credit or traffic ran out meanwhile                                          |
 
-The deploy's log has the last 50 lines the new version printed, or all that the release command did. What
-the version that's live prints is in [**Logs**](./01-web-services.md#what-your-app-prints). In both, the value of
+The deploy's log has the last 50 lines the new version printed, or the last 200 of the release command. If
+that ran past its 15 minutes, there are none. What the version that's live prints is in [**Logs**](./01-web-services.md#what-your-app-prints). In both, the value of
 a variable or a secret shows as `[redacted]`, unless it has under 8 characters.
 
 ## When a deploy waits

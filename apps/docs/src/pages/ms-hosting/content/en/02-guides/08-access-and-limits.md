@@ -84,13 +84,13 @@ They are the same for every workspace:
 | Names in an environment: variables, secrets, databases                           | 200                                                        |
 | A variable's value                                                               | 32,768 characters                                          |
 | Databases of a workspace                                                         | 20                                                         |
-| An image                                                                         | 1 GB, compressed                                           |
+| An image                                                                         | 1 GB compressed, 2 GB and 200,000 files unpacked           |
 | What an image says about itself: the names of its labels, `ENV`, `EXPOSE`, `CMD` | 32 KB                                                      |
 | Manifests pushed                                                                 | 2,000 a day. Each build pushes 3 to 5: at least 400 builds |
 | A static site                                                                    | 20,000 files, 512 MB                                       |
 | `/tmp`                                                                           | 256 MB, in the app's memory                                |
 | Processes and threads of an app                                                  | About 250                                                  |
-| What a running app prints                                                        | The last 500 lines, for 10 minutes                         |
+| What a running app prints                                                        | The last 500 lines, shown for 10 minutes                   |
 | The release command                                                              | 15 minutes                                                 |
 | The health check                                                                 | 90 seconds from the start                                  |
 | Requests and connections                                                         | [Addresses and network](./06-network.md#requests)          |

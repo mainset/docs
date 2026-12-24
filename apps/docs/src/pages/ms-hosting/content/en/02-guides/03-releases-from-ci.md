@@ -127,7 +127,8 @@ It builds your `Dockerfile`. Beyond [what every web service has to do](./01-web-
 4. In the container, `npm start` runs the app, as a user without special rights and with
    `NODE_ENV=production`. pnpm and Yarn aren't there, so write `npm run …` in your `start` script.
 
-**Which Node.js:** the major version in `.nvmrc`, `.node-version` or `engines.node`. Without one of them, 26.
+**Which Node.js:** the major version in `.nvmrc`, `.node-version` or `engines.node`, such as `24`. Without one of
+them, 26. A name like `lts/*` isn't read, and `>=22` in `engines.node` means 26 or newer.
 
 `.git`, your repository's `node_modules` and what your `.dockerignore` lists never get into the image.
 

@@ -63,6 +63,12 @@ header with an underscore in its name.
 - **Status codes:** a code that no standard or common server uses is answered as the first of its kind: 299
   as 200, 477 as 400.
 
+### During an attack
+
+When somebody floods an app or our servers, Cloudflare may ask visitors to prove that they aren't a script. A
+person sees its page for a few seconds. **A program that calls your API can't pass it,** and gets a 403 until the
+attack is over. That can happen because of another customer's app too.
+
 ## Long connections
 
 > [!IMPORTANT]

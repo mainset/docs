@@ -77,8 +77,9 @@ more memory than it has is ended, and started again. It can have about 250 proce
 The app → **Logs** shows it: the last 500 lines of the version that's live, from both outputs (`stdout` and
 `stderr`). There's nothing to set up.
 
-- **It isn't kept.** It's read while somebody looks at the page, and is gone after 10 minutes. There's no
-  search. To keep your logs, or to search them, let the app send them to a log service of your own.
+- **It isn't kept.** It's read while somebody looks at the page, shown for 10 minutes and deleted within the
+  hour. Only our backups may hold it for up to three weeks. There's no search. To keep your logs, or to
+  search them, let the app send them to a log service of your own.
 - **It doesn't say when a line was printed.** Print the time yourself if you need it.
 - **Your secrets are taken out:** the values of the app's variables, secrets and database URLs show as
   `[redacted]`. Values under 8 characters stay as they are. With more than about 300 KB of values in all, the
