@@ -37,27 +37,63 @@ What a deploy itself can fail with isn't here, but in
 | `owner_email_not_verified`     | 403    | No owner of the workspace has a confirmed email. Confirm yours in the console, and run the job again                                                                                                                                                                  |
 | `invalid_ci_token`             | 401    | GitHub's token is wrong, too old, or was used before. Run the job again                                                                                                                                                                                               |
 | `image_storage_limit_reached`  | 403    | The images that have to stay fill your storage. Wait a day, delete an app you don't need, or make the images smaller                                                                                                                                                  |
-| `push_limit_reached`           | 403    | You pushed as much as you may in a day. It goes on after midnight UTC                                                                                                                                                                                                 |
-| `stopped_for_abuse`            | 409    | mainset stopped the app: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong)                                                                                                                                                              |
+| `push_limit_reached`           | 403    | Your workspace pushed as much as it may in a day. It goes on after midnight UTC. With `limit_mb` it's the megabytes: make your images smaller. With `limit_manifests` it's how many builds there were: build less often                                               |
+| `stopped_for_abuse`            | 409    | mainset stopped the app, and it gets no new images: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong)                                                                                                                                   |
 | `invalid_registry_credentials` | 401    | The password for the registry has expired: it's good for an hour. Run the job again                                                                                                                                                                                   |
-| `too_many_at_once`             | 429    | Too many runs asked msHosting at the same moment. The action tries again by itself. If the run still fails, run the job again                                                                                                                                         |
+| `too_many_at_once`             | 429    | Too many runs asked msHosting at the same moment, or two of your workspace's published at once. Run the job again                                                                                                                                                     |
 | `ci_keys_unavailable`          | 503    | GitHub's keys can't be fetched right now. Run the job again in a few minutes                                                                                                                                                                                          |
 | `registry_unavailable`         | 503    | The registry doesn't answer. Run the job again in a few minutes                                                                                                                                                                                                       |
+| `too_many_requests`            | 429    | Too many calls in a while: [Rate limits](#rate-limits)                                                                                                                                                                                                                |
+
+**The action tries again by itself** after `too_many_at_once`, a 502, 503 or 504, and no answer: four times in all.
+If the run still fails, wait a few minutes before you run the job again.
 
 A push of an image can also fail for a minute or so on Sundays at 03:30 UTC, when the registry is cleaned up.
 Run the job again.
 
+### What the action says itself
+
+Before it builds anything, it looks at the workflow and at your code. These messages have no error code, and nothing
+was built or deployed:
+
+| It says                                                                          | What to do                                                                                                                                                 |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `No OIDC token for this job`                                                     | Add `id-token: write` under `permissions` in the workflow file                                                                                             |
+| `app-id must be`, `deploy-to must be`, `platforms must be`, `build-args must be` | An input isn't written as it should be: [the inputs](../02-guides/03-releases-from-ci.md#the-actions-inputs-and-outputs)                                   |
+| `site-dir is deployed as it is: leave out …`                                     | A static site takes no `context`, `dockerfile` or `build-args`                                                                                             |
+| `Nothing is in …`                                                                | Get your code first, in a step with `actions/checkout`                                                                                                     |
+| `No Dockerfile and no package.json in …`                                         | Say with `context` where the app is. For a static site, give its folder as `site-dir`                                                                      |
+| `package.json has no start script`                                               | Add one, such as `"start": "node server.js"`                                                                                                               |
+| `The start script needs a .env file`                                             | Write `--env-file-if-exists` in place of `--env-file`, and set the variables in the console: [`.env` files](../02-guides/03-releases-from-ci.md#env-files) |
+| `No lockfile in …`                                                               | Run `npm install` there, and commit the `package-lock.json` it writes. If several apps share one in a folder above, add a `Dockerfile`                     |
+| `package.json doesn’t say which pnpm`                                            | Add `"packageManager": "pnpm@10.1.0"`, with the version `pnpm --version` prints                                                                            |
+| `Only Yarn 1 works without a Dockerfile`                                         | Add a `Dockerfile`, or change to npm or pnpm                                                                                                               |
+| `site-dir isn't a folder`, `site-dir is empty`                                   | Build the site in a step before this one, and check which folder it writes to                                                                              |
+| `site-dir has a package.json`, or `node_modules` or `.git`                       | That's your project. Give the folder your build makes, such as `dist`, `build` or `out`                                                                    |
+| `site-dir has files that anybody could read on your site`                        | It names a `.env…` or a `.git`. Take them out of the folder your build copies them from, such as `public`, or delete them in a step before this one        |
+| `site-dir has a link`                                                            | Put a copy of the file there instead                                                                                                                       |
+| `This runner has no Docker with buildx`                                          | Use GitHub's own Linux runner: `runs-on: ubuntu-24.04-arm`                                                                                                 |
+
+And later:
+
+| It says                                                        | What to do                                                                                                                       |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `The image couldn't be built and pushed`                       | Docker says why in the lines above it: a step of your build failed, or the push was refused                                      |
+| `The deploy to … failed`                                       | It gives the reason: [When a deploy fails](../02-guides/04-deploys-and-rollbacks.md#when-a-deploy-fails). What was live still is |
+| `The deploy isn’t over, and this step doesn’t wait any longer` | The deploy goes on. See in the console how it ends                                                                               |
+
 ## The image
 
-| Code                           | Status | What it means, and what to do                                                                                                                        |
-| ------------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `image_too_large`              | 400    | More than 1 GB, compressed. Start from a slim base, and leave the build tools out with a second stage                                                |
-| `image_platform_not_supported` | 400    | It's for another processor. Leave the action's `platforms` out, or build for `linux/arm64`                                                           |
-| `image_platform_unknown`       | 400    | It doesn't say which processor it's for. Build it with the deploy action                                                                             |
-| `image_not_supported`          | 400    | It isn't an image that can run                                                                                                                       |
-| `image_not_found`              | 400    | It isn't in the registry. Run the job again                                                                                                          |
-| `image_not_allowed`            | 400    | It isn't from this app's own place in mainset's registry. Images from elsewhere can't be deployed                                                    |
-| `release_image_deleted`        | 409    | The release's image is gone, [as old ones are](../02-guides/03-releases-from-ci.md#images). Deploy a newer one, or run the job for that commit again |
+| Code                           | Status | What it means, and what to do                                                                                                                              |
+| ------------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `image_too_large`              | 400    | More than 1 GB, compressed. Start from a slim base, and leave the build tools out with a second stage                                                      |
+| `image_platform_not_supported` | 400    | It's for another processor. Leave the action's `platforms` out, or build for `linux/arm64`                                                                 |
+| `image_platform_unknown`       | 400    | It doesn't say which processor it's for. Build it with the deploy action                                                                                   |
+| `image_not_supported`          | 400    | It isn't an image that can run, or it has more than 300 layers, those for all its processors together. Then put commands that belong together in one `RUN` |
+| `image_size_wrong`             | 400    | The image says of one of its layers that it's bigger or smaller than it is. Build it again with the deploy action                                          |
+| `image_not_found`              | 400    | It isn't in the registry. Run the job again                                                                                                                |
+| `image_not_allowed`            | 400    | It isn't from this app's own place in mainset's registry. Images from elsewhere can't be deployed                                                          |
+| `release_image_deleted`        | 409    | The release's image is gone, [as old ones are](../02-guides/03-releases-from-ci.md#images). Deploy a newer one, or run the job for that commit again       |
 
 ## Deploying and starting
 
@@ -72,15 +108,16 @@ Run the job again.
 
 ## Apps and settings
 
-| Code                 | Status | What it means, and what to do                                                                                               |
-| -------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `invalid_app_name`   | 400    | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                  |
-| `app_name_taken`     | 409    | Your workspace has an app with this name                                                                                    |
-| `app_limit_reached`  | 403    | Your workspace has as many apps as it may. Delete one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get) |
-| `apps_not_available` | 403    | New apps can't be created right now. Try again later                                                                        |
-| `size_required`      | 400    | Pick one of the [five sizes](../02-guides/07-sizes-and-usage.md#sizes)                                                      |
-| `invalid_ci_binding` | 400    | The repository, its numbers, the workflow file or the branch isn't written as it should be. `field` says which              |
-| `email_not_verified` | 403    | Confirm your own email first: open the link we sent you                                                                     |
+| Code                 | Status | What it means, and what to do                                                                                                                                                             |
+| -------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invalid_app_name`   | 400    | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                                                                                |
+| `app_name_taken`     | 409    | Your workspace has an app with this name                                                                                                                                                  |
+| `app_limit_reached`  | 403    | Your workspace has as many apps as it may. Delete one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get)                                                               |
+| `apps_not_available` | 403    | New apps can't be created right now. Try again later                                                                                                                                      |
+| `size_required`      | 400    | Pick one of the [five sizes](../02-guides/07-sizes-and-usage.md#sizes)                                                                                                                    |
+| `invalid_ci_binding` | 400    | The repository, its numbers, the workflow file or the branch isn't written as it should be. `field` says which                                                                            |
+| `email_not_verified` | 403    | Confirm your own email first: open the link we sent you                                                                                                                                   |
+| `stopped_for_abuse`  | 409    | mainset stopped one of your apps. Until that's settled it can't be deleted, and you can't create another: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong) |
 
 ## Variables
 
@@ -116,6 +153,17 @@ Run the job again.
 | `terms_changed`        | 409    | There's a new version of the terms. Load the page again, and read them                                         |
 | `conflict`             | 409    | Someone changed it just now, or your request is waiting already. Load the page again                           |
 | `limit_over_credit`    | 400    | Your own limit can't be more than the month's credit                                                           |
+
+## Reporting an app
+
+The [form for reports](../02-guides/09-what-isnt-allowed.md#report-an-app) can answer:
+
+| Code               | Status | What it means, and what to do                                                                                                                                                  |
+| ------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `not_hosted_here`  | 400    | It isn't the address of an app here: those end in `.mset.to`. For anything else about mainset, write to [abuse@mainset.io](mailto:abuse@mainset.io)                            |
+| `invalid_host`     | 400    | It isn't an address. Copy it from the browser, such as `https://shop-x7k2p9qd.mset.to/login`                                                                                   |
+| `reported_often`   | 429    | Many people reported this address in the last hour, and a person at mainset was told. Do you know something new about it? Write to [abuse@mainset.io](mailto:abuse@mainset.io) |
+| `bot_check_failed` | 403    | The check that a person is writing didn't work. Load the page again, and send it once more                                                                                     |
 
 ## Signing in, and what you may do
 
@@ -178,7 +226,8 @@ Your role is looked at first: nobody is asked for a passkey for something they m
 | Changes in the console                                                              | 120 in 15 minutes, for each person     |
 | Deploys from GitHub Actions                                                         | 60 in 15 minutes, for each repository  |
 | Readings of [what apps print](../02-guides/01-web-services.md#what-your-app-prints) | 300 in 15 minutes, for each workspace  |
-| All calls from GitHub Actions                                                       | 120 in 15 minutes, for each IP address |
+| Releases from GitHub Actions, and calls that were refused                           | 120 in 15 minutes, for each IP address |
+| Reports of an app                                                                   | 10 an hour, for each IP address        |
 
 What a workspace and an app can have:
 [Access and limits](../02-guides/08-access-and-limits.md#fixed-limits).
