@@ -67,11 +67,8 @@ Their addresses answer 404.
 - **Nothing is lost.** Settings, variables, releases and connected databases stay.
 - **They start again by themselves** on the first of the next month (UTC), or earlier if mainset raises your
   limit. What's left of a month isn't carried over.
-- **The owners get an email** at 75 % and at 90 % of the credit, and when the apps stop.
-
-> [!IMPORTANT]
-> There's no email before the traffic runs out, only when it has. If you expect many visitors or send big
-> files, look at **Hosting** → **Usage** now and then: it warns you there from half on.
+- **The owners get an email** at 75 % and at 90 % of the credit or the traffic, and when the apps stop.
+  **Hosting** → **Usage** warns from half on.
 
 To make it last, stop what you don't need, and [serve big files](./02-static-sites.md#caching) so that
 browsers keep them.
