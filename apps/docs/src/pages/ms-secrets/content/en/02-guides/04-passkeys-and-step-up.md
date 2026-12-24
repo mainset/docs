@@ -58,16 +58,17 @@ for a passkey.
 | Create, rename, delete a group; set, generate, seal, delete a secret                     | owner  | to change secrets |
 | Bind a group to an environment, unbind it; grant CI access, remove it                    | owner  | to change secrets |
 
-**msHosting**, for changes to `prod` (pre-prod stays one click), and for what can't be undone:
+**msHosting**, for changes to `prod` (`pre-prod` stays one click), and for what concerns the whole app
+or workspace:
 
-| Action                                                             | Who           |
-| ------------------------------------------------------------------ | ------------- |
-| Deploy, roll back, promote to prod                                 | member, owner |
-| Add a release in the console that deploys to prod                  | owner         |
-| Add or remove a prod route                                         | owner         |
-| Set or delete a prod variable, change prod's settings              | owner         |
-| Change or remove an app's CI settings (which repository publishes) | owner         |
-| Delete an app; delete, attach or detach a database                 | owner         |
+| Action                                                        | Who           |
+| ------------------------------------------------------------- | ------------- |
+| Deploy, roll back, promote to prod; stop or start prod        | member, owner |
+| Set or delete a prod variable, change prod's settings or size | owner         |
+| Connect a repository to an app, disconnect it                 | owner         |
+| Connect, change, attach, detach or delete a database          | owner         |
+| Delete an app                                                 | owner         |
+| Ask for access, set a limit of your own for the month         | owner         |
 
 **Elsewhere:**
 

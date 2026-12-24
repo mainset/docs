@@ -18,10 +18,11 @@ msSecrets is free for every workspace, within [limits](./02-guides/05-limits-and
 | What           | Where                                       |
 | -------------- | ------------------------------------------- |
 | Console        | `https://my.mainset.io/<workspace>/secrets` |
-| GitHub Actions | `mainset/gh-actions/secrets@v1`                 |
+| GitHub Actions | `mainset/gh-actions/secrets@v1`             |
 
 > [!NOTE]
-> Today a group reaches msHosting apps (msHosting itself is internal for now) and GitHub Actions.
+> Today a group reaches msHosting apps (msHosting itself is in
+> [early access](/en/docs/ms-hosting/guides/access-and-limits)) and GitHub Actions.
 > Access tokens for other servers, and a CLI, aren't available yet.
 
 ## Three kinds of secrets

@@ -40,10 +40,10 @@ A group can be renamed, and deleted once nothing uses it: unbind it and remove i
 
 ## Secrets
 
-| Field | Notes                                                                                                                                                                               |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Name  | An environment variable name: upper-case letters, digits and underscores, not starting with a digit, up to 128. Not one msHosting sets itself (`PORT`, `DATABASE_URL`, `HOSTING_…`) |
-| Value | Up to 32 KiB (32,768 bytes of UTF-8)                                                                                                                                                |
+| Field | Notes                                                                                                                                                               |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name  | An environment variable name: upper-case letters, digits and underscores, not starting with a digit, up to 128. Not one msHosting sets itself (`PORT`, `HOSTING_…`) |
+| Value | Up to 32 KiB (32,768 bytes of UTF-8)                                                                                                                                |
 
 ## Two kinds, and sealing
 

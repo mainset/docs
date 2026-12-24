@@ -19,7 +19,7 @@ msSecrets is free for every workspace, within these limits.
 
 `limit_reached` says which limit in `details.limit`, and its size in `details.max`.
 
-An msHosting environment holds at most 200 names, its variables and bound secrets together
+An msHosting environment holds at most 200 names: its variables, bound secrets and databases together
 (`403 variable_limit_reached`): see [Secrets in msHosting](./02-ms-hosting.md#bind-a-group).
 
 ## Rate limits
