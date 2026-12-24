@@ -66,13 +66,7 @@ function HomePage() {
                 </Button>
               )}
               {site.repositoryUrl && (
-                <Button
-                  btnAs="a"
-                  href={site.repositoryUrl}
-                  srfTheme="base"
-                  srfVariant="outlined"
-                  btnSize="lg"
-                >
+                <Button btnAs="a" href={site.repositoryUrl} btnSize="lg">
                   {ui.viewSource}
                 </Button>
               )}

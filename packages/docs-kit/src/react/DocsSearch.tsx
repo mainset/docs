@@ -174,7 +174,6 @@ function DocsSearch() {
       <Button
         className="msd-search__trigger"
         srfTheme="muted"
-        srfVariant="outlined"
         btnIconStart={<SearchIcon />}
         aria-keyshortcuts="Control+K Meta+K"
         onClick={() => setIsOpen(true)}
