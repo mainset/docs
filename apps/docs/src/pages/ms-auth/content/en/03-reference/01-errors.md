@@ -20,16 +20,16 @@ Every error has the same shape:
 Branch on `code`; `message` is for people and may change. Every response has an `X-Request-Id`
 header: include it when reporting a problem.
 
-| Status | Codes                                                                                                                                                                                                                                                                   |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 400    | `validation_failed` (with `details.issues[]`), `invalid_json`, `weak_password`, `invalid_grant`, `invalid_request`, `invalid_token`, `invalid_redirect_uri`                                                                                                             |
-| 401    | `invalid_credentials`, `invalid_token` (missing, invalid or expired: refresh), `api_key_required`, `invalid_api_key`                                                                                                                                                    |
-| 403    | `email_not_verified`, `password_required` and `too_many_attempts` ([verifying an email](../02-guides/04-emails.md#verify-an-email)), `user_disabled`, `method_disabled`, `origin_not_allowed`, `owner_email_not_verified` ([your key](#your-secret-key-and-your-email)) |
-| 404    | `app_not_found`, `user_not_found`, `session_not_found`, `unknown_provider`, `route_not_found`                                                                                                                                                                           |
-| 409    | `email_taken` (only when the app doesn't require verification)                                                                                                                                                                                                          |
-| 413    | `payload_too_large`                                                                                                                                                                                                                                                     |
-| 429    | `too_many_requests`, with `Retry-After` and `details.retry_after_seconds`                                                                                                                                                                                               |
-| 500    | `internal_error`                                                                                                                                                                                                                                                        |
+| Status | Codes                                                                                                                                                                                                                                                                                                                 |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 400    | `validation_failed` (with `details.issues[]`), `invalid_json`, `weak_password`, `invalid_grant`, `invalid_request`, `invalid_token`, `invalid_redirect_uri`                                                                                                                                                           |
+| 401    | `invalid_credentials`, `invalid_token` (missing, invalid or expired: refresh), `api_key_required`, `invalid_api_key`                                                                                                                                                                                                  |
+| 403    | `email_not_verified`, `password_required` and `too_many_attempts` ([verifying an email](../02-guides/04-emails.md#verify-an-email)), `user_disabled`, `method_disabled`, `origin_not_allowed`, `owner_email_not_verified` ([your key](#your-secret-key-and-your-email)), `app_paused` ([a paused app](#a-paused-app)) |
+| 404    | `app_not_found`, `user_not_found`, `session_not_found`, `unknown_provider`, `route_not_found`                                                                                                                                                                                                                         |
+| 409    | `email_taken` (only when the app doesn't require verification)                                                                                                                                                                                                                                                        |
+| 413    | `payload_too_large`                                                                                                                                                                                                                                                                                                   |
+| 429    | `too_many_requests`, with `Retry-After` and `details.retry_after_seconds`                                                                                                                                                                                                                                             |
+| 500    | `internal_error`                                                                                                                                                                                                                                                                                                      |
 
 Sign-in answers `invalid_credentials` alike for an unknown email and a wrong password, and takes
 the same time for both.
@@ -46,7 +46,23 @@ need one to create an app or a key, so this is about keys from before that rule:
   confirmation link, or with Google. The keys from before that are revoked, since they may be in
   someone else's hands: create new ones in the console.
 
-Signing in to your app from a browser takes no secret key, and goes on either way.
+Signing in to your app from a browser takes no secret key, and goes on either way, unless the app
+is [paused](#a-paused-app).
+
+### A paused app
+
+If someone else had signed up with your address, they also chose where the apps they set up send
+people: with a sign-in's code, or with a link that sets a new password. So when you take the account
+over, the apps from before are paused: every call to them answers `403 app_paused`, they send no
+emails, and the links they had emailed do nothing.
+
+Open the app in the console. It lists what to check: its redirect URLs and origins, the pages its
+emails link to, its Google client, its sender and its users. Put right what isn't yours, then turn
+the app on. Make a new secret key too: the ones from before are revoked.
+
+In your app, treat `app_paused` as "try again later". Once the app is on, its users sign in again:
+the sessions from before have ended, since a page of someone else's may hold one, and refreshing
+answers `400 invalid_grant` as for any session that is over.
 
 ## Rate limits
 

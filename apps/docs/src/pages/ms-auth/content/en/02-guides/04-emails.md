@@ -43,17 +43,18 @@ A sign-up or a password reset answers the same whether or not its email could go
 says who has an account. So look in the console: your app → **Email** shows the last 7 days, and
 the last problem:
 
-| Problem                                         | What to do                                                                         |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Not allowed                                     | The person is neither a member nor a confirmed address: send from your own address |
-| `domain_not_verified`                           | The address's domain isn't verified in msEmail for this workspace                  |
-| `product_not_available`                         | This workspace doesn't have msEmail yet                                            |
-| `sending_paused`                                | msEmail paused the workspace: Email → Settings says why                            |
-| `sending_rate_exceeded`, `daily_quota_exceeded` | Over the workspace's limits in msEmail                                             |
-| `unsafe_link`                                   | Your page's address is on a list of malicious sites                                |
-| `sender_removed`                                | The app's address was cleared before the email went                                |
-| `expired`                                       | The link in it ran out before the email could go                                   |
-| `delivery_failed`                               | Something on our side. If it keeps happening, write to mainset                     |
+| Problem                                         | What to do                                                                                      |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Not allowed                                     | The person is neither a member nor a confirmed address: send from your own address              |
+| `domain_not_verified`                           | The address's domain isn't verified in msEmail for this workspace                               |
+| `product_not_available`                         | This workspace doesn't have msEmail yet                                                         |
+| `sending_paused`                                | msEmail paused the workspace: Email → Settings says why                                         |
+| `sending_rate_exceeded`, `daily_quota_exceeded` | Over the workspace's limits in msEmail                                                          |
+| `unsafe_link`                                   | Your page's address is on a list of malicious sites                                             |
+| `sender_removed`                                | The app's address was cleared before the email went                                             |
+| `app_paused`                                    | It was written before you had checked a [paused app](../03-reference/01-errors.md#a-paused-app) |
+| `expired`                                       | The link in it ran out before the email could go                                                |
+| `delivery_failed`                               | Something on our side. If it keeps happening, write to mainset                                  |
 
 What you can fix is tried again until the link in the email runs out. msAuth never falls back to the
 shared address.

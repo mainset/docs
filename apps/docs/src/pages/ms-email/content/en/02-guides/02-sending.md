@@ -164,6 +164,11 @@ curl -X POST https://api.mainset.io/email/v1/emails/msg_…/cancel \
 A scheduled email counts against the daily limit when it's accepted, not when it goes out; a
 cancelled one stops counting.
 
+A scheduled email goes out without anyone there, so scheduling one while signed in to the console
+takes a confirmed email (`403 email_not_verified`). And if someone else had signed up with your
+address, what was scheduled before you took the account over is cancelled, broadcasts too: the
+email's `cancelled` event has `detail.reason: "owner_changed"`.
+
 ## Batches
 
 `POST /emails/batch` takes 1 to 100 emails in one request, a JSON array of bodies as for
@@ -311,7 +316,7 @@ scheduled ─► queued ─► sent ─► per recipient: delivered │ delayed 
 | `queued`     | Accepted. msEmail hands it to the relay within seconds   |
 | `sent`       | The relay (Amazon SES) accepted it. Usage is counted now |
 | `failed`     | It didn't go out. `last_error` says why                  |
-| `cancelled`  | You cancelled it while it was scheduled                  |
+| `cancelled`  | Cancelled while it was [scheduled](#scheduling)          |
 | `suppressed` | Every recipient was suppressed. Nothing was sent         |
 
 A queued email the relay can't take yet is retried for about 2 hours, then fails. It fails too if

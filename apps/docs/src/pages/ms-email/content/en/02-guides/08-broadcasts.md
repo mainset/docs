@@ -166,8 +166,9 @@ A test sends the broadcast as it will go, one email to each of 1–5 addresses:
 ### Send
 
 `POST /broadcasts/:id/send` sends a draft now, or at `{ "scheduled_at": "…" }` (in the future, at
-most 30 days ahead). In the console (**Send…**), it asks you to confirm it's you. It answers
-`202 { broadcast }`, now `scheduled`. The first check that fails answers:
+most 30 days ahead). In the console (**Send…**), it takes a confirmed email
+(`403 email_not_verified`) and asks you to confirm it's you. It answers `202 { broadcast }`, now
+`scheduled`. The first check that fails answers:
 
 1. the draft is complete: `audience_id`, `from`, `subject` and at least one block
    (`400 validation_failed`, a `required` issue each), and
@@ -193,7 +194,7 @@ draft ──send──► scheduled ──due──► sending ──► sent
 | `scheduled` | Waiting for `scheduled_at`, or for the job to start it within seconds        |
 | `sending`   | Its messages are being enqueued, batch by batch (`started_at`)               |
 | `sent`      | Every recipient has a message (`finished_at`). How they fare is in the stats |
-| `cancelled` | You cancelled it                                                             |
+| `cancelled` | You cancelled it, or msEmail did: `failure_reason` is `owner_changed`        |
 | `failed`    | Stopped: `failure_reason` says why                                           |
 
 `failure_reason` is the code of what stopped it: `broadcasts_not_enabled`,
@@ -205,6 +206,10 @@ draft ──send──► scheduled ──due──► sending ──► sent
 **Cancel** a `scheduled` or `sending` broadcast with `POST /broadcasts/:id/cancel`: it answers
 `{ broadcast }`, now `cancelled`; any other answers `409 not_cancellable`. A sending broadcast stops
 enqueuing; the batch already enqueued (at most 5 seconds' worth) still goes.
+
+**`owner_changed`** is a broadcast from before you
+[took the account over](./02-sending.md#scheduling) from someone who had signed up with your address:
+msEmail cancels it, as they may have sent it.
 
 ## Who gets it
 
