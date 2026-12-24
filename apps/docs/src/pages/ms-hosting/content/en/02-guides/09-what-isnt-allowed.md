@@ -30,7 +30,7 @@ or one of two rules:
 
 | Rule finds                                                                                 | Why                                                     |
 | ------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| 90 % of its CPU used for 6 hours, with 60 requests or fewer in that time                   | It looks like mining                                    |
+| Nearly all of its CPU used for many hours, with hardly a visitor in that time              | It looks like mining                                    |
 | The app's address, or a page of it that was reported, on Google's lists of dangerous sites | Browsers warn about it, and soon about the whole domain |
 
 A person at mainset is told each time a rule stops something, and can start it again. That rule then leaves the app
