@@ -273,10 +273,7 @@ function SliderRow({
 }
 
 /** The built-in brand color isn't in the presets: it's the theme without one */
-const PRESET__BUILT_IN_COLOR: Record<Scheme, string> = {
-  light: 'var(--ms-palette-violet-700)',
-  dark: 'var(--ms-palette-violet-475)',
-};
+const PRESET__BUILT_IN_COLOR = 'var(--ms-palette-violet-475)';
 
 /** ui-core's ready brand colors, a dot each: a native radio, so the arrow keys move between them */
 function PresetChoice({
@@ -310,8 +307,7 @@ function PresetChoice({
               <span
                 className="dsp-preset__dot"
                 style={{
-                  backgroundColor:
-                    colors?.[scheme] ?? PRESET__BUILT_IN_COLOR[scheme],
+                  backgroundColor: colors?.[scheme] ?? PRESET__BUILT_IN_COLOR,
                 }}
                 aria-hidden="true"
               />

@@ -18,7 +18,7 @@ In React it's one prop: [`<MainSetProvider theme={…}>`](https://github.com/mai
 2. You give one color per tone. The other roles (hover, subtle, dark-mode accent and text) are
    derived by `deriveToneRoles()`, **the same function the build uses** to generate the shipped
    CSS. A runtime theme can't drift from the built-in one: given the built-in
-   `{ light: '#6e00cd', dark: '#8f29ff' }`, `createTheme()` returns exactly the shipped
+   `#8f29ff`, `createTheme()` returns exactly the shipped
    `--ms-color-primary-*` values.
 3. The result is written in the [scheme-aware pattern](../02-theming/css-overrides.md#scheme-aware-overrides), so
    light, dark, `system` and nested `data-theme` subtrees all update. Its selectors outrank the
@@ -106,7 +106,7 @@ New tone **names** can't be added at runtime: tone classes are generated at buil
 ## Plain JS
 
 ```html
-<input type="color" id="brand" value="#6e00cd" />
+<input type="color" id="brand" value="#8f29ff" />
 
 <script type="module">
   import { applyTheme } from '@mainset/ui-core/theme';

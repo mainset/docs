@@ -9,7 +9,7 @@ Only what the browser can't change (breakpoint widths, new tones) takes a build 
 ## The model in one picture
 
 ```
-Tier 1  palette        --ms-palette-violet-500: rgb(139 20 253)        literal colors
+Tier 1  palette        --ms-palette-violet-475: rgb(143 41 255)        literal colors
           │
 Tier 2  semantic       --ms-color-bg-default, --ms-color-text-muted     meaning, per color scheme
         tone roles     --ms-color-primary-solid, …-subtle, …-text      one set per tone, per scheme

@@ -135,8 +135,8 @@ it. Lightening for dark mode also turns the hue toward yellow (`tintHueShift`, d
 of lightness): a violet leans to magenta, a blue to azure, so a tint stays as vivid as the brand
 instead of turning pastel. The turn is full opposite yellow and fades near it, so a red stays red.
 Darkening keeps the hue (a darker yellow would turn muddy green). So the brand color stays itself
-wherever it has the contrast: the light solid `#6e00cd` is also the text and accent on a light page,
-and the dark text is `#b161ff`.
+wherever it has the contrast: the solid `#8f29ff` is also the accent in both schemes, and the text on a
+light page is all but the same (`#8e28fe`). Only the dark text is another color, `#b76fff`.
 
 `subtle` amounts are for a solid of the ramp's lightness. A much lighter or darker one takes more or
 less of itself, so a warning, an error and a brand soft fill look equally strong. The derivation runs in `deriveToneRoles()`
