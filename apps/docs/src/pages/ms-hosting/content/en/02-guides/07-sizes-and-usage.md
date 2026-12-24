@@ -49,7 +49,7 @@ The app → **Usage** shows the last hour, day, 7 or 14 days:
 | Traffic  | What it sent: to visitors, and to the services it calls. What it gets isn't counted |
 | Requests | How many came in                                                                    |
 
-It's measured every minute, and kept for 14 days. The first numbers are there a minute after the app starts.
+It's measured every minute, and kept for 14 days. The first numbers are there a minute or two after the app starts.
 **A gap isn't a zero:** the app didn't run then, or nobody measured it.
 
 A static site has traffic and requests only.
@@ -73,19 +73,32 @@ it should let go.
 out, each on its own:
 
 - **Traffic:** everything your apps send, to visitors and to other services.
-- **Credit:** what running your apps costs mainset, in euros. Nobody is charged for it.
+- **Credit:** what running your apps costs mainset, in euros. You don't pay it: it's only what your use is counted
+  against.
 
 What takes credit:
 
-| What          | Price                | How it's counted                                                                                        |
-| ------------- | -------------------- | ------------------------------------------------------------------------------------------------------- |
-| Memory        | €1.60 a month per GB | The memory of the app's size, for as long as it runs. How much of it the app really uses doesn't matter |
-| Traffic       | €1 per TB            | What your apps send                                                                                     |
-| Stored images | €0.02 a month per GB | Every release whose image is kept                                                                       |
-| CPU, requests | Nothing              | They're there for the graphs                                                                            |
+| What          | Price                | How it's counted                                                                                             |
+| ------------- | -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Memory        | €1.60 a month per GB | The memory of the app's size, for every second it's there. How much of it the app really uses doesn't matter |
+| Traffic       | €1 per TB            | Everything your apps send                                                                                    |
+| Stored images | €0.02 a month per GB | Every release whose image is kept                                                                            |
+| CPU, requests | Nothing              | They're there for the graphs                                                                                 |
 
 **Example:** `prod` and `pre-prod`, both of size S, run all month. Together that's 1 GB, so about €1.60 of the
 €2 you get.
+
+What counts, and what doesn't:
+
+- **An app that ends and starts again counts all the time,** also while it waits for its next start. Its memory is
+  kept for it.
+- **A deploy's second container is free.** The old version and the new one run side by side for a while, and only
+  the size of the live one counts.
+- **Without a live version, the new one counts from its start,** with its release command, and even if it never gets
+  healthy. So a first deploy that fails uses some credit too.
+- **All that is sent is traffic,** also by a release command, and also what the
+  [firewall](./06-network.md#what-an-app-can-call) then stops. What an app gets isn't.
+- **A stopped app counts nothing** but its stored images.
 
 A workspace that stays within its memory, traffic and storage doesn't use up its credit. What happens if it
 does: [when it's used up](./08-access-and-limits.md#when-its-used-up).
