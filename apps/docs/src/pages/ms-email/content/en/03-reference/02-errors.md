@@ -36,21 +36,22 @@ Fix the request; sending it again as it is fails the same way.
 A `validation_failed` lists every problem at once. Each issue's `path` names the field, with list
 items by their index (`to.0`, `blocks.2.url`), and its `code` says what's wrong. Some you'll meet:
 
-| Issue code                              | Means                                                                           |
-| --------------------------------------- | ------------------------------------------------------------------------------- |
-| `required`                              | The field is missing                                                            |
-| `not_allowed`                           | The field can't be given here, such as a `subject` with a `template`            |
-| `invalid_type`                          | The wrong kind of value: a number for a string, say                             |
-| `invalid_address`                       | Not an address: `local@domain`                                                  |
-| `invalid_domain`                        | A domain's `name` that isn't a domain msEmail can add                           |
-| `invalid_format`                        | Not in the expected format, such as a date that isn't ISO 8601                  |
-| `in_the_past`, `too_far_ahead`          | A `scheduled_at` that isn't in the next 30 days                                 |
-| `invalid_variable`                      | A template's `{{` that doesn't start a variable                                 |
-| `unknown_variable`                      | A broadcast's `{{ … }}` that isn't `first_name`, `last_name` or `email`         |
-| `url_not_allowed`, `invalid_url`        | A broadcast link with a scheme it can't have, or that isn't a URL               |
-| `invalid_subdomain`, `subdomain_in_use` | A link domain's `subdomain` that isn't one word, or that your mail uses already |
-| `too_large`                             | A broadcast that renders past the size of an email                              |
-| `not_found`                             | An id, such as an `audience_id`, that isn't one of the workspace's              |
+| Issue code                              | Means                                                                                                                          |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `required`                              | The field is missing                                                                                                           |
+| `not_allowed`                           | The field can't be given here, such as a `subject` with a `template`                                                           |
+| `invalid_type`                          | The wrong kind of value: a number for a string, say                                                                            |
+| `invalid_address`                       | Not an address: `local@domain`                                                                                                 |
+| `invalid_domain`                        | A domain's `name` that isn't a domain msEmail can add                                                                          |
+| `invalid_format`                        | Not in the expected format, such as a date that isn't ISO 8601                                                                 |
+| `in_the_past`, `too_far_ahead`          | A `scheduled_at` that isn't in the next 30 days                                                                                |
+| `invalid_variable`                      | A template's `{{` that doesn't start a variable                                                                                |
+| `unknown_variable`                      | A broadcast's `{{ … }}` that isn't `first_name`, `last_name` or `email`                                                        |
+| `url_not_allowed`, `invalid_url`        | A broadcast link with a scheme it can't have, or that isn't a URL                                                              |
+| `invalid_subdomain`, `subdomain_in_use` | A link domain's `subdomain` that isn't one word, or that your mail uses already                                                |
+| `too_large`                             | A broadcast that renders past the size of an email                                                                             |
+| `not_found`                             | An id, such as an `audience_id`, that isn't one of the workspace's                                                             |
+| `topic_deleted`                         | The broadcast's topic was deleted: [choose again](../02-guides/08-broadcasts.md#when-its-topic-was-deleted) before you send it |
 
 A webhook URL has its own: see [Webhooks](../02-guides/06-webhooks.md#the-url).
 

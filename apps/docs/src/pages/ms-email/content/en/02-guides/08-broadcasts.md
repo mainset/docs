@@ -82,7 +82,19 @@ clears a field). Only a draft can be changed or deleted (`409 broadcast_not_draf
 
 A broadcast also has `id`, `status`, `scheduled_at`, `started_at`, `finished_at`,
 `recipient_count` (messages enqueued so far, one per contact), `paused_reason` (what it
-[waits for](#when-it-waits)), `failure_reason`, `created_at` and `updated_at`.
+[waits for](#when-it-waits)), `failure_reason`, `topic_deleted`, `created_at` and `updated_at`.
+
+### When its topic was deleted
+
+A draft whose topic was deleted has `topic_deleted: true` and no `topic_id`. It can't be sent until
+you say who it's for (`400 validation_failed`, with a `topic_deleted` issue on `topic_id`):
+otherwise it would reach everyone, the people who had left the topic included. With
+`PATCH /broadcasts/:id`, send either:
+
+- `{ "topic_id": "top_…" }`: another topic;
+- `{ "topic_deleted": false }`: the whole audience.
+
+`{ "topic_id": null }` alone doesn't choose anything. You can still preview and test the draft.
 
 ### Blocks
 
@@ -158,7 +170,8 @@ most 30 days ahead). In the console (**Send…**), it asks you to confirm it's y
 `202 { broadcast }`, now `scheduled`. The first check that fails answers:
 
 1. the draft is complete: `audience_id`, `from`, `subject` and at least one block
-   (`400 validation_failed`, a `required` issue each);
+   (`400 validation_failed`, a `required` issue each), and
+   [its topic wasn't deleted](#when-its-topic-was-deleted) (a `topic_deleted` issue);
 2. broadcasts are enabled (`403 broadcasts_not_enabled`);
 3. the sender profile has your company's name and postal address (`422 sender_profile_required`);
 4. sending isn't paused (`403 sending_paused`);

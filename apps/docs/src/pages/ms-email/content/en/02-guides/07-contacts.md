@@ -182,8 +182,12 @@ curl https://api.mainset.io/email/v1/topics \
   contact or on the preferences page.
 
 `default_subscribed` is required, and set once: `PATCH` changes only `name` and `description`.
-Names are unique (`409 topic_name_taken`), up to 50 topics (`403 topic_limit_reached`), and a
-topic a broadcast is `scheduled` or `sending` to can't be deleted (`409 topic_in_use`).
+Names are unique (`409 topic_name_taken`), up to 50 topics (`403 topic_limit_reached`).
+
+**Deleting a topic** isn't possible while a broadcast is `scheduled` or `sending` to it
+(`409 topic_in_use`). Drafts for it stay, but can't be sent until you
+[choose again](./08-broadcasts.md#when-its-topic-was-deleted): they never go to the whole audience by
+themselves. `GET /topics/:id` says how many there are, in `draft_broadcasts`.
 
 ## Deleting a contact
 
@@ -210,7 +214,7 @@ those suppressions.
 | `GET`, `PATCH`, `DELETE /audiences/:id` | `read` / `manage` | `{ audience }`; `DELETE`: `204`                                                                                      |
 | `GET /topics`                           | `read`            | `{ topics }`: all of them                                                                                            |
 | `POST /topics`                          | `manage`          | `{ name, description?, default_subscribed }`. `201 { topic }`                                                        |
-| `GET`, `PATCH`, `DELETE /topics/:id`    | `read` / `manage` | `{ topic }`; `PATCH` takes `name`, `description`; `DELETE`: `204`                                                    |
+| `GET`, `PATCH`, `DELETE /topics/:id`    | `read` / `manage` | `{ topic }`, with `draft_broadcasts` for `GET`; `PATCH` takes `name`, `description`; `DELETE`: `204`                 |
 
 Contacts count as usage while subscribed: see [Usage](./09-usage-and-retention.md).
 [Webhooks](./06-webhooks.md) tell you as contacts subscribe and unsubscribe.

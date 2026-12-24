@@ -211,22 +211,22 @@ See [Webhooks](../02-guides/06-webhooks.md).
 
 ## Contacts, audiences, topics
 
-| Route                                        | Permission       | Answers                                                                                                |
-| -------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------ |
-| `GET /contacts`                              | `read`           | `{ contacts, next_cursor }`. `?audience_id=`, `?status=`, `?email=`. Without `consent`                 |
-| `POST /contacts`                             | `manage`         | `{ email, first_name?, last_name?, audience_ids?, topics?, consent }`. `201 { contact }`               |
-| `GET /contacts/:id`                          | `read`           | `{ contact }`, with its `consent`                                                                      |
-| `PATCH /contacts/:id`                        | `manage`         | Name, audiences, topics, or `status: "unsubscribed"`. `{ contact }`                                    |
-| `DELETE /contacts/:id`                       | `manage`         | `204`: erases it. Its address's suppressions stay                                                      |
-| `POST /contacts/:id/confirmation`            | `manage`         | `{ consent? }`. `202 { status: "sent" }`: the confirmation link again, or a request to subscribe again |
-| `GET /audiences`                             | `read`           | `{ audiences }`, all of them                                                                           |
-| `POST /audiences`                            | `manage`         | `{ name, double_opt_in?, from? }`. `201 { audience }`                                                  |
-| `GET /audiences/:id`, `PATCH /audiences/:id` | `read`, `manage` | `{ audience }`                                                                                         |
-| `DELETE /audiences/:id`                      | `manage`         | `204`. Not while a broadcast goes to it: `409 audience_in_use`                                         |
-| `GET /topics`                                | `read`           | `{ topics }`, all of them                                                                              |
-| `POST /topics`                               | `manage`         | `{ name, description?, default_subscribed }`. `201 { topic }`                                          |
-| `GET /topics/:id`, `PATCH /topics/:id`       | `read`, `manage` | `{ topic }`. PATCH takes `name` and `description` only                                                 |
-| `DELETE /topics/:id`                         | `manage`         | `204`. Not while a broadcast goes to it: `409 topic_in_use`                                            |
+| Route                                        | Permission       | Answers                                                                                                                                                   |
+| -------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /contacts`                              | `read`           | `{ contacts, next_cursor }`. `?audience_id=`, `?status=`, `?email=`. Without `consent`                                                                    |
+| `POST /contacts`                             | `manage`         | `{ email, first_name?, last_name?, audience_ids?, topics?, consent }`. `201 { contact }`                                                                  |
+| `GET /contacts/:id`                          | `read`           | `{ contact }`, with its `consent`                                                                                                                         |
+| `PATCH /contacts/:id`                        | `manage`         | Name, audiences, topics, or `status: "unsubscribed"`. `{ contact }`                                                                                       |
+| `DELETE /contacts/:id`                       | `manage`         | `204`: erases it. Its address's suppressions stay                                                                                                         |
+| `POST /contacts/:id/confirmation`            | `manage`         | `{ consent? }`. `202 { status: "sent" }`: the confirmation link again, or a request to subscribe again                                                    |
+| `GET /audiences`                             | `read`           | `{ audiences }`, all of them                                                                                                                              |
+| `POST /audiences`                            | `manage`         | `{ name, double_opt_in?, from? }`. `201 { audience }`                                                                                                     |
+| `GET /audiences/:id`, `PATCH /audiences/:id` | `read`, `manage` | `{ audience }`                                                                                                                                            |
+| `DELETE /audiences/:id`                      | `manage`         | `204`. Not while a broadcast goes to it: `409 audience_in_use`                                                                                            |
+| `GET /topics`                                | `read`           | `{ topics }`, all of them                                                                                                                                 |
+| `POST /topics`                               | `manage`         | `{ name, description?, default_subscribed }`. `201 { topic }`                                                                                             |
+| `GET /topics/:id`, `PATCH /topics/:id`       | `read`, `manage` | `{ topic }`, with `draft_broadcasts` for GET. PATCH takes `name` and `description` only                                                                   |
+| `DELETE /topics/:id`                         | `manage`         | `204`. Not while a broadcast goes to it: `409 topic_in_use`. Its drafts [ask for a topic again](../02-guides/08-broadcasts.md#when-its-topic-was-deleted) |
 
 See [Contacts, audiences and topics](../02-guides/07-contacts.md).
 
