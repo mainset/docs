@@ -151,8 +151,8 @@ steps:
 If you push to another branch than `main`, change it in the file's first lines.
 
 Commit it, and push. **This first run fails, and it should:** msHosting doesn't know your
-repository yet. The run says `release_not_allowed`. If it says something else, fix that first and push again:
-until then, your repository doesn't show up in the console.
+repository yet. The run says `release_not_allowed`. If it names another problem too, such as a missing
+lockfile, fix that and push again.
 
 ## 6. Connect the repository
 
