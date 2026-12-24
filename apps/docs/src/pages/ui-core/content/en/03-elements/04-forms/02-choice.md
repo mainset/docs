@@ -64,3 +64,24 @@
 - The switch thumb moves along the inline axis (`margin-inline-start`), so "on" is at the inline
   end in LTR and RTL sections alike.
 - Indeterminate: set the DOM property `input.indeterminate = true` (React: `chkIsIndeterminate`).
+
+An option that needs a word more (a plan, a machine size, a visibility) is a card, all of it
+clickable, the picked one outlined in the tone. They stay native radios: arrow keys move between
+them, and they submit with the form.
+
+```html
+<fieldset>
+  <legend>Machine</legend>
+  <label class="ms-choice ms-choice--card">
+    <input type="radio" class="ms-radio" name="machine" value="standard" />
+    <span>Standard<span class="ms-choice__hint">2 CPU, 4 GB</span></span>
+  </label>
+  <label class="ms-choice ms-choice--card">
+    <input type="radio" class="ms-radio" name="machine" value="large" />
+    <span>Large<span class="ms-choice__hint">8 CPU, 16 GB</span></span>
+  </label>
+</fieldset>
+```
+
+The outline is drawn by the element after the radio, so keep them in this order. Tokens:
+`--ms-choice-card-*`.

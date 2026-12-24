@@ -1,11 +1,21 @@
-import { useTranslation } from '@mainset/docs-kit';
+import { useDocs, useTranslation } from '@mainset/docs-kit';
 import {
   Alert,
   Avatar,
   AvatarGroup,
   Button,
+  ButtonGroup,
+  EmptyState,
   Field,
+  Fieldset,
+  InputGroup,
+  Menu,
+  Meter,
+  RadioCard,
   SegmentedControl,
+  Stat,
+  Tag,
+  Timeline,
 } from '@mainset/react/components';
 import {
   Badge,
@@ -13,6 +23,7 @@ import {
   Checkbox,
   Cluster,
   Code,
+  DescriptionList,
   Grid,
   HStack,
   Heading,
@@ -35,7 +46,13 @@ import {
 import { hoverRecipe } from '@mainset/ui-core';
 import React from 'react';
 
-import { ArrowRightIcon, SparkIcon } from './icons';
+import {
+  ArrowRightIcon,
+  ChevronDownIcon,
+  FolderIcon,
+  SearchIcon,
+  SparkIcon,
+} from './icons';
 
 const VARIANTS = ['solid', 'soft', 'outlined', 'ghost'] as const;
 const TONES = [
@@ -55,7 +72,28 @@ function ButtonsDemo() {
 
   return (
     <Stack layGapSize="base">
+      <Cluster layGapSize="sm" layAlign="center">
+        <Button srfVariant="solid">{t('designSystem.demo.save')}</Button>
+        <Button>{t('designSystem.demo.cancel')}</Button>
+        <Button
+          hvrIsGroup
+          btnIconEnd={
+            <ArrowRightIcon
+              className={hoverRecipe({ hvrEffect: 'nudge-end' })}
+            />
+          }
+        >
+          {t('designSystem.demo.continue')}
+        </Button>
+        <Button srfTheme="error">{t('designSystem.demo.delete')}</Button>
+        <Button btnIsPending>{t('designSystem.demo.saving')}</Button>
+        <Button btnIsDisabled>{t('designSystem.demo.disabled')}</Button>
+        <Button btnIsIcon aria-label={t('designSystem.demo.favorite')}>
+          <SparkIcon />
+        </Button>
+      </Cluster>
       <Cluster layGapSize="sm">
+        <Button>{t('designSystem.variants.plain')}</Button>
         {VARIANTS.map((variant) => (
           <Button key={variant} srfVariant={variant}>
             {t(`designSystem.variants.${variant}`)}
@@ -78,37 +116,34 @@ function ButtonsDemo() {
       </Cluster>
       <Cluster layGapSize="sm" layAlign="center">
         {SIZES.map((size) => (
-          <Button key={size} btnSize={size} srfVariant="outlined">
+          <Button key={size} btnSize={size}>
             {size}
           </Button>
         ))}
       </Cluster>
-      <Cluster layGapSize="sm" layAlign="center">
-        <Button
-          srfVariant="solid"
-          hvrIsGroup
-          btnIconEnd={
-            <ArrowRightIcon
-              className={hoverRecipe({ hvrEffect: 'nudge-end' })}
-            />
-          }
-        >
-          {t('designSystem.demo.continue')}
-        </Button>
-        <Button srfVariant="soft" btnIsPending>
-          {t('designSystem.demo.saving')}
-        </Button>
-        <Button srfVariant="solid" btnIsDisabled>
-          {t('designSystem.demo.disabled')}
-        </Button>
-        <Button
-          btnIsIcon
-          srfVariant="outlined"
-          srfTheme="base"
-          aria-label={t('designSystem.demo.favorite')}
-        >
-          <SparkIcon />
-        </Button>
+      <Cluster layGapSize="sm">
+        <ButtonGroup aria-label={t('designSystem.demo.actions')}>
+          <Button>{t('designSystem.demo.rename')}</Button>
+          <Button>{t('designSystem.demo.duplicate')}</Button>
+        </ButtonGroup>
+        <ButtonGroup aria-label={t('designSystem.demo.publish')}>
+          <Button srfVariant="solid">{t('designSystem.demo.publish')}</Button>
+          <Menu mnuAlign="end">
+            <Menu.Trigger>
+              <Button
+                btnIsIcon
+                srfVariant="solid"
+                aria-label={t('designSystem.demo.publishMore')}
+              >
+                <ChevronDownIcon />
+              </Button>
+            </Menu.Trigger>
+            <Menu.List>
+              <Menu.Item>{t('designSystem.demo.publishLater')}</Menu.Item>
+              <Menu.Item>{t('designSystem.demo.saveDraft')}</Menu.Item>
+            </Menu.List>
+          </Menu>
+        </ButtonGroup>
       </Cluster>
     </Stack>
   );
@@ -140,8 +175,12 @@ function TextDemo() {
   );
 }
 
+const TAGS = ['design', 'remote', 'kyiv'] as const;
+
 function BadgesDemo() {
   const { t } = useTranslation();
+  const [tags, setTags] =
+    React.useState<readonly (typeof TAGS)[number][]>(TAGS);
 
   return (
     <Stack layGapSize="sm">
@@ -154,6 +193,22 @@ function BadgesDemo() {
           ))}
         </Cluster>
       ))}
+      <Cluster layGapSize="xs" layAlign="center">
+        {tags.map((tag) => (
+          <Tag
+            key={tag}
+            tagRemoveLabel={t('designSystem.demo.remove')}
+            tagOnRemove={() => setTags(tags.filter((other) => other !== tag))}
+          >
+            {t(`designSystem.demo.tags.${tag}`)}
+          </Tag>
+        ))}
+        {tags.length < TAGS.length && (
+          <Button btnSize="xs" onClick={() => setTags(TAGS)}>
+            {t('designSystem.demo.restore')}
+          </Button>
+        )}
+      </Cluster>
     </Stack>
   );
 }
@@ -188,16 +243,22 @@ function InputsDemo() {
           <Textarea rows={2} placeholder={t('designSystem.demo.messageHint')} />
         </Field>
       </Grid>
-      <HStack layGapSize="sm">
-        <Input
-          ctlSize="sm"
-          placeholder={t('designSystem.demo.search')}
-          aria-label={t('designSystem.demo.search')}
-        />
-        <Button btnSize="sm" srfVariant="solid">
-          {t('designSystem.demo.search')}
-        </Button>
-      </HStack>
+      <Grid grdColumns={{ base: 1, md: 2 }} layGapSize="base">
+        <Field fldLabel={t('designSystem.demo.search')}>
+          <InputGroup
+            ingStart={<SearchIcon />}
+            ingClearLabel={t('designSystem.demo.clear')}
+            ingOnClear={() => undefined}
+          >
+            <Input placeholder={t('designSystem.demo.searchHint')} />
+          </InputGroup>
+        </Field>
+        <Field fldLabel={t('designSystem.demo.address')}>
+          <InputGroup ingStart="https://" ingEnd=".kolvane.example">
+            <Input defaultValue="shop" />
+          </InputGroup>
+        </Field>
+      </Grid>
     </Stack>
   );
 }
@@ -205,33 +266,60 @@ function InputsDemo() {
 function ChoicesDemo() {
   const { t } = useTranslation();
   const name = React.useId();
+  const cardName = React.useId();
 
   return (
-    <Grid grdColumns={{ base: 1, md: 3 }} layGapSize="base">
-      <Stack layGapSize="sm">
-        <Checkbox defaultChecked>{t('designSystem.demo.newsletter')}</Checkbox>
-        <Checkbox>{t('designSystem.demo.updates')}</Checkbox>
-        <Checkbox disabled>{t('designSystem.demo.disabled')}</Checkbox>
-      </Stack>
-      <Stack
-        layGapSize="sm"
-        role="radiogroup"
-        aria-label={t('designSystem.demo.plan')}
+    <Stack layGapSize="lg">
+      <Grid grdColumns={{ base: 1, md: 3 }} layGapSize="base">
+        <Stack layGapSize="sm">
+          <Checkbox defaultChecked>
+            {t('designSystem.demo.newsletter')}
+          </Checkbox>
+          <Checkbox>{t('designSystem.demo.updates')}</Checkbox>
+          <Checkbox disabled>{t('designSystem.demo.disabled')}</Checkbox>
+        </Stack>
+        <Stack
+          layGapSize="sm"
+          role="radiogroup"
+          aria-label={t('designSystem.demo.plan')}
+        >
+          <Radio name={name} defaultChecked>
+            Free
+          </Radio>
+          <Radio name={name}>Pro</Radio>
+          <Radio name={name}>Team</Radio>
+        </Stack>
+        <Stack layGapSize="sm">
+          <Switch defaultChecked>{t('designSystem.demo.notifications')}</Switch>
+          <Switch>{t('designSystem.demo.darkPreview')}</Switch>
+          <span className="ms-tone-success">
+            <Switch defaultChecked>{t('designSystem.demo.autosave')}</Switch>
+          </span>
+        </Stack>
+      </Grid>
+      <Fieldset
+        fdsLegend={t('designSystem.demo.visibility')}
+        fdsHint={t('designSystem.demo.visibilityHint')}
       >
-        <Radio name={name} defaultChecked>
-          Free
-        </Radio>
-        <Radio name={name}>Pro</Radio>
-        <Radio name={name}>Team</Radio>
-      </Stack>
-      <Stack layGapSize="sm">
-        <Switch defaultChecked>{t('designSystem.demo.notifications')}</Switch>
-        <Switch>{t('designSystem.demo.darkPreview')}</Switch>
-        <span className="ms-tone-success">
-          <Switch defaultChecked>{t('designSystem.demo.autosave')}</Switch>
-        </span>
-      </Stack>
-    </Grid>
+        <Grid grdColumns={{ base: 1, md: 2 }} layGapSize="sm">
+          <RadioCard
+            name={cardName}
+            value="team"
+            defaultChecked
+            rdcHint={t('designSystem.demo.visibilityTeamHint')}
+          >
+            {t('designSystem.demo.visibilityTeam')}
+          </RadioCard>
+          <RadioCard
+            name={cardName}
+            value="link"
+            rdcHint={t('designSystem.demo.visibilityLinkHint')}
+          >
+            {t('designSystem.demo.visibilityLink')}
+          </RadioCard>
+        </Grid>
+      </Fieldset>
+    </Stack>
   );
 }
 
@@ -288,9 +376,7 @@ function AlertsDemo() {
         srfTheme="warning"
         alrtTitle={t('designSystem.demo.alertWarning')}
         alrtActions={
-          <Button btnSize="sm" srfVariant="solid">
-            {t('designSystem.demo.retry')}
-          </Button>
+          <Button btnSize="sm">{t('designSystem.demo.retry')}</Button>
         }
       >
         {t('designSystem.demo.alertWarningText')}
@@ -388,10 +474,81 @@ function ProgressDemo() {
   );
 }
 
+function EmptyStateDemo() {
+  const { t } = useTranslation();
+
+  return (
+    <EmptyState
+      empIcon={<FolderIcon />}
+      empTitle={t('designSystem.demo.emptyTitle')}
+      empActions={
+        <Button srfVariant="solid">{t('designSystem.demo.newProject')}</Button>
+      }
+    >
+      {t('designSystem.demo.emptyText')}
+    </EmptyState>
+  );
+}
+
+const EUR = { style: 'currency', currency: 'EUR' } as const;
+
+function StatsDemo() {
+  const { t } = useTranslation();
+  const { locale } = useDocs();
+
+  return (
+    <Grid grdColumns={{ base: 1, md: 3 }} layGapSize="base">
+      <CardBasic>
+        <Stat
+          sttLabel={t('designSystem.demo.revenue')}
+          sttValue={18_420}
+          sttLocale={locale}
+          sttFormatOptions={{ ...EUR, maximumFractionDigits: 0 }}
+          sttHint={t('designSystem.demo.revenueHint')}
+          sttHintTone="success"
+        />
+      </CardBasic>
+      <CardBasic>
+        <Stat
+          sttLabel={t('designSystem.demo.openInvoices')}
+          sttValue={12}
+          sttLocale={locale}
+          sttHint={t('designSystem.demo.openInvoicesHint')}
+        />
+      </CardBasic>
+      <CardBasic>
+        <Stack layGapSize="sm">
+          <Meter
+            mtrLabel={t('designSystem.demo.seats')}
+            mtrValue={18}
+            mtrLimit={25}
+            mtrLocale={locale}
+          />
+          <Meter
+            mtrLabel={t('designSystem.demo.storage')}
+            mtrValue={4.6}
+            mtrLimit={5}
+            mtrLocale={locale}
+            mtrFormatOptions={{ style: 'unit', unit: 'gigabyte' }}
+          />
+        </Stack>
+      </CardBasic>
+    </Grid>
+  );
+}
+
+const formatEuros = (amount: number, locale: string) =>
+  new Intl.NumberFormat(locale, EUR).format(amount);
+
 const INVOICES = [
-  { id: 'INV-1042', customer: 'Acme', status: 'paid', amount: '1 240,00 €' },
-  { id: 'INV-1043', customer: 'Globex', status: 'pending', amount: '380,50 €' },
-  { id: 'INV-1044', customer: 'Initech', status: 'overdue', amount: '92,00 €' },
+  { id: 'INV-1042', customer: 'Studio Vlna', status: 'paid', amount: 1240 },
+  {
+    id: 'INV-1043',
+    customer: 'Pekarnia Rano',
+    status: 'pending',
+    amount: 380.5,
+  },
+  { id: 'INV-1044', customer: 'Hafen & Söhne', status: 'overdue', amount: 92 },
 ] as const;
 
 const STATUS_TONE = {
@@ -402,11 +559,13 @@ const STATUS_TONE = {
 
 function TableDemo() {
   const { t } = useTranslation();
+  const { locale } = useDocs();
 
   return (
     <Table
       tblIsHoverable
       tblIsFramed
+      tblStackedBelow="sm"
       aria-label={t('designSystem.demo.invoices')}
     >
       <Table.Head>
@@ -423,8 +582,10 @@ function TableDemo() {
         {INVOICES.map((invoice, index) => (
           <Table.Row key={invoice.id} tblIsSelected={index === 1}>
             <Table.HeaderCell scope="row">{invoice.id}</Table.HeaderCell>
-            <Table.Cell>{invoice.customer}</Table.Cell>
-            <Table.Cell>
+            <Table.Cell tblLabel={t('designSystem.demo.customer')}>
+              {invoice.customer}
+            </Table.Cell>
+            <Table.Cell tblLabel={t('designSystem.demo.status')}>
               <Badge
                 srfTheme={STATUS_TONE[invoice.status]}
                 srfVariant="soft"
@@ -433,11 +594,49 @@ function TableDemo() {
                 {t(`designSystem.demo.statuses.${invoice.status}`)}
               </Badge>
             </Table.Cell>
-            <Table.Cell tblAlign="end">{invoice.amount}</Table.Cell>
+            <Table.Cell tblAlign="end" tblLabel={t('designSystem.demo.amount')}>
+              {formatEuros(invoice.amount, locale)}
+            </Table.Cell>
           </Table.Row>
         ))}
       </Table.Body>
     </Table>
+  );
+}
+
+function DetailsDemo() {
+  const { t } = useTranslation();
+
+  return (
+    <Grid grdColumns={{ base: 1, md: 2 }} layGapSize="lg">
+      <DescriptionList dlsIsDivided>
+        <DescriptionList.Item dlsTerm={t('designSystem.demo.customer')}>
+          Studio Vlna
+        </DescriptionList.Item>
+        <DescriptionList.Item dlsTerm={t('designSystem.demo.status')}>
+          <Badge srfTheme="success" srfVariant="soft" bdgSize="sm">
+            {t('designSystem.demo.statuses.paid')}
+          </Badge>
+        </DescriptionList.Item>
+        <DescriptionList.Item dlsTerm={t('designSystem.demo.reference')}>
+          <Code>INV-1042</Code>
+        </DescriptionList.Item>
+      </DescriptionList>
+      <Timeline aria-label={t('designSystem.demo.history')}>
+        <Timeline.Item
+          tmlTitle={t('designSystem.demo.statuses.paid')}
+          tmlTone="success"
+          tmlTime="09:12"
+        >
+          {t('designSystem.demo.paidText')}
+        </Timeline.Item>
+        <Timeline.Item
+          tmlTitle={t('designSystem.demo.opened')}
+          tmlTime="08:47"
+        />
+        <Timeline.Item tmlTitle={t('designSystem.demo.sent')} tmlTime="08:30" />
+      </Timeline>
+    </Grid>
   );
 }
 
@@ -489,9 +688,12 @@ export {
   ButtonsDemo,
   CardsDemo,
   ChoicesDemo,
+  DetailsDemo,
+  EmptyStateDemo,
   InputsDemo,
   ProgressDemo,
   SegmentedAndSliderDemo,
+  StatsDemo,
   TableDemo,
   TextDemo,
 };

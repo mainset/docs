@@ -133,5 +133,5 @@ These hold for the shipped stylesheet and for custom builds alike:
   `<style>` element (allowed by a nonce passed to it), and the responsive props with many options
   set inline variables, which a server-rendered page sends as `style` attributes (allowed only
   by `style-src 'unsafe-inline'`).
-- **The whole stylesheet loads, used or not**: about 160 KiB minified, 22 KiB compressed. A
-  custom build with fewer elements isn't possible yet.
+- **The whole stylesheet loads, used or not**: about 260 KiB minified, 32 KiB with gzip, 25 KiB with
+  Brotli. A custom build with fewer elements isn't possible yet.

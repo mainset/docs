@@ -36,12 +36,7 @@ function PagerCard({ to, rel, direction, title }: PagerCardProps) {
   const isNext = rel === 'next';
 
   return (
-    <CardBasic
-      srfTheme="muted"
-      srfVariant="outlined"
-      srfHover="border"
-      crdIsInteractive
-    >
+    <CardBasic srfHover="border" crdIsInteractive>
       <Stack layGapSize="xs" layAlign={isNext ? 'flex-end' : 'flex-start'}>
         <TextSection txtSize="sm" txtColor="muted">
           {direction}

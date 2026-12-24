@@ -86,5 +86,5 @@ input.addEventListener('input', () => {
 - Filled and knobbed in the current tone: `ms-tone-*` on the slider or any ancestor re-colors it.
 - The thumb gets the focus ring; a disabled input dims the track too.
 - Tokens: `--ms-slider-track-height`, `--ms-slider-thumb-size`, `--ms-slider-track-color`…, see
-  the [tokens](../../02-theming/tokens.md#slider).
+  the [tokens](../../02-theming/component-tokens.md#slider).
 - React: `Slider` from `@mainset/react/elements`, controlled (`value`, `onChange`).

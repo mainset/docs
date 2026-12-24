@@ -25,4 +25,4 @@ text size. Broken over lines, it keeps its padding on each. `ms-keyboard-key` is
 never broken over lines; use one element per key of a combination. Tokens: `--ms-code-*`,
 `--ms-keyboard-key-*`.
 
-A code block is left to the app, since syntax highlighting differs per app.
+Whole lines of code go in a [code block](./code-block.md).

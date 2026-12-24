@@ -1,9 +1,11 @@
 import type {
   CreateThemeOptions,
   ThemeCustomProperties,
+  ThemePreset,
 } from '@mainset/ui-core/theme';
 import {
   THEME_STYLE_ID,
+  THEME__PRESETS,
   createThemeTokens,
   formatHex,
   parseColor,
@@ -13,6 +15,12 @@ import {
 // the built-in tokens goes into the theme, so the exported code is what a project would write.
 
 type Scheme = 'light' | 'dark';
+
+/** A brand color per scheme, as the presets have it: a dark page wants a lighter one */
+interface ColorPair {
+  light: string;
+  dark: string;
+}
 
 /** The brand tones: one color each, the other roles derived (`base` `muted` `inverse` are neutral) */
 const PLAYGROUND_TONES = [
@@ -25,6 +33,34 @@ const PLAYGROUND_TONES = [
   'warning',
 ] as const;
 type PlaygroundTone = (typeof PLAYGROUND_TONES)[number];
+
+/** A CSS color as the hex a native color input takes; one it can't read stays as it is */
+const toHex = (color: string): string => {
+  const parsed = parseColor(color);
+
+  return parsed ? formatHex(parsed) : color;
+};
+
+/** ui-core's ready brand colors: `violet` is the built-in one, without a color of its own */
+const PRESET_IDS = Object.keys(THEME__PRESETS) as ThemePreset[];
+
+/** A preset's brand color per scheme, in hex */
+function presetPrimary(preset: ThemePreset): ColorPair | undefined {
+  const { tones }: CreateThemeOptions = THEME__PRESETS[preset];
+  const primary = tones?.primary;
+
+  if (!primary || typeof primary !== 'object' || !('light' in primary))
+    return undefined;
+  const { light, dark } = primary;
+
+  return typeof light === 'string' && typeof dark === 'string'
+    ? { light: toHex(light), dark: toHex(dark) }
+    : undefined;
+}
+
+const PRESET__PRIMARY = Object.fromEntries(
+  PRESET_IDS.map((preset) => [preset, presetPrimary(preset)]),
+) as Record<ThemePreset, ColorPair | undefined>;
 
 /**
  * The neutral tones: their solid differs per scheme (a dark fill in light, a light one in dark), so
@@ -61,6 +97,8 @@ const SURFACE_TOKENS: readonly string[] =
 
 /** The colors of single components (Tier 3): they point at the neutrals until set */
 const COMPONENT_COLOR_TOKENS = [
+  '--ms-button-background',
+  '--ms-button-border-color',
   '--ms-card-background',
   '--ms-card-border-color',
   '--ms-input-background',
@@ -85,8 +123,8 @@ const SCHEME_COLOR_TOKENS: readonly string[] = [
 
 /** `--ms-border-radius-{step}`, in px */
 const RADIUS__PX_BY_STEP = {
-  xxs: 2,
-  xs: 4,
+  xxs: 4,
+  xs: 6,
   sm: 8,
   base: 12,
   lg: 16,
@@ -144,13 +182,13 @@ const DISPLAY_SIZE__CLAMP_BY_SIZE = {
 
 /** `--ms-letter-spacing-{size}`, in em: Letter spacing adds the same amount to each */
 const LETTER_SPACING__EM_BY_SIZE = {
-  'text-xxs': 0.05,
-  'text-xs': 0.02,
-  'text-sm': 0.01,
+  'text-xxs': 0.02,
+  'text-xs': 0,
+  'text-sm': 0,
   'text-base': 0,
   'text-lg': -0.01,
-  'text-xl': -0.015,
-  'text-xxl': -0.02,
+  'text-xl': -0.018,
+  'text-xxl': -0.024,
   'display-sm': -0.025,
   'display-base': -0.03,
   'display-lg': -0.035,
@@ -288,14 +326,14 @@ const NUMBER_TOKENS = {
   '--ms-focus-ring-width': { value: 2, min: 1, max: 5, step: 0.5, unit: 'px' },
   '--ms-focus-ring-offset': { value: 2, min: 0, max: 6, step: 0.5, unit: 'px' },
   '--ms-opacity-disabled': {
-    value: 0.7,
+    value: 0.5,
     min: 0.3,
     max: 1,
     step: 0.05,
     unit: '',
   },
   '--ms-opacity-backdrop': {
-    value: 0.6,
+    value: 0.4,
     min: 0.1,
     max: 0.9,
     step: 0.05,
@@ -307,13 +345,6 @@ const NUMBER_TOKENS = {
     max: 1,
     step: 0.01,
     unit: '',
-  },
-  '--ms-button-press-offset': {
-    value: 1,
-    min: 0,
-    max: 3,
-    step: 0.5,
-    unit: 'px',
   },
   '--ms-hover-lift-distance': {
     value: 4,
@@ -349,25 +380,22 @@ const STATE_NUMBER_TOKENS: readonly NumberToken[] = [
   '--ms-opacity-disabled',
   '--ms-opacity-backdrop',
 ];
-const PRESS_NUMBER_TOKENS: readonly NumberToken[] = [
-  '--ms-button-press-scale',
-  '--ms-button-press-offset',
-];
+const PRESS_NUMBER_TOKENS: readonly NumberToken[] = ['--ms-button-press-scale'];
 const HOVER_NUMBER_TOKENS: readonly NumberToken[] = [
   '--ms-hover-lift-distance',
   '--ms-hover-zoom-scale',
   '--ms-hover-nudge-distance',
 ];
 
-/** The opacity of the button's bottom edge, in %; its pressed shadow is 1.6× as dark */
-const BUTTON_EDGE__PERCENT = 14;
+/** The opacity of a solid button's lit top edge, in %, and of its shadow while it's pressed */
+const BUTTON_EDGE__PERCENT = 16;
 
 const BUTTON_WEIGHTS = ['medium', 'semibold', 'bold'] as const;
 type ButtonWeight = (typeof BUTTON_WEIGHTS)[number];
 
 interface PlaygroundState {
-  /** `#rrggbb` per brand tone, for both schemes */
-  tones: Partial<Record<PlaygroundTone, string>>;
+  /** `#rrggbb` per brand tone: one for both schemes, or (from a preset) one for each */
+  tones: Partial<Record<PlaygroundTone, string | ColorPair>>;
   /** `#rrggbb` per neutral tone, per scheme (the other scheme keeps its built-in color) */
   neutralTones: Record<Scheme, Partial<Record<NeutralTone, string>>>;
   /** Neutrals and component colors, per scheme */
@@ -567,9 +595,9 @@ function toNumberTokens(state: PlaygroundState): ThemeCustomProperties {
     const edge = state.buttonEdge;
 
     tokens['--ms-button-edge-shadow'] =
-      `inset 0 -0.0625rem 0 0 rgb(0 0 0 / ${edge}%)`;
+      `inset 0 0.0625rem 0 0 rgb(255 255 255 / ${edge}%)`;
     tokens['--ms-button-pressed-shadow'] =
-      `inset 0 0.0625rem 0.125rem 0 rgb(0 0 0 / ${round(edge * 1.6, 1)}%)`;
+      `inset 0 0.0625rem 0.125rem 0 rgb(0 0 0 / ${edge}%)`;
   }
 
   for (const [token, value] of Object.entries(state.numbers)) {
@@ -625,7 +653,7 @@ function toGlobalTokens(
 
 /** The theme of the settings, in parts: what's shared by both schemes kept apart for the export */
 interface PlaygroundThemeParts {
-  tones: Record<string, string>;
+  tones: Record<string, string | ColorPair>;
   /** Shape, type, spacing, states, motion: the same in light and dark */
   shared: ThemeCustomProperties;
   light: ThemeCustomProperties;
@@ -801,26 +829,17 @@ function formatCss(css: string): string {
     .replace(/\n}\n(?=\S)/g, '\n}\n\n');
 }
 
-// ========== Built-in values (the pickers' starting colors) ==========
+// ========== The page's values (what the pickers show) ==========
+
+type SchemeColors = Record<Scheme, Partial<Record<string, string>>>;
 
 /**
- * The built-in colors of these tokens in both schemes, as `#rrggbb` (`#rrggbbaa` when
- * translucent): read from an element of each scheme, with the runtime theme's `<style>` switched
- * off for the moment, so a color already changed in the playground still shows its built-in value.
+ * The page's colors of these tokens in both schemes, as `#rrggbb` (`#rrggbbaa` when translucent),
+ * read from an element of each scheme: what no setting changed but a theme moved is among them, as
+ * the grays, which take a trace of the brand's hue.
  */
-function readBuiltInColors(
-  names: readonly string[],
-): Record<Scheme, Partial<Record<string, string>>> {
-  const themeStyle = document.getElementById(
-    THEME_STYLE_ID,
-  ) as HTMLStyleElement | null;
-  const wasDisabled = themeStyle?.disabled ?? false;
-  const colors: Record<Scheme, Partial<Record<string, string>>> = {
-    light: {},
-    dark: {},
-  };
-
-  if (themeStyle) themeStyle.disabled = true;
+function readPageColors(names: readonly string[]): SchemeColors {
+  const colors: SchemeColors = { light: {}, dark: {} };
 
   for (const scheme of ['light', 'dark'] as const) {
     const probe = document.createElement('div');
@@ -840,9 +859,55 @@ function readBuiltInColors(
     probe.remove();
   }
 
-  if (themeStyle) themeStyle.disabled = wasDisabled;
+  return colors;
+}
+
+/**
+ * The same without the runtime theme, whose `<style>` is switched off for the moment: a color
+ * already changed in the playground still has its built-in value here.
+ */
+function readBuiltInColors(names: readonly string[]): SchemeColors {
+  // NOTE: `MainSetProvider` marks its `<style>` with an attribute, `applyTheme()` with the id
+  const themeStyle = document.querySelector<HTMLStyleElement>(
+    `style[data-ms-theme], #${THEME_STYLE_ID}`,
+  );
+
+  if (!themeStyle) return readPageColors(names);
+
+  const wasDisabled = themeStyle.disabled;
+
+  themeStyle.disabled = true;
+  const colors = readPageColors(names);
+  themeStyle.disabled = wasDisabled;
 
   return colors;
+}
+
+/** The color of a brand tone in a scheme, if it's set */
+function toneColor(
+  state: PlaygroundState,
+  tone: PlaygroundTone,
+  scheme: Scheme,
+): string | undefined {
+  const color = state.tones[tone];
+
+  return typeof color === 'object' ? color[scheme] : color;
+}
+
+/** The preset whose brand color is set; `undefined`: a color of the visitor's own */
+function currentPreset(state: PlaygroundState): ThemePreset | undefined {
+  const { primary } = state.tones;
+
+  return PRESET_IDS.find((id) => {
+    const preset = PRESET__PRIMARY[id];
+
+    if (!preset || !primary) return !preset && !primary;
+
+    return (
+      preset.light === toneColor(state, 'primary', 'light') &&
+      preset.dark === toneColor(state, 'primary', 'dark')
+    );
+  });
 }
 
 /** The tokens the settings' theme sets, per scheme (derived tone roles included) */
@@ -945,6 +1010,8 @@ export {
   FONT_FAMILY_IDS,
   MONO_FAMILY_IDS,
   PLAYGROUND_TONES,
+  PRESET_IDS,
+  PRESET__PRIMARY,
   RADIUS__PX_BY_STEP,
   RADIUS_CHOICES,
   RADIUS_STEPS,
@@ -956,13 +1023,16 @@ export {
   SPACING_GROUPS,
   SURFACE_TOKEN_GROUPS,
   countChanges,
+  currentPreset,
   formatCss,
   readBuiltInColors,
+  readPageColors,
   readThemeTokens,
   toCreateThemeCode,
   toReactCode,
   toThemeOptions,
   toThemeParts,
+  toneColor,
 };
 export type {
   BorderWidthStep,
@@ -982,5 +1052,6 @@ export type {
   PlaygroundTone,
   RadiusStep,
   Scheme,
+  SchemeColors,
   SpacingGroup,
 };

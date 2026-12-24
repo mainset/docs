@@ -71,7 +71,7 @@ As tall as a control of the same size, so it lines up with buttons and inputs in
     </label>
   </div>
   <button
-    class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-outlined ms-control ms-control--size-sm ms-button"
+    class="ms-background ms-border ms-surface ms-surface--hover-all ms-control ms-control--size-sm ms-button"
     type="button"
   >
     Small button
@@ -140,13 +140,13 @@ As tall as a control of the same size, so it lines up with buttons and inputs in
 
 | Prop / class                      | Values                                                       |
 | --------------------------------- | ------------------------------------------------------------ |
-| `sgcSize` · `--size-{size}`       | `sm` (32px) · `base` (40px, default) · `lg` (48px)           |
+| `sgcSize` · `--size-{size}`       | `sm` (28px) · `base` (36px, default) · `lg` (44px)           |
 | `sgcIsFullWidth` · `--full-width` | the track fills its container, the segments share it equally |
 
 - The radio is hidden but stays focusable and announced; its label shows the focus ring.
 - The track's padding and border come off the segments, so the whole control keeps the control
   height. Segment corners are concentric with the track (`--ms-segmented-control-item-radius`).
 - The selected segment is raised on `--ms-color-bg-raised`, the track sits on
-  `--ms-color-bg-sunken`; see the [tokens](../../02-theming/tokens.md#segmented-control).
+  `--ms-color-bg-sunken`; see the [tokens](../../02-theming/component-tokens.md#segmented-control).
 - React: `SegmentedControl` from `@mainset/react/components`, controlled (`sgcValue`,
   `sgcOnChange`).

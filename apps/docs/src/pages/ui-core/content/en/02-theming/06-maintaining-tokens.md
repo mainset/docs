@@ -25,10 +25,14 @@ Paths are in the ui-stack repository.
 | fonts, motion, focus ring, opacity                | `packages/ui-core/src/styles/foundation.scss`                | no (Sass)         |
 | typeface files (`@font-face`) and fallbacks       | `packages/ui-core/src/styles/fonts.scss`, `styles/fonts/`    | no (Sass)         |
 | control sizes and radius                          | `packages/ui-core/src/elements/control/_control.tokens.scss` | no (Sass)         |
+| every other component token                       | `packages/ui-core/src/elements/*/_*.tokens.scss`             | no (Sass)         |
 
 TS tokens are the single source of truth: `pnpm codegen` (run by `build` and `dev`) writes
 `src/styles/_generated.scss`, and Sass turns it into custom properties and classes. Never edit
 `_generated.scss` by hand.
+
+The same command writes the [component token reference](../02-theming/component-tokens.md) from the
+`_*.tokens.scss` files: a comment above a token, or after it, becomes its note.
 
 ## Workflow
 
@@ -36,12 +40,12 @@ In the ui-stack repository:
 
 ```sh
 cd packages/ui-core
-pnpm codegen            # regenerate _generated.scss after a TS token change
+pnpm codegen            # regenerate _generated.scss and docs/component-tokens.md after a token change
 pnpm build              # build + minify + browser-support guard
-pnpm codegen:check      # fails if the committed generated file is stale (CI)
+pnpm codegen:check      # fails if a committed generated file is stale (CI)
 ```
 
-Commit the regenerated `_generated.scss` together with the token change.
+Commit the regenerated files together with the token change.
 
 ## Recipes
 
@@ -54,11 +58,14 @@ Commit the regenerated `_generated.scss` together with the token change.
 - **`SCALE_RAMP__TOKENS`**: one lightness per step for every hue, so step N has about the same
   contrast everywhere, and the share of the scale's peak chroma per step (low at the ends).
 - **`NEUTRAL_RAMP__TOKENS`**: the neutrals' own lightness and chroma per step, placed where the
-  surfaces, borders and text of both schemes need them; its chroma grows toward the dark end
-  (the dark page and cards). A ramp lists its own steps: this one adds `150` and `975` (the
-  sunken surfaces) to the shared ones. Retune a surface here, then check contrast (below).
+  surfaces, borders and text of both schemes need them; its chroma grows toward the dark end,
+  where the eye sees less of it. A ramp lists its own steps, for the surfaces it serves. Retune a
+  surface here, then check contrast (below).
 - **A source** is a `hue` + peak `chroma`, or an `anchor` color pinned exactly at a `step` (its
   hue and chroma carry across the scale): `violet: { anchor: 'rgb(139 20 253)', step: 500 }`.
+- **`STATUS__SOURCES`**: red, green and blue are one color each (`generatePaletteStep()`), at step
+  500 of the shared ramp, so an error, a success and the brand weigh the same side by side. Amber
+  is the exception: it only looks like a warning when it's bright, so it's a literal.
 - **Output** is `rgb()` (the 2021 baseline has no `oklch()`); a too-vivid step is reduced to
   the most vivid sRGB color of its lightness and hue.
 
@@ -77,7 +84,7 @@ const SCALE__SOURCES = {
 
 ### Check contrast
 
-`src/theme/contrast.test.mts` fails when a built-in text or UI color drops below WCAG 2 (4.5 text,
+`src/theme/__tests__/contrast.test.mts` fails when a built-in text or UI color drops below WCAG 2 (4.5 text,
 3 borders and focus rings) on any surface it sits on. `pnpm contrast:report` prints every pair
 with its WCAG ratio and APCA Lc (advisory, a perceptual second opinion) after a palette change.
 
@@ -86,8 +93,8 @@ with its WCAG ratio and APCA Lc (advisory, a perceptual second opinion) after a 
 ```ts
 const TONE__TOKENS = {
   primary: {
-    light: { solid: 'teal-700', 'on-solid': 'gray-50' },
-    dark: { solid: 'teal-500', 'on-solid': 'gray-950' },
+    light: { solid: 'teal-700', 'on-solid': 'white' },
+    dark: { solid: 'teal-500', 'on-solid': 'gray-900' },
   },
   …
 };
@@ -126,9 +133,13 @@ a WCAG contrast target, each on the surfaces it sits on:
 Each is `solid` with its OKLCH lightness moved just far enough, chroma kept as far as sRGB holds
 it. Lightening for dark mode also turns the hue toward yellow (`tintHueShift`, degrees per unit
 of lightness): a violet leans to magenta, a blue to azure, so a tint stays as vivid as the brand
-instead of turning pastel. Darkening keeps the hue (a darker yellow would turn muddy green). So
-the brand color stays itself wherever it has the contrast: `#8b14fd` is the text in light, the
-accent in both schemes, and its dark text is `#b668ff`. The derivation runs in `deriveToneRoles()`
+instead of turning pastel. The turn is full opposite yellow and fades near it, so a red stays red.
+Darkening keeps the hue (a darker yellow would turn muddy green). So the brand color stays itself
+wherever it has the contrast: the solid `#8f29ff` is also the accent in both schemes, and the text on a
+light page is all but the same (`#8e28fe`). Only the dark text is another color, `#b76fff`.
+
+`subtle` amounts are for a solid of the ramp's lightness. A much lighter or darker one takes more or
+less of itself, so a warning, an error and a brand soft fill look equally strong. The derivation runs in `deriveToneRoles()`
 (`src/theme/derive.mts`), which both codegen (the shipped CSS) and `createTheme()` (runtime
 themes) call, so the two can't drift. Codegen writes the computed values into
 `$scheme-token-map` in `_generated.scss`; Sass only prints them.

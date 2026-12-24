@@ -8,15 +8,15 @@ framework) or get them from a recipe. React components render the same classes, 
 
 All element rules have zero specificity (`:where()`), or `(0,0,1)` where a tag is part of the
 selector (`h2:where(.ms-heading)`). So utility classes and your own CSS always win, in any load
-order. Customize through the [tokens](../02-theming/04-tokens.md), not by copying rules.
+order. Customize through the [tokens](../02-theming/component-tokens.md), not by copying rules.
 
-Whole page skeletons (`ms-block-layout`) are [blocks](../04-blocks/index.md), a level above
-elements.
+Page skeletons, page headers, sign-in forms and pricing are [blocks](../04-blocks/index.md), a level
+above elements.
 
 ## Props and classes
 
-Props with a prefix (`spc*`, `flx*`, `lay*`, `grd*`, `ctn*`, `txt*`, `lnk*`, `ctl*`, `spn*`,
-`btn*`, `crd*`, `lst*`, `sgc*`, `ovr*`, `dlg*`, `tbs*`, `nav*`) map to modifier classes: `ctlSize: 'lg'` →
+Props have a prefix, one per element or group of utilities (`spc*` spacing, `lay*` layout, `txt*`
+text, `srf*` surface, `ctl*` control, `btn*` button…), and map to modifier classes: `ctlSize: 'lg'` →
 `ms-control--size-lg`. Props marked _responsive_ also take a per-breakpoint object, see
 [Responsive props](../01-getting-started/03-responsive-props.md).
 

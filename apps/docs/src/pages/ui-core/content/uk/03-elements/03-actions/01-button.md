@@ -8,6 +8,11 @@
 
 ```html preview
 <button
+  class="ms-background ms-border ms-surface ms-surface--hover-all ms-control ms-control--size-base ms-button"
+>
+  Звичайна
+</button>
+<button
   class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-solid ms-control ms-control--size-base ms-button"
 >
   Суцільна
@@ -29,7 +34,12 @@
 </button>
 ```
 
-`srfVariant`: `solid` (головна дія), `soft`, `outlined`, `ghost` (панелі інструментів, тихі дії).
+Без варіанта кнопка звичайна: світлий фон, тонка рамка, темний текст. Саме така потрібна
+найчастіше. `srfVariant` змінює її: `solid` (головна дія), `soft`, `outlined`, `ghost` (тихі дії).
+
+> [!TIP]
+> Давайте `solid` одній кнопці на екрані, тій, заради якої люди прийшли, а решту лишайте
+> звичайними. Тоді колір бренду справді щось означає.
 
 ## Тони
 
@@ -60,13 +70,13 @@
   Помилка
 </button>
 <button
-  class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-outlined ms-control ms-control--size-base ms-button ms-tone-base"
+  class="ms-background ms-border ms-surface ms-surface--hover-all ms-control ms-control--size-base ms-button ms-tone-error"
 >
-  Базовий
+  Помилка, звичайна
 </button>
 ```
 
-`srfTheme` додає кнопці клас тону. Тон на будь-якому предку однаково фарбує всі кнопки всередині —
+`srfTheme` додає кнопці клас тону. У звичайній кнопці він фарбує текст. Тон на будь-якому предку однаково фарбує всі кнопки всередині —
 без жодного пропса:
 
 ```html
@@ -111,11 +121,11 @@
 ## Кнопка-іконка
 
 `ms-button--icon` (`btnIsIcon`) робить кнопку квадратом висотою з контрол — для самої іконки.
-Дайте їй `aria-label`.
+Фон з’являється, лише коли на неї навели, а колір вона бере з тексту навколо. Дайте їй `aria-label`.
 
 ```html preview
 <button
-  class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-ghost ms-control ms-control--size-base ms-button ms-button--icon ms-tone-base"
+  class="ms-background ms-border ms-surface ms-surface--hover-all ms-control ms-control--size-base ms-button ms-button--icon"
   aria-label="Закрити"
 >
   <svg
@@ -132,7 +142,7 @@
   </svg>
 </button>
 <button
-  class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-outlined ms-control ms-control--size-base ms-button ms-button--icon ms-tone-base"
+  class="ms-background ms-border ms-surface ms-surface--hover-all ms-control ms-control--size-base ms-button ms-button--icon ms-tone-error"
   aria-label="Закрити"
 >
   <svg
@@ -149,7 +159,7 @@
   </svg>
 </button>
 <button
-  class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-solid ms-control ms-control--size-base ms-button ms-button--icon ms-tone-error"
+  class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-solid ms-control ms-control--size-base ms-button ms-button--icon"
   aria-label="Закрити"
 >
   <svg
@@ -170,7 +180,7 @@
 ## Іконки в кнопці
 
 Іконка перед підписом або після нього кладеться у `span` з класом `ms-button__icon` розміром із
-текст (`1.15em`); відступ між ними — це `gap` кнопки. З `ms-hover--group` наведення на кнопку
+текст (`--ms-button-icon-size`, 16px у звичайній кнопці); відступ між ними — це `gap` кнопки. З `ms-hover--group` наведення на кнопку
 запускає власний ефект наведення іконки.
 
 ```html preview
@@ -192,6 +202,22 @@
 ></a>
 ```
 
+## Очікування
+
+```html preview
+<button
+  class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-solid ms-control ms-control--size-base ms-button"
+  aria-busy="true"
+  aria-disabled="true"
+>
+  Зберегти зміни
+</button>
+```
+
+Поки дія виконується, кнопка має `aria-busy="true"` (`btnIsPending`): спінер стає на місце підпису,
+а ширина не змінюється, тож нічого не зсувається. Не вимикайте її через `disabled`, бо вона втратить
+фокус: додайте `aria-disabled="true"` і не зважайте на кліки.
+
 ## Використання
 
 ```ts
@@ -202,10 +228,11 @@ buttonRecipe({ srfVariant: 'solid', srfTheme: 'primary', ctlSize: 'lg' });
 
 ```tsx
 // React
-<Button srfVariant="solid" btnSize="lg">Save</Button>
-<Button btnAs="a" href="/pricing" srfVariant="outlined">See pricing</Button>
+<Button srfVariant="solid">Save changes</Button>
+<Button>Cancel</Button>
+<Button btnAs="a" href="/pricing" btnSize="lg">See pricing</Button>
 ```
 
-Натиснута кнопка опускається на піксель і трохи зменшується; кожен варіант показує колір
+Натиснута кнопка трохи зменшується; кожен варіант показує колір
 наведення під час натискання, тож сенсорні екрани також отримують відгук. Налаштування: токени
-`--ms-button-*` і `--ms-control-*` ([токени](../../02-theming/04-tokens.md#button)).
+`--ms-button-*` і `--ms-control-*` ([токени](../../02-theming/component-tokens.md#button)).

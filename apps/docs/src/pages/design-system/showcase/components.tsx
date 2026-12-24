@@ -3,7 +3,10 @@ import {
   Accordion,
   Breadcrumb,
   Button,
+  CodeBlock,
+  CommandPalette,
   ConfirmDialog,
+  ContextMenu,
   CopyButton,
   CopyField,
   Dialog,
@@ -14,29 +17,22 @@ import {
   NavList,
   Pagination,
   Popover,
-  SVGIcon,
   Steps,
   Tabs,
   Tooltip,
 } from '@mainset/react/components';
-import { useToast } from '@mainset/react/containers';
+import { useOverlay, useToast } from '@mainset/react/containers';
 import {
   CardBasic,
   Cluster,
+  HStack,
   Input,
   Stack,
   TextSection,
 } from '@mainset/react/elements';
 import React from 'react';
 
-import {
-  BELL_SVG,
-  FOLDER_SVG,
-  HEART_SVG,
-  SETTINGS_SVG,
-  SPARK_SVG,
-  SparkIcon,
-} from './icons';
+import { MoreIcon, SearchIcon, SparkIcon } from './icons';
 
 function TabsDemo() {
   const { t } = useTranslation();
@@ -111,24 +107,18 @@ function OverlaysDemo() {
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = React.useState(false);
-  const [isDeleting, setIsDeleting] = React.useState(false);
 
-  // NOTE: a stand-in for the real action: the dialog spins, then closes.
-  const deleteProject = () => {
-    setIsDeleting(true);
-    window.setTimeout(() => {
-      setIsDeleting(false);
-      setIsConfirmOpen(false);
-    }, 1200);
-  };
+  // NOTE: a stand-in for the real action: the dialog waits for its promise, then closes
+  const deleteProject = () =>
+    new Promise<void>((resolve) => {
+      window.setTimeout(resolve, 1200);
+    });
 
   return (
     <Cluster layGapSize="sm">
       <Menu>
         <Menu.Trigger>
-          <Button srfVariant="outlined" srfTheme="base">
-            {t('designSystem.demo.actions')}
-          </Button>
+          <Button>{t('designSystem.demo.actions')}</Button>
         </Menu.Trigger>
         <Menu.List>
           <Menu.Item>{t('designSystem.demo.rename')}</Menu.Item>
@@ -144,9 +134,7 @@ function OverlaysDemo() {
 
       <Popover popPlacement="bottom" popAlign="start">
         <Popover.Trigger>
-          <Button srfVariant="outlined" srfTheme="base">
-            {t('designSystem.demo.filters')}
-          </Button>
+          <Button>{t('designSystem.demo.filters')}</Button>
         </Popover.Trigger>
         <Popover.Content aria-label={t('designSystem.demo.filters')}>
           <Stack layGapSize="sm">
@@ -161,32 +149,24 @@ function OverlaysDemo() {
       </Popover>
 
       <Tooltip tipContent={t('designSystem.demo.favorite')}>
-        <Button
-          btnIsIcon
-          srfVariant="outlined"
-          srfTheme="base"
-          aria-label={t('designSystem.demo.favorite')}
-        >
+        <Button btnIsIcon aria-label={t('designSystem.demo.favorite')}>
           <SparkIcon />
         </Button>
       </Tooltip>
 
-      <Button srfVariant="soft" onClick={() => setIsDialogOpen(true)}>
+      <Button onClick={() => setIsDialogOpen(true)}>
         {t('designSystem.demo.openDialog')}
       </Button>
-      <Button srfVariant="soft" onClick={() => setIsDrawerOpen(true)}>
+      <Button onClick={() => setIsDrawerOpen(true)}>
         {t('designSystem.demo.openDrawer')}
       </Button>
-      <Button
-        srfVariant="soft"
-        srfTheme="error"
-        onClick={() => setIsConfirmOpen(true)}
-      >
+      <Button srfTheme="error" onClick={() => setIsConfirmOpen(true)}>
         {t('designSystem.demo.openConfirm')}
       </Button>
 
       <ConfirmDialog
         cfmIsOpen={isConfirmOpen}
+        cfmOnOpenChange={setIsConfirmOpen}
         cfmTitle={t('designSystem.demo.confirmTitle')}
         cfmConfirmLabel={t('designSystem.demo.delete')}
         cfmCancelLabel={t('designSystem.demo.cancel')}
@@ -194,9 +174,7 @@ function OverlaysDemo() {
         cfmTypeToConfirmLabel={t('designSystem.demo.typeToConfirm', {
           name: 'mainset',
         })}
-        cfmIsPending={isDeleting}
         cfmOnConfirm={deleteProject}
-        cfmOnCancel={() => setIsConfirmOpen(false)}
       >
         {t('designSystem.demo.confirmText')}
       </ConfirmDialog>
@@ -251,6 +229,102 @@ function OverlaysDemo() {
   );
 }
 
+const PALETTE__OVERLAY_ID = 'design-system-palette';
+const PALETTE__SECTION_IDS = ['colors', 'buttons', 'inputs', 'table', 'tabs'];
+
+function CommandPaletteDemo() {
+  const { t } = useTranslation();
+  const { toast } = useToast();
+  const palette = useOverlay(PALETTE__OVERLAY_ID);
+
+  const items = React.useMemo(
+    () => [
+      ...PALETTE__SECTION_IDS.map((id) => ({
+        id,
+        label: t(`designSystem.sections.${id}.title`),
+        group: t('designSystem.demo.goTo'),
+        href: `#${id}`,
+      })),
+      {
+        id: 'new-project',
+        label: t('designSystem.demo.newProject'),
+        group: t('designSystem.demo.actions'),
+        icon: <SparkIcon />,
+        onSelect: () => toast({ tstTitle: t('designSystem.demo.newProject') }),
+      },
+    ],
+    [t, toast],
+  );
+
+  return (
+    <>
+      <Button btnIconStart={<SearchIcon />} onClick={palette.open}>
+        {t('designSystem.demo.openPalette')}
+      </Button>
+      <CommandPalette
+        cmdId={PALETTE__OVERLAY_ID}
+        cmdItems={items}
+        cmdLabel={t('designSystem.sections.command-palette.title')}
+        cmdPlaceholder={t('designSystem.demo.palettePlaceholder')}
+        cmdEmptyLabel={t('designSystem.demo.noResults')}
+        cmdCloseLabel={t('designSystem.demo.close')}
+        cmdGetResultsLabel={(count) =>
+          t('designSystem.demo.results', { count })
+        }
+      />
+    </>
+  );
+}
+
+function ProjectActions() {
+  const { t } = useTranslation();
+
+  return (
+    <Menu.List aria-label={t('designSystem.demo.projectActions')}>
+      <Menu.Item>{t('designSystem.demo.rename')}</Menu.Item>
+      <Menu.Item>{t('designSystem.demo.duplicate')}</Menu.Item>
+      <Menu.Separator />
+      <Menu.Item mnuTone="error">{t('designSystem.demo.delete')}</Menu.Item>
+    </Menu.List>
+  );
+}
+
+function ContextMenuDemo() {
+  const { t } = useTranslation();
+
+  return (
+    <ContextMenu>
+      <ContextMenu.Trigger>
+        <CardBasic className="dsp-narrow">
+          <HStack layGapSize="sm" layJustify="space-between">
+            <Stack layGapSize="xs">
+              <TextSection txtSize="sm" txtWeight="medium">
+                Storefront
+              </TextSection>
+              <TextSection txtSize="xs" txtColor="muted">
+                {t('designSystem.demo.contextMenuHint')}
+              </TextSection>
+            </Stack>
+            <Menu mnuAlign="end">
+              <Menu.Trigger>
+                <Button
+                  btnIsIcon
+                  btnSize="sm"
+                  aria-label={t('designSystem.demo.projectActions')}
+                >
+                  <MoreIcon />
+                </Button>
+              </Menu.Trigger>
+              <ProjectActions />
+            </Menu>
+          </HStack>
+        </CardBasic>
+      </ContextMenu.Trigger>
+      <ProjectActions />
+    </ContextMenu>
+  );
+}
+
 function ToastDemo() {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -258,8 +332,6 @@ function ToastDemo() {
   return (
     <Cluster layGapSize="sm">
       <Button
-        srfVariant="soft"
-        srfTheme="success"
         onClick={() =>
           toast({ tstTitle: t('designSystem.demo.saved'), srfTheme: 'success' })
         }
@@ -267,8 +339,6 @@ function ToastDemo() {
         {t('designSystem.tones.success')}
       </Button>
       <Button
-        srfVariant="soft"
-        srfTheme="error"
         onClick={() =>
           toast({
             tstTitle: t('designSystem.demo.alertError'),
@@ -280,8 +350,6 @@ function ToastDemo() {
         {t('designSystem.tones.error')}
       </Button>
       <Button
-        srfVariant="soft"
-        srfTheme="base"
         onClick={() =>
           toast({
             tstTitle: t('designSystem.demo.archived'),
@@ -317,8 +385,6 @@ function NavigationDemo() {
         </Steps>
         <Cluster layGapSize="sm">
           <Button
-            srfVariant="outlined"
-            srfTheme="base"
             btnSize="sm"
             disabled={step === 1}
             onClick={() => setStep(step - 1)}
@@ -326,7 +392,6 @@ function NavigationDemo() {
             {t('designSystem.demo.back')}
           </Button>
           <Button
-            srfVariant="soft"
             btnSize="sm"
             disabled={step === 4}
             onClick={() => setStep(step + 1)}
@@ -392,16 +457,12 @@ function CopyDemo() {
         <CopyButton
           cpyText="ms_sk_example"
           cpyLabel={t('designSystem.demo.copyKey')}
-          srfVariant="outlined"
-          srfTheme="base"
           {...labels}
         />
         <CopyButton
           cpyText="ms_sk_example"
           cpyLabel={t('designSystem.demo.copyKey')}
           btnIsIcon
-          srfVariant="outlined"
-          srfTheme="base"
           {...labels}
         />
       </Cluster>
@@ -416,50 +477,35 @@ function CopyDemo() {
   );
 }
 
-const ICONS = [SPARK_SVG, HEART_SVG, BELL_SVG, FOLDER_SVG, SETTINGS_SVG];
-const ICON_TONES = [
-  'primary',
-  'tertiary',
-  'success',
-  'error',
-  'muted',
-] as const;
+const CODE__EXAMPLE = `import { Button } from '@mainset/react/components';
 
-function SVGIconDemo() {
+<Button srfVariant="solid">Save</Button>;`;
+
+function CodeBlockDemo() {
+  const { t } = useTranslation();
+  const labels = {
+    cpyLabel: t('designSystem.demo.copyCode'),
+    cpyCopiedLabel: t('designSystem.demo.copied'),
+    cpyFailedLabel: t('designSystem.demo.copyFailed'),
+  };
+
   return (
     <Stack layGapSize="base">
-      <Cluster layGapSize="base" layAlign="center">
-        {ICONS.map((svg, index) => (
-          <SVGIcon
-            key={svg}
-            svgSource={svg}
-            txtSize="xl"
-            txtColor={ICON_TONES[index]}
-            aria-hidden="true"
-          />
-        ))}
-      </Cluster>
-      <Cluster layGapSize="base" layAlign="center">
-        {(['sm', 'base', 'lg', 'xl', 'xxl'] as const).map((size) => (
-          <SVGIcon
-            key={size}
-            svgSource={SPARK_SVG}
-            txtSize={size}
-            aria-hidden="true"
-          />
-        ))}
-      </Cluster>
+      <CodeBlock cdbCode="pnpm add @mainset/react" {...labels} />
+      <CodeBlock cdbTitle="App.tsx" cdbCode={CODE__EXAMPLE} {...labels} />
     </Stack>
   );
 }
 
 export {
   AccordionDemo,
+  CodeBlockDemo,
+  CommandPaletteDemo,
+  ContextMenuDemo,
   CopyDemo,
   DisclosureDemo,
   NavigationDemo,
   OverlaysDemo,
-  SVGIconDemo,
   TabsDemo,
   ToastDemo,
 };

@@ -3,15 +3,18 @@ import {
   Accordion,
   Alert,
   Button,
+  CodeBlock,
   Dialog,
   Disclosure,
   Field,
+  Fieldset,
   SegmentedControl,
   Tabs,
 } from '@mainset/react/components';
-import { useToast } from '@mainset/react/containers';
+import { useTheme } from '@mainset/react/containers';
 import {
   Badge,
+  Cluster,
   HStack,
   Heading,
   Select,
@@ -22,6 +25,7 @@ import {
 } from '@mainset/react/elements';
 import type { ColorScheme } from '@mainset/react/hooks';
 import { useColorScheme } from '@mainset/react/hooks';
+import type { ThemePreset } from '@mainset/ui-core/theme';
 import { createTheme, formatHex, parseColor } from '@mainset/ui-core/theme';
 import React from 'react';
 
@@ -40,6 +44,7 @@ import type {
   PlaygroundTone,
   RadiusChoice,
   Scheme,
+  SchemeColors,
   SurfaceTokenGroup,
 } from './playground-theme';
 import {
@@ -58,6 +63,8 @@ import {
   NEUTRAL_TONES,
   NUMBER_TOKENS,
   PLAYGROUND_TONES,
+  PRESET_IDS,
+  PRESET__PRIMARY,
   PRESS_NUMBER_TOKENS,
   RADIUS_CHOICES,
   RADIUS_STEPS,
@@ -68,17 +75,19 @@ import {
   SURFACE_TOKEN_GROUPS,
   TYPOGRAPHY_NUMBER_TOKENS,
   countChanges,
+  currentPreset,
   formatCss,
   readBuiltInColors,
+  readPageColors,
   readThemeTokens,
   toCreateThemeCode,
   toReactCode,
   toThemeOptions,
   toThemeParts,
+  toneColor,
 } from './playground-theme';
 
 type SetPlaygroundState = React.Dispatch<React.SetStateAction<PlaygroundState>>;
-type SchemeColors = Record<Scheme, Partial<Record<string, string>>>;
 
 /** The step each component radius points at, built in */
 const COMPONENT_RADIUS__BUILT_IN_STEP: Record<ComponentRadiusToken, string> = {
@@ -86,7 +95,7 @@ const COMPONENT_RADIUS__BUILT_IN_STEP: Record<ComponentRadiusToken, string> = {
   '--ms-card-radius': 'base',
   '--ms-popover-radius': 'base',
   '--ms-dialog-radius': 'lg',
-  '--ms-alert-radius': 'base',
+  '--ms-alert-radius': 'sm',
   '--ms-tooltip-radius': 'xs',
 };
 
@@ -263,6 +272,54 @@ function SliderRow({
   );
 }
 
+/** The built-in brand color isn't in the presets: it's the theme without one */
+const PRESET__BUILT_IN_COLOR = 'var(--ms-palette-violet-475)';
+
+/** ui-core's ready brand colors, a dot each: a native radio, so the arrow keys move between them */
+function PresetChoice({
+  scheme,
+  value,
+  onChange,
+}: {
+  scheme: Scheme;
+  value: ThemePreset | undefined;
+  onChange: (preset: ThemePreset) => void;
+}) {
+  const { t } = useTranslation();
+  const name = React.useId();
+
+  return (
+    <Fieldset fdsLegend={t('designSystem.panel.presets')}>
+      <Cluster layGapSize="xs">
+        {PRESET_IDS.map((preset) => {
+          const label = t(`designSystem.panel.presetNames.${preset}`);
+          const colors = PRESET__PRIMARY[preset];
+
+          return (
+            <label key={preset} className="dsp-preset" title={label}>
+              <input
+                type="radio"
+                name={name}
+                className="ms-visually-hidden"
+                checked={value === preset}
+                onChange={() => onChange(preset)}
+              />
+              <span
+                className="dsp-preset__dot"
+                style={{
+                  backgroundColor: colors?.[scheme] ?? PRESET__BUILT_IN_COLOR,
+                }}
+                aria-hidden="true"
+              />
+              <span className="ms-visually-hidden">{label}</span>
+            </label>
+          );
+        })}
+      </Cluster>
+    </Fieldset>
+  );
+}
+
 function Hint({ children }: { children: React.ReactNode }) {
   return (
     <TextSection txtAs="p" txtSize="xs" txtColor="muted">
@@ -350,6 +407,15 @@ function ThemeControls({
     setBuiltInColors(readBuiltInColors(SCHEME_COLOR_TOKENS));
   }, []);
 
+  // NOTE: the grays take a trace of the primary tone's hue, so once a theme is on the page they
+  // aren't the built-in ones: read again each time the page gets a theme
+  const { theme: pageTheme } = useTheme();
+  const [pageColors, setPageColors] = React.useState<SchemeColors | null>(null);
+
+  React.useEffect(() => {
+    setPageColors(pageTheme ? readPageColors(SCHEME_COLOR_TOKENS) : null);
+  }, [pageTheme]);
+
   // NOTE: off, the panel keeps to a dozen controls: the brand tones and one control per kind
   const [isShowingAll, setIsShowingAll] = React.useState(
     () => lastIsShowingAllTokens,
@@ -365,10 +431,14 @@ function ThemeControls({
   const currentColor = (token: string) =>
     state.schemeColors[scheme][token] ??
     themeTokens[scheme][token as `--ms-${string}`] ??
+    pageColors?.[scheme][token] ??
     builtInColors[scheme][token] ??
     '#000000';
 
-  const setTone = (tone: PlaygroundTone, color: string | undefined) =>
+  const setTone = (
+    tone: PlaygroundTone,
+    color: PlaygroundState['tones'][PlaygroundTone],
+  ) =>
     setState((current) => ({
       ...current,
       tones: { ...current.tones, [tone]: color },
@@ -516,6 +586,11 @@ function ThemeControls({
           title={t('designSystem.panel.sections.tones')}
           changeCount={changeCounts.tones}
         >
+          <PresetChoice
+            scheme={scheme}
+            value={currentPreset(state)}
+            onChange={(preset) => setTone('primary', PRESET__PRIMARY[preset])}
+          />
           <Hint>{t('designSystem.panel.tonesHint')}</Hint>
           {PLAYGROUND_TONES.map((tone) => (
             <ColorRow
@@ -523,7 +598,7 @@ function ThemeControls({
               label={t(`designSystem.tones.${tone}`)}
               token={`--ms-color-${tone}-solid`}
               value={
-                state.tones[tone] ??
+                toneColor(state, tone, scheme) ??
                 builtInColors[scheme][`--ms-color-${tone}-solid`] ??
                 '#000000'
               }
@@ -553,8 +628,7 @@ function ThemeControls({
                   token={`--ms-color-${tone}-solid`}
                   value={
                     state.neutralTones[scheme][tone] ??
-                    builtInColors[scheme][`--ms-color-${tone}-solid`] ??
-                    '#000000'
+                    currentColor(`--ms-color-${tone}-solid`)
                   }
                   isChanged={Boolean(state.neutralTones[scheme][tone])}
                   onChange={(color) => setNeutralTone(tone, color)}
@@ -968,33 +1042,17 @@ function ThemeControls({
 
 // ========== Export ==========
 
-function CodeBlock({ code }: { code: string }) {
+function ThemeCode({ code }: { code: string }) {
   const { t } = useTranslation();
-  const { toast } = useToast();
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      toast({ tstTitle: t('designSystem.export.copied'), srfTheme: 'success' });
-    } catch {
-      toast({
-        tstTitle: t('designSystem.export.copyFailed'),
-        srfTheme: 'error',
-      });
-    }
-  };
 
   return (
-    <Stack layGapSize="sm">
-      <pre className="dsp-code" tabIndex={0}>
-        <code>{code}</code>
-      </pre>
-      <HStack layJustify="flex-end">
-        <Button btnSize="sm" srfVariant="solid" onClick={copy}>
-          {t('designSystem.export.copy')}
-        </Button>
-      </HStack>
-    </Stack>
+    <CodeBlock
+      className="dsp-export-code"
+      cdbCode={code}
+      cpyLabel={t('designSystem.export.copy')}
+      cpyCopiedLabel={t('designSystem.export.copied')}
+      cpyFailedLabel={t('designSystem.export.copyFailed')}
+    />
   );
 }
 
@@ -1030,13 +1088,13 @@ function ExportDialog({ state, isOpen, onOpenChange }: ExportDialogProps) {
                 <Tabs.Trigger tbsId="css">CSS</Tabs.Trigger>
               </Tabs.List>
               <Tabs.Content tbsId="react">
-                <CodeBlock code={toReactCode(parts)} />
+                <ThemeCode code={toReactCode(parts)} />
               </Tabs.Content>
               <Tabs.Content tbsId="js">
-                <CodeBlock code={toCreateThemeCode(parts)} />
+                <ThemeCode code={toCreateThemeCode(parts)} />
               </Tabs.Content>
               <Tabs.Content tbsId="css">
-                <CodeBlock code={formatCss(createTheme(theme))} />
+                <ThemeCode code={formatCss(createTheme(theme))} />
               </Tabs.Content>
             </Tabs>
           </Stack>

@@ -14,12 +14,12 @@ is a thin adapter on top. Any other framework, or plain HTML, uses the same clas
   Save
 </button>
 <button
-  class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-outlined ms-control ms-control--size-base ms-button ms-tone-base"
+  class="ms-background ms-border ms-surface ms-surface--hover-all ms-control ms-control--size-base ms-button"
 >
   Cancel
 </button>
 <button
-  class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-soft ms-control ms-control--size-base ms-button ms-tone-error"
+  class="ms-background ms-border ms-surface ms-surface--hover-all ms-control ms-control--size-base ms-button ms-tone-error"
 >
   Delete
 </button>

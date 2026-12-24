@@ -38,6 +38,6 @@
 
 The separators are in the markup (`aria-hidden`), so a screen reader doesn't read them.
 
-NOTE on direction: `‹` `›` (U+2039 / U+203A) are mirrored by the browser in RTL text, so the
-pagination arrows and a `›` breadcrumb separator point the right way in an RTL section without
-any CSS. An icon separator would need mirroring.
+> [!NOTE]
+> A `›` separator (U+203A) is mirrored by the browser in RTL text, so it points the right way in an
+> RTL section without any CSS. An icon as the separator needs mirroring.

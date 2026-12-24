@@ -47,4 +47,4 @@ inputRecipe({ ctlSize: 'lg' }); // → "ms-control ms-control--size-lg ms-input"
 - Invalid: `aria-invalid="true"`, or the browser's own validation once the user has interacted
   (`:user-invalid`, where supported).
 - The select wrapper draws the chevron, so keep it.
-- Customize: `--ms-input-*` and `--ms-control-*` [tokens](../../02-theming/tokens.md#input-inputs-textareas-selects-per-scheme).
+- Customize: `--ms-input-*` and `--ms-control-*` [tokens](../../02-theming/component-tokens.md#input).

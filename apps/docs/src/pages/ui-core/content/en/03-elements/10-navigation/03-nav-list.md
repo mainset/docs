@@ -49,9 +49,10 @@
 <nav aria-label="Docs">
   <ul class="ms-nav-list ms-nav-list--variant-soft">
     <li class="ms-nav-list__item">
-      <a class="ms-nav-list__link" href="/docs" aria-current="page"
-        >Introduction</a
-      >
+      <a class="ms-nav-list__link" href="/docs" aria-current="page">
+        <span class="ms-nav-list__icon" aria-hidden="true"><svg>…</svg></span>
+        <span class="ms-nav-list__label">Introduction</span>
+      </a>
     </li>
     <li class="ms-nav-list__item">
       <details class="ms-nav-list__group" open>
@@ -71,12 +72,13 @@
 ```
 
 A vertical list of links, like a sidebar or the contents of a page. Links are whole rows,
-start-aligned, and long labels wrap. The current link is the one with `aria-current` (`page`,
-`location`, …), in the current tone.
+start-aligned, and long labels wrap. An `__icon` before the `__label` is optional; what follows the
+label (a count) sits at the end of the row. The current link is the one with `aria-current` (`page`,
+`location`, …).
 
 `navVariant`:
 
-- `soft` (default) tints the current row.
+- `soft` (default) fills the current row, in neutral.
 - `line` marks it on a guide line along the list, for "On this page".
 
 A nested list is indented on a guide line. It sits in an `__item`, or in a `details.__group`
