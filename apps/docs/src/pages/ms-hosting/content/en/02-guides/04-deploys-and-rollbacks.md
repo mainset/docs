@@ -68,6 +68,7 @@ What was live goes on serving, and nothing has changed. The deploy's page says w
 | `The new version wasn’t healthy within 90s: /healthz answered 503`         | The app answered its [health check](./01-web-services.md#the-health-check), and not with what counts as healthy |
 | `The new container stopped before it was healthy`                          | The app ended by itself, usually with an error                                                                  |
 | `The release command failed (exit code 1)`                                 | Your [release command](./01-web-services.md#the-release-command) ended with an error                            |
+| `The image’s own settings … at most 32 KB here`                            | The labels' names, `ENV`, `EXPOSE` and `CMD` of your image are too long together. Put long values in a file     |
 | `The environment was stopped before this deploy was live`                  | Someone stopped it, or the month's credit or traffic ran out meanwhile                                          |
 
 The deploy's log has the last 50 lines the new version printed, or all that the release command did. What

@@ -81,7 +81,8 @@ The app → **Logs** shows it: the last 500 lines of the version that's live, fr
   search. To keep your logs, or to search them, let the app send them to a log service of your own.
 - **It doesn't say when a line was printed.** Print the time yourself if you need it.
 - **Your secrets are taken out:** the values of the app's variables, secrets and database URLs show as
-  `[redacted]`. Values under 8 characters stay as they are.
+  `[redacted]`. Values under 8 characters stay as they are. With more than about 300 KB of values in all, the
+  page says so and shows no output.
 - **Every member of the workspace can read it.** So don't print what your visitors tell you.
 - **An app that ended and was started again** still has its last lines there. Look for the reason in them.
 - **After a deploy it starts empty.** If a new version didn't start, what it printed is in the
