@@ -45,6 +45,9 @@ usually within a working day:
 
 ## 4. Create an API key
 
+Confirm your own email first, with the link we send when you sign up to the console: until then you
+can't create a key.
+
 Email → API keys → **Create API key**. The console asks you to confirm it's you with your passkey,
 then shows the key, `ms_ek_…`, **once**: copy it into your backend's secrets, as
 `MS_EMAIL_API_KEY`.

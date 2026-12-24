@@ -260,17 +260,17 @@ The recipients, status and events are kept as for any email.
 
 The first check that fails answers:
 
-| #   | Check                                                                     | Fails with                                                                                          |
-| --- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| 1   | The API key is valid and not suspended, and its workspace may use msEmail | `401 api_key_required`, `401 invalid_api_key`, `403 api_key_suspended`, `404 product_not_available` |
-| 2   | The key has the `send` permission, then every field is valid              | `403 permission_denied`, `400 validation_failed`                                                    |
-| 3   | The `Idempotency-Key` was used before: the first answer is replayed       | `409 idempotency_key_reused` for another request                                                    |
-| 4   | With a `template`: it renders                                             | `404 template_not_found`, `422 template_variable_missing`, `422 template_render_failed`             |
-| 5   | `from` is on a verified domain, and the key may use it                    | `422 domain_not_verified`, `403 domain_not_allowed`                                                 |
-| 6   | Sending isn't paused for the workspace                                    | `403 sending_paused`                                                                                |
-| 7   | In the sandbox: every recipient is a confirmed sandbox recipient          | `403 recipient_not_allowed`, with `details.fields` (`["to.1"]`)                                     |
-| 8   | The per-second and daily limits                                           | `429 sending_rate_exceeded`, `429 daily_quota_exceeded`                                             |
-| 9   | No link in it is known to be malicious                                    | `422 unsafe_link`                                                                                   |
+| #   | Check                                                                     | Fails with                                                                                                                          |
+| --- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | The API key is valid and not suspended, and its workspace may use msEmail | `401 api_key_required`, `401 invalid_api_key`, `403 api_key_suspended`, `403 owner_email_not_verified`, `404 product_not_available` |
+| 2   | The key has the `send` permission, then every field is valid              | `403 permission_denied`, `400 validation_failed`                                                                                    |
+| 3   | The `Idempotency-Key` was used before: the first answer is replayed       | `409 idempotency_key_reused` for another request                                                                                    |
+| 4   | With a `template`: it renders                                             | `404 template_not_found`, `422 template_variable_missing`, `422 template_render_failed`                                             |
+| 5   | `from` is on a verified domain, and the key may use it                    | `422 domain_not_verified`, `403 domain_not_allowed`                                                                                 |
+| 6   | Sending isn't paused for the workspace                                    | `403 sending_paused`                                                                                                                |
+| 7   | In the sandbox: every recipient is a confirmed sandbox recipient          | `403 recipient_not_allowed`, with `details.fields` (`["to.1"]`)                                                                     |
+| 8   | The per-second and daily limits                                           | `429 sending_rate_exceeded`, `429 daily_quota_exceeded`                                                                             |
+| 9   | No link in it is known to be malicious                                    | `422 unsafe_link`                                                                                                                   |
 
 A replay needs neither the template nor its variables any more. Every check after the template's
 reads the rendered content.

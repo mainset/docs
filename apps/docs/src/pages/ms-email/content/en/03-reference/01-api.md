@@ -20,19 +20,25 @@ Every request carries an API key:
 Authorization: Bearer ms_ek_…
 ```
 
-| Answer                      | When                                                                                                                      |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `401 api_key_required`      | No key                                                                                                                    |
-| `401 invalid_api_key`       | A malformed, unknown or revoked key: all answer the same                                                                  |
-| `403 api_key_suspended`     | The key [suddenly sent too much](../02-guides/03-sending-levels.md#a-key-that-suddenly-sends-too-much), and was suspended |
-| `404 product_not_available` | The key's workspace can't use msEmail                                                                                     |
+| Answer                         | When                                                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `401 api_key_required`         | No key                                                                                                                    |
+| `401 invalid_api_key`          | A malformed, unknown or revoked key: all answer the same                                                                  |
+| `403 api_key_suspended`        | The key [suddenly sent too much](../02-guides/03-sending-levels.md#a-key-that-suddenly-sends-too-much), and was suspended |
+| `403 owner_email_not_verified` | No owner of the key's workspace has a confirmed email: confirm yours in the console                                       |
+| `404 product_not_available`    | The key's workspace can't use msEmail                                                                                     |
 
 ## API keys and permissions
 
-Keys are made in the console only: Email → API keys. Creating one asks you to confirm it's you, and
-shows the key **once**; msEmail keeps only a keyed hash of it, so it can never be shown again. A
-workspace can have up to 50 active keys (`403 api_key_limit_reached`). Revoking one takes effect
-at once.
+Keys are made in the console only: Email → API keys. Creating one takes a confirmed email
+(`403 email_not_verified`), asks you to confirm it's you, and shows the key **once**; msEmail keeps
+only a keyed hash of it, so it can never be shown again. A workspace can have up to 50 active keys
+(`403 api_key_limit_reached`). Revoking one takes effect at once.
+
+If someone else had signed up with your address, and you took the account over (by resetting its
+password, by setting a new one with the confirmation link, or with Google), the workspace's keys
+from before that are revoked, since they may be in someone else's hands, and what they scheduled
+isn't sent. Create new ones.
 
 A key is `ms_ek_` and 43 characters. The prefix lets secret scanners find a key that leaked into
 a repository: if one does, create a new key, switch your app to it, and revoke the old one.

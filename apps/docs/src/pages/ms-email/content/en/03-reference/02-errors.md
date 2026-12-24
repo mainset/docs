@@ -73,6 +73,8 @@ Failed authentications are limited per IP: see [Rate limits](#rate-limits).
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `permission_denied`               | The key, or your role, lacks the permission in `details.permission`. Use a `full` key, or ask an owner                                                                                                                        |
 | `api_key_suspended`               | The key suddenly sent far more than usual, and was suspended. An owner resumes it, or revokes it if it leaked: see [a key that suddenly sends too much](../02-guides/03-sending-levels.md#a-key-that-suddenly-sends-too-much) |
+| `owner_email_not_verified`        | No owner of the key's workspace has a confirmed email. Confirm yours in the console: the key works again at once                                                                                                              |
+| `email_not_verified`              | In the console: confirm your email before you create an API key                                                                                                                                                               |
 | `domain_not_allowed`              | The key is held to another domain than `from`'s; or, when adding a domain, it's one of mainset's own                                                                                                                          |
 | `sending_paused`                  | The workspace's sending is paused: Email → Settings says why. See [paused sending](../02-guides/03-sending-levels.md#paused-sending)                                                                                          |
 | `resume_not_allowed`              | In the console: only mainset can lift this pause                                                                                                                                                                              |
@@ -159,7 +161,7 @@ with the same `Idempotency-Key`.
 | `relay_unavailable`        | msEmail couldn't reach the relay to add, check or delete a domain, or to remove a suppression. Nothing changed: try again shortly |
 | `link_domains_unavailable` | No link domain can be added right now. Write to mainset                                                                           |
 | `system_email_unavailable` | The sandbox recipient's confirmation email can't be sent right now; nothing was added. Try again later                            |
-| `auth_unavailable`         | In the console: your session can't be checked right now. Try again shortly                                                        |
+| `auth_unavailable`         | We can't check your session, or your API key, right now. Try again shortly                                                        |
 
 Sending never waits for the relay: an accepted email waits in msEmail's queue until the relay takes
 it.
