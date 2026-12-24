@@ -1,5 +1,5 @@
 ---
-description: What a web service has to do on msHosting, what its container gets, its health check, files, variables and settings, and how a deploy replaces it.
+description: What a web service has to do on msHosting, what its container gets, its health check, files, logs, variables and settings, and how a deploy replaces it.
 ---
 
 # Web services
@@ -21,26 +21,28 @@ from its `package.json`; any other from your `Dockerfile`:
 - **Do without special rights.** The container has no Linux capabilities, and can't get any. A program that
   changes its user or a file's owner when it starts won't work.
 
-> [!NOTE]
-> Without a `Dockerfile`, your app is started with `npm start`, and npm runs the script in a shell. The
-> shell doesn't pass `SIGTERM` on: with `"start": "node server.js"`, the app never gets it, and is ended at
-> once. If yours has something to finish, write `"start": "exec node server.js"`. (Windows' own shell has no
-> `exec`, so there `npm start` no longer works on your computer.)
-
 ## The health check
 
-msHosting asks a new container for one path before it sends visitors there. Any `2xx` or `3xx` answer is
-good, and a redirect isn't followed. The path is `/healthz`, unless you set another in the app → Settings →
-**Health check**.
+msHosting asks a new version for one path before it sends visitors there:
 
-- It has 90 seconds from its start. Each question waits 5 seconds for an answer.
-- **It has to answer without a sign-in,** and whatever the `Host` header says: the check doesn't use your
-  app's address. A framework with a list of allowed hosts may refuse it.
+| The path                             | It's healthy when it answers                                           |
+| ------------------------------------ | ---------------------------------------------------------------------- |
+| `/`, unless you set another          | Anything from 200 to 499. So an API that says 404 or 401 there is fine |
+| One that you set, such as `/healthz` | 200 to 399                                                             |
+
+Set yours in the app → **Settings** → **Health check**. It's worth it: `/` only shows that the app is up. A
+path of your own can answer 200 only once the app can really serve, so once it reached its database. Then a
+version that can't never takes over from one that can. Don't let it do more work than that.
+
+- The app has 90 seconds from its start. Each question waits 5 seconds for an answer.
+- **A path of your own has to answer without a sign-in.** A redirect counts as an answer, and isn't followed.
+- **It's asked with your app's own address as `Host`,** as a visitor would. If your framework has a list of
+  allowed hosts, put that address on it.
 - It's asked at a deploy only, never after. An app that ends later is started again.
 - A `HEALTHCHECK` in your `Dockerfile` is ignored.
 
-A good health check answers once the app can serve, so also once it reached its database. Don't let it do
-more work than that.
+When it isn't healthy in time, the deploy fails and says what was answered:
+[When a deploy fails](./04-deploys-and-rollbacks.md#when-a-deploy-fails).
 
 ## Files
 
@@ -68,7 +70,24 @@ Keep data in a [database](./05-databases.md), and files with an object storage s
 | `HOSTING_COMMIT_SHA`  | The commit it was built from                                                                    |
 
 Memory and CPU are those of its [size](./07-sizes-and-usage.md#sizes). There's no swap: an app that needs
-more memory than it has is ended, and started again. It can have about 250 processes at once.
+more memory than it has is ended, and started again. It can have about 250 processes and threads at once.
+
+## What your app prints
+
+The app → **Logs** shows it: the last 500 lines of the version that's live, from both outputs (`stdout` and
+`stderr`). There's nothing to set up.
+
+- **It isn't kept.** It's read while somebody looks at the page, and is gone after 10 minutes. There's no
+  search. To keep your logs, or to search them, let the app send them to a log service of your own.
+- **It doesn't say when a line was printed.** Print the time yourself if you need it.
+- **Your secrets are taken out:** the values of the app's variables, secrets and database URLs show as
+  `[redacted]`. Values under 8 characters stay as they are.
+- **Every member of the workspace can read it.** So don't print what your visitors tell you.
+- **An app that ended and was started again** still has its last lines there. Look for the reason in them.
+- **After a deploy it starts empty.** If a new version didn't start, what it printed is in the
+  [deploy's log](./04-deploys-and-rollbacks.md#when-a-deploy-fails).
+
+A static site runs nothing, so it has no **Logs**.
 
 ## Variables
 
@@ -94,8 +113,8 @@ The app → **Settings**, for each environment. They apply from the next deploy.
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Deploy what CI publishes | On: what a push publishes for this environment is deployed at once. Off: you deploy it. At first on for `pre-prod`, off for `prod` |
 | Port                     | What the app gets as `PORT`. At first 3000                                                                                         |
-| Health check             | [Its path](#the-health-check). At first `/healthz`                                                                                 |
-| Size                     | [Memory and CPU](./07-sizes-and-usage.md#sizes). At first S                                                                        |
+| Health check             | [Its path](#the-health-check). At first `/`                                                                                        |
+| Size                     | [Memory and CPU](./07-sizes-and-usage.md#sizes). At first what you picked for the new app                                          |
 | Release command          | [What runs before a new version starts](#the-release-command), such as database migrations. At first none                          |
 
 Only an owner can change them. For `prod`, the console asks you to
@@ -130,6 +149,8 @@ migrate
 
 - It has 15 minutes. If it fails or takes longer, nothing changes, and the old version goes on serving.
 - What it prints is in the deploy's log.
+- **Its program has to be in the image.** In a Node.js app without a `Dockerfile`, the development dependencies
+  are gone by then. So a migration tool belongs in `dependencies`.
 - It runs again at every deploy, also when you roll back or change the size. So it must do nothing when
   there's nothing to do.
 - **A migration must suit the version before it too:** that one still runs while the command does its work, and

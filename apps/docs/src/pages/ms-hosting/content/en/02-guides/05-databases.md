@@ -62,8 +62,8 @@ over IPv4. These are refused:
 
 > [!NOTE]
 > msHosting never opens your database, so it can't tell whether it's up or the password is right. Your app
-> finds out. Let it log why a connection fails, and send its log where you can read it: the console doesn't
-> show what a running app prints yet.
+> finds out. Let it print why a connection fails, and read that in the app →
+> [**Logs**](./01-web-services.md#what-your-app-prints).
 
 ## Let your app in
 

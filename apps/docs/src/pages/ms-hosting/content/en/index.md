@@ -55,7 +55,7 @@ the new month. [Access and limits](./02-guides/08-access-and-limits.md) has the 
 
 | Can                                                                        | Owner | Member |
 | -------------------------------------------------------------------------- | :---: | :----: |
-| See apps, variables, deploys and their logs, databases, usage, Activity    |   ✓   |   ✓    |
+| See apps, variables, deploys, logs, databases, usage, Activity             |   ✓   |   ✓    |
 | Deploy a release, roll back, promote, stop, start                          |   ✓   |   ✓    |
 | Create, change and delete apps, variables, databases; connect a repository |   ✓   |        |
 | Ask for access, accept the terms, set a limit for the month                |   ✓   |        |
@@ -78,8 +78,8 @@ which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
 - **Background workers and scheduled jobs.** A web service has to answer HTTP, and nothing starts it at a
   given time.
 - **Choosing a region.** You can't pick where an app runs.
-- **Showing what a running app prints.** You see the log of each deploy. For the app's own log, send it to
-  a logging service.
+- **Keeping logs.** You see [the last 500 lines](./02-guides/01-web-services.md#what-your-app-prints) a
+  running app printed, for 10 minutes. To keep or search them, send them to a log service of your own.
 - **Deploying from anywhere but GitHub Actions.**
 
 ## Where to start

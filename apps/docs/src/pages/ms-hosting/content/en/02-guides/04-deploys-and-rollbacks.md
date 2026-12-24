@@ -43,7 +43,8 @@ starts beside what's live and takes over once it answers.
 - **It runs with today's variables, secrets and settings,** not with those it had then.
 - **It doesn't undo database migrations.** See [The release command](./01-web-services.md#the-release-command).
 - **Its image has to be there still.** The last 10 versions each environment ran are kept, as far as
-  [your storage](./03-releases-from-ci.md#images) goes.
+  [your storage](./03-releases-from-ci.md#images) goes. An older one is marked **Image deleted**. To go back to
+  it, run the workflow for its commit again on GitHub: that makes a new release.
 
 ## Stopping and starting
 
@@ -61,16 +62,17 @@ mainset can stop an app too, when the month's
 
 What was live goes on serving, and nothing has changed. The deploy's page says why:
 
-| It says                                                   | It means                                                                                                     |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `The new container didn't answer /healthz within 90s`     | The app started, and its [health check](./01-web-services.md#the-health-check) didn't get a `2xx` or a `3xx` |
-| `The new container stopped before it was healthy`         | The app ended by itself, usually with an error                                                               |
-| `The release command failed (exit code 1)`                | Your [release command](./01-web-services.md#the-release-command) ended with an error                         |
-| `The environment was stopped before this deploy was live` | Someone stopped it, or the month's credit or traffic ran out meanwhile                                       |
+| It says                                                                    | It means                                                                                                        |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `The new version wasn’t healthy within 90s: nothing answered on port 3000` | The app started, and doesn't listen where it should: on the port in `PORT`, on `0.0.0.0`                        |
+| `The new version wasn’t healthy within 90s: /healthz answered 503`         | The app answered its [health check](./01-web-services.md#the-health-check), and not with what counts as healthy |
+| `The new container stopped before it was healthy`                          | The app ended by itself, usually with an error                                                                  |
+| `The release command failed (exit code 1)`                                 | Your [release command](./01-web-services.md#the-release-command) ended with an error                            |
+| `The environment was stopped before this deploy was live`                  | Someone stopped it, or the month's credit or traffic ran out meanwhile                                          |
 
-For the first two, the log has the last 50 lines the app printed, and for the third what the command printed.
-Where it printed the value of a variable or a secret, the log has `[redacted]`. Values under 8 characters
-stay as they are.
+The deploy's log has the last 50 lines the new version printed, or all that the release command did. What
+the version that's live prints is in [**Logs**](./01-web-services.md#what-your-app-prints). In both, the value of
+a variable or a secret shows as `[redacted]`, unless it has under 8 characters.
 
 ## When a deploy waits
 

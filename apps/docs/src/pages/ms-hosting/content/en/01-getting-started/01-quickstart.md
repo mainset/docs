@@ -4,8 +4,8 @@ description: From sign-up to a live URL. Ask for access, create an app, add one 
 
 # Quickstart
 
-This takes a Node.js app or a static site from your GitHub repository to a live URL. You need an owner's
-role in a workspace, and it's yours if you create one.
+This takes a Node.js app, an app with a `Dockerfile` or a static site from your GitHub repository to a live
+URL. You need an owner's role in a workspace, and it's yours if you create one.
 
 ## 1. Sign up
 
@@ -31,10 +31,10 @@ can't promise how long that takes. You don't have to wait for it: steps 3 to 6 w
 
 - **Name:** 1 to 40 lowercase letters and digits, with hyphens between them, such as `my-shop`. It's part
   of the app's address.
-- **Kind:** **Web service** for a Node.js app, **Static site** for ready-made files.
+- **Kind:** **Web service** for a Node.js app or a `Dockerfile`, **Static site** for ready-made files.
 - **Environments:** leave both. `pre-prod` is where a push goes first, `prod` is for your visitors.
-- **Size** (web services only): leave S. The two environments then use 1 GB of memory together, which is
-  all that access gives you at first.
+- **Size** (web services only): leave S, which is 512 MB of memory for each environment. The two then use
+  1 GB together, and that's all access gives you at first.
 
 The app opens on **First steps**. Each environment already has its address, and answers 404 until its
 first deploy.
@@ -43,12 +43,12 @@ first deploy.
 
 ### A Node.js app
 
-Without a `Dockerfile`, msHosting builds the app from its `package.json`. Four things have to be there:
+Without a `Dockerfile`, msHosting builds the app from its `package.json`. Three things have to be there:
 
 1. **A `start` script** that runs the app. A `build` script runs before it, if you have one.
-2. **The lockfile, committed:** `package-lock.json`, `pnpm-lock.yaml` or `yarn.lock`.
+2. **The lockfile, committed:** `package-lock.json`, `pnpm-lock.yaml` or `yarn.lock`. For pnpm,
+   `package.json` has to name its version too: `"packageManager": "pnpm@10.1.0"`.
 3. **The app listens on the port in `PORT`,** on all interfaces, not on `localhost` only.
-4. **`/healthz` answers with status 200.** That's how msHosting knows that a new version works.
 
 This is a whole app that does all of it:
 
@@ -57,11 +57,6 @@ This is a whole app that does all of it:
 import { createServer } from 'node:http';
 
 createServer((request, response) => {
-  if (request.url === '/healthz') {
-    response.end('ok');
-    return;
-  }
-
   response.setHeader('content-type', 'text/html; charset=utf-8');
   response.end('<h1>Hello from msHosting</h1>');
 }).listen(process.env.PORT ?? 3000);
@@ -78,14 +73,29 @@ createServer((request, response) => {
 
 Run `npm install` once to make its lockfile, and commit that too.
 
-> [!TIP]
-> If you can't add `/healthz`, use a path that's there and needs no sign-in, such as `/`. Set it in the
-> app → **Settings** → **Health check**, for `pre-prod` and for `prod`, before the first push.
+### An app with a `Dockerfile`
+
+Any language works. The container has to:
+
+- **Listen on the port in `PORT`,** on `0.0.0.0`. That's 3000. If yours always takes another one, set it in
+  the app → **Settings** → **Port**, for `pre-prod` and for `prod`, before you push.
+- **Write to `/tmp` only.** The rest of its disk is read-only.
+- **Start without special rights.** A program that changes its user or a file's owner as it starts won't work.
+- **Run on Arm (`linux/arm64`).** The workflow file builds for it. Your base image has to be there for it too.
+
+If your `Dockerfile` only puts a built site behind a web server, you don't need it: deploy that site as a
+static site.
+
+> [!NOTE]
+> With or without a `Dockerfile`, a new version gets visitors once it answers on `/`. Any answer below 500 is
+> fine, so an API that has nothing there and says 404 works too.
+> [The health check](../02-guides/01-web-services.md#the-health-check) has the details.
 
 ### A static site
 
 The site's build has to make a folder with an `index.html` in it, such as `dist`. There's nothing else to
-do. [Static sites](../02-guides/02-static-sites.md) says which file is served at which URL.
+do, not even for an app that finds its pages in the browser (React Router, Vue Router).
+[Static sites](../02-guides/02-static-sites.md) says which file is served at which URL.
 
 ## 5. Add the workflow file
 
@@ -141,7 +151,8 @@ steps:
 If you push to another branch than `main`, change it in the file's first lines.
 
 Commit it, and push. **This first run fails, and it should:** msHosting doesn't know your
-repository yet. The run says `release_not_allowed`.
+repository yet. The run says `release_not_allowed`. If it says something else, fix that first and push again:
+until then, your repository doesn't show up in the console.
 
 ## 6. Connect the repository
 
@@ -155,8 +166,8 @@ that it's yours, choose **Connect**, and confirm with your passkey.
 
 ## 7. Run it again
 
-Once you have the email that says your workspace has access: on GitHub, open the failed run, and choose
-**Re-run jobs** → **Re-run all jobs**.
+Wait for the email that says your workspace has access. Then open the failed run on GitHub, to which **First
+steps** has a link, and choose **Re-run jobs** → **Re-run all jobs**.
 
 The run builds the app, deploys it to `pre-prod` and waits until it's live. The address is in its summary
 and in the console, such as `https://my-shop-pre-m3v8t1zc.mset.to`. Open it: that's your app.
@@ -166,7 +177,8 @@ From now on, every push to that branch does the same.
 ## 8. Go to prod
 
 In the app, pick **Prod** → **Deploys** → **Promote from Pre-prod**, and confirm with your passkey. `prod`
-gets the very version you've just seen, at an address of its own: `https://my-shop-x7k2p9qd.mset.to`.
+gets the very version you've just seen, at an address of its own: `https://my-shop-x7k2p9qd.mset.to`. That's
+the one to share.
 
 To send each push straight to `prod` instead, see
 [Which environment a push goes to](../02-guides/03-releases-from-ci.md#which-environment-a-push-goes-to).
@@ -175,16 +187,18 @@ To send each push straight to `prod` instead, see
 
 What the run or the deploy's log says, and what to do:
 
-| It says                                                     | Do this                                                                                                                                                            |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `release_not_allowed`, though you connected the repository  | Compare the app's id in the workflow file with the one in the console, and the repository with the one that's connected                                            |
-| `access_required`                                           | Your workspace has no access yet. Run it again once you have the email                                                                                             |
-| `No OIDC token for this job`                                | The workflow has no `id-token: write` under `permissions`                                                                                                          |
-| `package.json has no start script`, `No lockfile`           | [Get the code ready](#4-get-the-code-ready): add the script, commit the lockfile                                                                                   |
-| `The new container didn't answer /healthz within 90s`       | The app runs, but not on `PORT`, only on `localhost`, or without that path. Fix it, or change the [health check](../02-guides/01-web-services.md#the-health-check) |
-| `The new container stopped before it was healthy`           | The app ended with an error. Its last lines are in the deploy's log, in the console                                                                                |
-| `EROFS`, or `read-only file system`, in the app's own words | An app can write to `/tmp` only. See [Files](../02-guides/01-web-services.md#files)                                                                                |
-| Nothing: the site is live, but its first page is a 404      | `site-dir` isn't the folder with `index.html`                                                                                                                      |
+| It says                                                                     | Do this                                                                                                                 |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `release_not_allowed`, though you connected the repository                  | Compare the app's id in the workflow file with the one in the console, and the repository with the one that's connected |
+| `access_required`                                                           | Your workspace has no access yet. Run it again once you have the email                                                  |
+| `No OIDC token for this job`                                                | The workflow has no `id-token: write` under `permissions`                                                               |
+| `package.json has no start script`, `No lockfile`, `doesn’t say which pnpm` | [Get the code ready](#4-get-the-code-ready): add what's missing, and commit it                                          |
+| `nothing answered on port 3000`                                             | The app runs, but it listens on another port, or on `localhost` only                                                    |
+| `/ answered 500`, or another number from 500 up                             | The app starts, and fails at its first page. What it printed is in the deploy's log, in the console                     |
+| `The new container stopped before it was healthy`                           | The app ended by itself, usually with an error. What it printed is in the deploy's log too                              |
+| `EROFS`, or `read-only file system`, in the app's own words                 | An app can write to `/tmp` only. See [Files](../02-guides/01-web-services.md#files)                                     |
+| Nothing: the site is live, but its first page is a 404                      | `site-dir` isn't the folder with `index.html`                                                                           |
+| Nothing: the app is live, and does something wrong                          | The app → **Logs** shows [what it prints](../02-guides/01-web-services.md#what-your-app-prints)                         |
 
 Next: [variables and what your app gets](../02-guides/01-web-services.md), a
 [database](../02-guides/05-databases.md), and [your secrets](/en/docs/ms-secrets/guides/ms-hosting).
