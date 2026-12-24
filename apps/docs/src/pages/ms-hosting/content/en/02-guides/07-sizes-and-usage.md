@@ -19,10 +19,12 @@ A web service has a size in each environment: the memory and the CPU it may use.
 - **Memory is a hard limit.** An app that needs more is ended at once, and started again.
 - **CPU slows down.** An app that wants more waits for its turn, and answers later.
 - **Your workspace has a limit for all apps together.** The 1 GB a workspace gets at first is two apps of
-  size S, or one of size M. `prod` and `pre-prod` count each on its own. Stopped apps don't count.
+  size S, or one of size M. `prod` and `pre-prod` count each on its own. Stopped apps don't count, and a
+  deleted one counts for the few seconds until its server has removed it.
 - **A static site has no size,** and uses no memory.
 
-New apps start with S. A small Node.js app is fine with it.
+You pick it for a new app, and both environments get it. S is picked already, and a small Node.js app is fine
+with that. Later, each environment's size is changed on its own.
 
 ## Changing the size
 

@@ -90,6 +90,8 @@ They are the same for every workspace:
 | An image                                               | 1 GB, compressed                                        |
 | A static site                                          | 20,000 files, 512 MB                                    |
 | `/tmp`                                                 | 256 MB, in the app's memory                             |
+| Processes and threads of an app                        | About 250                                               |
+| What a running app prints                              | The last 500 lines, for 10 minutes                      |
 | The release command                                    | 15 minutes                                              |
 | The health check                                       | 90 seconds from the start                               |
 | Requests and connections                               | [Addresses and network](./06-network.md#requests)       |

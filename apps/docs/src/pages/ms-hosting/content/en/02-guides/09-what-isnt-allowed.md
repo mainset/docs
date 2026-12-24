@@ -43,7 +43,7 @@ a person or a rule found it.
 
 While it's stopped:
 
-- the app can't be started, deployed to or deleted, and gets no new images;
+- it can't be started or deployed to, and its app can't be deleted and gets no new images;
 - the workspace can't get new apps (`stopped_for_abuse`);
 - your other apps go on, unless the whole workspace is stopped.
 

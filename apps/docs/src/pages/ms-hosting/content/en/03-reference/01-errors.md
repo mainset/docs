@@ -40,6 +40,7 @@ What a deploy itself can fail with isn't here, but in
 | `push_limit_reached`           | 403    | You pushed as much as you may in a day. It goes on after midnight UTC                                                                                                                                                                                                 |
 | `stopped_for_abuse`            | 409    | mainset stopped the app: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong)                                                                                                                                                              |
 | `invalid_registry_credentials` | 401    | The password for the registry has expired: it's good for an hour. Run the job again                                                                                                                                                                                   |
+| `too_many_at_once`             | 429    | Too many runs asked msHosting at the same moment. Wait as long as `Retry-After` says, usually a second, and run the job again                                                                                                                                         |
 | `ci_keys_unavailable`          | 503    | GitHub's keys can't be fetched right now. Run the job again in a few minutes                                                                                                                                                                                          |
 | `registry_unavailable`         | 503    | The registry doesn't answer. Run the job again in a few minutes                                                                                                                                                                                                       |
 
@@ -76,6 +77,7 @@ Run the job again.
 | `invalid_app_name`   | 400    | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                  |
 | `app_name_taken`     | 409    | Your workspace has an app with this name                                                                                    |
 | `app_limit_reached`  | 403    | Your workspace has as many apps as it may. Delete one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get) |
+| `apps_not_available` | 403    | New apps can't be created right now. Try again later                                                                        |
 | `size_required`      | 400    | Pick one of the [five sizes](../02-guides/07-sizes-and-usage.md#sizes)                                                      |
 | `invalid_ci_binding` | 400    | The repository, its numbers, the workflow file or the branch isn't written as it should be. `field` says which              |
 | `email_not_verified` | 403    | Confirm your own email first: open the link we sent you                                                                     |
@@ -134,6 +136,7 @@ Run the job again.
 | `invalid_json`, `invalid_request`, `invalid_url`                                                                              | 400    | The request can't be read                                                                     |
 | `payload_too_large`                                                                                                           | 413    | The request is too big                                                                        |
 | `too_many_requests`                                                                                                           | 429    | See [Rate limits](#rate-limits). `Retry-After` and `retry_after_seconds` say how long to wait |
+| `too_many_at_once`                                                                                                            | 429    | Too many requests at the same moment. Wait as long as `Retry-After` says, and try again       |
 | `internal_error`                                                                                                              | 500    | Something broke on our side. Try again, and tell us if it stays                               |
 | `auth_unavailable`, `secrets_unavailable`                                                                                     | 503    | A part of mainset doesn't answer right now. Running apps aren't affected. Try again soon      |
 
@@ -170,11 +173,12 @@ Your role is looked at first: nobody is asked for a passkey for something they m
 
 ## Rate limits
 
-| What                          | Limit                                  |
-| ----------------------------- | -------------------------------------- |
-| Changes in the console        | 120 in 15 minutes, for each person     |
-| Deploys from GitHub Actions   | 60 in 15 minutes, for each repository  |
-| All calls from GitHub Actions | 120 in 15 minutes, for each IP address |
+| What                                                                                | Limit                                  |
+| ----------------------------------------------------------------------------------- | -------------------------------------- |
+| Changes in the console                                                              | 120 in 15 minutes, for each person     |
+| Deploys from GitHub Actions                                                         | 60 in 15 minutes, for each repository  |
+| Readings of [what apps print](../02-guides/01-web-services.md#what-your-app-prints) | 300 in 15 minutes, for each workspace  |
+| All calls from GitHub Actions                                                       | 120 in 15 minutes, for each IP address |
 
 What a workspace and an app can have:
 [Access and limits](../02-guides/08-access-and-limits.md#fixed-limits).

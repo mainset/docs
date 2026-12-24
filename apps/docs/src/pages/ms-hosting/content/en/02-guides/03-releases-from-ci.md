@@ -125,7 +125,8 @@ It builds your `Dockerfile`. Beyond [what every web service has to do](./01-web-
 **Which Node.js:** the major version in `.nvmrc`, `.node-version` or `engines.node`. Without one of them, 26.
 
 `.git`, `node_modules` and `.env.local` never get into the image, and neither does what your `.dockerignore`
-lists. A `.env` that you committed does.
+lists. Keep passwords and keys out of the repository: [msSecrets](/en/docs/ms-secrets/guides/ms-hosting) gives
+them to the app.
 
 Another language, a repository with several apps, or an app that needs a system package takes a `Dockerfile`.
 
@@ -199,6 +200,7 @@ an image from another registry.
   versions each environment ran, and the app's 10 newest releases.
 - **What goes:** everything older. When your images take more than your workspace may store, the older ones
   of those 10 go too. The release stays in the list, marked **Image deleted**, and can't be deployed any more.
+  To go back to it, run the workflow for its commit again: that makes a new release.
 - **A push is refused** when what has to stay fills your storage alone (`image_storage_limit_reached`), or
   when you pushed three times your storage in a day (`push_limit_reached`).
   [How much you have](./08-access-and-limits.md#what-you-get).
