@@ -14,8 +14,8 @@ from its `package.json`; any other from your `Dockerfile`:
 - **Answer its [health check](#the-health-check)** within 90 seconds of starting.
 - **Run on `linux/arm64`:** that's what msHosting's servers are. The deploy action builds for it.
 - **Write to `/tmp` only.** [Files](#files) says what else can't be written to.
-- **Stop when it gets `SIGTERM`.** It then has 30 seconds to finish after a deploy, and 10 when you stop
-  the app. After that it's ended.
+- **Stop when it's told to.** [How an app is told to stop](#how-an-app-is-told-to-stop) says when, and who
+  has to do something about it.
 - **Bear a second copy of itself for a moment.** During a deploy the old version and the new one run side by
   side, with the same variables and the same database.
 - **Do without special rights.** The container has no Linux capabilities, and can't get any. A program that
@@ -96,6 +96,8 @@ The app → **Variables**, for each environment: plain settings your app reads, 
 - **Names** are upper-case letters, digits and underscores, and don't begin with a digit. `PORT` and names
   that begin with `HOSTING_` are msHosting's own.
 - **Values** have up to 32,768 characters.
+- **They take the place of a `.env` file.** An app without a `Dockerfile` never has one when it runs:
+  [`.env` files](./03-releases-from-ci.md#env-files).
 - **A name is there once per environment,** whether it's a variable, a secret or a database's. The second one
   is refused (`variable_conflict`). An environment can have 200 names in all.
 - **A change reaches the app with its next deploy.** Until then the console says **Needs a deploy**:
@@ -126,15 +128,42 @@ Only an owner can change them. For `prod`, the console asks you to
 2. It runs the release command, if you have one. The old version goes on serving.
 3. The new version starts beside the old one, and has to pass its health check.
 4. New requests go to the new version.
-5. The old one has 10 seconds to finish the requests it has. Then it gets `SIGTERM`, and up to 30 seconds to
-   stop.
+5. The old one finishes the requests it has, and is [told to stop](#how-an-app-is-told-to-stop).
 
 If anything fails before step 4, the new version is removed, and the old one goes on serving. The deploy's
 log then has the last 50 lines the app printed.
 
 > [!IMPORTANT]
-> A request that takes longer than that is cut, and so is a WebSocket. A WebSocket is cut at other customers'
-> deploys too: see [Long connections](./06-network.md#long-connections).
+> A WebSocket is cut at your deploys, and at other customers' too: see
+> [Long connections](./06-network.md#long-connections).
+
+## How an app is told to stop
+
+It gets the signal `SIGTERM`, and some time to end by itself. What still runs after that is ended, and its open
+requests are cut.
+
+| When                    | New requests          | `SIGTERM` comes  | The app then has |
+| ----------------------- | --------------------- | ---------------- | ---------------- |
+| A new version is live   | Go to the new version | 10 seconds later | 30 seconds       |
+| It's stopped or deleted | Are answered with 404 | At once          | 10 seconds       |
+
+**Most apps need nothing for this.** At a deploy, a request that takes less than 10 seconds is over before the
+signal comes. If yours take longer, let the app answer them first:
+
+```js
+const server = createServer(answer).listen(process.env.PORT);
+
+// Take no new requests, and end once those it has are answered.
+process.on('SIGTERM', () => server.close(() => process.exit(0)));
+```
+
+**The signal has to reach your program:**
+
+- **Without a `Dockerfile`,** it goes to the **last** command of the `start` script.
+  `node migrate.js && node server.js` works. With `node server.js; echo done`, or a `&` after it, the app is cut
+  off at once.
+- **With a `Dockerfile`,** it goes to what `CMD` starts. Name your program there: `CMD ["node", "server.js"]`.
+  `npm start` and shell scripts don't pass it on. In a script, start the app with `exec`: `exec node server.js`.
 
 ## The release command
 

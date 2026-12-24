@@ -73,6 +73,9 @@ createServer((request, response) => {
 
 Run `npm install` once to make its lockfile, and commit that too.
 
+If your app reads a `.env` file, set its values in the console: the app → **Variables**, for each environment. A
+`.env` file [never gets into the image](../02-guides/03-releases-from-ci.md#env-files).
+
 ### An app with a `Dockerfile`
 
 Any language works. The container has to:
@@ -187,18 +190,21 @@ To send each push straight to `prod` instead, see
 
 What the run or the deploy's log says, and what to do:
 
-| It says                                                                     | Do this                                                                                                                 |
-| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `release_not_allowed`, though you connected the repository                  | Compare the app's id in the workflow file with the one in the console, and the repository with the one that's connected |
-| `access_required`                                                           | Your workspace has no access yet. Run it again once you have the email                                                  |
-| `No OIDC token for this job`                                                | The workflow has no `id-token: write` under `permissions`                                                               |
-| `package.json has no start script`, `No lockfile`, `doesn’t say which pnpm` | [Get the code ready](#4-get-the-code-ready): add what's missing, and commit it                                          |
-| `nothing answered on port 3000`                                             | The app runs, but it listens on another port, or on `localhost` only                                                    |
-| `/ answered 500`, or another number from 500 up                             | The app starts, and fails at its first page. What it printed is in the deploy's log, in the console                     |
-| `The new container stopped before it was healthy`                           | The app ended by itself, usually with an error. What it printed is in the deploy's log too                              |
-| `EROFS`, or `read-only file system`, in the app's own words                 | An app can write to `/tmp` only. See [Files](../02-guides/01-web-services.md#files)                                     |
-| Nothing: the site is live, but its first page is a 404                      | `site-dir` isn't the folder with `index.html`                                                                           |
-| Nothing: the app is live, and does something wrong                          | The app → **Logs** shows [what it prints](../02-guides/01-web-services.md#what-your-app-prints)                         |
+| It says                                                                                          | Do this                                                                                                                 |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `release_not_allowed`, though you connected the repository                                       | Compare the app's id in the workflow file with the one in the console, and the repository with the one that's connected |
+| `access_required`                                                                                | Your workspace has no access yet. Run it again once you have the email                                                  |
+| `No OIDC token for this job`                                                                     | The workflow has no `id-token: write` under `permissions`                                                               |
+| `package.json has no start script`, `No lockfile`, `doesn’t say which pnpm`, `needs a .env file` | [Get the code ready](#4-get-the-code-ready): put it right, and commit it                                                |
+| `nothing answered on port 3000`                                                                  | The app runs, but it listens on another port, or on `localhost` only                                                    |
+| `/ answered 500`, or another number from 500 up                                                  | The app starts, and fails at its first page. What it printed is in the deploy's log, in the console                     |
+| `The new container stopped before it was healthy`                                                | The app ended by itself, usually with an error. What it printed is in the deploy's log too                              |
+| `EROFS`, or `read-only file system`, in the app's own words                                      | An app can write to `/tmp` only. See [Files](../02-guides/01-web-services.md#files)                                     |
+| Nothing: the site is live, but its first page is a 404                                           | `site-dir` isn't the folder with `index.html`                                                                           |
+| Nothing: the app is live, and does something wrong                                               | The app → **Logs** shows [what it prints](../02-guides/01-web-services.md#what-your-app-prints)                         |
+
+Everything else a run can say is in
+[Errors and limits](../03-reference/01-errors.md#from-github-actions).
 
 Next: [variables and what your app gets](../02-guides/01-web-services.md), a
 [database](../02-guides/05-databases.md), and [your secrets](/en/docs/ms-secrets/guides/ms-hosting).

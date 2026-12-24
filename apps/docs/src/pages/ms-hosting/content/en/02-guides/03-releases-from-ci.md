@@ -66,6 +66,8 @@ steps:
       deploy-to: pre-prod
 ```
 
+The step fails if the folder has [a file that nobody should read](./02-static-sites.md#limits), such as `.env`.
+
 ## The action's inputs and outputs
 
 | Input        | Notes                                                                                                    |
@@ -95,7 +97,7 @@ The step waits until the deploy is over, 15 minutes at most:
 | The app didn't start, or didn't answer its health check           | Fails, with the reason. What was live still is       |
 | A newer deploy took its place                                     | Succeeds, with a warning                             |
 | The environment doesn't deploy what CI publishes, or it's stopped | Succeeds, with a warning. The release is there       |
-| It isn't over after 15 minutes                                    | Fails. The deploy goes on: look at it in the console |
+| It isn't over after 15 minutes, or msHosting stops answering      | Fails. The deploy goes on: look at it in the console |
 
 ## How the app is built
 
@@ -107,7 +109,10 @@ The action builds on GitHub's machine, never on mainset's servers. What it does 
 It builds your `Dockerfile`. Beyond [what every web service has to do](./01-web-services.md#what-it-has-to-do):
 
 - **At most 1 GB, compressed.** Start from a slim base, and leave the build tools out with a second stage.
-- **List `.git` and `.env*` in `.dockerignore`** if you `COPY . .`. What is copied is in the image.
+- **List `.git` and `.env*` in `.dockerignore`** if you `COPY . .`. What is copied is in the image, and the
+  action doesn't look for such files here.
+- **Name your program in `CMD`,** not `npm start`: only then can it
+  [finish its requests](./01-web-services.md#how-an-app-is-told-to-stop) at a deploy.
 
 ### A Node.js app without a Dockerfile
 
@@ -118,23 +123,35 @@ It builds your `Dockerfile`. Beyond [what every web service has to do](./01-web-
    works.
 2. It runs the `build` script, if there is one. `build-args` are variables then, for what a page's scripts
    need to know (`VITE_API_URL=…`).
-3. It removes the development dependencies.
+3. It removes the development dependencies, and all `.env` files.
 4. In the container, `npm start` runs the app, as a user without special rights and with
-   `NODE_ENV=production`.
+   `NODE_ENV=production`. pnpm and Yarn aren't there, so write `npm run …` in your `start` script.
 
 **Which Node.js:** the major version in `.nvmrc`, `.node-version` or `engines.node`. Without one of them, 26.
 
-`.git`, `node_modules` and `.env.local` never get into the image, and neither does what your `.dockerignore`
-lists. Keep passwords and keys out of the repository: [msSecrets](/en/docs/ms-secrets/guides/ms-hosting) gives
-them to the app.
+`.git`, your repository's `node_modules` and what your `.dockerignore` lists never get into the image.
 
 Another language, a repository with several apps, or an app that needs a system package takes a `Dockerfile`.
+
+#### `.env` files
+
+None gets into the image, wherever it is and whatever comes after `.env` in its name. The run's log says which
+ones were left out.
+
+- **While the app is built, they're there.** So `.env.production` of Vite or Next.js works. Only `.env.local` and
+  `.env.*.local` aren't.
+- **When it runs, they aren't.** Set plain settings as [variables](./01-web-services.md#variables) in the console,
+  and keep passwords and keys in [msSecrets](/en/docs/ms-secrets/guides/ms-hosting), not in the repository. The app
+  reads both from its environment, such as `process.env.LOG_LEVEL`.
+- **A `start` script with `--env-file=.env` is refused,** because Node.js doesn't start without the file. Write
+  `--env-file-if-exists=.env`, and it works on your computer and here.
 
 ## Connecting a repository
 
 An app takes releases from one repository. You don't have to look anything up: the first run introduces it.
 
-1. Add the workflow file, and push. The run fails with `release_not_allowed`.
+1. Add the workflow file, and push. The run fails with `release_not_allowed`. If your code isn't ready either, it
+   says that too.
 2. The app → **CI** shows the repository, for a day after its run.
 3. Check that it's yours, choose **Connect**, and confirm with your passkey.
 4. Run the job again on GitHub.
@@ -202,8 +219,8 @@ an image from another registry.
   of those 10 go too. The release stays in the list, marked **Image deleted**, and can't be deployed any more.
   To go back to it, run the workflow for its commit again: that makes a new release.
 - **A push is refused** when what has to stay fills your storage alone (`image_storage_limit_reached`), or
-  when you pushed three times your storage in a day (`push_limit_reached`).
-  [How much you have](./08-access-and-limits.md#what-you-get).
+  when you pushed enough for a day (`push_limit_reached`): three times your storage, or 2,000
+  [manifests](./08-access-and-limits.md#fixed-limits). [How much you have](./08-access-and-limits.md#what-you-get).
 
 To keep images small and pushes quick, copy what changes often last in your `Dockerfile`: a layer that hasn't
 changed isn't pushed again.

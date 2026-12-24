@@ -69,7 +69,12 @@ version's at once.
 
 - 20,000 files and as many folders, 512 MB in all.
 - Files and folders only: no links.
-- The action refuses a folder with `.git`, `.env`, `node_modules` or `package.json` at its top: that's a
-  project, and not a built site.
 
-A site that breaks a limit isn't deployed, and the version before it goes on being served.
+The deploy action also refuses a folder that has something nobody should read, or that isn't a built site:
+
+- **A `.git`, or a name that begins with `.env`, however deep.** `.env.example` counts too. The run says where they
+  are. Your build usually copies them from a folder such as `public` or `static`: take them out there.
+- **A `package.json` or `node_modules` at its top.** That's your project. Give the action the folder your build
+  makes.
+
+A site that is refused isn't deployed, and the version before it goes on being served.
