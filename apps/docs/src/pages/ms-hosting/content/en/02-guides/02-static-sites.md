@@ -1,5 +1,5 @@
 ---
-description: Deploy a built static site. Which file is served at which URL, the 404 page, caching, what stays from earlier versions, and the limits.
+description: Deploy a built static site. Which file is served at which URL, apps with their own routes, the 404 page, caching, what stays from earlier versions, and the limits.
 ---
 
 # Static sites
@@ -32,14 +32,20 @@ A file is served at its own path in the folder. Each page has one URL, without a
 
 ## A page that isn't there
 
-A visitor gets your own `404.html`, from the top of the folder, with status 404. The address in the browser
-stays the one that's missing, so links in that page have to begin with a slash too. Without a `404.html` the
-answer is empty.
+It depends on whether the folder has a `404.html` at its top:
 
-> [!IMPORTANT]
-> An unknown path never gets `index.html`. In an app that makes its pages in the browser (React Router, Vue
-> Router), a link to `/orders/42` answers 404. Let the build write a file for each page, keep the route in
-> the part after `#`, or deploy it as a [web service](./01-web-services.md) that answers every path.
+| The folder has | A page that isn't there       | A file that isn't there, such as `/logo.png` |
+| -------------- | ----------------------------- | -------------------------------------------- |
+| No `404.html`  | `index.html`, with status 200 | Status 404                                   |
+| A `404.html`   | That page, with status 404    | Status 404                                   |
+
+- **An app that finds its pages in the browser** (React Router, Vue Router) works as it is: `/orders/42` gets
+  `index.html`, and the app shows the order. Don't give it a `404.html`. If your build writes one, delete it in
+  the workflow before the deploy.
+- **A site with a file for each page** is better off with a `404.html`. Without one, a wrong address shows the
+  first page and says that all is well, to search engines too.
+- **Links in `404.html` begin with a slash.** The address in the browser stays the one that's missing.
+- **A last part with a dot in it is a file:** `/users/jane.doe` never gets `index.html`.
 
 ## Caching
 
