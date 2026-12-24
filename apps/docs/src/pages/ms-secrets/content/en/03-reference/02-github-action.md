@@ -97,5 +97,6 @@ msSecrets' refusals name the code and the message:
 | `ci_access_denied`    | This run may not fetch this group, or there's no such group. The workspace's audit log says which part of the grant didn't match |
 | `too_many_requests`   | Over a CI fetch limit: 120 per 15 minutes per repository, 2,000 a day per workspace                                              |
 | `secrets_unavailable` | msSecrets' key service is unavailable: nothing was shown. Run the job again shortly                                              |
+| `auth_unavailable`    | msSecrets can't check right now that an owner of the workspace has a confirmed email. Run the job again shortly                  |
 
 Every error code: [Errors](./01-errors.md).

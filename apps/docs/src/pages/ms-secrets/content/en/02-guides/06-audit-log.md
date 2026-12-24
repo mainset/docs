@@ -26,7 +26,8 @@ Each entry says who: a person, or a CI run (`github:<owner>/<repo>#<run>`, with 
 environment, workflow and event), and the request's id, IP and user agent. **Never a value.**
 
 A refused CI run gets one answer for every reason, `403 ci_access_denied`; the audit log is where
-you see which part didn't match. Up to 100 refused runs per group an hour are recorded: a group's
+you see which part didn't match, or that no owner has a confirmed email
+(`owner_email_not_verified`). Up to 100 refused runs per group an hour are recorded: a group's
 id is in your workflow files, public ones too, so anyone could send runs that are refused. The
 first one past that says until when the next aren't recorded. Your own runs that fetch are always
 recorded.

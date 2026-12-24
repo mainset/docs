@@ -38,7 +38,8 @@ only a keyed hash of it, so it can never be shown again. A workspace can have up
 If someone else had signed up with your address, and you took the account over (by resetting its
 password, by setting a new one with the confirmation link, or with Google), the workspace's keys
 from before that are revoked, since they may be in someone else's hands, and what they scheduled
-isn't sent. Create new ones.
+isn't sent. Create new ones. Webhooks from before that are
+[disabled](../02-guides/06-webhooks.md#retries).
 
 A key is `ms_ek_` and 43 characters. The prefix lets secret scanners find a key that leaked into
 a repository: if one does, create a new key, switch your app to it, and revoke the old one.
