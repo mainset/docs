@@ -6,6 +6,9 @@ description: Create an msAuth app in the console, then sign a user up and in wit
 
 ## 1. Create an app
 
+Confirm your own email first, with the link we send when you sign up to the console: until then you
+can't create an app or a key.
+
 In the console (your workspace → msAuth), create an app and copy its secret key. Then, as needed:
 
 - **Allowed origins**: the web origins whose browsers may call the API directly

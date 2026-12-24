@@ -28,7 +28,8 @@ nothing to rotate when someone leaves.
 
 In the group → CI access, add a grant. It's an owner's, and asks you to
 [confirm with your passkey](./04-passkeys-and-step-up.md): a grant hands the group's values to
-whoever controls the repository, so it needs a passkey, like a reveal.
+whoever controls the repository, so it needs a passkey, like a reveal. It also takes a confirmed
+email (`403 email_not_verified`).
 
 | Field                   | Value                                                                                                   |
 | ----------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -44,6 +45,12 @@ is refused with `400 invalid_ci_access`, and `details.field` names the field.
 
 To revoke access, remove the grant: the next run is refused. A group can't be deleted while it has
 grants.
+
+**Grants work only while an owner of the workspace has a confirmed email.** Until one has, runs are
+refused. If someone else had signed up with your address, and you took the account over (by
+resetting its password, by setting a new one with the confirmation link, or with Google), grants
+from before that are removed: they may have been made for someone else's repository. Your audit log
+lists them; grant access again to your own.
 
 ## The access policy
 

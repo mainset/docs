@@ -43,32 +43,70 @@ A sign-up or a password reset answers the same whether or not its email could go
 says who has an account. So look in the console: your app → **Email** shows the last 7 days, and
 the last problem:
 
-| Problem                                         | What to do                                                                         |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Not allowed                                     | The person is neither a member nor a confirmed address: send from your own address |
-| `domain_not_verified`                           | The address's domain isn't verified in msEmail for this workspace                  |
-| `product_not_available`                         | This workspace doesn't have msEmail yet                                            |
-| `sending_paused`                                | msEmail paused the workspace: Email → Settings says why                            |
-| `sending_rate_exceeded`, `daily_quota_exceeded` | Over the workspace's limits in msEmail                                             |
-| `unsafe_link`                                   | Your page's address is on a list of malicious sites                                |
-| `sender_removed`                                | The app's address was cleared before the email went                                |
-| `expired`                                       | The link in it ran out before the email could go                                   |
-| `delivery_failed`                               | Something on our side. If it keeps happening, write to mainset                     |
+| Problem                                         | What to do                                                                                      |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Not allowed                                     | The person is neither a member nor a confirmed address: send from your own address              |
+| `domain_not_verified`                           | The address's domain isn't verified in msEmail for this workspace                               |
+| `product_not_available`                         | This workspace doesn't have msEmail yet                                                         |
+| `sending_paused`                                | msEmail paused the workspace: Email → Settings says why                                         |
+| `sending_rate_exceeded`, `daily_quota_exceeded` | Over the workspace's limits in msEmail                                                          |
+| `unsafe_link`                                   | Your page's address is on a list of malicious sites                                             |
+| `sender_removed`                                | The app's address was cleared before the email went                                             |
+| `app_paused`                                    | It was written before you had checked a [paused app](../03-reference/01-errors.md#a-paused-app) |
+| `expired`                                       | The link in it ran out before the email could go                                                |
+| `delivery_failed`                               | Something on our side. If it keeps happening, write to mainset                                  |
 
 What you can fix is tried again until the link in the email runs out. msAuth never falls back to the
 shared address.
 
 ## Verify an email
 
+The link proves whose inbox it is, not who signed up: anyone can sign up with someone else's
+address. If the link alone were enough, the address's owner would confirm a stranger's account with
+one click. So your page sends the token **with one of these**:
+
+| Send                                   | When                                                                                                                   |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| The user's access token, as a `Bearer` | They're signed in to that account in this browser: one click, nothing to type                                          |
+| `password`                             | They aren't: they type the account's password                                                                          |
+| `new_password`                         | They don't know it: they forgot it, or someone else signed up with their address. It ends every session of the account |
+
+Try without a password first. If one is needed, the answer is `403 password_required`, and the link
+still works:
+
 ```js
 // https://shop.example/verify?token=…
-await fetch(`${MS_AUTH}/apps/${APP_ID}/email-verification/confirm`, {
-  method: 'POST',
-  headers: { 'content-type': 'application/json' },
-  body: JSON.stringify({ token }),
-});
-// 200 { user }
+const confirm = (proof = {}) =>
+  fetch(`${MS_AUTH}/apps/${APP_ID}/email-verification/confirm`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      // Only when someone is signed in
+      ...(accessToken && { authorization: `Bearer ${accessToken}` }),
+    },
+    body: JSON.stringify({ token, ...proof }),
+  });
+
+const response = await confirm(); // 200 { user, … }: done
+if (response.status === 403) {
+  const { error } = await response.json();
+  if (error.code === 'password_required') {
+    // Show a form: the password for error.details.email, and next to it
+    // "I don't know the password", which asks for a new one. Then:
+    await confirm({ password });
+    // or
+    await confirm({ new_password: newPassword });
+  }
+}
 ```
+
+| Answer                    | What to do                                                                                           |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `401 invalid_credentials` | A wrong password. The link isn't used up: ask again                                                  |
+| `403 too_many_attempts`   | Five wrong passwords: this link takes only a `new_password` now                                      |
+| `400 weak_password`       | The new password is too short or too long (`details.min_length`, `max_length`). The link still works |
+| `401 invalid_token`       | The access token has expired: [refresh it](./01-sessions.md), then try again                         |
+| `400 invalid_token`       | The link was used, replaced or has expired: send a new one                                           |
 
 A signed-in user gets a new link with `POST /email-verification` (with their access token).
 
@@ -95,7 +133,9 @@ await fetch(`${MS_AUTH}/apps/${APP_ID}/password-reset/confirm`, {
 
 - Verification links last 24 hours, reset links 30 minutes. Each works once, and only the newest
   one of its kind works.
-- A reset ends every session of the user, and marks the email verified.
+- A reset ends every session of the user, and marks the email verified. So does a `new_password`
+  sent with a verification link, which is only for an account that was never verified: on a verified
+  one it's `400 invalid_token`.
 - With verification required, signing up with an email that's already taken answers exactly like
   a new sign-up (`202`); the owner gets a "you already have an account" email instead. Sign-in
   answers `403 email_not_verified` until the email is confirmed.

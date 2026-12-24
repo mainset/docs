@@ -18,13 +18,18 @@ const response = await fetch(`${MS_AUTH}/apps/${APP_ID}/token`, {
   body: JSON.stringify({ grant_type: 'refresh_token', refresh_token }),
 });
 // 200 → { user, session } with a NEW refresh_token: store it, drop the old one
-// 400 invalid_grant → the session is over: sign the user in again
+// 400 invalid_grant → the session is over: sign the user in again…
+//   …unless error.details.reason is "concurrent_refresh": see below
 ```
 
 > [!WARNING]
 > A refresh token works once. Presenting a spent one again (after a 10-second grace for retries)
 > is treated as theft and **ends the session**. Run one refresh at a time per session, and share
 > its result between concurrent requests.
+
+Two tabs can still refresh with the same token at once. The first gets the new pair. The second,
+within those 10 seconds, gets `400 invalid_grant` with `details.reason: "concurrent_refresh"`.
+**The session goes on:** don't sign the user out. Use the tokens the first one stored.
 
 Refreshing doesn't extend the session: `expires_at` stays where sign-in put it.
 

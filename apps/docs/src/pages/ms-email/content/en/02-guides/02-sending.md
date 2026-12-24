@@ -164,6 +164,11 @@ curl -X POST https://api.mainset.io/email/v1/emails/msg_…/cancel \
 A scheduled email counts against the daily limit when it's accepted, not when it goes out; a
 cancelled one stops counting.
 
+A scheduled email goes out without anyone there, so scheduling one while signed in to the console
+takes a confirmed email (`403 email_not_verified`). And if someone else had signed up with your
+address, what was scheduled before you took the account over is cancelled, broadcasts too: the
+email's `cancelled` event has `detail.reason: "owner_changed"`.
+
 ## Batches
 
 `POST /emails/batch` takes 1 to 100 emails in one request, a JSON array of bodies as for
@@ -260,17 +265,17 @@ The recipients, status and events are kept as for any email.
 
 The first check that fails answers:
 
-| #   | Check                                                                     | Fails with                                                                                          |
-| --- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| 1   | The API key is valid and not suspended, and its workspace may use msEmail | `401 api_key_required`, `401 invalid_api_key`, `403 api_key_suspended`, `404 product_not_available` |
-| 2   | The key has the `send` permission, then every field is valid              | `403 permission_denied`, `400 validation_failed`                                                    |
-| 3   | The `Idempotency-Key` was used before: the first answer is replayed       | `409 idempotency_key_reused` for another request                                                    |
-| 4   | With a `template`: it renders                                             | `404 template_not_found`, `422 template_variable_missing`, `422 template_render_failed`             |
-| 5   | `from` is on a verified domain, and the key may use it                    | `422 domain_not_verified`, `403 domain_not_allowed`                                                 |
-| 6   | Sending isn't paused for the workspace                                    | `403 sending_paused`                                                                                |
-| 7   | In the sandbox: every recipient is a confirmed sandbox recipient          | `403 recipient_not_allowed`, with `details.fields` (`["to.1"]`)                                     |
-| 8   | The per-second and daily limits                                           | `429 sending_rate_exceeded`, `429 daily_quota_exceeded`                                             |
-| 9   | No link in it is known to be malicious                                    | `422 unsafe_link`                                                                                   |
+| #   | Check                                                                     | Fails with                                                                                                                          |
+| --- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | The API key is valid and not suspended, and its workspace may use msEmail | `401 api_key_required`, `401 invalid_api_key`, `403 api_key_suspended`, `403 owner_email_not_verified`, `404 product_not_available` |
+| 2   | The key has the `send` permission, then every field is valid              | `403 permission_denied`, `400 validation_failed`                                                                                    |
+| 3   | The `Idempotency-Key` was used before: the first answer is replayed       | `409 idempotency_key_reused` for another request                                                                                    |
+| 4   | With a `template`: it renders                                             | `404 template_not_found`, `422 template_variable_missing`, `422 template_render_failed`                                             |
+| 5   | `from` is on a verified domain, and the key may use it                    | `422 domain_not_verified`, `403 domain_not_allowed`                                                                                 |
+| 6   | Sending isn't paused for the workspace                                    | `403 sending_paused`                                                                                                                |
+| 7   | In the sandbox: every recipient is a confirmed sandbox recipient          | `403 recipient_not_allowed`, with `details.fields` (`["to.1"]`)                                                                     |
+| 8   | The per-second and daily limits                                           | `429 sending_rate_exceeded`, `429 daily_quota_exceeded`                                                                             |
+| 9   | No link in it is known to be malicious                                    | `422 unsafe_link`                                                                                                                   |
 
 A replay needs neither the template nor its variables any more. Every check after the template's
 reads the rendered content.
@@ -311,7 +316,7 @@ scheduled ─► queued ─► sent ─► per recipient: delivered │ delayed 
 | `queued`     | Accepted. msEmail hands it to the relay within seconds   |
 | `sent`       | The relay (Amazon SES) accepted it. Usage is counted now |
 | `failed`     | It didn't go out. `last_error` says why                  |
-| `cancelled`  | You cancelled it while it was scheduled                  |
+| `cancelled`  | Cancelled while it was [scheduled](#scheduling)          |
 | `suppressed` | Every recipient was suppressed. Nothing was sent         |
 
 A queued email the relay can't take yet is retried for about 2 hours, then fails. It fails too if

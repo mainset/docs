@@ -52,6 +52,7 @@ confirm: `audience` (`ms-secrets`), `scope` (`secrets:reveal` or `secrets:manage
 | Code                     | Means, and what to do                                                                                                                                            |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `permission_denied`      | Your role can't do this: it's an owner's. Ask an owner                                                                                                           |
+| `email_not_verified`     | Confirm your email before you give a repository CI access                                                                                                        |
 | `variable_limit_reached` | An msHosting environment would get more than 200 names, its variables and bound secrets together                                                                 |
 | `ci_access_denied`       | GitHub Actions: this run may not fetch this group. One answer for every reason, a group that doesn't exist included: your audit log says which part didn't match |
 
@@ -89,3 +90,6 @@ confirm: `audience` (`ms-secrets`), `scope` (`secrets:reveal` or `secrets:manage
 `secrets_unavailable`: the key service is sealed or can't be reached. Nothing was changed or shown:
 try again shortly. Running apps aren't affected. The GitHub Action tries again by itself before it
 fails.
+
+`auth_unavailable`: who's asking, or whose the workspace is, can't be checked right now. Try again
+shortly.

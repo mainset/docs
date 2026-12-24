@@ -20,7 +20,7 @@ The app → CI:
 
 Saving or removing these settings asks you to
 [confirm it's you](../03-reference/01-errors.md#confirming-its-you) with your passkey: they decide
-what may reach `prod`.
+what may reach `prod`. Saving them also takes a confirmed email (`403 email_not_verified`).
 
 A workflow that needs secrets of its own can fetch a secret group with the same OIDC token: see
 [msSecrets in GitHub Actions](/en/docs/ms-secrets/guides/github-actions).
@@ -93,3 +93,9 @@ It answers `201`:
 
 A run that fails any of these gets `403 release_not_allowed`, the same answer as for an app that
 doesn't exist, or `401 invalid_ci_token`.
+
+**Releases from CI work only while an owner of the workspace has a confirmed email.** Until one has,
+the connected repository gets `403 owner_email_not_verified`: confirm yours in the console, and run
+the job again. If someone else had signed up with your address, and you took the account over (by
+resetting its password, by setting a new one with the confirmation link, or with Google),
+repositories connected before that are disconnected: connect your own again.

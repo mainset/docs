@@ -20,19 +20,26 @@ Every request carries an API key:
 Authorization: Bearer ms_ek_…
 ```
 
-| Answer                      | When                                                                                                                      |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `401 api_key_required`      | No key                                                                                                                    |
-| `401 invalid_api_key`       | A malformed, unknown or revoked key: all answer the same                                                                  |
-| `403 api_key_suspended`     | The key [suddenly sent too much](../02-guides/03-sending-levels.md#a-key-that-suddenly-sends-too-much), and was suspended |
-| `404 product_not_available` | The key's workspace can't use msEmail                                                                                     |
+| Answer                         | When                                                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `401 api_key_required`         | No key                                                                                                                    |
+| `401 invalid_api_key`          | A malformed, unknown or revoked key: all answer the same                                                                  |
+| `403 api_key_suspended`        | The key [suddenly sent too much](../02-guides/03-sending-levels.md#a-key-that-suddenly-sends-too-much), and was suspended |
+| `403 owner_email_not_verified` | No owner of the key's workspace has a confirmed email: confirm yours in the console                                       |
+| `404 product_not_available`    | The key's workspace can't use msEmail                                                                                     |
 
 ## API keys and permissions
 
-Keys are made in the console only: Email → API keys. Creating one asks you to confirm it's you, and
-shows the key **once**; msEmail keeps only a keyed hash of it, so it can never be shown again. A
-workspace can have up to 50 active keys (`403 api_key_limit_reached`). Revoking one takes effect
-at once.
+Keys are made in the console only: Email → API keys. Creating one takes a confirmed email
+(`403 email_not_verified`), asks you to confirm it's you, and shows the key **once**; msEmail keeps
+only a keyed hash of it, so it can never be shown again. A workspace can have up to 50 active keys
+(`403 api_key_limit_reached`). Revoking one takes effect at once.
+
+If someone else had signed up with your address, and you took the account over (by resetting its
+password, by setting a new one with the confirmation link, or with Google), the workspace's keys
+from before that are revoked, since they may be in someone else's hands. Create new ones. Webhooks
+from before that are [disabled](../02-guides/06-webhooks.md#retries), and scheduled emails and
+broadcasts are [cancelled](../02-guides/02-sending.md#scheduling).
 
 A key is `ms_ek_` and 43 characters. The prefix lets secret scanners find a key that leaked into
 a repository: if one does, create a new key, switch your app to it, and revoke the old one.
@@ -211,22 +218,22 @@ See [Webhooks](../02-guides/06-webhooks.md).
 
 ## Contacts, audiences, topics
 
-| Route                                        | Permission       | Answers                                                                                                |
-| -------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------ |
-| `GET /contacts`                              | `read`           | `{ contacts, next_cursor }`. `?audience_id=`, `?status=`, `?email=`. Without `consent`                 |
-| `POST /contacts`                             | `manage`         | `{ email, first_name?, last_name?, audience_ids?, topics?, consent }`. `201 { contact }`               |
-| `GET /contacts/:id`                          | `read`           | `{ contact }`, with its `consent`                                                                      |
-| `PATCH /contacts/:id`                        | `manage`         | Name, audiences, topics, or `status: "unsubscribed"`. `{ contact }`                                    |
-| `DELETE /contacts/:id`                       | `manage`         | `204`: erases it. Its address's suppressions stay                                                      |
-| `POST /contacts/:id/confirmation`            | `manage`         | `{ consent? }`. `202 { status: "sent" }`: the confirmation link again, or a request to subscribe again |
-| `GET /audiences`                             | `read`           | `{ audiences }`, all of them                                                                           |
-| `POST /audiences`                            | `manage`         | `{ name, double_opt_in?, from? }`. `201 { audience }`                                                  |
-| `GET /audiences/:id`, `PATCH /audiences/:id` | `read`, `manage` | `{ audience }`                                                                                         |
-| `DELETE /audiences/:id`                      | `manage`         | `204`. Not while a broadcast goes to it: `409 audience_in_use`                                         |
-| `GET /topics`                                | `read`           | `{ topics }`, all of them                                                                              |
-| `POST /topics`                               | `manage`         | `{ name, description?, default_subscribed }`. `201 { topic }`                                          |
-| `GET /topics/:id`, `PATCH /topics/:id`       | `read`, `manage` | `{ topic }`. PATCH takes `name` and `description` only                                                 |
-| `DELETE /topics/:id`                         | `manage`         | `204`. Not while a broadcast goes to it: `409 topic_in_use`                                            |
+| Route                                        | Permission       | Answers                                                                                                                                                   |
+| -------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /contacts`                              | `read`           | `{ contacts, next_cursor }`. `?audience_id=`, `?status=`, `?email=`. Without `consent`                                                                    |
+| `POST /contacts`                             | `manage`         | `{ email, first_name?, last_name?, audience_ids?, topics?, consent }`. `201 { contact }`                                                                  |
+| `GET /contacts/:id`                          | `read`           | `{ contact }`, with its `consent`                                                                                                                         |
+| `PATCH /contacts/:id`                        | `manage`         | Name, audiences, topics, or `status: "unsubscribed"`. `{ contact }`                                                                                       |
+| `DELETE /contacts/:id`                       | `manage`         | `204`: erases it. Its address's suppressions stay                                                                                                         |
+| `POST /contacts/:id/confirmation`            | `manage`         | `{ consent? }`. `202 { status: "sent" }`: the confirmation link again, or a request to subscribe again                                                    |
+| `GET /audiences`                             | `read`           | `{ audiences }`, all of them                                                                                                                              |
+| `POST /audiences`                            | `manage`         | `{ name, double_opt_in?, from? }`. `201 { audience }`                                                                                                     |
+| `GET /audiences/:id`, `PATCH /audiences/:id` | `read`, `manage` | `{ audience }`                                                                                                                                            |
+| `DELETE /audiences/:id`                      | `manage`         | `204`. Not while a broadcast goes to it: `409 audience_in_use`                                                                                            |
+| `GET /topics`                                | `read`           | `{ topics }`, all of them                                                                                                                                 |
+| `POST /topics`                               | `manage`         | `{ name, description?, default_subscribed }`. `201 { topic }`                                                                                             |
+| `GET /topics/:id`, `PATCH /topics/:id`       | `read`, `manage` | `{ topic }`, with `draft_broadcasts` for GET. PATCH takes `name` and `description` only                                                                   |
+| `DELETE /topics/:id`                         | `manage`         | `204`. Not while a broadcast goes to it: `409 topic_in_use`. Its drafts [ask for a topic again](../02-guides/08-broadcasts.md#when-its-topic-was-deleted) |
 
 See [Contacts, audiences and topics](../02-guides/07-contacts.md).
 

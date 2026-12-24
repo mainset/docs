@@ -11,9 +11,10 @@ msEmail's.
 
 ## Add an endpoint
 
-In the console: Email → Webhooks → **Add webhook**, with its URL and the events it gets. The
-console asks you to confirm it's you, then shows the signing secret, `whsec_…`, **once**: keep it
-with your app's secrets, as `MS_EMAIL_WEBHOOK_SECRET`. With the API:
+In the console: Email → Webhooks → **Add webhook**, with its URL and the events it gets. It takes a
+confirmed email (`403 email_not_verified`). The console asks you to confirm it's you, then shows
+the signing secret, `whsec_…`, **once**: keep it with your app's secrets, as
+`MS_EMAIL_WEBHOOK_SECRET`. With the API:
 
 ```bash
 curl https://api.mainset.io/email/v1/webhooks \
@@ -260,13 +261,25 @@ hours and 10 hours: about 28 hours in all. Then it's `failed`, and its `last_err
 | `address_not_allowed`   | The host resolved to an address that isn't public      |
 | `webhook_disabled`      | The webhook was disabled before this delivery went out |
 
-Or one of the URL's issue codes above, if the URL stopped passing.
+Or one of the URL's issue codes above, if the URL stopped passing. While a delivery waits, it can
+also be:
+
+- `owner_email_not_verified`: no owner of the workspace has a confirmed email. Webhooks get nothing
+  until one has: confirm yours in the console, and what waits is sent at its next retry.
+- `auth_unavailable`: msEmail couldn't check that just now, and tries again.
+
+Neither counts toward disabling the webhook.
 
 **A webhook whose attempts have all failed for 5 days is disabled** (`disabled_reason: "failing"`),
 and the console says so. Any success ends the run of failures. A disabled webhook gets no new
 deliveries, and those still waiting fail with `webhook_disabled`. Fix the endpoint, then turn it
 back on: Email → Webhooks, or `PATCH /webhooks/:id` `{ "enabled": true }`, which clears
 `disabled_reason`.
+
+**Webhooks from before you took your account over are disabled too** (`"owner_changed"`). If someone
+else had signed up with your address, and you took the account over (by resetting its password, by
+setting a new one with the confirmation link, or with Google), they may have set those webhooks up.
+Turn one back on if it's yours, or delete it.
 
 Each webhook's deliveries are in the console and at `GET /webhooks/:id/deliveries`, newest first:
 `{ id, event_type, status, attempts, last_status, last_error, last_attempt_at, next_attempt_at,
@@ -295,6 +308,6 @@ away.
 | `GET /webhooks/:id/deliveries`     | `read`     | `{ deliveries, next_cursor }`, newest first. Never the payload             |
 
 A webhook: `{ id, url, events, enabled, disabled_reason, created_at, updated_at }`.
-`disabled_reason` is `failing` when msEmail disabled it, else `null`.
+`disabled_reason` is `failing` or `owner_changed` when msEmail disabled it, else `null`.
 
 In the console, adding a webhook and rotating its secret ask you to confirm it's you.
