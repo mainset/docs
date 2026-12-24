@@ -59,7 +59,11 @@ closes its last row.
 
 ```html
 <div class="ms-card ms-surface">…</div>
-<div class="ms-card ms-card--flush ms-surface">…</div>
+<!-- its parts: a padded body over a strip with the buttons of a form -->
+<div class="ms-card ms-card--flush ms-surface">
+  <div class="ms-card__body">…</div>
+  <div class="ms-card__footer">…</div>
+</div>
 <div class="ms-card ms-surface ms-surface--variant-soft ms-tone-success">…</div>
 <div class="ms-card ms-surface ms-surface--hover-border">…</div>
 ```
@@ -73,5 +77,5 @@ list, `nav`), and `crdIsInteractive` makes the whole card the click target of on
 inside it.
 
 Customize: `--ms-card-padding`, `--ms-card-radius`, `--ms-card-border-width`,
-`--ms-card-background`, `--ms-card-border-color` (see
-[tokens](../../02-theming/tokens.md#card)).
+`--ms-card-background`, `--ms-card-border-color`, `--ms-card-footer-*` (see
+[tokens](../../02-theming/component-tokens.md#card)).

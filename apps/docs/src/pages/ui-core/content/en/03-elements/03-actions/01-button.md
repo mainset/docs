@@ -8,6 +8,11 @@ recipe puts them together, so one call gives the whole class string.
 
 ```html preview
 <button
+  class="ms-background ms-border ms-surface ms-surface--hover-all ms-control ms-control--size-base ms-button"
+>
+  Plain
+</button>
+<button
   class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-solid ms-control ms-control--size-base ms-button"
 >
   Solid
@@ -29,7 +34,13 @@ recipe puts them together, so one call gives the whole class string.
 </button>
 ```
 
-`srfVariant`: `solid` (the main action), `soft`, `outlined`, `ghost` (toolbars, quiet actions).
+Without a variant a button is plain: a light fill, a hairline, dark text. That is the everyday
+button. `srfVariant` changes it: `solid` (the main action), `soft`, `outlined`, `ghost` (quiet
+actions).
+
+> [!TIP]
+> Give `solid` to one button per view, the one most people came for, and leave the rest plain.
+> That is what keeps the brand color meaning something.
 
 ## Tones
 
@@ -60,13 +71,13 @@ recipe puts them together, so one call gives the whole class string.
   Error
 </button>
 <button
-  class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-outlined ms-control ms-control--size-base ms-button ms-tone-base"
+  class="ms-background ms-border ms-surface ms-surface--hover-all ms-control ms-control--size-base ms-button ms-tone-error"
 >
-  Base
+  Error, plain
 </button>
 ```
 
-`srfTheme` puts a tone class on the button. A tone on any ancestor colors every button inside it
+`srfTheme` puts a tone class on the button. On a plain button it colors the text. A tone on any ancestor colors every button inside it
 the same way, with no prop at all:
 
 ```html
@@ -111,11 +122,12 @@ size is exactly as tall, so they line up in a row.
 ## Icon button
 
 `ms-button--icon` (`btnIsIcon`) makes a button a square of the control height, for an icon
-alone. Give it an `aria-label`.
+alone: no fill and no edge until it is pointed at, in the color of the text around it. Give it an
+`aria-label`.
 
 ```html preview
 <button
-  class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-ghost ms-control ms-control--size-base ms-button ms-button--icon ms-tone-base"
+  class="ms-background ms-border ms-surface ms-surface--hover-all ms-control ms-control--size-base ms-button ms-button--icon"
   aria-label="Close"
 >
   <svg
@@ -132,7 +144,7 @@ alone. Give it an `aria-label`.
   </svg>
 </button>
 <button
-  class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-outlined ms-control ms-control--size-base ms-button ms-button--icon ms-tone-base"
+  class="ms-background ms-border ms-surface ms-surface--hover-all ms-control ms-control--size-base ms-button ms-button--icon ms-tone-error"
   aria-label="Close"
 >
   <svg
@@ -149,7 +161,7 @@ alone. Give it an `aria-label`.
   </svg>
 </button>
 <button
-  class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-solid ms-control ms-control--size-base ms-button ms-button--icon ms-tone-error"
+  class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-solid ms-control ms-control--size-base ms-button ms-button--icon"
   aria-label="Close"
 >
   <svg
@@ -170,7 +182,7 @@ alone. Give it an `aria-label`.
 ## Button icons
 
 An icon before or after the label goes in an `ms-button__icon` span, sized to the text
-(`1.15em`); the button's gap spaces it. With `ms-hover--group`, hovering the button plays the
+(`--ms-button-icon-size`: 16px in an everyday button); the button's gap spaces it. With `ms-hover--group`, hovering the button plays the
 icon's own hover effect.
 
 ```html preview
@@ -192,6 +204,22 @@ icon's own hover effect.
 ></a>
 ```
 
+## Pending
+
+```html preview
+<button
+  class="ms-background ms-border ms-surface ms-surface--hover-all ms-surface--variant-solid ms-control ms-control--size-base ms-button"
+  aria-busy="true"
+  aria-disabled="true"
+>
+  Save changes
+</button>
+```
+
+While its action runs, a button has `aria-busy="true"` (`btnIsPending`): a spinner takes the
+label's place, which keeps its width, so nothing moves. It isn't `disabled`, which would drop the
+focus: give it `aria-disabled="true"` and ignore its clicks.
+
 ## Usage
 
 ```ts
@@ -202,10 +230,11 @@ buttonRecipe({ srfVariant: 'solid', srfTheme: 'primary', ctlSize: 'lg' });
 
 ```tsx
 // React
-<Button srfVariant="solid" btnSize="lg">Save</Button>
-<Button btnAs="a" href="/pricing" srfVariant="outlined">See pricing</Button>
+<Button srfVariant="solid">Save changes</Button>
+<Button>Cancel</Button>
+<Button btnAs="a" href="/pricing" btnSize="lg">See pricing</Button>
 ```
 
-A pressed button moves down a pixel and shrinks a touch; every variant shows its hover color
+A pressed button shrinks a little; every variant shows its hover color
 while pressed, so touch screens get feedback too. Customize: `--ms-button-*` and
-`--ms-control-*` [tokens](../../02-theming/04-tokens.md#button).
+`--ms-control-*` [tokens](../../02-theming/component-tokens.md#button).

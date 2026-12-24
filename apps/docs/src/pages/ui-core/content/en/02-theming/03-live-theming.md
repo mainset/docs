@@ -15,16 +15,17 @@ In React it's one prop: [`<MainSetProvider theme={…}>`](https://github.com/mai
 ## How it works
 
 1. Tones are CSS custom properties, so new values apply on the next frame.
-2. You give one color per tone. The other roles (hover, subtle, dark-mode border and text) are
+2. You give one color per tone. The other roles (hover, subtle, dark-mode accent and text) are
    derived by `deriveToneRoles()`, **the same function the build uses** to generate the shipped
-   CSS. A runtime theme can't drift from the built-in one: given the built-in `#8b14fd`,
-   `createTheme()` returns exactly the shipped `--ms-color-primary-*` values.
+   CSS. A runtime theme can't drift from the built-in one: given the built-in
+   `{ light: '#6e00cd', dark: '#8f29ff' }`, `createTheme()` returns exactly the shipped
+   `--ms-color-primary-*` values.
 3. The result is written in the [scheme-aware pattern](../02-theming/css-overrides.md#scheme-aware-overrides), so
    light, dark, `system` and nested `data-theme` subtrees all update. Its selectors outrank the
    built-in 0-specificity tokens, so it wins in any load order.
 
 `@mainset/ui-core/theme` imports no CSS and has no dependencies: it runs in Node (SSR, build
-scripts) and in every supported browser. It adds about 2.8 KB gzipped to a bundle, color math
+scripts) and in every supported browser. It adds about 5 KB gzipped to a bundle, color math
 included, and nothing if you don't import it.
 
 ## `createTheme(options)`
@@ -35,7 +36,7 @@ createTheme({
     primary: '#0f766e', // one color for both schemes
     error: { light: '#be123c', dark: '#f43f5e' }, // one per scheme
     warning: { solid: '#f59e0b', onSolid: '#111827' }, // force the text color on solid
-    base: { solid: '#1c1917', text: '#1c1917', border: '#1c1917' }, // explicit roles skip mixing
+    base: { solid: '#1c1917', text: '#1c1917', accent: '#1c1917' }, // explicit roles skip mixing
   },
   light: {
     '--ms-color-bg-default': '#fffdf8',
@@ -47,14 +48,16 @@ createTheme({
 
 | Option          | Type                                                                | Notes                                                                |
 | --------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `tones.{tone}`  | `color` · `{ solid, onSolid?, text?, border? }` · `{ light, dark }` | any built-in tone; `null` / `undefined` keeps the built-in one       |
+| `tones.{tone}`  | `color` · `{ solid, onSolid?, text?, accent? }` · `{ light, dark }` | any built-in tone; `null` / `undefined` keeps the built-in one       |
 | `light`, `dark` | `{ '--ms-…': value }`                                               | any other token for that scheme; applied after the tones, so it wins |
 
 - **Colors** are `#rgb`, `#rrggbb`, `#rrggbbaa` or `rgb()` / `rgba()` (what `<input type="color">`
   and most color pickers return). Named colors, `hsl()` and `var()` aren't parsed for tones.
-- **`onSolid`** defaults to light (`gray-50`) or dark (`gray-900`) text, whichever has more WCAG
-  contrast on `solid`. That can differ from a hand-picked built-in: green-600 gets dark text,
-  because light text on it is only 3.2:1.
+- **`onSolid`** defaults to light (`white`) or dark (`gray-900`) text, whichever has more WCAG
+  contrast on `solid`: a user's bright yellow gets dark text without you doing anything.
+- **Grays:** when `primary` is set, every gray (pages, borders, text) takes a trace of its hue, as the
+  built-in ones have of the built-in violet: a teal product has no violet shadows in the dark. A gray
+  brand has plain grays. They are the `--ms-palette-gray-*` colors; set them to keep others.
 - **Focus ring:** when `primary` is set, `--ms-color-focus-ring` follows it (the solid color in
   light, the lighter text tint in dark), unless you set the focus ring yourself.
 - **Page background:** a `--ms-color-bg-default` color in `light` / `dark` is also used as the background the
@@ -64,12 +67,31 @@ createTheme({
   element, so it's safe to build from user input.
 - An empty theme returns `''`.
 
+### Presets
+
+`THEME__PRESETS` holds ready themes: `violet` (the built-in look), `ink` (black on white, white on
+black), `blue`, `teal`, `orange` and `rose`. Each is a `createTheme()` argument, checked for contrast
+in both schemes, so offer them as they are or start from one:
+
+```ts
+import { THEME__PRESETS, createTheme } from '@mainset/ui-core/theme';
+
+createTheme(THEME__PRESETS.teal);
+createTheme({
+  ...THEME__PRESETS.ink,
+  light: { '--ms-control-radius': '0' },
+  dark: { '--ms-control-radius': '0' },
+});
+```
+
 Related exports:
 
 | Export                                                 | Returns                                                                                 |
 | ------------------------------------------------------ | --------------------------------------------------------------------------------------- |
 | `createThemeTokens(options)`                           | `{ light, dark }` maps of custom properties, e.g. for tests or your own selectors       |
 | `applyTheme(options \| null)`                          | browser: writes the CSS into one `<style id="ms-theme">` in `<head>`; `null` removes it |
+| `THEME__PRESETS`                                       | ready themes by name ([Presets](#presets))                                              |
+| `saveTheme`, `readSavedTheme`, `savedThemeScript`      | a visitor's own theme, kept in the browser ([below](#a-visitors-own-theme))             |
 | `deriveToneRoles(scheme, …)`                           | the 7 roles of one tone for one scheme, from parsed colors (low level)                  |
 | `parseColor`, `mixOklab`, `contrastRatio`, `formatHex` | the color math, if you need it                                                          |
 
@@ -84,7 +106,7 @@ New tone **names** can't be added at runtime: tone classes are generated at buil
 ## Plain JS
 
 ```html
-<input type="color" id="brand" value="#8b14fd" />
+<input type="color" id="brand" value="#6e00cd" />
 
 <script type="module">
   import { applyTheme } from '@mainset/ui-core/theme';
@@ -97,6 +119,36 @@ New tone **names** can't be added at runtime: tone classes are generated at buil
 
 `applyTheme()` creates `<style id="ms-theme">` once and then only updates its text. If the server
 already rendered one with that id, it's reused. Options: `{ id, nonce, document }`.
+
+## A visitor's own theme
+
+Let people pick how the product looks for them, and keep it in their browser:
+
+```ts
+import { applyTheme, readSavedTheme, saveTheme } from '@mainset/ui-core/theme';
+
+applyTheme(readSavedTheme()); // when the page starts: `null` is the built-in theme
+
+function pickTheme(theme) {
+  applyTheme(theme); // the page changes at once
+  saveTheme(theme); // `null` forgets it
+}
+```
+
+The theme is kept in `localStorage` (under `ms-theme`; every function takes another key) with its
+CSS, so an inline script can show it before the first paint, without loading `createTheme()`. Put
+`savedThemeScript()` in the `<head>`, after your stylesheets:
+
+```ts
+const head = `<script nonce="${nonce}">${savedThemeScript()}</script>`;
+```
+
+It writes the same `<style id="ms-theme">` that `applyTheme()` keeps. A saved theme that is no longer
+valid is ignored. In React this is one prop:
+[`themeStorageKey`](https://github.com/mainset/ui-stack/blob/main/packages/react/docs/theming.md#keeping-a-visitors-choice).
+
+A theme kept per account (it follows the person to another device) belongs in your database: save
+the same object, and render its CSS on the server.
 
 ## Server rendering and CSP
 

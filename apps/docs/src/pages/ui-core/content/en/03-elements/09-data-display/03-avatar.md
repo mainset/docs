@@ -54,5 +54,6 @@
 
 A box of `--size-{xs…xl}`, `--shape-circle` (default) or `--shape-square`. The `img` lies over
 the fallback (initials, an `svg`), so the fallback shows until the picture loads; remove the
-`img` if it fails. Fallback colors are the current tone's `subtle` / `text`. In a group, each
+`img` if it fails. The fallback is neutral; a tone class (`ms-tone-info`) paints it in that tone.
+The sizes are the heights of the controls beside it (28 · 36 · 44px). In a group, each
 avatar slides under the previous one (`--ms-avatar-group-overlap`) with a ring in the page color.

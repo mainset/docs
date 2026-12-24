@@ -6,7 +6,7 @@ framework) or get them from a recipe. React components render the same classes, 
 
 All element rules have 0 specificity (`:where()`), or `(0,0,1)` where a tag is part of the
 selector (`h2:where(.ms-heading)`). So utility classes and your own CSS always win, in any load
-order. Customize through the [tokens](../02-theming/tokens.md), not by copying rules.
+order. Customize through the [tokens](../02-theming/component-tokens.md), not by copying rules.
 
 ## Two layers per component
 
@@ -18,8 +18,8 @@ Each component's CSS comes in two files, applied together:
 | `{element}.scss` (theme)   | the mainset look: colors, borders, radius, typography, shadows, opacity, motion           | the design changes  |
 
 - A test keeps normalize layers free of colors, typography, radius, shadows and motion.
-- Some elements have one layer only: mechanics only (`container`, `list`, `overlay`, `popper`,
-  `floating-box`) or look only (`surface`). Utilities (spacing, flex, grid,
+- Some elements have one layer only: mechanics only (`container`, `list`, `overlay`) or
+  look only (`surface`). Utilities (spacing, flex, grid,
   text, background, border, section) are a single file: they only apply token values.
 - Component tokens (`_{element}.tokens.scss`) load with the normalize layer: both layers read
   them, and you override them like any token.

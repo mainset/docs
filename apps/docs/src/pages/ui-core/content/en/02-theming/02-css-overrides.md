@@ -83,21 +83,21 @@ precomputed, so **override every role you want changed**, in each scheme:
 [data-theme='system'] {
   --ms-color-primary-solid: #0f766e;
   --ms-color-primary-solid-hover: #0a5e57;
-  --ms-color-primary-on-solid: #fbfafe;
-  --ms-color-primary-subtle: #e1eaec;
-  --ms-color-primary-subtle-hover: #d0dfe0;
+  --ms-color-primary-on-solid: #ffffff;
+  --ms-color-primary-subtle: #e5edec;
+  --ms-color-primary-subtle-hover: #dae6e4;
   --ms-color-primary-accent: #0f766e;
-  --ms-color-primary-text: #006e67;
+  --ms-color-primary-text: #0f766e;
 }
 
 [data-theme='dark'] {
   --ms-color-primary-solid: #0f766e;
   --ms-color-primary-solid-hover: #428a82;
-  --ms-color-primary-on-solid: #fbfafe;
-  --ms-color-primary-subtle: #171f26;
-  --ms-color-primary-subtle-hover: #19282e;
-  --ms-color-primary-accent: #10776e;
-  --ms-color-primary-text: #5bad99;
+  --ms-color-primary-on-solid: #ffffff;
+  --ms-color-primary-subtle: #1b2c2a;
+  --ms-color-primary-subtle-hover: #1d3633;
+  --ms-color-primary-accent: #12786f;
+  --ms-color-primary-text: #4aa194;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -114,14 +114,15 @@ precomputed, so **override every role you want changed**, in each scheme:
 
 These values are what the build itself derives from `#0f766e`. You don't have to compute or
 type them: `createTheme({ tones: { primary: '#0f766e' } })` from `@mainset/ui-core/theme` returns
-this whole stylesheet (focus ring included). Run it once in a
+this whole stylesheet, with the focus ring, and with the grays tinted by a trace of the new brand
+instead of the built-in violet (`--ms-palette-gray-*`). Run it once in a
 [build script](../02-theming/live-theming.md#static-themes-at-build-time), or at
 [runtime](../02-theming/live-theming.md).
 
 **Shortcut:** to change only the base hue and accept stale hover/soft shades for a quick
-prototype, override the palette color: `:root { --ms-palette-violet-500: #0f766e; }`. That changes
-`solid` of every tone built on violet-500 (and the light focus ring), but not the precomputed
-roles.
+prototype, override the two palette steps `primary` is built on:
+`:root { --ms-palette-violet-700: #0f766e; --ms-palette-violet-475: #0f766e; }` (light, dark). That
+changes `solid` in both schemes (and the light focus ring), but not the precomputed roles.
 
 ## Scheme-aware overrides
 
@@ -159,8 +160,8 @@ Scheme-independent tokens (fonts, radius, spacing, motion, control sizes) can si
   --ms-font-family-text-sans: 'Inter', system-ui, sans-serif;
   --ms-border-radius-sm: 0.5rem;
   --ms-control-radius: var(--ms-border-radius-pill); /* pill buttons / inputs */
-  /* controls are as tall as their text + block padding: base 20px + 2 × 8px = 36px */
-  --ms-control-padding-block-base: var(--ms-spacing-scale-element-lg);
+  /* controls are as tall as their text + block padding: base 20px + 2 × 10px = 40px */
+  --ms-control-padding-block-base: var(--ms-spacing-scale-element-xl);
 }
 ```
 
@@ -182,7 +183,7 @@ Scheme-independent tokens (fonts, radius, spacing, motion, control sizes) can si
 /* + the prefers-color-scheme block */
 ```
 
-Note: the precomputed `subtle` roles were mixed against the default page background (`gray-50` / `gray-950`).
+Note: the precomputed `subtle` roles were mixed against the default page background (`gray-50` / `gray-900`).
 A slightly different page background is fine. For a very different one, recompute the tones against it:
 `createTheme()` mixes them with the `--ms-color-bg-default` you pass in `light` / `dark`.
 
