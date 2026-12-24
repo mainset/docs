@@ -1,8 +1,10 @@
 import { describe, expect, it } from '@mainset/cli/test';
-import type { LoaderFunction } from 'react-router';
+import type { HydrationState, LoaderFunction } from 'react-router';
+import { matchRoutes } from 'react-router';
 
 import { at } from '../../__tests__/test-utils.mjs';
 import type { DocsContentContext } from '../../core/docs.types.mjs';
+import { resolveHydrationState } from '../../react/docs-routes.js';
 import {
   createDocsAppI18n,
   createDocsAppRoutes,
@@ -193,6 +195,36 @@ describe('createDocsAppRoutes', () => {
     expect(response.status).toBe(302);
     expect(response.headers.get('Location')).toBe('/en/docs');
     expect(at(at(at(routes, 3).children, 0).children, 0).path).toBe('*');
+  });
+
+  it('shows the exported `404.html` as the not-found page of the locale in the URL', () => {
+    const routes = createDocsAppRoutes(
+      createDocsAppSite(
+        { ...CONFIG, prefixDefaultLocale: true, basePath: '/docs/' },
+        { content: CONTENT, translations: null },
+      ),
+      { ...options, routes: [{ index: true, element: null }] },
+    );
+    const error = { status: 404 };
+    const exportedMatches = matchRoutes(routes, '/404')!;
+    const exportedAt = at(exportedMatches, exportedMatches.length - 1).route.id;
+    const exported = { loaderData: {}, errors: { [exportedAt!]: error } };
+    const resolveAt = (pathname: string, state: HydrationState = exported) =>
+      resolveHydrationState(routes, pathname, '/', state);
+
+    expect(resolveAt('/404')).toEqual(exported);
+    expect(resolveAt('/en/docs/nope')?.errors).toEqual({
+      'not-found:en': error,
+    });
+    expect(resolveAt('/uk/docs/ui-core/nope')?.errors).toEqual({
+      'not-found:uk': error,
+    });
+    // A page the app has, but the export doesn't: the router loads it
+    expect(resolveAt('/en/docs/ui-core')).toBeUndefined();
+
+    const page = { loaderData: { '0-0-1-0': null }, errors: null };
+
+    expect(resolveAt('/en/docs/ui-core', page)).toBe(page);
   });
 
   it('keeps the default locale at `/` without a prefix or base path', () => {

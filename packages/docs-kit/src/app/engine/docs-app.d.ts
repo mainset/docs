@@ -58,3 +58,9 @@ declare module '@docs-app/public-path' {
 declare module '@docs-app/global-styles' {
   // `src/styles/global.{css,scss}`: imported for its CSS alone
 }
+
+/** What React Router's `StaticRouterProvider` writes into the page, its browser router reads */
+interface Window {
+  __staticRouterHydrationData?:
+    import('react-router').HydrationState | undefined;
+}

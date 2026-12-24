@@ -283,7 +283,7 @@ function createDocsAppRoutes(
       localeLayout(locale, [
         ...projectRoutes(locale),
         ...createDocsRoutes(site, locale),
-        createNotFoundRoute(<NotFound />),
+        createNotFoundRoute(<NotFound />, locale),
       ]),
     ],
     chrome,
