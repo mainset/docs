@@ -331,8 +331,8 @@ If the workspace's memory is all in use when a run is due, the run waits. It wai
 ### What happened
 
 They're in the app → **Runs**, the newest first: when each ran, how it ended, and its log. The log has what was done
-to start it, and the last 200 lines it printed. They're there once the run has ended. While it runs, **Logs** shows what
-it prints.
+to start it, and the last 200 lines it printed. They're there once the run has ended. For a week,
+[**Logs**](./01-web-services.md#what-your-app-prints) has everything it printed, while it runs too.
 
 The newest 200 runs of each environment are kept, and all of the last 2 days. After 90 days a run is deleted, except for
 the very last one.

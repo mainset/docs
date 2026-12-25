@@ -111,6 +111,7 @@ And later:
 | `environment_stopped`      | 409    | It's stopped. `reasons` says by whom: `owner` (someone in your workspace), `budget` (credit or traffic), `abuse` or `access` (mainset), `closing`                     |
 | `nothing_to_promote`       | 409    | Nothing is live in the environment you promote from                                                                                                                   |
 | `app_runs_nothing`         | 400    | A static site has no program, so it has no **Logs**                                                                                                                   |
+| `too_many_words`           | 400    | You looked for more than 10 words in **Logs**                                                                                                                         |
 | `workspace_closing`        | 409    | The workspace is being closed, and gets nothing new                                                                                                                   |
 | `budget_check_unavailable` | 503    | mainset can't check budgets right now, so nothing new starts. What runs goes on. Try again in a few minutes                                                           |
 
@@ -281,14 +282,14 @@ Your role is looked at first: nobody is asked for a passkey for something they m
 
 ## Rate limits
 
-| What                                                                                | Limit                                  |
-| ----------------------------------------------------------------------------------- | -------------------------------------- |
-| Changes in the console                                                              | 120 in 15 minutes, for each person     |
-| Deploys from GitHub Actions                                                         | 60 in 15 minutes, for each repository  |
-| Readings of [what apps print](../02-guides/01-web-services.md#what-your-app-prints) | 300 in 15 minutes, for each workspace  |
-| Adding a domain, and looking at one again                                           | 60 in 15 minutes, for each workspace   |
-| Releases from GitHub Actions, and calls that were refused                           | 120 in 15 minutes, for each IP address |
-| Reports of an app                                                                   | 10 an hour, for each IP address        |
+| What                                                                                                  | Limit                                  |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Changes in the console                                                                                | 120 in 15 minutes, for each person     |
+| Deploys from GitHub Actions                                                                           | 60 in 15 minutes, for each repository  |
+| Readings of, and searches in, [what apps print](../02-guides/01-web-services.md#what-your-app-prints) | 300 in 15 minutes, for each workspace  |
+| Adding a domain, and looking at one again                                                             | 60 in 15 minutes, for each workspace   |
+| Releases from GitHub Actions, and calls that were refused                                             | 120 in 15 minutes, for each IP address |
+| Reports of an app                                                                                     | 10 an hour, for each IP address        |
 
 What a workspace and an app can have:
 [Access and limits](../02-guides/08-access-and-limits.md#fixed-limits).

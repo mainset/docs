@@ -92,7 +92,7 @@ They are the same for every workspace:
 | A static site                                                                    | 20,000 files, 512 MB                                                                                    |
 | `/tmp`                                                                           | 256 MB, in the app's memory                                                                             |
 | Processes and threads of an app                                                  | About 250                                                                                               |
-| What a running app prints                                                        | The last 500 lines, shown for 10 minutes                                                                |
+| What an app prints                                                               | Kept for 7 days, the newest 50 MB of each environment                                                   |
 | The release command                                                              | 15 minutes                                                                                              |
 | A command, and a release command                                                 | 32 arguments of up to 1,024 characters                                                                  |
 | How often a timer runs                                                           | Every 5 minutes at most                                                                                 |
