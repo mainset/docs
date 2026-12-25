@@ -70,8 +70,10 @@ over IPv4. These are refused:
 Many databases let in only the addresses on a list. **Hosting** → **Databases** → **Addresses your apps call
 from** has msHosting's. Add **all** of them: your app may run on another server after its next deploy.
 
-- **They can change.** The list gets longer when mainset adds a server. If an app suddenly can't reach its
+- **They can change.** The list gets longer when mainset adds a server. The owners of a workspace with a
+  database here get an email three days before an app can run there. If an app suddenly can't reach its
   database, look here first.
+- **Take off what isn't listed any more.** An address we gave up can belong to somebody else tomorrow.
 - **They aren't yours alone.** Other customers' apps call from the same ones. So letting them in doesn't
   replace a strong password, nor TLS.
 
