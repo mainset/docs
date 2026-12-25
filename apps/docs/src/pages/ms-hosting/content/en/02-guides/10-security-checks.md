@@ -103,7 +103,7 @@ looks for them in every customer's image.
 - **A program does it,** on the server where your app runs. It reads the files of the image, and doesn't run them. No
   file leaves that server.
 - **If it finds something, a person at mainset is told:** the name of what the file looks like, the file's path, and
-  the app's address. They don't get the file, nor anything from inside it.
+  the app's address, or its environment's id if it has no address. They don't get the file, nor anything from inside it.
 - **That person decides.** Such a program can be wrong, so nothing is stopped because of it alone. If the app is
   stopped, [you're told](./09-what-isnt-allowed.md#what-happens-then), and can object.
 

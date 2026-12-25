@@ -1,23 +1,26 @@
 ---
 title: Overview
-description: msHosting runs your Node.js, Python or Go app, container or static site on mainset's servers, deployed from GitHub Actions without a key, each at an address of its own or on your domain.
+description: msHosting runs your web services, static sites, workers and timers on mainset's servers, in Node.js, Python, Go or any container, deployed from GitHub Actions without a key.
 ---
 
-msHosting runs your app on mainset's servers. An app is one of two kinds:
+msHosting runs your app on mainset's servers. An app is one of four kinds:
 
 - **Web service:** a program that answers HTTP requests, such as an API or a website with a backend.
-  A Node.js, Python or Go app needs no Dockerfile. Anything else that runs in a container works with one.
 - **Static site:** ready-made files: HTML, styles, scripts, images.
+- **Worker:** a program that runs all the time in the background, such as a queue's consumer or a bot.
+- **Timer:** a program that runs at set times and ends, such as a nightly clean-up.
+
+A program in Node.js, Python or Go needs no Dockerfile. Anything else that runs in a container works with one.
 
 You push to GitHub, and GitHub Actions builds the app and deploys it. There's no deploy key to store:
-GitHub vouches for your repository on every run. The new version starts beside the old one, and takes
-over only once it answers. If it doesn't, the old one goes on serving.
+GitHub vouches for your repository on every run. The new version of a web service starts beside the
+old one, and takes over only once it answers. If it doesn't, the old one goes on serving.
 
-| What          | Where                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------ |
-| Console       | `https://my.mainset.io/<workspace>/hosting`                                                |
-| Your app      | `https://<app>-<random>.mset.to`, and [your own domain](./02-guides/11-your-own-domain.md) |
-| Deploy action | `mainset/gh-actions/deploy@v1`                                                             |
+| What          | Where                                                                                                                            |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Console       | `https://my.mainset.io/<workspace>/hosting`                                                                                      |
+| Your app      | `https://<app>-<random>.mset.to`, and [your own domain](./02-guides/11-your-own-domain.md). A worker and a timer have no address |
+| Deploy action | `mainset/gh-actions/deploy@v1`                                                                                                   |
 
 ## Early access
 
@@ -43,21 +46,22 @@ the new month. [Access and limits](./02-guides/08-access-and-limits.md) has the 
 
 ## Concepts
 
-| Thing       | Looks like | Notes                                                                                            |
-| ----------- | ---------- | ------------------------------------------------------------------------------------------------ |
-| App         | `hap_…`    | A web service or a static site, in one workspace.                                                |
-| Environment | `env_…`    | Where the app runs: `production`, and others if you like. Each has its own address and settings. |
-| Release     | `rel_…`    | One built version of the app: its image and its commit. Any release can run in any environment.  |
-| Deploy      | `dep_…`    | A release put into an environment, with the variables and settings of that moment. It has a log. |
-| Image       | `sha256:…` | What a release is made of: the app and all it needs, packed. The deploy action builds it.        |
-| Database    | `pgd_…`    | The URL of a database you have elsewhere, given to one environment as a variable.                |
+| Thing       | Looks like | Notes                                                                                                                        |
+| ----------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| App         | `hap_…`    | A web service, a static site, a worker or a timer, in one workspace.                                                         |
+| Environment | `env_…`    | Where the app runs: `production`, and others if you like. Each has its own settings, and its own address if the app has one. |
+| Release     | `rel_…`    | One built version of the app: its image and its commit. Any release can run in any environment.                              |
+| Deploy      | `dep_…`    | A release put into an environment, with the variables and settings of that moment. It has a log.                             |
+| Run         | `run_…`    | One time that a timer ran. It has a log.                                                                                     |
+| Image       | `sha256:…` | What a release is made of: the app and all it needs, packed. The deploy action builds it.                                    |
+| Database    | `pgd_…`    | The URL of a database you have elsewhere, given to one environment as a variable.                                            |
 
 ## Roles
 
 | Can                                                                        | Owner | Member |
 | -------------------------------------------------------------------------- | :---: | :----: |
 | See apps, variables, deploys, logs, databases, usage, Activity             |   ✓   |   ✓    |
-| Deploy a release, roll back, promote, stop, start                          |   ✓   |   ✓    |
+| Deploy a release, roll back, promote, stop, start, run a timer now         |   ✓   |   ✓    |
 | Create, change and delete apps, variables, databases; connect a repository |   ✓   |        |
 | Ask for access, accept the terms, set a limit for the month                |   ✓   |        |
 
@@ -75,8 +79,6 @@ which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
 - **Disks.** What an app writes is gone when it restarts. Keep files and data elsewhere.
 - **More than one instance.** One container runs in each environment. A bigger size is the way to more
   power.
-- **Background workers and scheduled jobs.** A web service has to answer HTTP, and nothing starts it at a
-  given time.
 - **Choosing a region.** You can't pick where an app runs.
 - **Keeping logs.** You see [the last 500 lines](./02-guides/01-web-services.md#what-your-app-prints) a
   running app printed, for 10 minutes. To keep or search them, send them to a log service of your own.
@@ -85,8 +87,8 @@ which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
 ## Where to start
 
 1. [Quickstart](./01-getting-started/01-quickstart.md): from sign-up to a live URL.
-2. [Web services](./02-guides/01-web-services.md) or [static sites](./02-guides/02-static-sites.md):
-   what your app gets, and what it has to do.
+2. [Web services](./02-guides/01-web-services.md), [static sites](./02-guides/02-static-sites.md) or
+   [workers and timers](./02-guides/12-workers-and-timers.md): what your app gets, and what it has to do.
 3. [Releases from CI](./02-guides/03-releases-from-ci.md): the workflow file, the build, and who may
    deploy.
 4. [What isn't allowed](./02-guides/09-what-isnt-allowed.md), and how to report an app.

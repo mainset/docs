@@ -68,6 +68,11 @@ steps:
 
 The step fails if the folder has [a file that nobody should read](./02-static-sites.md#limits), such as `.env`.
 
+### A worker or a timer
+
+The file is the same as for a web service. If one repository is a web service and a worker or a timer too,
+[one file deploys them all](./12-workers-and-timers.md#one-repository-several-apps).
+
 ## The action's inputs and outputs
 
 | Input        | Notes                                                                                                    |
@@ -82,22 +87,22 @@ The step fails if the folder has [a file that nobody should read](./02-static-si
 
 All folders are given from the repository's root.
 
-| Output       | What                                                     |
-| ------------ | -------------------------------------------------------- |
-| `url`        | The environment's address. It's in the run's summary too |
-| `release-id` | The release (`rel_…`)                                    |
-| `deploy-id`  | The deploy (`dep_…`), if something was deployed          |
-| `image`      | The image, by its digest                                 |
+| Output       | What                                                                    |
+| ------------ | ----------------------------------------------------------------------- |
+| `url`        | The environment's address, if it has one. It's in the run's summary too |
+| `release-id` | The release (`rel_…`)                                                   |
+| `deploy-id`  | The deploy (`dep_…`), if something was deployed                         |
+| `image`      | The image, by its digest                                                |
 
 The step waits until the deploy is over, 15 minutes at most:
 
-| What happened                                                     | The step                                             |
-| ----------------------------------------------------------------- | ---------------------------------------------------- |
-| It's live                                                         | Succeeds                                             |
-| The app didn't start, or didn't answer its health check           | Fails, with the reason. What was live still is       |
-| A newer deploy took its place                                     | Succeeds, with a warning                             |
-| The environment doesn't deploy what CI publishes, or it's stopped | Succeeds, with a warning. The release is there       |
-| It isn't over after 15 minutes, or msHosting stops answering      | Fails. The deploy goes on: look at it in the console |
+| What happened                                                          | The step                                             |
+| ---------------------------------------------------------------------- | ---------------------------------------------------- |
+| It's live. For a timer: its next run uses this version                 | Succeeds                                             |
+| The app didn't start, ended at once, or didn't answer its health check | Fails, with the reason. What was live still is       |
+| A newer deploy took its place                                          | Succeeds, with a warning                             |
+| The environment doesn't deploy what CI publishes, or it's stopped      | Succeeds, with a warning. The release is there       |
+| It isn't over after 15 minutes, or msHosting stops answering           | Fails. The deploy goes on: look at it in the console |
 
 ## How the app is built
 
@@ -131,7 +136,8 @@ a page's scripts need to know (`VITE_API_URL=…`). `.git`, your repository's `n
 If a Python or Go app has a `package.json` for its styles and scripts, the action doesn't build those: do it in a
 step before it.
 
-Another language, a repository with several apps, or an app that needs a system package takes a `Dockerfile`.
+Another language, apps that share one lockfile in a folder above, or an app that needs a system package takes a
+`Dockerfile`.
 
 #### A Node.js app
 
@@ -150,7 +156,8 @@ them, 26. A name like `lts/*` isn't read, and `>=22` in `engines.node` means 26 
 
 #### A Python app
 
-A file named `Procfile`, beside your code, says how to start it. It takes one line that begins with `web:`
+A file named `Procfile`, beside your code, says how to start it. For a web service it takes a line that
+begins with `web:`
 
 | Your app is made with | A line that works                                   |
 | --------------------- | --------------------------------------------------- |
@@ -163,11 +170,15 @@ A file named `Procfile`, beside your code, says how to start it. It takes one li
 2. For Django, it gathers the files of your pages with `collectstatic`, if your settings have a `STATIC_ROOT`.
 3. It removes all `.env` files. In the container, the `web` line runs the app.
 
+A worker or a timer needs no `web` line, if its own is the only one:
+[a Procfile for a Python worker](./12-workers-and-timers.md#a-procfile-for-a-python-worker).
+
 - **Leave `uv run` and `poetry run` out of the line:** neither is in the container, and your packages' programs are
   found without them.
 - **No other line of the `Procfile` runs.** For migrations, set the
   [release command](./01-web-services.md#the-release-command): `python`, `manage.py` and `migrate`, each on a line of
-  its own.
+  its own. A `worker` beside `web` is
+  [an app of its own](./12-workers-and-timers.md#one-repository-several-apps).
 - **Django reads its settings while it's built,** and your variables aren't there yet. If it stops at a missing
   `SECRET_KEY`, give it any other value in `build-args`: `SECRET_KEY=only-for-the-build`. The real one goes in
   [msSecrets](/en/docs/ms-secrets/guides/ms-hosting).
@@ -183,8 +194,9 @@ your range has it, and without a range too.
 It builds the program in the folder with `go.mod`, or the one in its `cmd` folder. If `cmd` has several, add a
 `Dockerfile`. The app starts in a copy of your folder, so it can read its templates from there.
 
-- **It starts without arguments.** The [release command](./01-web-services.md#the-release-command) can give it some:
-  your program is called `app` there, so `app` and `migrate`, each on a line of its own.
+- **It starts without arguments.** The [command](./01-web-services.md#the-command) and the
+  [release command](./01-web-services.md#the-release-command) can give it some: your program is called `app` there, so
+  `app` and `migrate`, each on a line of its own.
 - **Packages that need C don't work,** such as `github.com/mattn/go-sqlite3`: add a `Dockerfile`.
 - **There's no shell in the container,** only your program, certificates and time zones.
 
@@ -205,7 +217,8 @@ ones were left out.
 
 ## Connecting a repository
 
-An app takes releases from one repository. You don't have to look anything up: the first run introduces it.
+An app takes releases from one repository, and one repository can release several apps. You don't have to look anything
+up: the first run introduces it.
 
 1. Add the workflow file, and push. The run fails with `release_not_allowed`. If your code isn't ready either, it
    says that too.

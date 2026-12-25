@@ -62,14 +62,14 @@ for a passkey.
 [for visitors](/en/docs/ms-hosting/guides/deploys-and-rollbacks#environments) (the others stay one click), and for what concerns the whole app
 or workspace:
 
-| Action                                                   | Who           |
-| -------------------------------------------------------- | ------------- |
-| Deploy, roll back, promote to one; stop or start it      | member, owner |
-| Set or delete its variables, change its settings or size | owner         |
-| Connect a repository to an app, disconnect it            | owner         |
-| Connect, change, attach, detach or delete a database     | owner         |
-| Delete an app                                            | owner         |
-| Ask for access, set a limit of your own for the month    | owner         |
+| Action                                                                                | Who           |
+| ------------------------------------------------------------------------------------- | ------------- |
+| Deploy, roll back, promote to one; stop or start it; run a timer now, or cancel a run | member, owner |
+| Set or delete its variables, change its settings or size                              | owner         |
+| Connect a repository to an app, disconnect it                                         | owner         |
+| Connect, change, attach, detach or delete a database                                  | owner         |
+| Delete an app                                                                         | owner         |
+| Ask for access, set a limit of your own for the month                                 | owner         |
 
 **Elsewhere:**
 

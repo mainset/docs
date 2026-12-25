@@ -8,6 +8,8 @@ A web service is a program in a container that answers HTTP on one port. Node.js
 apps get their container from their own files; any other from your `Dockerfile`:
 [how it's built](./03-releases-from-ci.md#how-the-app-is-built).
 
+A program that nobody calls is a [worker or a timer](./12-workers-and-timers.md) instead.
+
 ## What it has to do
 
 - **Listen on `PORT`,** on all interfaces (`0.0.0.0`). It's 3000, unless you change it in the settings.
@@ -119,6 +121,7 @@ The app → **Settings**, for each environment. They apply from the next deploy.
 | Port                     | What the app gets as `PORT`. At first 3000                                                                                                                  |
 | Health check             | [Its path](#the-health-check). At first `/`                                                                                                                 |
 | Size                     | [Memory and CPU](./07-sizes-and-usage.md#sizes). At first what you picked for the new app                                                                   |
+| Command                  | [What starts the app](#the-command), in place of the image's own command. At first none                                                                     |
 | Release command          | [What runs before a new version starts](#the-release-command), such as database migrations. At first none                                                   |
 
 Only an owner can change them. For an environment for visitors, the console asks you to
@@ -166,6 +169,24 @@ process.on('SIGTERM', () => server.close(() => process.exit(0)));
   off at once.
 - **With a `Dockerfile`,** it goes to what `CMD` starts. Name your program there: `CMD ["node", "server.js"]`.
   `npm start` and shell scripts don't pass it on. In a script, start the app with `exec`: `exec node server.js`.
+
+## The command
+
+Your image says what it starts: the `start` script, the line of the `Procfile`, or `CMD`. In **Settings** → **Command**
+you can name another program, with one argument on each line:
+
+```
+node
+server.js
+```
+
+- **It takes the place of the image's `CMD`.** An `ENTRYPOINT` in your `Dockerfile` stays. Empty means the image's own.
+- **There's no shell.** If you need one, and your image has it: `bash`, `-c`, and the whole command, each on a line of
+  its own.
+- **At most 32 lines,** each up to 1,024 characters.
+
+Most apps don't need it. It's for a repository that is
+[several apps](./12-workers-and-timers.md#one-repository-several-apps), such as a web service and a worker.
 
 ## The release command
 

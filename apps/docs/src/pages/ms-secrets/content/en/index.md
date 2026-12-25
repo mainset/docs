@@ -6,7 +6,7 @@ description: msSecrets keeps your workspace's API keys, tokens and passwords enc
 msSecrets keeps your workspace's secrets (API keys, tokens, passwords) in **secret groups**, and
 hands them to what may have them:
 
-- an **msHosting app**'s environment, when it deploys: as environment variables or as files;
+- an **msHosting app**'s environment, when it deploys, or when a timer runs: as environment variables or as files;
 - a **GitHub Actions** run that proves which repository and workflow it is with its OIDC token:
   nothing is stored in GitHub.
 

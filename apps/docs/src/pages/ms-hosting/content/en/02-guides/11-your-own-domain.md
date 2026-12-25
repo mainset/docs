@@ -4,7 +4,7 @@ description: Give an app a domain you have, such as shop.acme.com. The DNS recor
 
 # Your own domain
 
-Every environment has an address on `mset.to`. You can also give it a domain you have, such as
+Every environment of a web service or a static site has an address on `mset.to`. You can also give it a domain you have, such as
 `shop.acme.com`. mainset gets its certificate and renews it. The `mset.to` address goes on working beside it.
 
 ## Add a domain
