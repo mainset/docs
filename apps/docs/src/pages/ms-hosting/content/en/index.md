@@ -80,8 +80,8 @@ which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
 - **More than one instance.** One container runs in each environment. A bigger size is the way to more
   power.
 - **Choosing a region.** You can't pick where an app runs.
-- **Keeping logs.** You see [the last 500 lines](./02-guides/01-web-services.md#what-your-app-prints) a
-  running app printed, for 10 minutes. To keep or search them, send them to a log service of your own.
+- **Keeping logs for longer than 7 days.** For a week you can [read and search](./02-guides/01-web-services.md#what-your-app-prints)
+  what an app printed. To keep it longer, send it to a log service of your own.
 - **Deploying from anywhere but GitHub Actions.**
 
 ## Where to start

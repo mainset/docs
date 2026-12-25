@@ -76,19 +76,31 @@ more memory than it has is ended, and started again. It can have about 250 proce
 
 ## What your app prints
 
-The app → **Logs** shows it: the last 500 lines of the version that's live, from both outputs (`stdout` and
-`stderr`). There's nothing to set up.
+The app → **Logs** shows it, from both outputs (`stdout` and `stderr`), with the time of each line. There's
+nothing to set up. You see the newest lines, and new ones come while you look.
 
-- **It isn't kept.** It's read while somebody looks at the page, shown for 10 minutes and deleted within the
-  hour. Only our backups may hold it for up to three weeks. There's no search. To keep your logs, or to
-  search them, let the app send them to a log service of your own.
-- **It doesn't say when a line was printed.** Print the time yourself if you need it.
+**Look for something** with the fields above the lines:
+
+- **Words:** each of them has to be in the line, in upper or lower case. `timeout /cart` finds
+  `POST /cart: Timeout after 30s`. Patterns (`*`, `.*`) are looked for as they are.
+- **Printed to:** many programs print their errors to `stderr`, and some print everything there.
+- **Up to:** what was printed until that moment, in your time. For what was before it, press
+  **Show earlier lines**.
+
+In what you find, the time of a line leads to everything that was printed around it.
+
+Good to know:
+
+- **It's kept for 7 days,** the newest 50 MB of each environment, on the server the app runs on. Every version's
+  lines are together, and a stopped app's are still there. They go when you delete the environment, or when the app
+  moves to another server. To keep them longer, let the app send them to a log service of your own.
 - **Your secrets are taken out:** the values of the app's variables, secrets and database URLs show as
   `[redacted]`. Values under 8 characters stay as they are. With more than about 300 KB of values in all, the
   page says so and shows no output.
 - **Every member of the workspace can read it.** So don't print what your visitors tell you.
-- **An app that ended and was started again** still has its last lines there. Look for the reason in them.
-- **After a deploy it starts empty.** If a new version didn't start, what it printed is in the
+- **A line has 2000 characters at most.** The rest of a longer one is cut off.
+- **An app that prints a lot,** more than about 500 lines a second, loses some. A note says where.
+- **If a new version didn't start,** what it printed is here too, and in the
   [deploy's log](./04-deploys-and-rollbacks.md#when-a-deploy-fails).
 
 A static site runs nothing, so it has no **Logs**.

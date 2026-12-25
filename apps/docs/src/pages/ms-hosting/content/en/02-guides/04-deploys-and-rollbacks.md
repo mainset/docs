@@ -105,7 +105,7 @@ What was live goes on serving, and nothing has changed. The deploy's page says w
 | `The environment was stopped before this deploy started`, or `… before this was done`, or `… during this deploy` | Someone stopped it, or the month's credit or traffic ran out meanwhile                                                                                |
 
 The deploy's log has the last 50 lines the new version printed, or the last 200 of the release command. If
-that ran past its 15 minutes, there are none. A timer's runs have [logs of their own](./12-workers-and-timers.md#what-happened). What the version that's live prints is in [**Logs**](./01-web-services.md#what-your-app-prints). In both, the value of
+that ran past its 15 minutes, there are none. A timer's runs have [logs of their own](./12-workers-and-timers.md#what-happened). All that every version printed in the last week is in [**Logs**](./01-web-services.md#what-your-app-prints). In both, the value of
 a variable or a secret shows as `[redacted]`, unless it has under 8 characters.
 
 ## When a deploy waits
