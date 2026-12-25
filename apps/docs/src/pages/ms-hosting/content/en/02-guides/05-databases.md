@@ -38,8 +38,8 @@ Another kind of database works too, if the app can reach it over the internet. K
 [msSecrets](/en/docs/ms-secrets/guides/ms-hosting) instead.
 
 - **An environment can have several,** each under a name of its own.
-- **A database is attached to one environment at a time.** Give `prod` and `pre-prod` a database each: then
-  nothing you try in `pre-prod` touches your real data.
+- **A database is attached to one environment at a time.** Give `production` and `staging` a database each: then
+  nothing you try in `staging` touches your real data.
 - **For web services only.** A static site has nothing that could read it.
 - A workspace can have 20.
 

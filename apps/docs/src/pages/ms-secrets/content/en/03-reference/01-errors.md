@@ -77,7 +77,7 @@ confirm: `audience` (`ms-secrets`), `scope` (`secrets:reveal` or `secrets:manage
 | `secret_is_generated`     | Typing a value over a generated secret: generate a new value instead                                                               |
 | `secret_not_revealable`   | Revealing a generated or sealed secret: it's never shown. Use its checksum, or Check a value                                       |
 | `hosting_not_available`   | Binding or unbinding where the workspace has no msHosting                                                                          |
-| `tier_mismatch`           | Binding a prod group to pre-prod, or a non-prod group to prod                                                                      |
+| `tier_mismatch`           | Binding a prod group to an environment for trying things, or a non-prod group to one for visitors                                  |
 | `variable_conflict`       | An environment would get a name twice, from a variable, a database or another group: `details.names` lists them. Rename one        |
 
 ## 429 Too Many Requests

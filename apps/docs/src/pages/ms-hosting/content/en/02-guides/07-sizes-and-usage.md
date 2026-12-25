@@ -1,5 +1,5 @@
 ---
-description: The five sizes, what changing one does, the graphs of an app and the advice beside them, and how the month's credit and traffic are counted.
+description: The six sizes, what changing one does, the graphs of an app and the advice beside them, and how the month's credit and traffic are counted.
 ---
 
 # Sizes and usage
@@ -8,29 +8,34 @@ description: The five sizes, what changing one does, the graphs of an app and th
 
 A web service has a size in each environment: the memory and the CPU it may use.
 
-| Size | Memory | CPU |
-| ---- | ------ | --- |
-| S    | 512 MB | 0.5 |
-| M    | 1 GB   | 1   |
-| L    | 2 GB   | 1   |
-| XL   | 4 GB   | 2   |
-| 2XL  | 8 GB   | 4   |
+| Size | Memory | CPU  |
+| ---- | ------ | ---- |
+| XS   | 256 MB | 0.25 |
+| S    | 512 MB | 0.5  |
+| M    | 1 GB   | 1    |
+| L    | 2 GB   | 1    |
+| XL   | 4 GB   | 2    |
+| 2XL  | 8 GB   | 4    |
 
 - **Memory is a hard limit.** An app that needs more is ended at once, and started again.
 - **CPU slows down.** An app that wants more waits for its turn, and answers later.
 - **Your workspace has a limit for all apps together.** The 1 GB a workspace gets at first is two apps of
-  size S, or one of size M. `prod` and `pre-prod` count each on its own. Stopped apps don't count, and a
+  size S, or one of size M. Each environment of an app counts on its own. Stopped apps don't count, and a
   deleted one counts for the few seconds until its server has removed it.
 - **A static site has no size,** and uses no memory.
 
-You pick it for a new app, and both environments get it. S is picked already, and a small Node.js app is fine
+You pick it for a new app, and all its environments get it. S is picked already, and a small Node.js app is fine
 with that. Later, each environment's size is changed on its own.
+
+**XS is for what does little,** such as a small API or a bot. An app that's idle most of the time runs in it, but
+starts more slowly. A big framework's server, such as Next.js, usually
+needs more.
 
 ## Changing the size
 
 The app → **Settings** → **Size** → **Resize and deploy**. That deploys the version that's live once more: it
-starts at the new size beside the old one, and takes over once it answers. For `prod` the console asks for
-your passkey.
+starts at the new size beside the old one, and takes over once it answers. For an environment for
+visitors the console asks for your passkey.
 
 It runs at one size until you change it. Nothing grows by itself.
 
@@ -85,7 +90,7 @@ What takes credit:
 | Stored images | €0.02 a month per GB | Every release whose image is kept                                                                            |
 | CPU, requests | Nothing              | They're there for the graphs                                                                                 |
 
-**Example:** `prod` and `pre-prod`, both of size S, run all month. Together that's 1 GB, so about €1.60 of the
+**Example:** `production` and `staging`, both of size S, run all month. Together that's 1 GB, so about €1.60 of the
 €2 you get.
 
 What counts, and what doesn't:

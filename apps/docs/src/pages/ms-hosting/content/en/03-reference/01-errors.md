@@ -103,22 +103,38 @@ And later:
 | `memory_limit_reached`     | 403    | All that runs together would need more memory than your workspace has. Pick a smaller size, or stop something. `limit_mb`, `used_mb` and `needed_mb` have the numbers |
 | `not_enough_credit`        | 403    | The credit that's left wouldn't last a day at this size. New credit comes on the first of the month                                                                   |
 | `environment_stopped`      | 409    | It's stopped. `reasons` says by whom: `owner` (someone in your workspace), `budget` (credit or traffic), `abuse` or `access` (mainset), `closing`                     |
-| `nothing_to_promote`       | 409    | Nothing is live in `pre-prod`                                                                                                                                         |
+| `nothing_to_promote`       | 409    | Nothing is live in the environment you promote from                                                                                                                   |
 | `workspace_closing`        | 409    | The workspace is being closed, and gets nothing new                                                                                                                   |
 | `budget_check_unavailable` | 503    | mainset can't check budgets right now, so nothing new starts. What runs goes on. Try again in a few minutes                                                           |
 
 ## Apps and settings
 
-| Code                 | Status | What it means, and what to do                                                                                                                                                             |
-| -------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `invalid_app_name`   | 400    | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                                                                                |
-| `app_name_taken`     | 409    | Your workspace has an app with this name                                                                                                                                                  |
-| `app_limit_reached`  | 403    | Your workspace has as many apps as it may. Delete one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get)                                                               |
-| `apps_not_available` | 403    | New apps can't be created right now. Try again later                                                                                                                                      |
-| `size_required`      | 400    | Pick one of the [five sizes](../02-guides/07-sizes-and-usage.md#sizes)                                                                                                                    |
-| `invalid_ci_binding` | 400    | The repository, its numbers, the workflow file or the branch isn't written as it should be. `field` says which                                                                            |
-| `email_not_verified` | 403    | Confirm your own email first: open the link we sent you                                                                                                                                   |
-| `stopped_for_abuse`  | 409    | mainset stopped one of your apps. Until that's settled it can't be deleted, and you can't create another: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong) |
+| Code                 | Status | What it means, and what to do                                                                                                                                                                                |
+| -------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `invalid_app_name`   | 400    | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                                                                                                   |
+| `app_name_taken`     | 409    | Your workspace has an app with this name                                                                                                                                                                     |
+| `app_limit_reached`  | 403    | Your workspace has as many apps as it may. Delete one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get)                                                                                  |
+| `apps_not_available` | 403    | New apps can't be created right now. Try again later                                                                                                                                                         |
+| `size_required`      | 400    | Pick one of the [six sizes](../02-guides/07-sizes-and-usage.md#sizes)                                                                                                                                        |
+| `invalid_ci_binding` | 400    | The repository, its numbers, the workflow file or the branch isn't written as it should be. `field` says which                                                                                               |
+| `email_not_verified` | 403    | Confirm your own email first: open the link we sent you                                                                                                                                                      |
+| `stopped_for_abuse`  | 409    | mainset stopped one of your apps. Until that's settled it can't be deleted, and you can't create another app or environment: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong) |
+
+## Environments
+
+[What they are](../02-guides/04-deploys-and-rollbacks.md#environments).
+
+| Code                        | Status | What it means, and what to do                                                                                                   |
+| --------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `environment_not_found`     | 404    | The app has no environment of this name. Compare `deploy-to` in the workflow file with the names in the console                 |
+| `invalid_environment_name`  | 400    | A name has 1 to 20 lowercase letters and digits, with hyphens between them                                                      |
+| `environment_tier_required` | 400    | Your workspace doesn't have this name yet. Say what it's for: `tier` is `prod` (for visitors) or `non_prod` (for trying things) |
+| `environment_tier_mismatch` | 409    | Your workspace has this name for the other thing, which `tier` says. Pick another name                                          |
+| `environment_exists`        | 409    | The app has one of this name                                                                                                    |
+| `environment_name_taken`    | 409    | Your workspace has this name in its list                                                                                        |
+| `environment_limit_reached` | 403    | An app can have 5, and a workspace 20 names. `limit` says which it was                                                          |
+| `environment_in_use`        | 409    | Apps use this name, `apps` of them. Delete the environment in each first                                                        |
+| `last_environment`          | 409    | It's the app's only one. Delete the app instead                                                                                 |
 
 ## Variables
 
@@ -210,13 +226,13 @@ Some actions ask for your passkey, or a recovery code, even though you're signed
 minutes, and is for one workspace. So [add a passkey](/en/docs/ms-secrets/guides/passkeys-and-step-up) before you
 start.
 
-| Asks for it                                                                                  | Doesn't                 |
-| -------------------------------------------------------------------------------------------- | ----------------------- |
-| In `prod`: deploy, roll back, promote, stop, start, change the size, a setting or a variable | The same in `pre-prod`  |
-| Connect a repository, disconnect it                                                          | Create or rename an app |
-| Delete an app                                                                                | Accept new terms        |
-| Connect, change, attach, detach or delete a database                                         | Look at anything        |
-| Ask for access, set a limit of your own                                                      |                         |
+| Asks for it                                                                                                       | Doesn't                           |
+| ----------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| In an environment for visitors: deploy, roll back, promote, stop, start, change the size, a setting or a variable | The same in one for trying things |
+| Connect a repository, disconnect it                                                                               | Create or rename an app           |
+| Delete an app, or any environment                                                                                 | Accept new terms                  |
+| Connect, change, attach, detach or delete a database                                                              | Look at anything                  |
+| Ask for access, set a limit of your own                                                                           |                                   |
 
 Your role is looked at first: nobody is asked for a passkey for something they may not do anyway.
 

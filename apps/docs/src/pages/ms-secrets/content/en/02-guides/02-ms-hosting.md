@@ -18,8 +18,9 @@ In the group, bind it to an app's environment, and pick how its secrets arrive (
 and unbinding are an owner's, and ask you to
 [confirm with your passkey](./04-passkeys-and-step-up.md).
 
-- **Tiers match.** A prod group binds only to `prod` environments; a non-prod group only to
-  `pre-prod`. Anything else is `409 tier_mismatch`.
+- **Tiers match.** A prod group binds only to environments
+  [for visitors](/en/docs/ms-hosting/guides/deploys-and-rollbacks#environments), whatever they're called; a
+  non-prod group only to those for trying things. Anything else is `409 tier_mismatch`.
 - **A name is set once per environment.** An environment's plain variables, the URLs of its
   [databases](/en/docs/ms-hosting/guides/databases) and the secrets of every group bound to it share
   one set of names. Binding a group with a name the environment already has is refused with

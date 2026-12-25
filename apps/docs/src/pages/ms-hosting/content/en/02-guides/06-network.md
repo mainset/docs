@@ -8,16 +8,17 @@ description: An app's address, what a request brings with it, why long connectio
 
 Each environment gets one, as soon as the app exists:
 
-| Environment | Address                                |
-| ----------- | -------------------------------------- |
-| `prod`      | `https://my-shop-x7k2p9qd.mset.to`     |
-| `pre-prod`  | `https://my-shop-pre-m3v8t1zc.mset.to` |
+| Environment                            | Address                                    |
+| -------------------------------------- | ------------------------------------------ |
+| One for visitors, such as `production` | `https://my-shop-x7k2p9qd.mset.to`         |
+| Any other, such as `staging`           | `https://my-shop-staging-m3v8t1zc.mset.to` |
 
 - **It never changes,** not even when you rename the app. Nobody else ever gets it, not even after the app is
   deleted.
 - **You can't choose it,** or add another. A domain of your own isn't possible yet.
 - **A name that visitors might trust** isn't in it. An app called `paypal-tools` or `login` gets
-  `app-x7k2p9qd.mset.to`. That's against phishing. In the console the app keeps its name.
+  `app-x7k2p9qd.mset.to`. That's against phishing, and goes for an environment's name too. In the console both keep
+  their names.
 - **Without a running app it answers 404:** before the first deploy, and while it's stopped.
 - **When the app runs and doesn't answer,** visitors get a page with status 502, "This app isn't answering".
 

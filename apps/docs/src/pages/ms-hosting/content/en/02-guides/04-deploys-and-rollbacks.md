@@ -1,32 +1,54 @@
 ---
-description: Prod and pre-prod, deploying a release, promoting it, rolling back, stopping and starting, and what to do when a deploy fails or waits.
+description: An app's environments, deploying a release, promoting it, rolling back, stopping and starting, and what to do when a deploy fails or waits.
 ---
 
 # Deploys and rollbacks
 
-## Two environments
+## Environments
 
-`prod` and `pre-prod` are two copies of the app. Each has its own address, settings, variables, secrets and
-databases, and runs its own version. A release belongs to the app, so both can run it.
+An environment is a copy of the app with its own address, settings, variables, secrets and databases, and it
+runs its own version. A release belongs to the app, so any environment can run it.
 
-`prod` is for your visitors, so what changes it asks for your passkey:
-[Confirming it's you](../03-reference/01-errors.md#confirming-its-you). `pre-prod` is for trying things, and
-asks for nothing.
+A new app has one, `production`, and most need no other. Each one more takes memory and credit too. You name
+them as you like: 1 to 20 lowercase letters, digits and hyphens, such as `prd`, `staging` or `qa`.
+
+With each new name you say what it's for:
+
+|                     | For visitors (production)                                               | For trying things                             |
+| ------------------- | ----------------------------------------------------------------------- | --------------------------------------------- |
+| Changes and deploys | Ask for [your passkey](../03-reference/01-errors.md#confirming-its-you) | Ask for nothing                               |
+| GitHub Actions      | Deploy from [one branch only](./03-releases-from-ci.md#who-may-deploy)  | Deploy from any branch, and for pull requests |
+| Secrets             | From [production groups](/en/docs/ms-secrets/guides/ms-hosting)         | From the other groups                         |
+| Address             | `my-shop-x7k2p9qd.mset.to`                                              | `my-shop-staging-m3v8t1zc.mset.to`            |
+
+> [!IMPORTANT]
+> You can't change that later, and the name doesn't matter for it: `production` marked as one for trying things
+> is one. Whoever picked wrong makes another environment.
 
 > [!NOTE]
-> `pre-prod` isn't private. Whoever has its address can open it.
+> None is private. Whoever has its address can open it.
+
+**One more:** the app → **Add environment**. An app can have 5.
+
+**One less:** the app → **Settings** → **Delete environment**, with your passkey. It stops at once, and its
+address, variables and history are gone for good. Its databases stay in the workspace's list. An app keeps at
+least one.
+
+**Your workspace has one list of names** for all its apps, and for msSecrets: `staging` is for the same thing in
+each of them. It's in **Hosting** → **Settings** → **Environments**, with 20 names at most. A name that no app
+uses can be removed there.
 
 ## Deploying
 
 A deploy puts one release into one environment, with the variables and settings of that moment.
 
-| What you want                          | How                                                                                                   |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Deploy what you push                   | [The workflow](./03-releases-from-ci.md) does it                                                      |
-| Take what runs in `pre-prod` to `prod` | **Prod** → **Deploys** → **Promote from Pre-prod**. It's the same image, with the variables of `prod` |
-| Deploy any version                     | **Deploys** → **Deploy a release**, or **Releases** → **Deploy to …**                                 |
-| Go back to an earlier version          | The same: pick the earlier release. See [Rolling back](#rolling-back)                                 |
-| Apply a changed variable or setting    | **Deploys** → **Redeploy**, which the console offers when it's needed                                 |
+| What you want                               | How                                                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Deploy what you push                        | [The workflow](./03-releases-from-ci.md) does it                                                                    |
+| Take what runs in `staging` to `production` | Pick `production` → **Deploys** → **Promote from staging**. It's the same image, with the variables of `production` |
+| Deploy any version                          | **Deploys** → **Deploy a release**, or **Releases** → **Deploy to …**                                               |
+| Go back to an earlier version               | The same: pick the earlier release. See [Rolling back](#rolling-back)                                               |
+| Apply a changed variable or setting         | **Deploys** → **Redeploy**, which the console offers when it's needed                                               |
 
 Owners and members can do all of it. Each deploy has a page with its log, live.
 
@@ -84,6 +106,6 @@ what was live goes on serving. You don't have to do anything.
 
 ## Deleting an app
 
-The app → **Settings** → **Delete app**. Both environments stop at once, and their addresses, variables,
+The app → **Settings** → **Delete app**. All its environments stop at once, and their addresses, variables,
 releases and history are gone for good. Nobody else ever gets the addresses. Its databases stay in the
 workspace's list.

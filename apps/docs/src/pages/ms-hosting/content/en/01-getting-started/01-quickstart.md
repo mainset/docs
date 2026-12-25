@@ -13,8 +13,8 @@ URL. You need an owner's role in a workspace, and it's yours if you create one.
 2. **Confirm your email** with the link we send you. Without it you can't ask for access or connect a
    repository.
 3. **Add a passkey:** account menu → **Security** → **Add a passkey**. It's a key your device keeps,
-   unlocked by your fingerprint, face or PIN. The console asks for it before whatever can change `prod`.
-   Keep the recovery codes you get with it. More in
+   unlocked by your fingerprint, face or PIN. The console asks for it before whatever changes what your
+   visitors get. Keep the recovery codes you get with it. More in
    [Passkeys and step-up](/en/docs/ms-secrets/guides/passkeys-and-step-up).
 
 ## 2. Ask for access
@@ -32,12 +32,11 @@ can't promise how long that takes. You don't have to wait for it: steps 3 to 6 w
 - **Name:** 1 to 40 lowercase letters and digits, with hyphens between them, such as `my-shop`. It's part
   of the app's address.
 - **Kind:** **Web service** for a Node.js app or a `Dockerfile`, **Static site** for ready-made files.
-- **Environments:** leave both. `pre-prod` is where a push goes first, `prod` is for your visitors.
-- **Size** (web services only): leave S, which is 512 MB of memory for each environment. The two then use
-  1 GB together, and that's all access gives you at first.
+- **Environments:** leave `production`. It's where your visitors are, and one is enough to start with. You can
+  [add another](../02-guides/04-deploys-and-rollbacks.md#environments) any time, to try things first.
+- **Size** (web services only): leave S, which is 512 MB of memory.
 
-The app opens on **First steps**. Each environment already has its address, and answers 404 until its
-first deploy.
+The app opens on **First steps**. It already has its address, which answers 404 until the first deploy.
 
 ## 4. Get the code ready
 
@@ -73,15 +72,14 @@ createServer((request, response) => {
 
 Run `npm install` once to make its lockfile, and commit that too.
 
-If your app reads a `.env` file, set its values in the console: the app → **Variables**, for each environment. A
-`.env` file [never gets into the image](../02-guides/03-releases-from-ci.md#env-files).
+If your app reads a `.env` file, set its values in the console: the app → **Variables**. A `.env` file [never gets into the image](../02-guides/03-releases-from-ci.md#env-files).
 
 ### An app with a `Dockerfile`
 
 Any language works. The container has to:
 
 - **Listen on the port in `PORT`,** on `0.0.0.0`. That's 3000. If yours always takes another one, set it in
-  the app → **Settings** → **Port**, for `pre-prod` and for `prod`, before you push.
+  the app → **Settings** → **Port**, before you push.
 - **Write to `/tmp` only.** The rest of its disk is read-only.
 - **Start without special rights.** A program that changes its user or a file's owner as it starts won't work.
 - **Run on Arm (`linux/arm64`).** The workflow file builds for it. Your base image has to be there for it too.
@@ -113,7 +111,7 @@ on:
     branches: [main]
 
 # A newer push waits for the deploy before it.
-concurrency: deploy-pre-prod
+concurrency: deploy-production
 
 permissions:
   contents: read # the checkout
@@ -130,7 +128,7 @@ jobs:
       - uses: mainset/gh-actions/deploy@v1
         with:
           app-id: hap_0123456789abcdef # yours is in the console
-          deploy-to: pre-prod
+          deploy-to: production
 ```
 
 For a static site, your own steps build it, and the action gets the folder. The `steps` are then:
@@ -148,7 +146,7 @@ steps:
     with:
       app-id: hap_0123456789abcdef # yours is in the console
       site-dir: dist # the folder with index.html
-      deploy-to: pre-prod
+      deploy-to: production
 ```
 
 If you push to another branch than `main`, change it in the file's first lines.
@@ -172,18 +170,16 @@ that it's yours, choose **Connect**, and confirm with your passkey.
 Wait for the email that says your workspace has access. Then open the failed run on GitHub, to which **First
 steps** has a link, and choose **Re-run jobs** → **Re-run all jobs**.
 
-The run builds the app, deploys it to `pre-prod` and waits until it's live. The address is in its summary
-and in the console, such as `https://my-shop-pre-m3v8t1zc.mset.to`. Open it: that's your app.
+The run builds the app, deploys it and waits until it's live. The address is in its summary and in the
+console, such as `https://my-shop-x7k2p9qd.mset.to`. Open it: that's your app, and the address is the one to
+share.
 
 From now on, every push to that branch does the same.
 
-## 8. Go to prod
+## 8. Try things first, if you like
 
-In the app, pick **Prod** → **Deploys** → **Promote from Pre-prod**, and confirm with your passkey. `prod`
-gets the very version you've just seen, at an address of its own: `https://my-shop-x7k2p9qd.mset.to`. That's
-the one to share.
-
-To send each push straight to `prod` instead, see
+To see a version before your visitors do, give the app a second environment, such as `staging`: the app →
+**Add environment**. Send your pushes there, and take what you like from it to `production`:
 [Which environment a push goes to](../02-guides/03-releases-from-ci.md#which-environment-a-push-goes-to).
 
 ## When something goes wrong

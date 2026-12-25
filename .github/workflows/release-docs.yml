@@ -2,8 +2,8 @@ name: Release docs
 
 # Manual only: Actions → Release docs → Run workflow, from main. Builds the
 # static docs and deploys them to msHosting as any customer deploys a static
-# site (/en/docs/ms-hosting/guides/releases-from-ci): straight to prod, as the
-# docs have no pre-prod. The app has an address of its own on mset.to, and
+# site (/en/docs/ms-hosting/guides/releases-from-ci). The app has one environment,
+# `production`, and an address of its own on mset.to, and
 # mainset.io's proxy fetches from it, on the same paths:
 #   mainset.io/{lang}/docs/…    the pages
 #   mainset.io/docs-assets/…    their scripts, styles and fonts
@@ -48,12 +48,12 @@ jobs:
           PAGES_PATH: /
           PUBLIC_PATH: /docs-assets/
 
-      # NOTE: prod follows CI only when the app says so (its prod settings →
-      # Deploy what CI publishes). Otherwise the release waits in the console,
-      # and the step warns.
+      # NOTE: the environment follows CI only while the app says so (its settings →
+      # Deploy what CI publishes). Otherwise the release waits in the console, and
+      # the step warns.
       - name: Deploy
         uses: mainset/gh-actions/deploy@v1
         with:
           app-id: ${{ vars.HOSTING_DOCS_APP_ID }}
           site-dir: apps/docs/dist/static
-          deploy-to: prod
+          deploy-to: production

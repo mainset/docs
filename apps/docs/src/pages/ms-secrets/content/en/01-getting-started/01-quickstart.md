@@ -28,7 +28,7 @@ In the console (your workspace → Secrets), create a group:
 - **Name**: 1–40 lowercase letters, digits and inner hyphens, unique in the workspace:
   `stripe-prod`.
 - **Tier**: **prod** for production's values, **non-prod** for everything else. It never changes:
-  a prod group goes only to `prod` environments.
+  a prod group goes only to environments for visitors.
 
 The console asks you to confirm with your passkey. The confirmation lasts 5 minutes: changes you
 make within them don't ask again.
@@ -52,8 +52,8 @@ Then use it in an msHosting app (4a), in GitHub Actions (4b), or both.
 > This takes an app in msHosting. Its [quickstart](/en/docs/ms-hosting/getting-started/quickstart) makes
 > one.
 
-In the group, bind it to an app's environment: a prod group to a `prod` environment, a non-prod
-group to `pre-prod`. Keep the default delivery, **environment variables**.
+In the group, bind it to an app's environment: a prod group to one for visitors, such as
+`production`, a non-prod group to any other, such as `staging`. Keep the default delivery, **environment variables**.
 
 Your app reads the secret like any other variable:
 
@@ -62,7 +62,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 ```
 
 A running container keeps the environment it started with, so msHosting now says **Needs a deploy**:
-the app → Deploys → **Redeploy** (for `prod`, your passkey again). The new container gets the group's
+the app → Deploys → **Redeploy** (for `production`, your passkey again). The new container gets the group's
 secrets. If nothing runs there yet, the first deploy brings them. See
 [Secrets in msHosting](../02-guides/02-ms-hosting.md).
 

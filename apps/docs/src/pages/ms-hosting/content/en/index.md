@@ -42,14 +42,14 @@ the new month. [Access and limits](./02-guides/08-access-and-limits.md) has the 
 
 ## Concepts
 
-| Thing       | Looks like | Notes                                                                                              |
-| ----------- | ---------- | -------------------------------------------------------------------------------------------------- |
-| App         | `hap_…`    | A web service or a static site, in one workspace.                                                  |
-| Environment | `env_…`    | `prod` for your visitors, `pre-prod` to try things first. Each has its own address and settings.   |
-| Release     | `rel_…`    | One built version of the app: its image and its commit. Any release can run in either environment. |
-| Deploy      | `dep_…`    | A release put into an environment, with the variables and settings of that moment. It has a log.   |
-| Image       | `sha256:…` | What a release is made of: the app and all it needs, packed. The deploy action builds it.          |
-| Database    | `pgd_…`    | The URL of a database you have elsewhere, given to one environment as a variable.                  |
+| Thing       | Looks like | Notes                                                                                            |
+| ----------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| App         | `hap_…`    | A web service or a static site, in one workspace.                                                |
+| Environment | `env_…`    | Where the app runs: `production`, and others if you like. Each has its own address and settings. |
+| Release     | `rel_…`    | One built version of the app: its image and its commit. Any release can run in any environment.  |
+| Deploy      | `dep_…`    | A release put into an environment, with the variables and settings of that moment. It has a log. |
+| Image       | `sha256:…` | What a release is made of: the app and all it needs, packed. The deploy action builds it.        |
+| Database    | `pgd_…`    | The URL of a database you have elsewhere, given to one environment as a variable.                |
 
 ## Roles
 
@@ -60,7 +60,7 @@ the new month. [Access and limits](./02-guides/08-access-and-limits.md) has the 
 | Create, change and delete apps, variables, databases; connect a repository |   ✓   |        |
 | Ask for access, accept the terms, set a limit for the month                |   ✓   |        |
 
-A change to `prod` also asks you to confirm it's you, with your passkey:
+A change to an environment for visitors also asks you to confirm it's you, with your passkey:
 [what asks for it](./03-reference/01-errors.md#confirming-its-you). Every change, whoever made it, is in
 Hosting → Activity.
 

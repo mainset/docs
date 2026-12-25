@@ -23,7 +23,7 @@ on:
     branches: [main]
 
 # A newer push waits for the deploy before it.
-concurrency: deploy-pre-prod
+concurrency: deploy-production
 
 permissions:
   contents: read # the checkout
@@ -40,7 +40,7 @@ jobs:
       - uses: mainset/gh-actions/deploy@v1
         with:
           app-id: hap_0123456789abcdef # yours is in the console
-          deploy-to: pre-prod
+          deploy-to: production
 ```
 
 `ubuntu-24.04-arm` matters. On an Intel runner (`ubuntu-latest`) the build works too, but slowly: the
@@ -63,7 +63,7 @@ steps:
     with:
       app-id: hap_0123456789abcdef # yours is in the console
       site-dir: dist # the folder with index.html
-      deploy-to: pre-prod
+      deploy-to: production
 ```
 
 The step fails if the folder has [a file that nobody should read](./02-static-sites.md#limits), such as `.env`.
@@ -73,7 +73,7 @@ The step fails if the folder has [a file that nobody should read](./02-static-si
 | Input        | Notes                                                                                                    |
 | ------------ | -------------------------------------------------------------------------------------------------------- |
 | `app-id`     | Required. The app's id (`hap_…`). It isn't a secret                                                      |
-| `deploy-to`  | `prod` or `pre-prod`. Without it the release is only published, and you deploy it in the console         |
+| `deploy-to`  | The environment, by its name. Without it the release is only published, and you deploy it in the console |
 | `context`    | The folder to build. The repository's root, unless you say otherwise                                     |
 | `dockerfile` | The Dockerfile. `Dockerfile` in the context, unless you say otherwise                                    |
 | `build-args` | Arguments of the build, a `NAME=value` on each line. **Never a secret:** they can be read from the image |
@@ -164,7 +164,7 @@ An app takes releases from one repository. You don't have to look anything up: t
 
 Two things are settled as you connect it, and you can change both later in the app → **CI**:
 
-- **The prod branch** is the one that the run was on.
+- **The production branch** is the one that the run was on.
 - **The workflow file** can be any in the repository, unless you choose **Only this workflow file may deploy**.
 
 You can also connect a repository before its first run: choose **Type it in by hand**. The console then asks
@@ -186,21 +186,22 @@ A run gets in when all of this is true:
   works. One that has a new owner doesn't, nor does a new repository with the old name;
 - it uses the workflow file named in the app → CI. If none is named, any of the repository's may. The file is
   named with its repository, so after renaming that, change it here too;
-- for `prod`, it runs on the prod branch, which the app → CI names too. A run for a pull request never
-  deploys to `prod`;
+- for an [environment for visitors](./04-deploys-and-rollbacks.md#environments), it runs on the production
+  branch, which the app → CI names too. A run for a pull request never deploys there;
 - an owner of the workspace has a confirmed email.
 
-Whoever can push to your prod branch can deploy to `prod`. Protect that branch on GitHub.
+Whoever can push to your production branch can deploy to your visitors. Protect that branch on GitHub.
 
 ## Which environment a push goes to
 
 `deploy-to` says where, and the environment has to allow it: the app → **Settings** → **Deploy what CI
-publishes**. At first it's on for `pre-prod` and off for `prod`.
+publishes**. For the only environment of a new app it's on. When there are several, it's on for those for
+trying things, and off for those for visitors.
 
-- **`pre-prod` first, then you promote:** `deploy-to: pre-prod`. That's how a new app is set up, when it has
-  both environments.
-- **Each push straight to `prod`:** turn the setting on for `prod`, and write `deploy-to: prod` and
-  `concurrency: deploy-prod`.
+- **Each push straight to your visitors:** `deploy-to: production`. That's how a new app is set up.
+- **`staging` first, then you promote:** [add it](./04-deploys-and-rollbacks.md#environments), and write
+  `deploy-to: staging` and `concurrency: deploy-staging`. Turn the setting off for `production`: then only a
+  person deploys there.
 - **You decide each time:** leave `deploy-to` out, and [deploy the release](./04-deploys-and-rollbacks.md)
   in the console.
 

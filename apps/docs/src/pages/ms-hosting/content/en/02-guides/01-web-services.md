@@ -65,7 +65,7 @@ Keep data in a [database](./05-databases.md), and files with an object storage s
 | Your secrets          | Those of the [msSecrets](/en/docs/ms-secrets/guides/ms-hosting) groups bound to the environment |
 | Your databases        | The URL of each [attached database](./05-databases.md), such as `DATABASE_URL`                  |
 | `PORT`                | The port to listen on                                                                           |
-| `HOSTING_ENVIRONMENT` | `prod` or `pre-prod`                                                                            |
+| `HOSTING_ENVIRONMENT` | The environment's name, such as `production`                                                    |
 | `HOSTING_RELEASE_ID`  | The release (`rel_…`)                                                                           |
 | `HOSTING_COMMIT_SHA`  | The commit it was built from                                                                    |
 
@@ -113,15 +113,15 @@ The app → **Variables**, for each environment: plain settings your app reads, 
 
 The app → **Settings**, for each environment. They apply from the next deploy.
 
-| Setting                  | Notes                                                                                                                              |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Deploy what CI publishes | On: what a push publishes for this environment is deployed at once. Off: you deploy it. At first on for `pre-prod`, off for `prod` |
-| Port                     | What the app gets as `PORT`. At first 3000                                                                                         |
-| Health check             | [Its path](#the-health-check). At first `/`                                                                                        |
-| Size                     | [Memory and CPU](./07-sizes-and-usage.md#sizes). At first what you picked for the new app                                          |
-| Release command          | [What runs before a new version starts](#the-release-command), such as database migrations. At first none                          |
+| Setting                  | Notes                                                                                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deploy what CI publishes | On: what a push publishes for this environment is deployed at once. Off: you deploy it. At first on, but for one for visitors that isn't the app's only one |
+| Port                     | What the app gets as `PORT`. At first 3000                                                                                                                  |
+| Health check             | [Its path](#the-health-check). At first `/`                                                                                                                 |
+| Size                     | [Memory and CPU](./07-sizes-and-usage.md#sizes). At first what you picked for the new app                                                                   |
+| Release command          | [What runs before a new version starts](#the-release-command), such as database migrations. At first none                                                   |
 
-Only an owner can change them. For `prod`, the console asks you to
+Only an owner can change them. For an environment for visitors, the console asks you to
 [confirm it's you](../03-reference/01-errors.md#confirming-its-you).
 
 ## A deploy, step by step

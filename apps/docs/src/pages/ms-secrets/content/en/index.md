@@ -34,7 +34,7 @@ msSecrets is free for every workspace, within [limits](./02-guides/05-limits-and
 | **Sealed**    | An entered secret you sealed: one way                           | Never again. Its value can still be replaced, and stays sealed                     |
 
 Every secret, whatever its kind, has a **checksum** (`3f9a·c21b`): the same value has the same
-checksum across your workspace's groups, so you can tell whether prod and pre-prod use the same key
+checksum across your workspace's groups, so you can tell whether production and staging use the same key
 without seeing either. And **Check a value** answers whether a value you paste is the one stored:
 ✓ or ✗, nothing more.
 
@@ -46,7 +46,9 @@ is about people. See [Secret groups and secrets](./02-guides/01-groups-and-secre
 A group is **prod** or **non-prod**, for life. Each tier's values are encrypted with a key of its
 own, and the tier decides where the group may go:
 
-- a prod group binds only to `prod` environments, a non-prod group only to the others;
+- a prod group binds only to msHosting environments
+  [for visitors](/en/docs/ms-hosting/guides/deploys-and-rollbacks#environments), a non-prod group only to the
+  others;
 - a prod group reaches CI only through grants that pin a GitHub environment and a branch, on
   GitHub-hosted runners, never for a pull request.
 

@@ -64,9 +64,9 @@ The docs' dev server: `apps/docs/.env` (`PORT`, see `.env.example`); `/` redirec
 
 `release-docs` needs:
 
-- **the repository variable `HOSTING_DOCS_APP_ID`:** the app's id (`hap_…`), a static site with a `prod` environment;
+- **the repository variable `HOSTING_DOCS_APP_ID`:** the app's id (`hap_…`), a static site with a `production` environment, as every new app has;
 - **in the app → CI,** this repository, this workflow file and the branch `main`. The first run introduces the repository, and an owner connects it: [Connecting a repository](apps/docs/src/pages/ms-hosting/content/en/02-guides/03-releases-from-ci.md#connecting-a-repository);
-- **in the app's `prod` settings, Deploy what CI publishes,** on. Otherwise the release waits in the console for somebody to deploy it.
+- **in the app's settings, Deploy what CI publishes,** on, as it is for a new app. Otherwise the release waits in the console for somebody to deploy it.
 
 To look at an export as it's released:
 

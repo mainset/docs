@@ -25,7 +25,7 @@ This is the short version. What counts is the acceptable use policy:
 
 ## What happens then
 
-mainset takes the whole app offline, `prod` and `pre-prod`, or everything in the workspace. A person decides that,
+mainset takes the whole app offline, all its environments, or everything in the workspace. A person decides that,
 or one of two rules:
 
 | Rule finds                                                                                 | Why                                                     |

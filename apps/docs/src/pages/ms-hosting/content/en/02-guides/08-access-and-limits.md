@@ -79,7 +79,8 @@ They are the same for every workspace:
 
 | What                                                                             | Limit                                                      |
 | -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Environments of an app                                                           | 2: `prod` and `pre-prod`                                   |
+| Environments of an app                                                           | 5                                                          |
+| Names of environments in a workspace                                             | 20                                                         |
 | Containers in an environment                                                     | 1, and a second one during a deploy                        |
 | Names in an environment: variables, secrets, databases                           | 200                                                        |
 | A variable's value                                                               | 32,768 characters                                          |
