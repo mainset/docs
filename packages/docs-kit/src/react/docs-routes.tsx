@@ -1,5 +1,5 @@
 import React from 'react';
-import type { RouteObject } from 'react-router';
+import type { HydrationState, RouteObject } from 'react-router';
 import { matchRoutes, useMatches } from 'react-router';
 
 import type { DocsPage, DocsSite } from '../core/docs.types.mjs';
@@ -9,6 +9,8 @@ import { DocsPageView } from './DocsPageView.js';
 import { DocsSectionLayout } from './DocsSectionLayout.js';
 import { DocsLocaleRoute } from './docs-context.js';
 import type { DocsChromeOptions } from './docs-context.js';
+
+const NOT_FOUND__ROUTE_ID = 'not-found';
 
 interface DocsRouteHandle {
   msdPage?: DocsPage;
@@ -77,10 +79,15 @@ function createDocsRoutes(site: DocsSite, locale: string): RouteObject[] {
 
 /**
  * The catch-all of a locale: a real 404 status (the server's response, the static export's
- * broken-link check), and {element} as its page, in the browser too.
+ * broken-link check), and {element} as its page, in the browser too. {name} tells the ones of an
+ * app apart, one for each locale.
  */
-function createNotFoundRoute(element: React.ReactNode): RouteObject {
+function createNotFoundRoute(
+  element: React.ReactNode,
+  name = 'default',
+): RouteObject {
   return {
+    id: `${NOT_FOUND__ROUTE_ID}:${name}`,
     path: '*',
     loader() {
       throw new Response('Not Found', { status: 404 });
@@ -113,6 +120,33 @@ async function preloadDocsRoute(
   );
 }
 
+/**
+ * The state the server left for the router ({state}), as the page at {pathname} needs it. A
+ * static host answers every unknown URL with the same `404.html`, whose error is the one of the
+ * route it was exported at: here it moves to the route of the URL the visitor asked for. The
+ * router renders nothing at all for an error of a route it isn't on.
+ */
+function resolveHydrationState(
+  routes: RouteObject[],
+  pathname: string,
+  basename?: string,
+  state?: HydrationState,
+): HydrationState | undefined {
+  const isNotFoundId = (id = '') => id.startsWith(`${NOT_FOUND__ROUTE_ID}:`);
+  const [errorId, error] =
+    Object.entries(state?.errors ?? {}).find(([id]) => isNotFoundId(id)) ?? [];
+
+  if (!errorId) return state;
+
+  const matches = matchRoutes(routes, pathname, basename) ?? [];
+  const routeId = matches[matches.length - 1]?.route.id;
+
+  // NOTE: no state for a page the app has, but the host doesn't: the router loads it
+  return isNotFoundId(routeId)
+    ? { ...state, errors: { [routeId!]: error } }
+    : undefined;
+}
+
 /** The docs page of the current route, `null` outside docs pages */
 function useDocsPage(): DocsPage | null {
   const matches = useMatches();
@@ -131,6 +165,7 @@ export {
   createLocalizedRoutes,
   createNotFoundRoute,
   preloadDocsRoute,
+  resolveHydrationState,
   useDocsPage,
 };
 export type { DocsRouteHandle };

@@ -24,15 +24,16 @@ Secrets → create a group:
 
 **The tier** decides which key encrypts the group's values, and where they may go:
 
-- a **prod** group binds only to `prod` environments, and its CI access must pin a GitHub
+- a **prod** group binds only to msHosting environments
+  [for visitors](/en/docs/ms-hosting/guides/deploys-and-rollbacks#environments), and its CI access must pin a GitHub
   environment and a branch, on GitHub-hosted runners, never for a pull request;
-- a **non-prod** group binds only to the other environments (`pre-prod`), and its CI access can be
+- a **non-prod** group binds only to the other environments, and its CI access can be
   looser.
 
-Keep production's values in prod groups, and give pre-production values of its own, in a non-prod
-group: pre-prod, and CI runs outside the prod rules, never reach a prod group.
+Keep production's values in prod groups, and give what you try things on values of its own, in a non-prod
+group: `staging`, and CI runs outside the prod rules, never reach a prod group.
 
-One group can serve many apps (e.g. `stripe-prod` bound to the `prod` of your API and of your
+One group can serve many apps (e.g. `stripe-prod` bound to the `production` of your API and of your
 worker), and an environment can have several groups.
 
 A group can be renamed, and deleted once nothing uses it: unbind it and remove its CI access first
@@ -40,10 +41,10 @@ A group can be renamed, and deleted once nothing uses it: unbind it and remove i
 
 ## Secrets
 
-| Field | Notes                                                                                                                                                                               |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Name  | An environment variable name: upper-case letters, digits and underscores, not starting with a digit, up to 128. Not one msHosting sets itself (`PORT`, `DATABASE_URL`, `HOSTING_…`) |
-| Value | Up to 32 KiB (32,768 bytes of UTF-8)                                                                                                                                                |
+| Field | Notes                                                                                                                                                               |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name  | An environment variable name: upper-case letters, digits and underscores, not starting with a digit, up to 128. Not one msHosting sets itself (`PORT`, `HOSTING_…`) |
+| Value | Up to 32 KiB (32,768 bytes of UTF-8)                                                                                                                                |
 
 ## Two kinds, and sealing
 
@@ -73,7 +74,7 @@ A secret in a group bound to msHosting environments reaches them on their next d
 ## You rarely need to see a value
 
 - **The checksum** next to each secret (`3f9a·c21b`) is a keyed checksum of its value: the same
-  value has the same checksum in every group of your workspace. Compare prod's and pre-prod's at a
+  value has the same checksum in every group of your workspace. Compare production's and staging's at a
   glance. It's keyed with your workspace's own key, so it can't be used to guess a value.
 - **Check a value**: paste the key from the other service's dashboard, and msSecrets answers ✓ or ✗
   (it matches, or it doesn't), nothing more. It works for every secret, generated and sealed ones

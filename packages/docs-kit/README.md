@@ -108,6 +108,10 @@ path (`/repo/`, a GitHub Pages project site) is the pages' base too. A URL
 (`https://org.github.io/repo/`) is another host, for the scripts and styles alone: the pages
 are at `/`, wherever a proxy serves them.
 
+`PAGES_PATH` sets the pages apart from the scripts and styles on the same host:
+`PAGES_PATH=/ PUBLIC_PATH=/docs-assets/` has the pages at `/` and the rest under `/docs-assets/`,
+for a site that is one part of a bigger one. `PUBLIC_PATH` must be under it.
+
 **Translations**, `src/i18n/locales/<locale>/translation.json`: your pages' strings
 (`useTranslation()` from `@mainset/docs-kit`, the kit's `react-i18next`, one instance per
 locale) and rewordings of the interface:
@@ -305,16 +309,18 @@ ms-docs preview                                  # serves it like GitHub Pages d
 `url` those are absolute, and the export reads them as its own pages), writes
 `404.html` and `.nojekyll`, and **fails on a broken internal link**. For a project site, build and
 export with the same base path: `PUBLIC_PATH=/repo/`. With a `PUBLIC_PATH` URL, the pages are
-written at the root of `dist/static` (`en/docs/…`), next to the scripts and styles.
+written at the root of `dist/static` (`en/docs/…`), next to the scripts and styles. With
+`PAGES_PATH`, the scripts and styles are in their own folder (`docs-assets/`), so a host serves
+`dist/static` as it is.
 
-| Option                 | Default                                                   |
-| ---------------------- | --------------------------------------------------------- |
-| `--out <dir>`          | `dist/static`                                             |
-| `--entry <path>`       | `/` (repeatable)                                          |
-| `--not-found <path>`   | `/404`                                                    |
-| `--base <path>`        | the path of `$PUBLIC_PATH` (`/` when it is a URL), or `/` |
-| `--allow-broken-links` | off                                                       |
-| `--port <number>`      | `4173` (`preview`)                                        |
+| Option                 | Default                                           |
+| ---------------------- | ------------------------------------------------- |
+| `--out <dir>`          | `dist/static`                                     |
+| `--entry <path>`       | `/` (repeatable)                                  |
+| `--not-found <path>`   | `/404`                                            |
+| `--base <path>`        | `$PAGES_PATH`, the path of `$PUBLIC_PATH`, or `/` |
+| `--allow-broken-links` | off                                               |
+| `--port <number>`      | `4173` (`preview`)                                |
 
 ## Entries
 

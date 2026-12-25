@@ -1,45 +1,216 @@
 ---
-description: Create an msHosting app in the console, give it a route, and deploy its first release.
+description: From sign-up to a live URL. Ask for access, create an app, add one workflow file to your GitHub repository, and connect the repository.
 ---
 
 # Quickstart
 
-## 1. Create an app
+This takes a Node.js, Python or Go app, one with a `Dockerfile`, or a static site from your GitHub repository to a
+live URL. You need an owner's role in a workspace, and it's yours if you create one.
 
-In the console (your workspace → Hosting → Apps), create an app:
+## 1. Sign up
 
-- **Name**: lowercase letters, digits and inner hyphens, up to 40. It names the app's containers.
-- **Kind**: a **web service** runs your image and answers on its port; a **static site** serves
-  the files in the image's `/site` folder.
-- **Environments**: `prod`, `pre-prod`, or both.
+1. [Sign up](https://my.mainset.io/signup), and create a workspace.
+2. **Confirm your email** with the link we send you. Without it you can't ask for access or connect a
+   repository.
+3. **Add a passkey:** account menu → **Security** → **Add a passkey**. It's a key your device keeps,
+   unlocked by your fingerprint, face or PIN. The console asks for it before whatever changes what your
+   visitors get. Keep the recovery codes you get with it. More in
+   [Passkeys and step-up](/en/docs/ms-secrets/guides/passkeys-and-step-up).
 
-## 2. Add a route
+## 2. Ask for access
 
-The app → Settings → Routes. A route is a host and a path, and covers everything under the path:
-`api.mainset.io` + `/billing` gets `/billing` and `/billing/*`. The console lists the hosts and
-paths your routes may use; paths of mainset's own services (`/auth`, `/hosting`) are reserved,
-and two apps can't share a path or each other's sub-paths.
+Your workspace → **Hosting** → **Settings** → **Ask for access**. Say in a few sentences what you'll run
+and who uses it, give a link that shows who you are, and accept the terms.
 
-## 3. Build an image
+A person at mainset reads every request, and the workspace's owners get an email with the answer. We
+can't promise how long that takes. You don't have to wait for it: steps 3 to 6 work without access.
 
-The image must be **pinned by digest** and built for **`linux/arm64`** (mainset's servers are
-Arm):
+## 3. Create an app
 
-```bash
-docker buildx build --platform linux/arm64 -t ghcr.io/mainset/billing:v1 --push .
-docker buildx imagetools inspect ghcr.io/mainset/billing:v1   # its Digest: sha256:…
+**Hosting** → **Apps** → **New app**:
+
+- **Name:** 1 to 40 lowercase letters and digits, with hyphens between them, such as `my-shop`. It's part
+  of the app's address.
+- **Kind:** **Web service** for a program, in any language, **Static site** for ready-made files.
+- **Environments:** leave `production`. It's where your visitors are, and one is enough to start with. You can
+  [add another](../02-guides/04-deploys-and-rollbacks.md#environments) any time, to try things first.
+- **Size** (web services only): leave S, which is 512 MB of memory.
+
+The app opens on **First steps**. It already has its address, which answers 404 until the first deploy.
+
+## 4. Get the code ready
+
+### A Node.js app
+
+Without a `Dockerfile`, msHosting builds the app from its `package.json`. Three things have to be there:
+
+1. **A `start` script** that runs the app. A `build` script runs before it, if you have one.
+2. **The lockfile, committed:** `package-lock.json`, `pnpm-lock.yaml` or `yarn.lock`. For pnpm,
+   `package.json` has to name its version too: `"packageManager": "pnpm@10.1.0"`.
+3. **The app listens on the port in `PORT`,** on all interfaces, not on `localhost` only.
+
+This is a whole app that does all of it:
+
+```js
+// server.js, started by "start": "node server.js"
+import { createServer } from 'node:http';
+
+createServer((request, response) => {
+  response.setHeader('content-type', 'text/html; charset=utf-8');
+  response.end('<h1>Hello from msHosting</h1>');
+}).listen(process.env.PORT ?? 3000);
 ```
 
-What the image needs: [web services](../02-guides/01-web-services.md),
-[static sites](../02-guides/02-static-sites.md).
+```json
+{
+  "name": "my-shop",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node server.js" }
+}
+```
 
-## 4. Release and deploy
+Run `npm install` once to make its lockfile, and commit that too.
 
-The app → Releases → **Add an image**: `ghcr.io/mainset/billing@sha256:…`. Then, with `pre-prod`
-picked above, **Deploy to pre-prod**. The deploy's page shows each step's log as it runs.
+If your app reads a `.env` file, set its values in the console: the app → **Variables**. A `.env` file [never gets into the image](../02-guides/03-releases-from-ci.md#env-files).
 
-When `pre-prod` looks right, pick `prod` → Deploys → **Promote from pre-prod**: `prod` gets the
-very same image, with its own variables and secrets. Every change to `prod` asks you to confirm it's
-you with your passkey, so [add one](/en/docs/ms-secrets/guides/passkeys-and-step-up) first.
+### A Python or Go app
 
-Next: [publish releases from CI](../02-guides/03-releases-from-ci.md), so a push does this for you.
+It needs no `Dockerfile` either, and has to listen on the port in `PORT`, on `0.0.0.0`.
+
+- **Python:** commit the `uv.lock`, `poetry.lock` or `requirements.txt`, and a file named `Procfile` that says how to
+  start the app: `web: uvicorn main:app --host 0.0.0.0 --port $PORT`.
+  [More about Python](../02-guides/03-releases-from-ci.md#a-python-app)
+- **Go:** commit the `go.mod` and `go.sum`. The program is in the same folder, or the only one in `cmd`.
+  [More about Go](../02-guides/03-releases-from-ci.md#a-go-app)
+
+### An app with a `Dockerfile`
+
+Any language works. The container has to:
+
+- **Listen on the port in `PORT`,** on `0.0.0.0`. That's 3000. If yours always takes another one, set it in
+  the app → **Settings** → **Port**, before you push.
+- **Write to `/tmp` only.** The rest of its disk is read-only.
+- **Start without special rights.** A program that changes its user or a file's owner as it starts won't work.
+- **Run on Arm (`linux/arm64`).** The workflow file builds for it. Your base image has to be there for it too.
+
+If your `Dockerfile` only puts a built site behind a web server, you don't need it: deploy that site as a
+static site.
+
+> [!NOTE]
+> With or without a `Dockerfile`, a new version gets visitors once it answers on `/`. Any answer below 500 is
+> fine, so an API that has nothing there and says 404 works too.
+> [The health check](../02-guides/01-web-services.md#the-health-check) has the details.
+
+### A static site
+
+The site's build has to make a folder with an `index.html` in it, such as `dist`. There's nothing else to
+do, not even for an app that finds its pages in the browser (React Router, Vue Router).
+[Static sites](../02-guides/02-static-sites.md) says which file is served at which URL.
+
+## 5. Add the workflow file
+
+Copy the file from the console, where your app's id is filled in, and save it as
+`.github/workflows/deploy.yml`. For a program, with a `Dockerfile` or without:
+
+```yaml
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+# A newer push waits for the deploy before it.
+concurrency: deploy-production
+
+permissions:
+  contents: read # the checkout
+  id-token: write # the token that says which repository this is
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04-arm # what msHosting's servers run
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mainset/gh-actions/deploy@v1
+        with:
+          app-id: hap_0123456789abcdef # yours is in the console
+          deploy-to: production
+```
+
+For a static site, your own steps build it, and the action gets the folder. The `steps` are then:
+
+```yaml
+steps:
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    with:
+      persist-credentials: false
+  - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+    with:
+      node-version: 26
+  - run: npm ci && npm run build
+  - uses: mainset/gh-actions/deploy@v1
+    with:
+      app-id: hap_0123456789abcdef # yours is in the console
+      site-dir: dist # the folder with index.html
+      deploy-to: production
+```
+
+If you push to another branch than `main`, change it in the file's first lines.
+
+Commit it, and push. **This first run fails, and it should:** msHosting doesn't know your
+repository yet. The run says `release_not_allowed`. If it names another problem too, such as a missing
+lockfile, fix that and push again.
+
+## 6. Connect the repository
+
+The app's **First steps** now show the repository that the run came from, and so does its **CI** tab. Check
+that it's yours, choose **Connect**, and confirm with your passkey.
+
+> [!WARNING]
+> Read the owner and the name letter by letter. Your app's id is in the workflow file, and anybody can
+> read that in a public repository. So a stranger's repository can show up here too, with a name that
+> looks like yours. The one you connect can deploy to your app.
+
+## 7. Run it again
+
+Wait for the email that says your workspace has access. Then open the failed run on GitHub, to which **First
+steps** has a link, and choose **Re-run jobs** → **Re-run all jobs**.
+
+The run builds the app, deploys it and waits until it's live. The address is in its summary and in the
+console, such as `https://my-shop-x7k2p9qd.mset.to`. Open it: that's your app, and the address is the one to
+share.
+
+From now on, every push to that branch does the same.
+
+## 8. Try things first, if you like
+
+To see a version before your visitors do, give the app a second environment, such as `staging`: the app →
+**Add environment**. Send your pushes there, and take what you like from it to `production`:
+[Which environment a push goes to](../02-guides/03-releases-from-ci.md#which-environment-a-push-goes-to).
+
+## When something goes wrong
+
+What the run or the deploy's log says, and what to do:
+
+| It says                                                                                          | Do this                                                                                                                 |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `release_not_allowed`, though you connected the repository                                       | Compare the app's id in the workflow file with the one in the console, and the repository with the one that's connected |
+| `access_required`                                                                                | Your workspace has no access yet. Run it again once you have the email                                                  |
+| `No OIDC token for this job`                                                                     | The workflow has no `id-token: write` under `permissions`                                                               |
+| `package.json has no start script`, `No lockfile`, `doesn’t say which pnpm`, `needs a .env file` | [Get the code ready](#4-get-the-code-ready): put it right, and commit it                                                |
+| `nothing answered on port 3000`                                                                  | The app runs, but it listens on another port, or on `localhost` only                                                    |
+| `/ answered 500`, or another number from 500 up                                                  | The app starts, and fails at its first page. What it printed is in the deploy's log, in the console                     |
+| `The new container stopped before it was healthy`                                                | The app ended by itself, usually with an error. What it printed is in the deploy's log too                              |
+| `EROFS`, or `read-only file system`, in the app's own words                                      | An app can write to `/tmp` only. See [Files](../02-guides/01-web-services.md#files)                                     |
+| Nothing: the site is live, but its first page is a 404                                           | `site-dir` isn't the folder with `index.html`                                                                           |
+| Nothing: the app is live, and does something wrong                                               | The app → **Logs** shows [what it prints](../02-guides/01-web-services.md#what-your-app-prints)                         |
+
+Everything else a run can say is in
+[Errors and limits](../03-reference/01-errors.md#from-github-actions).
+
+Next: [variables and what your app gets](../02-guides/01-web-services.md), a
+[database](../02-guides/05-databases.md), and [your secrets](/en/docs/ms-secrets/guides/ms-hosting).

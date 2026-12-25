@@ -4,7 +4,7 @@ description: Passkeys and recovery codes on your mainset account, which actions 
 
 # Passkeys and step-up
 
-Right before something sensitive, such as revealing a secret or deploying to prod, mainset asks you
+Right before something sensitive, such as revealing a secret or deploying to production, mainset asks you
 to **confirm it's you** with your passkey, even though you're signed in. That's a step-up: a stolen
 password or session cookie alone can't reveal or redirect your secrets.
 
@@ -58,16 +58,18 @@ for a passkey.
 | Create, rename, delete a group; set, generate, seal, delete a secret                     | owner  | to change secrets |
 | Bind a group to an environment, unbind it; grant CI access, remove it                    | owner  | to change secrets |
 
-**msHosting**, for changes to `prod` (pre-prod stays one click), and for what can't be undone:
+**msHosting**, for changes to environments
+[for visitors](/en/docs/ms-hosting/guides/deploys-and-rollbacks#environments) (the others stay one click), and for what concerns the whole app
+or workspace:
 
-| Action                                                             | Who           |
-| ------------------------------------------------------------------ | ------------- |
-| Deploy, roll back, promote to prod                                 | member, owner |
-| Add a release in the console that deploys to prod                  | owner         |
-| Add or remove a prod route                                         | owner         |
-| Set or delete a prod variable, change prod's settings              | owner         |
-| Change or remove an app's CI settings (which repository publishes) | owner         |
-| Delete an app; delete, attach or detach a database                 | owner         |
+| Action                                                   | Who           |
+| -------------------------------------------------------- | ------------- |
+| Deploy, roll back, promote to one; stop or start it      | member, owner |
+| Set or delete its variables, change its settings or size | owner         |
+| Connect a repository to an app, disconnect it            | owner         |
+| Connect, change, attach, detach or delete a database     | owner         |
+| Delete an app                                            | owner         |
+| Ask for access, set a limit of your own for the month    | owner         |
 
 **Elsewhere:**
 

@@ -1,56 +1,100 @@
 ---
 title: Overview
-description: msHosting runs your containers and static sites on mainset's servers, with managed Postgres, releases from CI and rollbacks in one click.
+description: msHosting runs your Node.js, Python or Go app, container or static site on mainset's servers, deployed from GitHub Actions without a key, each at an address of its own or on your domain.
 ---
 
-msHosting runs your apps on mainset's own servers: **web services** (a container answering HTTP)
-and **static sites** (files the proxy serves), each with a `prod` and a `pre-prod` environment,
-and managed **Postgres** databases. CI publishes releases with GitHub's OIDC token, so no deploy
-key exists anywhere. Every deploy is zero-downtime, and rolling back is deploying an earlier
-release, without a rebuild.
+msHosting runs your app on mainset's servers. An app is one of two kinds:
+
+- **Web service:** a program that answers HTTP requests, such as an API or a website with a backend.
+  A Node.js, Python or Go app needs no Dockerfile. Anything else that runs in a container works with one.
+- **Static site:** ready-made files: HTML, styles, scripts, images.
+
+You push to GitHub, and GitHub Actions builds the app and deploys it. There's no deploy key to store:
+GitHub vouches for your repository on every run. The new version starts beside the old one, and takes
+over only once it answers. If it doesn't, the old one goes on serving.
+
+| What          | Where                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| Console       | `https://my.mainset.io/<workspace>/hosting`                                                |
+| Your app      | `https://<app>-<random>.mset.to`, and [your own domain](./02-guides/11-your-own-domain.md) |
+| Deploy action | `mainset/gh-actions/deploy@v1`                                                             |
+
+## Early access
 
 > [!NOTE]
-> msHosting is internal for now: it hosts mainset's own services, docs and sites. Images come
-> from `ghcr.io/mainset/`, and routes go on `api.mainset.io` and the docs' paths of
-> `mainset.io`.
+> msHosting is in early access. Any workspace can set up its apps, but they run only once mainset has
+> given it access. An owner asks for it in the console, and a person reads every request. We can't
+> promise how long that takes.
 
-| What    | Where                                        |
-| ------- | -------------------------------------------- |
-| Console | `https://my.mainset.io/<workspace>/hosting`  |
-| CI      | `https://api.mainset.io/hosting/v1/releases` |
+There are no payments yet: access is free, and no card is needed. It gives a workspace this much, for
+all its apps together:
+
+| What          | How much      |
+| ------------- | ------------- |
+| Memory        | 1 GB          |
+| Apps          | 5             |
+| Traffic       | 50 GB a month |
+| Credit        | €2 a month    |
+| Stored images | 5 GB          |
+| Own domains   | 3             |
+
+When the month's credit or traffic is used up, all your apps stop. They start again by themselves with
+the new month. [Access and limits](./02-guides/08-access-and-limits.md) has the details.
 
 ## Concepts
 
-| Thing        | Looks like | Notes                                                                                            |
-| ------------ | ---------- | ------------------------------------------------------------------------------------------------ |
-| App          | `hap_…`    | A `web_service` or a `static_site`, in one workspace.                                            |
-| Environment  | `env_…`    | `prod` or `pre-prod`: its own settings, variables, routes and deploys.                           |
-| Release      | `rel_…`    | An image pinned by digest (`…@sha256:…`) and its commit. Promoting deploys the same bytes.       |
-| Deploy       | `dep_…`    | A release run in an environment, with that moment's config: by CI, by hand, rollback or promote. |
-| Route        | `rte_…`    | A host and a path the proxy sends to an environment: `api.mainset.io/billing`.                   |
-| Database     | `pgd_…`    | A Postgres database with its own role, attached to one environment as `DATABASE_URL`.            |
-| Secret group | `sgr_…`    | From [msSecrets](/en/docs/ms-secrets): bound to an environment, its secrets go into its deploys. |
+| Thing       | Looks like | Notes                                                                                            |
+| ----------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| App         | `hap_…`    | A web service or a static site, in one workspace.                                                |
+| Environment | `env_…`    | Where the app runs: `production`, and others if you like. Each has its own address and settings. |
+| Release     | `rel_…`    | One built version of the app: its image and its commit. Any release can run in any environment.  |
+| Deploy      | `dep_…`    | A release put into an environment, with the variables and settings of that moment. It has a log. |
+| Image       | `sha256:…` | What a release is made of: the app and all it needs, packed. The deploy action builds it.        |
+| Database    | `pgd_…`    | The URL of a database you have elsewhere, given to one environment as a variable.                |
 
 ## Roles
 
-| Can                                                                  | Owner | Member |
-| -------------------------------------------------------------------- | :---: | :----: |
-| See apps, settings, variables, deploys and logs, databases, Activity |   ✓   |   ✓    |
-| Deploy a release, roll back, promote                                 |   ✓   |   ✓    |
-| Change apps, settings, variables, routes, CI, databases              |   ✓   |        |
+| Can                                                                        | Owner | Member |
+| -------------------------------------------------------------------------- | :---: | :----: |
+| See apps, variables, deploys, logs, databases, usage, Activity             |   ✓   |   ✓    |
+| Deploy a release, roll back, promote, stop, start                          |   ✓   |   ✓    |
+| Create, change and delete apps, variables, databases; connect a repository |   ✓   |        |
+| Ask for access, accept the terms, set a limit for the month                |   ✓   |        |
 
-A change to `prod`, and a few that can't be undone, also ask you to confirm it's you with your
-passkey: see [Confirming it's you](./03-reference/01-errors.md#confirming-its-you). Every change,
-by a person, CI or msHosting itself, is in the workspace's Activity, which can't be edited.
+A change to an environment for visitors also asks you to confirm it's you, with your passkey:
+[what asks for it](./03-reference/01-errors.md#confirming-its-you). Every change, whoever made it, is in
+Hosting → Activity.
 
-Secrets (API keys, tokens, passwords) live in [msSecrets](/en/docs/ms-secrets), in secret groups
-bound to your environments: see [Secrets in msHosting](/en/docs/ms-secrets/guides/ms-hosting).
+Members see the values of variables. Passwords and keys belong in [msSecrets](/en/docs/ms-secrets),
+which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
+
+## What it doesn't do yet
+
+- **Databases.** mainset doesn't run one for you. [Connect one you have](./02-guides/05-databases.md) by
+  its URL.
+- **Disks.** What an app writes is gone when it restarts. Keep files and data elsewhere.
+- **More than one instance.** One container runs in each environment. A bigger size is the way to more
+  power.
+- **Background workers and scheduled jobs.** A web service has to answer HTTP, and nothing starts it at a
+  given time.
+- **Choosing a region.** You can't pick where an app runs.
+- **Keeping logs.** You see [the last 500 lines](./02-guides/01-web-services.md#what-your-app-prints) a
+  running app printed, for 10 minutes. To keep or search them, send them to a log service of your own.
+- **Deploying from anywhere but GitHub Actions.**
 
 ## Where to start
 
-1. [Quickstart](./01-getting-started/01-quickstart.md): an app, a route, a first deploy.
-2. [Releases from CI](./02-guides/03-releases-from-ci.md): publish from GitHub Actions.
-3. [Web services](./02-guides/01-web-services.md) or [static sites](./02-guides/02-static-sites.md):
-   what your image needs.
-4. [Secrets in msHosting](/en/docs/ms-secrets/guides/ms-hosting): API keys and passwords, from
-   msSecrets.
+1. [Quickstart](./01-getting-started/01-quickstart.md): from sign-up to a live URL.
+2. [Web services](./02-guides/01-web-services.md) or [static sites](./02-guides/02-static-sites.md):
+   what your app gets, and what it has to do.
+3. [Releases from CI](./02-guides/03-releases-from-ci.md): the workflow file, the build, and who may
+   deploy.
+4. [What isn't allowed](./02-guides/09-what-isnt-allowed.md), and how to report an app.
+
+Everything else: [deploys and rollbacks](./02-guides/04-deploys-and-rollbacks.md),
+[databases](./02-guides/05-databases.md), [your own domain](./02-guides/11-your-own-domain.md),
+[addresses and network](./02-guides/06-network.md),
+[sizes and usage](./02-guides/07-sizes-and-usage.md),
+[access and limits](./02-guides/08-access-and-limits.md),
+[security checks](./02-guides/10-security-checks.md) of what you run, and
+[errors](./03-reference/01-errors.md).

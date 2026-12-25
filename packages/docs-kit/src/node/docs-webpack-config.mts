@@ -7,7 +7,10 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { DocsAppModule } from './app-module-loader.mjs';
+import type {
+  DocsAppModule,
+  DocsAppModuleLoaderOptions,
+} from './app-module-loader.mjs';
 import { APP_DIST__PATH, ENGINE_SOURCE__PATH } from './engine-paths.mjs';
 import { docsWebpackConfigFragment } from './webpack-config.mjs';
 import type { DocsMarkdownLoaderOptions } from './webpack-loader.mjs';
@@ -101,9 +104,15 @@ function resolveAppAliases(root: string): Record<string, string> {
   };
 }
 
-const appModuleRule = (module: DocsAppModule, root: string) => ({
+const appModuleRule = (
+  module: DocsAppModule,
+  root: string,
+  options: Pick<DocsAppModuleLoaderOptions, 'pagesPath'> = {},
+) => ({
   test: path.join(APP_DIST__PATH, 'generated', `${module}.mjs`),
-  use: [{ loader: APP_MODULE_LOADER__PATH, options: { module, root } }],
+  use: [
+    { loader: APP_MODULE_LOADER__PATH, options: { module, root, ...options } },
+  ],
 });
 
 /**
@@ -141,14 +150,17 @@ function docsWebpackConfig({
       docsWebpackConfigFragment(markdown),
       {
         // NOTE: a sub-path (a GitHub Pages project site) is `PUBLIC_PATH=/repo/`, and the router's
-        // basename follows it; a URL (another host for the scripts and styles) leaves it at `/`
+        // basename follows it; a URL (another host for the scripts and styles) leaves it at `/`,
+        // and `PAGES_PATH` sets it apart (export-paths.mts)
         output: { publicPath: process.env.PUBLIC_PATH || '/' },
         resolve: { alias: resolveAppAliases(root) },
         module: {
           rules: [
             appModuleRule('content', root),
             appModuleRule('translations', root),
-            appModuleRule('public-path', root),
+            appModuleRule('public-path', root, {
+              pagesPath: process.env.PAGES_PATH,
+            }),
             appModuleRule('global-styles', root),
           ],
         },

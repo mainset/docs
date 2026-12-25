@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 
-import { routerBasename } from '../core/locale-path.mjs';
+import { pagesBasePath } from './export-paths.mjs';
 
 // A local stand-in for a static host (GitHub Pages), to check an export before deploying it:
 // the site under its base path, `dir/index.html` for `dir`, and `404.html` with a 404 status for
@@ -13,7 +13,7 @@ interface StaticPreviewOptions {
   root?: string;
   /** @default 4173 */
   port?: number;
-  /** The pages' base path @default the path of `PUBLIC_PATH`, `/` when it is a URL */
+  /** The pages' base path @default `PAGES_PATH`, or the path of `PUBLIC_PATH`, `/` for a URL */
   basePath?: string;
 }
 
@@ -36,7 +36,7 @@ const CONTENT_TYPE__BY_EXTENSION: Record<string, string> = {
 function previewStaticSite({
   root = path.join(process.cwd(), 'dist', 'static'),
   port = 4173,
-  basePath: rawBasePath = routerBasename(process.env.PUBLIC_PATH || '/'),
+  basePath: rawBasePath = pagesBasePath(process.env),
 }: StaticPreviewOptions = {}) {
   const basePath = `/${rawBasePath.replace(/^\/+|\/+$/g, '')}/`.replace(
     /^\/\/$/,

@@ -10,6 +10,7 @@ export {
   createLocalizedRoutes,
   createNotFoundRoute,
   preloadDocsRoute,
+  resolveHydrationState,
   useDocsPage,
 } from './docs-routes.js';
 export type { DocsRouteHandle } from './docs-routes.js';

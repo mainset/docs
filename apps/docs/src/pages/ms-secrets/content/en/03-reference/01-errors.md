@@ -29,7 +29,7 @@ Fix what was sent; sending it again as it is fails the same way.
 | `invalid_secret_group_name` | A group's name must be 1–40 lowercase letters, digits and inner hyphens                               |
 | `description_too_long`      | A group's description is too long: shorten it                                                         |
 | `invalid_secret_name`       | A secret's name must be an environment variable name: upper-case letters, digits, underscores         |
-| `reserved_secret_name`      | A name msHosting sets itself, such as `PORT`, `DATABASE_URL` or `HOSTING_…`: pick another             |
+| `reserved_secret_name`      | A name msHosting sets itself, such as `PORT` or `HOSTING_…`: pick another                             |
 | `value_too_long`            | Over 32 KiB (32,768 bytes of UTF-8)                                                                   |
 | `cannot_unseal`             | Sealing can't be undone. Need to see the value? Set a new one, from where it was issued               |
 | `invalid_ci_access`         | A CI grant that doesn't fit, or isn't strict enough for a prod group; `details.field` names the field |
@@ -53,7 +53,7 @@ confirm: `audience` (`ms-secrets`), `scope` (`secrets:reveal` or `secrets:manage
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `permission_denied`      | Your role can't do this: it's an owner's. Ask an owner                                                                                                           |
 | `email_not_verified`     | Confirm your email before you give a repository CI access                                                                                                        |
-| `variable_limit_reached` | An msHosting environment would get more than 200 names, its variables and bound secrets together                                                                 |
+| `variable_limit_reached` | An msHosting environment would get more than 200 names: variables, secrets and databases together                                                                |
 | `ci_access_denied`       | GitHub Actions: this run may not fetch this group. One answer for every reason, a group that doesn't exist included: your audit log says which part didn't match |
 
 ## 404 Not Found
@@ -77,8 +77,8 @@ confirm: `audience` (`ms-secrets`), `scope` (`secrets:reveal` or `secrets:manage
 | `secret_is_generated`     | Typing a value over a generated secret: generate a new value instead                                                               |
 | `secret_not_revealable`   | Revealing a generated or sealed secret: it's never shown. Use its checksum, or Check a value                                       |
 | `hosting_not_available`   | Binding or unbinding where the workspace has no msHosting                                                                          |
-| `tier_mismatch`           | Binding a prod group to pre-prod, or a non-prod group to prod                                                                      |
-| `variable_conflict`       | An environment would get a name twice, from a variable or another group: `details.names` lists them. Rename one                    |
+| `tier_mismatch`           | Binding a prod group to an environment for trying things, or a non-prod group to one for visitors                                  |
+| `variable_conflict`       | An environment would get a name twice, from a variable, a database or another group: `details.names` lists them. Rename one        |
 
 ## 429 Too Many Requests
 
