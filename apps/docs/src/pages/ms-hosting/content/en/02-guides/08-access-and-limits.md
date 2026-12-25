@@ -52,6 +52,7 @@ for all its apps together:
 | Credit                  | €2 a month         |
 | Stored images           | 5 GB               |
 | Images pushed           | 15 GB a day        |
+| Own domains             | 3                  |
 
 Your own are in **Hosting** → **Settings** → **Your limits**. How usage is counted:
 [This month's usage](./07-sizes-and-usage.md#this-months-usage).

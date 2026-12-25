@@ -1,6 +1,6 @@
 ---
 title: Overview
-description: msHosting runs your Node.js app, container or static site on mainset's servers, deployed from GitHub Actions without a key, each at an address of its own.
+description: msHosting runs your Node.js app, container or static site on mainset's servers, deployed from GitHub Actions without a key, each at an address of its own or on your domain.
 ---
 
 msHosting runs your app on mainset's servers. An app is one of two kinds:
@@ -13,11 +13,11 @@ You push to GitHub, and GitHub Actions builds the app and deploys it. There's no
 GitHub vouches for your repository on every run. The new version starts beside the old one, and takes
 over only once it answers. If it doesn't, the old one goes on serving.
 
-| What          | Where                                       |
-| ------------- | ------------------------------------------- |
-| Console       | `https://my.mainset.io/<workspace>/hosting` |
-| Your app      | `https://<app>-<random>.mset.to`            |
-| Deploy action | `mainset/gh-actions/deploy@v1`              |
+| What          | Where                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| Console       | `https://my.mainset.io/<workspace>/hosting`                                                |
+| Your app      | `https://<app>-<random>.mset.to`, and [your own domain](./02-guides/11-your-own-domain.md) |
+| Deploy action | `mainset/gh-actions/deploy@v1`                                                             |
 
 ## Early access
 
@@ -36,6 +36,7 @@ all its apps together:
 | Traffic       | 50 GB a month |
 | Credit        | €2 a month    |
 | Stored images | 5 GB          |
+| Own domains   | 3             |
 
 When the month's credit or traffic is used up, all your apps stop. They start again by themselves with
 the new month. [Access and limits](./02-guides/08-access-and-limits.md) has the details.
@@ -69,7 +70,6 @@ which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
 
 ## What it doesn't do yet
 
-- **Your own domain.** An app is at its `mset.to` address only.
 - **Databases.** mainset doesn't run one for you. [Connect one you have](./02-guides/05-databases.md) by
   its URL.
 - **Disks.** What an app writes is gone when it restarts. Keep files and data elsewhere.
@@ -92,7 +92,8 @@ which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
 4. [What isn't allowed](./02-guides/09-what-isnt-allowed.md), and how to report an app.
 
 Everything else: [deploys and rollbacks](./02-guides/04-deploys-and-rollbacks.md),
-[databases](./02-guides/05-databases.md), [addresses and network](./02-guides/06-network.md),
+[databases](./02-guides/05-databases.md), [your own domain](./02-guides/11-your-own-domain.md),
+[addresses and network](./02-guides/06-network.md),
 [sizes and usage](./02-guides/07-sizes-and-usage.md),
 [access and limits](./02-guides/08-access-and-limits.md),
 [security checks](./02-guides/10-security-checks.md) of what you run, and

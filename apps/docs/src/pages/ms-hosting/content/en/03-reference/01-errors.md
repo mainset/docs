@@ -136,6 +136,20 @@ And later:
 | `environment_in_use`        | 409    | Apps use this name, `apps` of them. Delete the environment in each first                                                        |
 | `last_environment`          | 409    | It's the app's only one. Delete the app instead                                                                                 |
 
+## Domains
+
+About [your own domain](../02-guides/11-your-own-domain.md):
+
+| Code                           | Status | What it means, and what to do                                                                                                                                  |
+| ------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invalid_host`                 | 400    | Give a whole name, such as `shop.acme.com`: without `https://`, without anything after it, and no wildcard (`*.acme.com`)                                      |
+| `domain_reserved`              | 400    | It's one of mainset's own names, or under one. Give a domain of yours                                                                                          |
+| `domain_exists`                | 409    | This environment has it already                                                                                                                                |
+| `domain_limit_reached`         | 403    | Your workspace has as many as it may. Remove one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get)                                         |
+| `domain_not_found`             | 404    | Somebody removed it. Load the page again                                                                                                                       |
+| `custom_domains_not_available` | 404    | Domains of your own aren't possible here right now                                                                                                             |
+| `stopped_for_abuse`            | 409    | mainset stopped one of your apps. Until that's settled you can't add a domain: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong) |
+
 ## Variables
 
 | Code                     | Status | What it means, and what to do                                                                      |
@@ -182,7 +196,7 @@ The [form for reports](../02-guides/09-what-isnt-allowed.md#report-an-app) can a
 
 | Code               | Status | What it means, and what to do                                                                                                                                                  |
 | ------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `not_hosted_here`  | 400    | It isn't the address of an app here: those end in `.mset.to`. For anything else about mainset, write to [abuse@mainset.io](mailto:abuse@mainset.io)                            |
+| `not_hosted_here`  | 400    | It isn't the address of an app that runs here. For anything else about mainset, write to [abuse@mainset.io](mailto:abuse@mainset.io)                                           |
 | `invalid_host`     | 400    | It isn't an address. Copy it from the browser, such as `https://shop-x7k2p9qd.mset.to/login`                                                                                   |
 | `reported_often`   | 429    | Many people reported this address in the last hour, and a person at mainset was told. Do you know something new about it? Write to [abuse@mainset.io](mailto:abuse@mainset.io) |
 | `bot_check_failed` | 403    | The check that a person is writing didn't work. Load the page again, and send it once more                                                                                     |
@@ -214,13 +228,13 @@ What msSecrets answers is in [its own list](/en/docs/ms-secrets/reference/errors
 
 ## Who may do it
 
-| Action                                                               | Owner | Member |
-| -------------------------------------------------------------------- | :---: | :----: |
-| See everything                                                       |   ✓   |   ✓    |
-| Deploy, roll back, promote, stop, start                              |   ✓   |   ✓    |
-| Create, rename and delete apps; change settings, sizes and variables |   ✓   |        |
-| Connect a repository, connect and attach databases                   |   ✓   |        |
-| Ask for access, accept the terms, set a limit of your own            |   ✓   |        |
+| Action                                                                        | Owner | Member |
+| ----------------------------------------------------------------------------- | :---: | :----: |
+| See everything                                                                |   ✓   |   ✓    |
+| Deploy, roll back, promote, stop, start                                       |   ✓   |   ✓    |
+| Create, rename and delete apps; change settings, sizes, variables and domains |   ✓   |        |
+| Connect a repository, connect and attach databases                            |   ✓   |        |
+| Ask for access, accept the terms, set a limit of your own                     |   ✓   |        |
 
 **A confirmed email** is needed to connect a repository and to ask for access. Releases from GitHub Actions work
 only while at least one owner has one.
@@ -231,13 +245,13 @@ Some actions ask for your passkey, or a recovery code, even though you're signed
 minutes, and is for one workspace. So [add a passkey](/en/docs/ms-secrets/guides/passkeys-and-step-up) before you
 start.
 
-| Asks for it                                                                                                       | Doesn't                           |
-| ----------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| In an environment for visitors: deploy, roll back, promote, stop, start, change the size, a setting or a variable | The same in one for trying things |
-| Connect a repository, disconnect it                                                                               | Create or rename an app           |
-| Delete an app, or any environment                                                                                 | Accept new terms                  |
-| Connect, create, change, attach, detach or delete a database                                                      | Look at anything                  |
-| Ask for access, set a limit of your own                                                                           |                                   |
+| Asks for it                                                                                                                               | Doesn't                           |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| In an environment for visitors: deploy, roll back, promote, stop, start, change the size, a setting or a variable, add or remove a domain | The same in one for trying things |
+| Connect a repository, disconnect it                                                                                                       | Create or rename an app           |
+| Delete an app, or any environment                                                                                                         | Accept new terms                  |
+| Connect, create, change, attach, detach or delete a database                                                                              | Look at anything                  |
+| Ask for access, set a limit of your own                                                                                                   |                                   |
 
 Your role is looked at first: nobody is asked for a passkey for something they may not do anyway.
 
@@ -248,6 +262,7 @@ Your role is looked at first: nobody is asked for a passkey for something they m
 | Changes in the console                                                              | 120 in 15 minutes, for each person     |
 | Deploys from GitHub Actions                                                         | 60 in 15 minutes, for each repository  |
 | Readings of [what apps print](../02-guides/01-web-services.md#what-your-app-prints) | 300 in 15 minutes, for each workspace  |
+| Adding a domain, and looking at one again                                           | 60 in 15 minutes, for each workspace   |
 | Releases from GitHub Actions, and calls that were refused                           | 120 in 15 minutes, for each IP address |
 | Reports of an app                                                                   | 10 an hour, for each IP address        |
 

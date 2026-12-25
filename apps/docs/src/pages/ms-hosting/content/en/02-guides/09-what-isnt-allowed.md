@@ -62,9 +62,9 @@ new keys.
 
 ## Report an app
 
-Did you find something on an `mset.to` address that shouldn't be there?
+Did you find something on an `mset.to` address that shouldn't be there, or on another domain that leads to an app here?
 [Report it](https://my.mainset.io/report-abuse), or write to [abuse@mainset.io](mailto:abuse@mainset.io). You
-don't need an account. The form takes only addresses that end in `.mset.to`: for anything else, write to us. Tell
+don't need an account. The form takes only addresses of apps that run here: for anything else, write to us. Tell
 us:
 
 - the whole address of the page, not only its beginning;

@@ -15,7 +15,7 @@ Each environment gets one, as soon as the app exists:
 
 - **It never changes,** not even when you rename the app. Nobody else ever gets it, not even after the app is
   deleted.
-- **You can't choose it,** or add another. A domain of your own isn't possible yet.
+- **You can't choose it.** What you can do is add [a domain of your own](./11-your-own-domain.md).
 - **A name that visitors might trust** isn't in it. An app called `paypal-tools` or `login` gets
   `app-x7k2p9qd.mset.to`. That's against phishing, and goes for an environment's name too. In the console both keep
   their names.
@@ -48,7 +48,7 @@ Requests come in through Cloudflare. What your app sees:
 | ------------------- | ---------------------------------------------------------------------------- |
 | `X-Forwarded-For`   | The visitor's IP address, just the one: IPv4 or IPv6. A visitor can't set it |
 | `X-Forwarded-Proto` | `https`                                                                      |
-| `X-Forwarded-Host`  | Your app's address                                                           |
+| `X-Forwarded-Host`  | The address the visitor used: your app's, or your own domain                 |
 
 Other headers that name a visitor's address (`X-Real-IP`, `Forwarded`, `CF-…`) are taken out, and so is every
 header with an underscore in its name.
