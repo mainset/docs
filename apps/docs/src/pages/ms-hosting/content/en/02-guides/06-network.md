@@ -6,7 +6,8 @@ description: An app's address, what a request brings with it, why long connectio
 
 ## The address
 
-Each environment gets one, as soon as the app exists:
+Each environment of a web service or a static site gets one, as soon as the app exists. A
+[worker or a timer](./12-workers-and-timers.md) has none, and nobody can reach it.
 
 | Environment                            | Address                                    |
 | -------------------------------------- | ------------------------------------------ |
@@ -112,7 +113,7 @@ The addresses your app calls from are on the console's **Databases** page. Other
 
 ## When mainset updates its servers
 
-| When (UTC)                                | What you notice                                                                                                    |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 02:00, in a night when an update needs it | The server restarts. Its apps are offline for about a minute, then start again by themselves, with an empty `/tmp` |
-| Sundays at 03:30                          | For a minute or so, a workflow can't push its image. Run the job again. What runs isn't affected                   |
+| When (UTC)                                | What you notice                                                                                                                                                                                                                  |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 02:00, in a night when an update needs it | The server restarts. Its apps are offline for about a minute, then start again by themselves, with an empty `/tmp`. A timer's run that is under way fails, and [isn't tried again](./12-workers-and-timers.md#one-run-at-a-time) |
+| Sundays at 03:30                          | For a minute or so, a workflow can't push its image. Run the job again. What runs isn't affected                                                                                                                                 |

@@ -15,7 +15,8 @@ Either way msHosting keeps the URL as a secret, and hands it to the app as a var
 
 1. **Hosting** → **Databases** → **Connect a database**. Give it a name, and paste its URL.
 2. **Attach…**, and pick the app and the environment.
-3. Deploy the app. It has the variable from its next deploy on.
+3. Deploy the app. It has the variable from its next deploy on. A [timer](./12-workers-and-timers.md#a-timer) needs no
+   deploy: its next run has it.
 
 In the app, read the variable:
 
@@ -95,7 +96,7 @@ Another kind of database works too, if the app can reach it over the internet. K
 - **An environment can have several,** each under a name of its own.
 - **A database is attached to one environment at a time.** Give `production` and `staging` a database each: then
   nothing you try in `staging` touches your real data.
-- **For web services only.** A static site has nothing that could read it.
+- **For web services, workers and timers.** A static site has nothing that could read it.
 - A workspace can have 20.
 
 ## Which URLs are refused
@@ -123,7 +124,8 @@ over IPv4. These are refused:
 ## Let your app in
 
 Many databases let in only the addresses on a list. **Hosting** → **Databases** → **Addresses your apps call
-from** has msHosting's. Add **all** of them: your app may run on another server after its next deploy.
+from** has msHosting's. Add **all** of them: your app may run on another server after its next deploy, and a timer at
+each run.
 
 - **They can change.** The list gets longer when mainset adds a server. The owners of a workspace with a
   database here get an email three days before an app can run there. If an app suddenly can't reach its
@@ -137,12 +139,12 @@ from** has msHosting's. Add **all** of them: your app may run on another server 
 In your database's menu, **Replace the URL…**, then deploy the app. That goes for a database that msHosting
 created at Supabase too: change the password there first. The new URL has to be of the same kind of database. For another kind, connect it as a new one.
 
-The app goes on with the old URL until its next deploy. So keep the old password working until then, if your
+The app goes on with the old URL until its next deploy, a timer until its next run. So keep the old password working until then, if your
 database lets you.
 
 ## Detach and delete
 
-**Detach** takes the variable away from the app's next deploy on. A database that's attached can't be deleted.
+**Detach** takes the variable away from the app's next deploy on, or a timer's next run. A database that's attached can't be deleted.
 
 Deleting makes msHosting forget the URL. **Nothing happens to the database itself**, and whoever has the URL
 can still use it. To lock an app out at once, change the password there.
@@ -150,5 +152,5 @@ can still use it. To lock an app out at once, change the password there.
 ## What stays secret
 
 The whole URL: the host and the user name too. Once it's saved, nobody sees it again, not even you. It's
-stored encrypted, and is only opened for the deploy of the app it's attached to. Backups are the matter of
+stored encrypted, and is only opened for a deploy or a run of the app it's attached to. Backups are the matter of
 whoever runs the database.

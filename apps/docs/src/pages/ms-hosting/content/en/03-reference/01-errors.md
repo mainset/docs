@@ -56,29 +56,30 @@ Run the job again.
 Before it builds anything, it looks at the workflow and at your code. These messages have no error code, and nothing
 was built or deployed:
 
-| It says                                                                          | What to do                                                                                                                                                 |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `No OIDC token for this job`                                                     | Add `id-token: write` under `permissions` in the workflow file                                                                                             |
-| `app-id must be`, `deploy-to must be`, `platforms must be`, `build-args must be` | An input isn't written as it should be: [the inputs](../02-guides/03-releases-from-ci.md#the-actions-inputs-and-outputs)                                   |
-| `site-dir is deployed as it is: leave out …`                                     | A static site takes no `context`, `dockerfile` or `build-args`                                                                                             |
-| `Nothing is in …`                                                                | Get your code first, in a step with `actions/checkout`                                                                                                     |
-| `Nothing in … says how to build it`                                              | Say with `context` where the app is. For a static site, give its folder as `site-dir`                                                                      |
-| `package.json has no start script`                                               | Add one, such as `"start": "node server.js"`                                                                                                               |
-| `The start script needs a .env file`                                             | Write `--env-file-if-exists` in place of `--env-file`, and set the variables in the console: [`.env` files](../02-guides/03-releases-from-ci.md#env-files) |
-| `The start script runs pnpm`                                                     | Write `npm run` in its place: it runs the same scripts                                                                                                     |
-| `No lockfile in …`                                                               | Run `npm install` there, and commit the `package-lock.json` it writes. If several apps share one in a folder above, add a `Dockerfile`                     |
-| `package.json doesn’t say which pnpm`                                            | Add `"packageManager": "pnpm@10.1.0"`, with the version `pnpm --version` prints                                                                            |
-| `Only Yarn 1 works without a Dockerfile`                                         | Add a `Dockerfile`, or change to npm or pnpm                                                                                                               |
-| `Nothing in … says which packages the app needs`                                 | A Python app needs a `uv.lock`, `poetry.lock` or `requirements.txt`: run `uv lock` or `poetry lock`, and commit the file                                   |
-| `Nothing says how to start the app`                                              | A Python app needs a [`Procfile`](../02-guides/03-releases-from-ci.md#a-python-app) with a `web:` line. The message has one that may fit                   |
-| `The Procfile’s web line starts uv`, or `poetry`                                 | Leave `uv run` out of the line: your packages' programs are found without it                                                                               |
-| `The Procfile’s web line needs a .env file`                                      | Leave `--env-file` out, and set the variables in the console                                                                                               |
-| `No program to build`, `Several programs are in cmd`                             | A Go app is one program: beside `go.mod`, or the only one in `cmd`. With several, add a `Dockerfile`                                                       |
-| `site-dir isn't a folder`, `site-dir is empty`                                   | Build the site in a step before this one, and check which folder it writes to                                                                              |
-| `site-dir has a package.json`, or `node_modules` or `.git`                       | That's your project. Give the folder your build makes, such as `dist`, `build` or `out`                                                                    |
-| `site-dir has files that anybody could read on your site`                        | It names a `.env…` or a `.git`. Take them out of the folder your build copies them from, such as `public`, or delete them in a step before this one        |
-| `site-dir has a link`                                                            | Put a copy of the file there instead                                                                                                                       |
-| `This runner has no Docker with buildx`                                          | Use GitHub's own Linux runner: `runs-on: ubuntu-24.04-arm`                                                                                                 |
+| It says                                                                          | What to do                                                                                                                                                                                                                                   |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `No OIDC token for this job`                                                     | Add `id-token: write` under `permissions` in the workflow file                                                                                                                                                                               |
+| `app-id must be`, `deploy-to must be`, `platforms must be`, `build-args must be` | An input isn't written as it should be: [the inputs](../02-guides/03-releases-from-ci.md#the-actions-inputs-and-outputs)                                                                                                                     |
+| `site-dir is deployed as it is: leave out …`                                     | A static site takes no `context`, `dockerfile` or `build-args`                                                                                                                                                                               |
+| `Nothing is in …`                                                                | Get your code first, in a step with `actions/checkout`                                                                                                                                                                                       |
+| `Nothing in … says how to build it`                                              | Say with `context` where the app is. For a static site, give its folder as `site-dir`                                                                                                                                                        |
+| `package.json has no start script`                                               | Add one, such as `"start": "node server.js"`                                                                                                                                                                                                 |
+| `The start script needs a .env file`                                             | Write `--env-file-if-exists` in place of `--env-file`, and set the variables in the console: [`.env` files](../02-guides/03-releases-from-ci.md#env-files)                                                                                   |
+| `The start script runs pnpm`                                                     | Write `npm run` in its place: it runs the same scripts                                                                                                                                                                                       |
+| `No lockfile in …`                                                               | Run `npm install` there, and commit the `package-lock.json` it writes. If several apps share one in a folder above, add a `Dockerfile`                                                                                                       |
+| `package.json doesn’t say which pnpm`                                            | Add `"packageManager": "pnpm@10.1.0"`, with the version `pnpm --version` prints                                                                                                                                                              |
+| `Only Yarn 1 works without a Dockerfile`                                         | Add a `Dockerfile`, or change to npm or pnpm                                                                                                                                                                                                 |
+| `Nothing in … says which packages the app needs`                                 | A Python app needs a `uv.lock`, `poetry.lock` or `requirements.txt`: run `uv lock` or `poetry lock`, and commit the file                                                                                                                     |
+| `Nothing says how to start the app`                                              | A Python app needs a [`Procfile`](../02-guides/03-releases-from-ci.md#a-python-app) with a `web:` line, or [a worker's or a timer's](../02-guides/12-workers-and-timers.md#a-procfile-for-a-python-worker). The message has one that may fit |
+| `The Procfile has …, and nothing says which of them this app is`                 | It has several lines, and none is `web`. Name the one to start `web`. The others can be [apps of their own](../02-guides/12-workers-and-timers.md#one-repository-several-apps)                                                               |
+| `The Procfile’s … line starts uv`, or `poetry`                                   | Leave `uv run` out of the line: your packages' programs are found without it                                                                                                                                                                 |
+| `The Procfile’s … line needs a .env file`                                        | Leave `--env-file` out, and set the variables in the console                                                                                                                                                                                 |
+| `No program to build`, `Several programs are in cmd`                             | A Go app is one program: beside `go.mod`, or the only one in `cmd`. With several, add a `Dockerfile`                                                                                                                                         |
+| `site-dir isn't a folder`, `site-dir is empty`                                   | Build the site in a step before this one, and check which folder it writes to                                                                                                                                                                |
+| `site-dir has a package.json`, or `node_modules` or `.git`                       | That's your project. Give the folder your build makes, such as `dist`, `build` or `out`                                                                                                                                                      |
+| `site-dir has files that anybody could read on your site`                        | It names a `.env…` or a `.git`. Take them out of the folder your build copies them from, such as `public`, or delete them in a step before this one                                                                                          |
+| `site-dir has a link`                                                            | Put a copy of the file there instead                                                                                                                                                                                                         |
+| `This runner has no Docker with buildx`                                          | Use GitHub's own Linux runner: `runs-on: ubuntu-24.04-arm`                                                                                                                                                                                   |
 
 And later:
 
@@ -109,21 +110,38 @@ And later:
 | `not_enough_credit`        | 403    | The credit that's left wouldn't last a day at this size. New credit comes on the first of the month                                                                   |
 | `environment_stopped`      | 409    | It's stopped. `reasons` says by whom: `owner` (someone in your workspace), `budget` (credit or traffic), `abuse` or `access` (mainset), `closing`                     |
 | `nothing_to_promote`       | 409    | Nothing is live in the environment you promote from                                                                                                                   |
+| `app_runs_nothing`         | 400    | A static site has no program, so it has no **Logs**                                                                                                                   |
 | `workspace_closing`        | 409    | The workspace is being closed, and gets nothing new                                                                                                                   |
 | `budget_check_unavailable` | 503    | mainset can't check budgets right now, so nothing new starts. What runs goes on. Try again in a few minutes                                                           |
 
+## Timers
+
+About [a timer and its runs](../02-guides/12-workers-and-timers.md#a-timer):
+
+| Code                | Status | What it means, and what to do                                                                                                                                                                         |
+| ------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invalid_schedule`  | 400    | The [schedule](../02-guides/12-workers-and-timers.md#the-schedule) can't be read, comes more often than every 5 minutes, or names a day that never comes, such as 30 February. The message says which |
+| `invalid_time_zone` | 400    | Give the time zone's name, such as `Europe/Kyiv` or `UTC`                                                                                                                                             |
+| `nothing_deployed`  | 409    | It can't run before something is deployed. Deploy a release first                                                                                                                                     |
+| `run_under_way`     | 409    | A run is on its way, and there are never two at once. Wait for its end, or cancel it                                                                                                                  |
+| `run_ended`         | 409    | The run is over, so it can't be canceled                                                                                                                                                              |
+| `not_a_timer`       | 400    | Only a timer has runs                                                                                                                                                                                 |
+
+How a run itself can fail: [What happened](../02-guides/12-workers-and-timers.md#what-happened).
+
 ## Apps and settings
 
-| Code                 | Status | What it means, and what to do                                                                                                                                                                                |
-| -------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `invalid_app_name`   | 400    | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                                                                                                   |
-| `app_name_taken`     | 409    | Your workspace has an app with this name                                                                                                                                                                     |
-| `app_limit_reached`  | 403    | Your workspace has as many apps as it may. Delete one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get)                                                                                  |
-| `apps_not_available` | 403    | New apps can't be created right now. Try again later                                                                                                                                                         |
-| `size_required`      | 400    | Pick one of the [six sizes](../02-guides/07-sizes-and-usage.md#sizes)                                                                                                                                        |
-| `invalid_ci_binding` | 400    | The repository, its numbers, the workflow file or the branch isn't written as it should be. `field` says which                                                                                               |
-| `email_not_verified` | 403    | Confirm your own email first: open the link we sent you                                                                                                                                                      |
-| `stopped_for_abuse`  | 409    | mainset stopped one of your apps. Until that's settled it can't be deleted, and you can't create another app or environment: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong) |
+| Code                    | Status | What it means, and what to do                                                                                                                                                                                |
+| ----------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `invalid_app_name`      | 400    | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                                                                                                   |
+| `app_name_taken`        | 409    | Your workspace has an app with this name                                                                                                                                                                     |
+| `app_limit_reached`     | 403    | Your workspace has as many apps as it may. Delete one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get)                                                                                  |
+| `apps_not_available`    | 403    | New apps can't be created right now. Try again later                                                                                                                                                         |
+| `size_required`         | 400    | Pick one of the [six sizes](../02-guides/07-sizes-and-usage.md#sizes)                                                                                                                                        |
+| `setting_not_available` | 400    | This kind of app has no such setting, such as a health check for a worker. `field` says which setting, and `kind` which kind                                                                                 |
+| `invalid_ci_binding`    | 400    | The repository, its numbers, the workflow file or the branch isn't written as it should be. `field` says which                                                                                               |
+| `email_not_verified`    | 403    | Confirm your own email first: open the link we sent you                                                                                                                                                      |
+| `stopped_for_abuse`     | 409    | mainset stopped one of your apps. Until that's settled it can't be deleted, and you can't create another app or environment: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong) |
 
 ## Environments
 
@@ -148,6 +166,7 @@ About [your own domain](../02-guides/11-your-own-domain.md):
 | Code                           | Status | What it means, and what to do                                                                                                                                  |
 | ------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `invalid_host`                 | 400    | Give a whole name, such as `shop.acme.com`: without `https://`, without anything after it, and no wildcard (`*.acme.com`)                                      |
+| `app_has_no_address`           | 400    | A [worker or a timer](../02-guides/12-workers-and-timers.md) can't have a domain: nobody can reach it                                                          |
 | `domain_reserved`              | 400    | It's one of mainset's own names, or under one. Give a domain of yours                                                                                          |
 | `domain_exists`                | 409    | This environment has it already                                                                                                                                |
 | `domain_limit_reached`         | 403    | Your workspace has as many as it may. Remove one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get)                                         |
@@ -177,7 +196,7 @@ About [your own domain](../02-guides/11-your-own-domain.md):
 | `invalid_database_name`    | 400    | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                                  |
 | `database_name_taken`      | 409    | Your workspace has a database with this name                                                                                                |
 | `database_attached`        | 409    | Detach it first                                                                                                                             |
-| `not_a_web_service`        | 400    | A static site can't have a database                                                                                                         |
+| `app_runs_nothing`         | 400    | A static site can't have a database: it's only files. Web services, workers and timers can                                                  |
 | `database_limit_reached`   | 403    | A workspace can have 20                                                                                                                     |
 | `databases_not_available`  | 403    | mainset doesn't run databases for you. Connect one you have                                                                                 |
 | `database_not_ready`       | 409    | It's still being created, or [couldn't be set up](../02-guides/05-databases.md#when-it-couldnt-be-set-up)                                   |
@@ -218,16 +237,16 @@ The [form for reports](../02-guides/09-what-isnt-allowed.md#report-an-app) can a
 
 ## Anything
 
-| Code                                                                                                                          | Status | What it means, and what to do                                                                                                                         |
-| ----------------------------------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app_not_found`, `environment_not_found`, `release_not_found`, `deploy_not_found`, `variable_not_found`, `database_not_found` | 404    | It isn't there, or it isn't your workspace's                                                                                                          |
-| `validation_failed`                                                                                                           | 400    | Some fields aren't valid. `issues` lists them                                                                                                         |
-| `invalid_json`, `invalid_request`, `invalid_url`                                                                              | 400    | The request can't be read                                                                                                                             |
-| `payload_too_large`                                                                                                           | 413    | The request is too big                                                                                                                                |
-| `too_many_requests`                                                                                                           | 429    | See [Rate limits](#rate-limits). `Retry-After` and `retry_after_seconds` say how long to wait. When you ask for access: less than 24 hours after a no |
-| `too_many_at_once`                                                                                                            | 429    | Too many requests at the same moment. Wait as long as `Retry-After` says, and try again                                                               |
-| `internal_error`                                                                                                              | 500    | Something broke on our side. Try again, and tell us if it stays                                                                                       |
-| `auth_unavailable`, `secrets_unavailable`                                                                                     | 503    | A part of mainset doesn't answer right now. Running apps aren't affected. Try again soon                                                              |
+| Code                                                                                                                                           | Status | What it means, and what to do                                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app_not_found`, `environment_not_found`, `release_not_found`, `deploy_not_found`, `run_not_found`, `variable_not_found`, `database_not_found` | 404    | It isn't there, or it isn't your workspace's                                                                                                          |
+| `validation_failed`                                                                                                                            | 400    | Some fields aren't valid. `issues` lists them                                                                                                         |
+| `invalid_json`, `invalid_request`, `invalid_url`                                                                                               | 400    | The request can't be read                                                                                                                             |
+| `payload_too_large`                                                                                                                            | 413    | The request is too big                                                                                                                                |
+| `too_many_requests`                                                                                                                            | 429    | See [Rate limits](#rate-limits). `Retry-After` and `retry_after_seconds` say how long to wait. When you ask for access: less than 24 hours after a no |
+| `too_many_at_once`                                                                                                                             | 429    | Too many requests at the same moment. Wait as long as `Retry-After` says, and try again                                                               |
+| `internal_error`                                                                                                                               | 500    | Something broke on our side. Try again, and tell us if it stays                                                                                       |
+| `auth_unavailable`, `secrets_unavailable`                                                                                                      | 503    | A part of mainset doesn't answer right now. Running apps aren't affected. Try again soon                                                              |
 
 What msSecrets answers is in [its own list](/en/docs/ms-secrets/reference/errors).
 
@@ -236,7 +255,7 @@ What msSecrets answers is in [its own list](/en/docs/ms-secrets/reference/errors
 | Action                                                                        | Owner | Member |
 | ----------------------------------------------------------------------------- | :---: | :----: |
 | See everything                                                                |   ✓   |   ✓    |
-| Deploy, roll back, promote, stop, start                                       |   ✓   |   ✓    |
+| Deploy, roll back, promote, stop, start; run a timer now, cancel a run        |   ✓   |   ✓    |
 | Create, rename and delete apps; change settings, sizes, variables and domains |   ✓   |        |
 | Connect a repository, connect and attach databases                            |   ✓   |        |
 | Ask for access, accept the terms, set a limit of your own                     |   ✓   |        |
@@ -250,13 +269,13 @@ Some actions ask for your passkey, or a recovery code, even though you're signed
 minutes, and is for one workspace. So [add a passkey](/en/docs/ms-secrets/guides/passkeys-and-step-up) before you
 start.
 
-| Asks for it                                                                                                                               | Doesn't                           |
-| ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| In an environment for visitors: deploy, roll back, promote, stop, start, change the size, a setting or a variable, add or remove a domain | The same in one for trying things |
-| Connect a repository, disconnect it                                                                                                       | Create or rename an app           |
-| Delete an app, or any environment                                                                                                         | Accept new terms                  |
-| Connect, create, change, attach, detach or delete a database                                                                              | Look at anything                  |
-| Ask for access, set a limit of your own                                                                                                   |                                   |
+| Asks for it                                                                                                                                                              | Doesn't                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
+| In an environment for visitors: deploy, roll back, promote, stop, start, run a timer now, cancel a run, change the size, a setting or a variable, add or remove a domain | The same in one for trying things |
+| Connect a repository, disconnect it                                                                                                                                      | Create or rename an app           |
+| Delete an app, or any environment                                                                                                                                        | Accept new terms                  |
+| Connect, create, change, attach, detach or delete a database                                                                                                             | Look at anything                  |
+| Ask for access, set a limit of your own                                                                                                                                  |                                   |
 
 Your role is looked at first: nobody is asked for a passkey for something they may not do anyway.
 

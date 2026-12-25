@@ -63,7 +63,7 @@ raise the limits of a workspace.
 ## When it's used up
 
 When the month's credit **or** its traffic is used up, all apps of the workspace stop, within a few minutes.
-Their addresses answer 404.
+Their addresses answer 404, a timer's run that is under way is canceled, and nothing runs at its times.
 
 - **Nothing is lost.** Settings, variables, releases and connected databases stay.
 - **They start again by themselves** on the first of the next month (UTC), or earlier if mainset raises your
@@ -78,25 +78,30 @@ browsers keep them.
 
 They are the same for every workspace:
 
-| What                                                                             | Limit                                                      |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Environments of an app                                                           | 5                                                          |
-| Names of environments in a workspace                                             | 20                                                         |
-| Containers in an environment                                                     | 1, and a second one during a deploy                        |
-| Names in an environment: variables, secrets, databases                           | 200                                                        |
-| A variable's value                                                               | 32,768 characters                                          |
-| Databases of a workspace                                                         | 20                                                         |
-| An image                                                                         | 1 GB compressed, 2 GB and 200,000 files unpacked           |
-| What an image says about itself: the names of its labels, `ENV`, `EXPOSE`, `CMD` | 32 KB                                                      |
-| Manifests pushed                                                                 | 2,000 a day. Each build pushes 3 to 5: at least 400 builds |
-| A static site                                                                    | 20,000 files, 512 MB                                       |
-| `/tmp`                                                                           | 256 MB, in the app's memory                                |
-| Processes and threads of an app                                                  | About 250                                                  |
-| What a running app prints                                                        | The last 500 lines, shown for 10 minutes                   |
-| The release command                                                              | 15 minutes                                                 |
-| The health check                                                                 | 90 seconds from the start                                  |
-| Requests and connections                                                         | [Addresses and network](./06-network.md#requests)          |
-| How often you may ask the API                                                    | [Rate limits](../03-reference/01-errors.md#rate-limits)    |
+| What                                                                             | Limit                                                                                                   |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Environments of an app                                                           | 5                                                                                                       |
+| Names of environments in a workspace                                             | 20                                                                                                      |
+| Containers in an environment                                                     | 1, and a second one during a deploy. Of a timer never two                                               |
+| Names in an environment: variables, secrets, databases                           | 200                                                                                                     |
+| A variable's value                                                               | 32,768 characters                                                                                       |
+| Databases of a workspace                                                         | 20                                                                                                      |
+| An image                                                                         | 1 GB compressed, 2 GB and 200,000 files unpacked                                                        |
+| What an image says about itself: the names of its labels, `ENV`, `EXPOSE`, `CMD` | 32 KB                                                                                                   |
+| Manifests pushed                                                                 | 2,000 a day. Each build pushes 3 to 5: at least 400 builds                                              |
+| A static site                                                                    | 20,000 files, 512 MB                                                                                    |
+| `/tmp`                                                                           | 256 MB, in the app's memory                                                                             |
+| Processes and threads of an app                                                  | About 250                                                                                               |
+| What a running app prints                                                        | The last 500 lines, shown for 10 minutes                                                                |
+| The release command                                                              | 15 minutes                                                                                              |
+| A command, and a release command                                                 | 32 arguments of up to 1,024 characters                                                                  |
+| How often a timer runs                                                           | Every 5 minutes at most                                                                                 |
+| A timer's run                                                                    | [6 hours](./12-workers-and-timers.md#how-long-a-run-may-take)                                           |
+| How long a run waits for memory or a server                                      | 1 hour                                                                                                  |
+| A timer's history                                                                | [200 runs, and those of the last 2 days](./12-workers-and-timers.md#what-happened), for 90 days at most |
+| The health check                                                                 | 90 seconds from the start                                                                               |
+| Requests and connections                                                         | [Addresses and network](./06-network.md#requests)                                                       |
+| How often you may ask the API                                                    | [Rate limits](../03-reference/01-errors.md#rate-limits)                                                 |
 
 ## Closing a workspace
 

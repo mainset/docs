@@ -6,7 +6,7 @@ description: The six sizes, what changing one does, the graphs of an app and the
 
 ## Sizes
 
-A web service has a size in each environment: the memory and the CPU it may use.
+A web service, a worker and a timer have a size in each environment: the memory and the CPU they may use.
 
 | Size | Memory | CPU  |
 | ---- | ------ | ---- |
@@ -22,6 +22,7 @@ A web service has a size in each environment: the memory and the CPU it may use.
 - **Your workspace has a limit for all apps together.** The 1 GB a workspace gets at first is two apps of
   size S, or one of size M. Each environment of an app counts on its own. Stopped apps don't count, and a
   deleted one counts for the few seconds until its server has removed it.
+- **A timer counts only while it runs.** If there's no memory left then, [it waits](./12-workers-and-timers.md#memory-and-waiting-for-it).
 - **A static site has no size,** and uses no memory.
 
 You pick it for a new app, and all its environments get it. S is picked already, and a small Node.js app is fine
@@ -35,7 +36,7 @@ needs more.
 
 The app → **Settings** → **Size** → **Resize and deploy**. That deploys the version that's live once more: it
 starts at the new size beside the old one, and takes over once it answers. For an environment for
-visitors the console asks for your passkey.
+visitors the console asks for your passkey. A timer isn't deployed for it: its next run has the new size.
 
 It runs at one size until you change it. Nothing grows by itself.
 
@@ -57,7 +58,7 @@ The app → **Usage** shows the last hour, day, 7 or 14 days:
 It's measured every minute, and kept for 14 days. The first numbers are there a minute or two after the app starts.
 **A gap isn't a zero:** the app didn't run then, or nobody measured it.
 
-A static site has traffic and requests only.
+A static site has traffic and requests only. A worker and a timer have no requests.
 
 ## When the size is too small
 
@@ -103,6 +104,8 @@ What counts, and what doesn't:
   healthy. So a first deploy that fails uses some credit too.
 - **All that is sent is traffic,** also by a release command, and also what the
   [firewall](./06-network.md#what-an-app-can-call) then stops. What an app gets isn't.
+- **A timer counts for the seconds it runs.** One of size S that takes ten minutes each night comes to less than a cent a
+  month.
 - **A stopped app counts nothing** but its stored images.
 
 A workspace that stays within its memory, traffic and storage doesn't use up its credit. What happens if it

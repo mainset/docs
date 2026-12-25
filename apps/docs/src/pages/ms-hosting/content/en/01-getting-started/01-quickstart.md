@@ -31,10 +31,12 @@ can't promise how long that takes. You don't have to wait for it: steps 3 to 6 w
 
 - **Name:** 1 to 40 lowercase letters and digits, with hyphens between them, such as `my-shop`. It's part
   of the app's address.
-- **Kind:** **Web service** for a program, in any language, **Static site** for ready-made files.
+- **Kind:** **Web service** for a program that answers requests, in any language, **Static site** for ready-made files.
+  For a program without visitors there are **Worker** and **Timer**, and
+  [a guide of their own](../02-guides/12-workers-and-timers.md).
 - **Environments:** leave `production`. It's where your visitors are, and one is enough to start with. You can
   [add another](../02-guides/04-deploys-and-rollbacks.md#environments) any time, to try things first.
-- **Size** (web services only): leave S, which is 512 MB of memory.
+- **Size** (not for static sites): leave S, which is 512 MB of memory.
 
 The app opens on **First steps**. It already has its address, which answers 404 until the first deploy.
 
