@@ -1,12 +1,15 @@
 ---
-description: Connect a Postgres, MySQL, MongoDB or Redis database by its URL, attach it to an app, let msHosting's addresses in, and replace the URL.
+description: Connect a Postgres, MySQL, MongoDB or Redis database by its URL, or create one in your Supabase account. Attach it to an app, let msHosting's addresses in, and replace the URL.
 ---
 
 # Databases
 
-mainset doesn't run a database for you yet. Your app uses one you have: at a database service, or on a server
-of your own. You give msHosting its URL. msHosting keeps it as a secret, and hands it to the app as a
-variable.
+mainset doesn't run a database for you yet. Your app uses one that runs elsewhere:
+
+- **one you have,** at a database service or on a server of your own: [connect it](#connect-one) by its URL;
+- **a new one at Supabase:** sign in there, and msHosting [creates it in your account](#create-one-at-supabase).
+
+Either way msHosting keeps the URL as a secret, and hands it to the app as a variable.
 
 ## Connect one
 
@@ -24,6 +27,58 @@ const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 
 Only an owner can connect, attach or change a database, and the console asks for a passkey each time. It
 takes [access](./08-access-and-limits.md): a new workspace can't connect one yet.
+
+## Create one at Supabase
+
+You need an account at [Supabase](https://supabase.com). What you get is a project of your own there, with a
+Postgres database.
+
+1. **Hosting** → **Databases** → **Sign in to Supabase**. There, pick your organization, and let mainset in.
+2. Back in the console, choose a name, a region, and the [library your app connects with](#which-library). The
+   region nearest to your apps is marked.
+3. **Create database**. It takes Supabase one to three minutes, and you can close the page meanwhile.
+4. **Attach…**, and deploy the app, as with any other database.
+
+You have a project at Supabase already? [Connect it](#connect-one) by its URL: in Supabase, **Connect** →
+**Session pooler**. Put your password into the URL, and add [the end your library needs](#which-library).
+
+- **Supabase may charge you for the project,** by your plan there. That's between you and Supabase.
+- **On Supabase's free plan** a project [is paused](https://supabase.com/docs/guides/platform/free-project-pausing)
+  after about a week with little activity, and you can have two that are active. When your app suddenly can't
+  connect, look there first.
+- **mainset gives its access back** once the database is there. What it keeps is the database's URL. To check, or
+  to take the access back yourself: in Supabase, your organization's settings → **OAuth Apps** → **Authorized
+  apps**.
+- **Deleting it here doesn't delete it there.** The project stays at Supabase, with its data and its price,
+  until you delete it in Supabase.
+
+### Which library
+
+With both, the connection is encrypted. But Supabase signs its certificates itself, and libraries want to
+hear about that in different words:
+
+| Your app connects with                                                                                                 | Choose                 | The URL ends with    |
+| ---------------------------------------------------------------------------------------------------------------------- | ---------------------- | -------------------- |
+| `pg` in Node.js, or what is built on it: Drizzle with `pg`, TypeORM, Sequelize, Knex, Prisma with `@prisma/adapter-pg` | **node-postgres (pg)** | `?sslmode=no-verify` |
+| postgres.js, psycopg, pgx, `psql` and others                                                                           | **Any other library**  | `?sslmode=require`   |
+
+With the wrong one, the app can't connect. `self-signed certificate in certificate chain` in its
+[logs](./01-web-services.md#what-your-app-prints) means that it needs the first. An error about the `sslmode`
+`no-verify` means that it needs the second. Change it in the database's menu → **Edit…**, then deploy the app.
+
+> [!NOTE]
+> Neither of the two checks that it's really Supabase that answers. If your app has to, put [Supabase's
+> certificate](https://supabase.com/docs/guides/platform/ssl-enforcement) into its image, tell your library to use
+> it, and [give us the URL](#a-new-password-or-a-new-place) with `?sslmode=verify-full`.
+
+### When it couldn't be set up
+
+Now and then Supabase takes too long, or its answer gets lost. The console says so, and msHosting doesn't
+try again by itself: a second project could cost you money. Look in Supabase if the project is there.
+
+- **It is:** set a new password under **Database Settings** → **Reset database password**. Then **Replace the
+  URL…** here, with the one from **Connect** → **Session pooler**.
+- **It isn't:** delete the database here, and create it again.
 
 ## Which databases
 
@@ -79,8 +134,8 @@ from** has msHosting's. Add **all** of them: your app may run on another server 
 
 ## A new password, or a new place
 
-In your database's menu, **Replace the URL…**, then deploy the app. The new URL has to be of the same kind of
-database. For another kind, connect it as a new one.
+In your database's menu, **Replace the URL…**, then deploy the app. That goes for a database that msHosting
+created at Supabase too: change the password there first. The new URL has to be of the same kind of database. For another kind, connect it as a new one.
 
 The app goes on with the old URL until its next deploy. So keep the old password working until then, if your
 database lets you.

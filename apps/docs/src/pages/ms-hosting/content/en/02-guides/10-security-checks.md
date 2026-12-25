@@ -30,8 +30,10 @@ found out. A release that was never deployed isn't checked, nor is what you stop
 The app → **Security**, for each environment. The tab says first whether something serious can be fixed. If so,
 the app's **Deploys** say it too, beside what's live.
 
-- **What you can fix** is by package: the version you have, and the first one without all that was found in it.
-  Open a package to see each vulnerability, and the version that is enough for that one.
+- **What you can fix** comes in two lists, by what helps: [a newer base image](#a-newer-base-image), or
+  [newer packages in your project](#newer-packages-in-your-project). Each package has the version you have, and the
+  first one without all that was found in it. Open it to see each vulnerability, and the version that is enough for
+  that one.
 - **Used in attacks** marks what attackers already use. Fix that first.
 - **Without a fix yet** is the rest: there's no newer version without them. There are often hundreds, nearly all
   in the base image. That's usual.
@@ -41,16 +43,22 @@ may be in a part that your app never uses.
 
 ## How to fix them
 
-Two things help with most of them. The version you then deploy is checked too.
+The version you then deploy is checked too.
 
-**1. A newer base image.** That's the system and the Node.js your app runs on.
+### A newer base image
+
+That's the system, Node.js and npm, which your app runs on. One new build usually takes care of most of them.
 
 | Your app has    | Do this                                                                                                                                           |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | No `Dockerfile` | Run the workflow again on GitHub. It takes the newest image of [your Node.js version](./03-releases-from-ci.md#a-nodejs-app-without-a-dockerfile) |
 | A `Dockerfile`  | Name a newer one in `FROM`, and push. With a tag such as `node:26-slim` running the workflow again is enough                                      |
 
-**2. Newer versions of your own packages.** In a Node.js project:
+A smaller base image has fewer packages, so fewer vulnerabilities: `node:26-slim` instead of `node:26`.
+
+### Newer packages in your project
+
+In a Node.js project:
 
 ```bash
 npm audit fix
@@ -59,13 +67,12 @@ npm audit fix
 Then test your app, commit `package.json` and `package-lock.json`, and push. `npm audit` says what is left, and which
 of it takes a new major version. With another package manager, use its own command.
 
-Is it a package you never asked for?
+Is it a package you never asked for? Then another one brings it along. `npm explain <package>` says which: update
+that. With **Also in the base image** beside it, the same version came with npm too: that one takes a newer base image.
 
-- **Another package brings it along.** `npm explain <package>` says which one: update that.
-- **It belongs to npm itself,** which comes with Node.js. `npm explain` doesn't know it then. A newer base image is
-  what helps.
-
-A smaller base image has fewer packages, so fewer vulnerabilities: `node:26-slim` instead of `node:26`.
+> [!NOTE]
+> Which list a package is in is a good guess, by its kind and its place in the image. What your `Dockerfile` installs
+> with `apt-get` or `apk` is with the base image, and building again helps there too.
 
 ## What isn't found
 

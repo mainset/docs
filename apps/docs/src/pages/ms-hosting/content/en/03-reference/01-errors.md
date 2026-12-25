@@ -161,6 +161,11 @@ And later:
 | `not_a_web_service`        | 400    | A static site can't have a database                                                                                                         |
 | `database_limit_reached`   | 403    | A workspace can have 20                                                                                                                     |
 | `databases_not_available`  | 403    | mainset doesn't run databases for you. Connect one you have                                                                                 |
+| `database_not_ready`       | 409    | It's still being created, or [couldn't be set up](../02-guides/05-databases.md#when-it-couldnt-be-set-up)                                   |
+| `supabase_sign_in_ended`   | 404    | A sign-in to Supabase lasts 15 minutes, and is good for one database. Sign in again                                                         |
+| `supabase_refused`         | 400    | Supabase said no to the project. `supabase_message` has its own words, such as that your plan has no room for another                       |
+| `supabase_unavailable`     | 503    | Supabase doesn't answer, and nothing was created. Try again in a minute                                                                     |
+| `supabase_not_available`   | 404    | You can't sign in to Supabase here. Connect the database by its URL                                                                         |
 
 ## Access and usage
 
@@ -231,7 +236,7 @@ start.
 | In an environment for visitors: deploy, roll back, promote, stop, start, change the size, a setting or a variable | The same in one for trying things |
 | Connect a repository, disconnect it                                                                               | Create or rename an app           |
 | Delete an app, or any environment                                                                                 | Accept new terms                  |
-| Connect, change, attach, detach or delete a database                                                              | Look at anything                  |
+| Connect, create, change, attach, detach or delete a database                                                      | Look at anything                  |
 | Ask for access, set a limit of your own                                                                           |                                   |
 
 Your role is looked at first: nobody is asked for a passkey for something they may not do anyway.
