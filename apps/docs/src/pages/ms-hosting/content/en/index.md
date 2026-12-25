@@ -94,5 +94,6 @@ which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
 Everything else: [deploys and rollbacks](./02-guides/04-deploys-and-rollbacks.md),
 [databases](./02-guides/05-databases.md), [addresses and network](./02-guides/06-network.md),
 [sizes and usage](./02-guides/07-sizes-and-usage.md),
-[access and limits](./02-guides/08-access-and-limits.md), and
+[access and limits](./02-guides/08-access-and-limits.md),
+[security checks](./02-guides/10-security-checks.md) of what you run, and
 [errors](./03-reference/01-errors.md).

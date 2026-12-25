@@ -96,5 +96,6 @@ msHosting запускає ваш застосунок на серверах mai
 Решта: [розгортання й відкат](./02-guides/04-deploys-and-rollbacks.md),
 [бази даних](./02-guides/05-databases.md), [адреси й мережа](./02-guides/06-network.md),
 [розміри й використання](./02-guides/07-sizes-and-usage.md),
-[доступ і ліміти](./02-guides/08-access-and-limits.md) та [помилки](./03-reference/01-errors.md). Ці
-сторінки поки лише англійською.
+[доступ і ліміти](./02-guides/08-access-and-limits.md),
+[перевірки безпеки](./02-guides/10-security-checks.md) того, що у вас працює, та
+[помилки](./03-reference/01-errors.md). Ці сторінки поки лише англійською.

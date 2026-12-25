@@ -36,6 +36,9 @@ or one of two rules:
 A person at mainset is told each time a rule stops something, and can start it again. That rule then leaves the app
 alone for a week.
 
+mainset also [looks for malware and miners](./10-security-checks.md#malware-and-miners) in the images of the apps it
+runs. What that finds stops nothing by itself: a person looks at it first.
+
 > [!TIP]
 > An app that calculates for hours with hardly a visitor looks like a miner. If yours does that for a good
 > reason, say so when you ask for access, or write to us before you start it.
