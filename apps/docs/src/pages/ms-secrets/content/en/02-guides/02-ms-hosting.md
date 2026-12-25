@@ -5,7 +5,7 @@ description: Bind secret groups to msHosting environments, as environment variab
 # Secrets in msHosting
 
 A secret group **bound** to an msHosting environment puts its secrets into that environment's
-containers, every time it deploys.
+containers, every time it deploys. A [timer](/en/docs/ms-hosting/guides/workers-and-timers) gets them at each run.
 
 > [!NOTE]
 > msHosting is in early access. You can bind a group before your workspace has access, but an app runs,
@@ -69,6 +69,8 @@ Secrets reach a container when it's deployed, never afterwards: a running contai
 was started with. So binding, unbinding, and changing a bound group's secrets mark the environment
 as **Needs a deploy** in the console. Press **Redeploy** there, and the new container gets the
 current values.
+
+**A timer needs no deploy:** each run is a new container, and gets the values bound when it starts.
 
 Every deploy, a rollback too, gets the values bound at that moment: rolling back doesn't bring back
 an earlier value.

@@ -68,7 +68,7 @@ Apps and CI runs get every secret of a group they may have, generated and sealed
 Every new value, set or generated, is the secret's next **version** (1, 2, …), with who set it and
 when. msSecrets keeps the current value only: there is no earlier value to go back to.
 
-A secret in a group bound to msHosting environments reaches them on their next deploy: see
+A secret in a group bound to msHosting environments reaches them on their next deploy, a timer with its next run: see
 [Secrets in msHosting](./02-ms-hosting.md#a-change-needs-a-deploy).
 
 ## You rarely need to see a value
