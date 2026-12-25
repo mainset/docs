@@ -273,8 +273,8 @@ or another hour.
 Each environment has one run at a time. **If a timer is due again while its run is still under way, nothing starts.** The
 run counts how many times that happened, as skipped. The next one starts at the next set time after it.
 
-**A run isn't tried again when it fails.** msHosting can't know how much of it was done. And if msHosting itself was
-down at a set time, one run makes up for all that were missed, late.
+**A run that fails isn't tried again, unless you [say so](#try-again-when-a-run-fails).** msHosting can't know how much
+of it was done. And if msHosting itself was down at a set time, one run makes up for all that were missed, late.
 
 So a time can be left out, come late, or end halfway. Write your program for that:
 
@@ -284,6 +284,22 @@ So a time can be left out, come late, or end halfway. Write your program for tha
   twice.
 - **Use `HOSTING_RUN_ID` within a run.** It's the run's own id (`run_…`): put it into what you print, or send it with a
   request that you may have to repeat. The next run has another one.
+
+### Try again when a run fails
+
+Some failures pass by themselves: a service that didn't answer, a server that restarted. If your program may do the same
+work twice without harm, let msHosting try again: in the app → **Settings** → **If a run fails**.
+
+- **Up to 5 more times,** and from 1 to 60 minutes after each failure.
+- **Each try is a run of its own,** with its own log and its own `HOSTING_RUN_ID`. `HOSTING_RUN_ATTEMPT` says which try it
+  is: `1` for the first, `2` for the next.
+- **It uses the version deployed last and the current settings.** So if you deploy a fix in between, the next try has it.
+- **The schedule comes first.** If the next set time is sooner than the next try, that run takes its place. The same goes
+  for **Run now**.
+- **A run that took longer than 6 hours isn't tried again,** and neither is one that you started yourself.
+- **The owners get an email only when the last try has failed.**
+
+To call off the next try, open the run and press **Don't try again**. Stopping the timer does that too.
 
 ### Run now
 
@@ -321,8 +337,8 @@ it prints.
 The newest 200 runs of each environment are kept, and all of the last 2 days. After 90 days a run is deleted, except for
 the very last one.
 
-**When a run fails, the workspace's owners get an email.** That's for runs that the schedule started, and only if the one
-before didn't fail: at most one a day for each environment. While it goes on failing you don't hear of it again, so don't
+**When a run fails, the workspace's owners get an email.** That's for runs that the schedule started, after the last try
+if there are several, and only if the one before didn't fail: at most one a day for each environment. While it goes on failing you don't hear of it again, so don't
 wait for a second email.
 
 | How it failed                                                    | What to do                                                                              |
@@ -331,7 +347,7 @@ wait for a second email.
 | `It needed more memory than its size has, and was ended`         | Do the work in smaller parts, or pick a bigger size                                     |
 | `It took longer than 6 hours, the longest a run may take, and …` | [Split the work](#how-long-a-run-may-take)                                              |
 | `It waited for an hour and never started: …`                     | It says for what. If it's your workspace's memory, pick smaller sizes or stop something |
-| `Its server restarted while it ran`                              | Nothing is wrong with it. Press **Run now**, or wait for the next time                  |
+| `Its server restarted while it ran`                              | Nothing is wrong with it. Press **Run now**, or wait for the next try or the next time  |
 | `Its server stopped reporting, so nobody knows how it ended`     | See in your own data what was done, then the same                                       |
 
 ### Stop a timer
