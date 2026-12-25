@@ -4,8 +4,8 @@ description: From sign-up to a live URL. Ask for access, create an app, add one 
 
 # Quickstart
 
-This takes a Node.js app, an app with a `Dockerfile` or a static site from your GitHub repository to a live
-URL. You need an owner's role in a workspace, and it's yours if you create one.
+This takes a Node.js, Python or Go app, one with a `Dockerfile`, or a static site from your GitHub repository to a
+live URL. You need an owner's role in a workspace, and it's yours if you create one.
 
 ## 1. Sign up
 
@@ -31,7 +31,7 @@ can't promise how long that takes. You don't have to wait for it: steps 3 to 6 w
 
 - **Name:** 1 to 40 lowercase letters and digits, with hyphens between them, such as `my-shop`. It's part
   of the app's address.
-- **Kind:** **Web service** for a Node.js app or a `Dockerfile`, **Static site** for ready-made files.
+- **Kind:** **Web service** for a program, in any language, **Static site** for ready-made files.
 - **Environments:** leave `production`. It's where your visitors are, and one is enough to start with. You can
   [add another](../02-guides/04-deploys-and-rollbacks.md#environments) any time, to try things first.
 - **Size** (web services only): leave S, which is 512 MB of memory.
@@ -74,6 +74,16 @@ Run `npm install` once to make its lockfile, and commit that too.
 
 If your app reads a `.env` file, set its values in the console: the app → **Variables**. A `.env` file [never gets into the image](../02-guides/03-releases-from-ci.md#env-files).
 
+### A Python or Go app
+
+It needs no `Dockerfile` either, and has to listen on the port in `PORT`, on `0.0.0.0`.
+
+- **Python:** commit the `uv.lock`, `poetry.lock` or `requirements.txt`, and a file named `Procfile` that says how to
+  start the app: `web: uvicorn main:app --host 0.0.0.0 --port $PORT`.
+  [More about Python](../02-guides/03-releases-from-ci.md#a-python-app)
+- **Go:** commit the `go.mod` and `go.sum`. The program is in the same folder, or the only one in `cmd`.
+  [More about Go](../02-guides/03-releases-from-ci.md#a-go-app)
+
 ### An app with a `Dockerfile`
 
 Any language works. The container has to:
@@ -101,7 +111,7 @@ do, not even for an app that finds its pages in the browser (React Router, Vue R
 ## 5. Add the workflow file
 
 Copy the file from the console, where your app's id is filled in, and save it as
-`.github/workflows/deploy.yml`. For a Node.js app, or one with a `Dockerfile`:
+`.github/workflows/deploy.yml`. For a program, with a `Dockerfile` or without:
 
 ```yaml
 name: Deploy

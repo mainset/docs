@@ -114,25 +114,81 @@ It builds your `Dockerfile`. Beyond [what every web service has to do](./01-web-
 - **Name your program in `CMD`,** not `npm start`: only then can it
   [finish its requests](./01-web-services.md#how-an-app-is-told-to-stop) at a deploy.
 
-### A Node.js app without a Dockerfile
+### Without a Dockerfile
+
+The files in the folder say what the app is:
+
+| There is                                         | It's built as                                          |
+| ------------------------------------------------ | ------------------------------------------------------ |
+| A `package.json` with a `start` script           | [A Node.js app](#a-nodejs-app), whatever else is there |
+| A `go.mod`                                       | [A Go app](#a-go-app)                                  |
+| A `uv.lock`, `poetry.lock` or `requirements.txt` | [A Python app](#a-python-app)                          |
+
+In the container, each runs as a user without special rights. `build-args` are variables while it's built, for what
+a page's scripts need to know (`VITE_API_URL=…`). `.git`, your repository's `node_modules` and `.venv`, and what your
+`.dockerignore` lists never get into the image.
+
+If a Python or Go app has a `package.json` for its styles and scripts, the action doesn't build those: do it in a
+step before it.
+
+Another language, a repository with several apps, or an app that needs a system package takes a `Dockerfile`.
+
+#### A Node.js app
 
 `package.json` says what to do:
 
 1. It installs exactly what the lockfile says: `package-lock.json`, `pnpm-lock.yaml` or `yarn.lock`. For
    pnpm, `package.json` needs its exact version: `"packageManager": "pnpm@10.1.0"`. Of Yarn, only version 1
    works.
-2. It runs the `build` script, if there is one. `build-args` are variables then, for what a page's scripts
-   need to know (`VITE_API_URL=…`).
+2. It runs the `build` script, if there is one.
 3. It removes the development dependencies, and all `.env` files.
-4. In the container, `npm start` runs the app, as a user without special rights and with
-   `NODE_ENV=production`. pnpm and Yarn aren't there, so write `npm run …` in your `start` script.
+4. In the container, `npm start` runs the app with `NODE_ENV=production`. pnpm and Yarn aren't there, so write
+   `npm run …` in your `start` script.
 
 **Which Node.js:** the major version in `.nvmrc`, `.node-version` or `engines.node`, such as `24`. Without one of
 them, 26. A name like `lts/*` isn't read, and `>=22` in `engines.node` means 26 or newer.
 
-`.git`, your repository's `node_modules` and what your `.dockerignore` lists never get into the image.
+#### A Python app
 
-Another language, a repository with several apps, or an app that needs a system package takes a `Dockerfile`.
+A file named `Procfile`, beside your code, says how to start it. It takes one line that begins with `web:`
+
+| Your app is made with | A line that works                                   |
+| --------------------- | --------------------------------------------------- |
+| FastAPI               | `web: uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| Django                | `web: gunicorn mysite.wsgi --bind 0.0.0.0:$PORT`    |
+| Flask                 | `web: gunicorn app:app --bind 0.0.0.0:$PORT`        |
+
+1. It installs what the first of these files says: `uv.lock`, `poetry.lock`, `requirements.txt`. Development
+   dependencies of uv and Poetry are left out. The server, such as gunicorn or uvicorn, has to be among your packages.
+2. For Django, it gathers the files of your pages with `collectstatic`, if your settings have a `STATIC_ROOT`.
+3. It removes all `.env` files. In the container, the `web` line runs the app.
+
+- **Leave `uv run` and `poetry run` out of the line:** neither is in the container, and your packages' programs are
+  found without them.
+- **No other line of the `Procfile` runs.** For migrations, set the
+  [release command](./01-web-services.md#the-release-command): `python`, `manage.py` and `migrate`, each on a line of
+  its own.
+- **Django reads its settings while it's built,** and your variables aren't there yet. If it stops at a missing
+  `SECRET_KEY`, give it any other value in `build-args`: `SECRET_KEY=only-for-the-build`. The real one goes in
+  [msSecrets](/en/docs/ms-secrets/guides/ms-hosting).
+- **Django's `ALLOWED_HOSTS`** needs your app's address and your own domains.
+- **A package that has to be compiled doesn't install.** Many have a ready-made version: `psycopg[binary]` in place of
+  `psycopg2`. If yours has none, add a `Dockerfile`.
+
+**Which Python:** the version in `.python-version` or `runtime.txt`, or the range in `pyproject.toml`. That's 3.14 if
+your range has it, and without a range too.
+
+#### A Go app
+
+It builds the program in the folder with `go.mod`, or the one in its `cmd` folder. If `cmd` has several, add a
+`Dockerfile`. The app starts in a copy of your folder, so it can read its templates from there.
+
+- **It starts without arguments.** The [release command](./01-web-services.md#the-release-command) can give it some:
+  your program is called `app` there, so `app` and `migrate`, each on a line of its own.
+- **Packages that need C don't work,** such as `github.com/mattn/go-sqlite3`: add a `Dockerfile`.
+- **There's no shell in the container,** only your program, certificates and time zones.
+
+**Which Go:** 1.27, or a newer one if `go.mod` asks for it.
 
 #### `.env` files
 
@@ -145,7 +201,7 @@ ones were left out.
   and keep passwords and keys in [msSecrets](/en/docs/ms-secrets/guides/ms-hosting), not in the repository. The app
   reads both from its environment, such as `process.env.LOG_LEVEL`.
 - **A `start` script with `--env-file=.env` is refused,** because Node.js doesn't start without the file. Write
-  `--env-file-if-exists=.env`, and it works on your computer and here.
+  `--env-file-if-exists=.env`, and it works on your computer and here. In a `Procfile`, leave `--env-file` out.
 
 ## Connecting a repository
 

@@ -1,12 +1,12 @@
 ---
 title: Overview
-description: msHosting runs your Node.js app, container or static site on mainset's servers, deployed from GitHub Actions without a key, each at an address of its own or on your domain.
+description: msHosting runs your Node.js, Python or Go app, container or static site on mainset's servers, deployed from GitHub Actions without a key, each at an address of its own or on your domain.
 ---
 
 msHosting runs your app on mainset's servers. An app is one of two kinds:
 
 - **Web service:** a program that answers HTTP requests, such as an API or a website with a backend.
-  A Node.js app needs no Dockerfile. Anything else that runs in a container works with one.
+  A Node.js, Python or Go app needs no Dockerfile. Anything else that runs in a container works with one.
 - **Static site:** ready-made files: HTML, styles, scripts, images.
 
 You push to GitHub, and GitHub Actions builds the app and deploys it. There's no deploy key to store:

@@ -4,8 +4,8 @@ description: What a web service has to do on msHosting, what its container gets,
 
 # Web services
 
-A web service is a program in a container that answers HTTP on one port. A Node.js app gets its container
-from its `package.json`; any other from your `Dockerfile`:
+A web service is a program in a container that answers HTTP on one port. Node.js, Python and Go
+apps get their container from their own files; any other from your `Dockerfile`:
 [how it's built](./03-releases-from-ci.md#how-the-app-is-built).
 
 ## What it has to do
@@ -161,7 +161,7 @@ process.on('SIGTERM', () => server.close(() => process.exit(0)));
 
 **The signal has to reach your program:**
 
-- **Without a `Dockerfile`,** it goes to the **last** command of the `start` script.
+- **Without a `Dockerfile`,** it goes to the **last** command of the `start` script, or of a `Procfile`'s line.
   `node migrate.js && node server.js` works. With `node server.js; echo done`, or a `&` after it, the app is cut
   off at once.
 - **With a `Dockerfile`,** it goes to what `CMD` starts. Name your program there: `CMD ["node", "server.js"]`.
@@ -181,7 +181,7 @@ migrate
 - It has 15 minutes. If it fails or takes longer, nothing changes, and the old version goes on serving.
 - What it prints is in the deploy's log.
 - **Its program has to be in the image.** In a Node.js app without a `Dockerfile`, the development dependencies
-  are gone by then. So a migration tool belongs in `dependencies`.
+  are gone by then. So a migration tool belongs in `dependencies`. The same goes for a Python app.
 - It runs again at every deploy, also when you roll back or change the size. So it must do nothing when
   there's nothing to do.
 - **A migration must suit the version before it too:** that one still runs while the command does its work, and
