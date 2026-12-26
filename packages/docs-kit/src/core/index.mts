@@ -4,10 +4,15 @@ export {
   humanizeSegment,
   parsePathSegment,
 } from './content-path.mjs';
+export type { DocsPageLink } from './content-path.mjs';
 export { defineDocsSection, defineDocsSite } from './define-docs.mjs';
 export type { DocsSectionDefinition } from './define-docs.mjs';
 export { applyDocumentHead } from './document-head.mjs';
-export type { DocsDocumentHead, DocsHeadAlternate } from './document-head.mjs';
+export type {
+  DocsDocumentHead,
+  DocsHeadAlternate,
+  DocsHeadTextVersion,
+} from './document-head.mjs';
 export type * from './docs.types.mjs';
 export {
   localeHomePath,
@@ -15,6 +20,7 @@ export {
   resolveLocalized,
   routerBasename,
   sectionPagePath,
+  siteUrl,
   splitLocalePath,
   switchLocalePath,
 } from './locale-path.mjs';
@@ -33,5 +39,13 @@ export type {
   DocsRepositoryHostId,
   DocsSectionList,
 } from './site-sections.mjs';
+export {
+  pageTextPath,
+  renderDocsTextPage,
+  sectionFullTextPath,
+  sectionTextPath,
+  siteTextPath,
+} from './text-pages.mjs';
+export type { DocsTextPage } from './text-pages.mjs';
 export { UI_STRINGS__BY_LOCALE, resolveUiStrings } from './ui-strings.mjs';
 export type { DocsUiStrings } from './ui-strings.mjs';

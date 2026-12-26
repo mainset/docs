@@ -117,6 +117,25 @@ const CodeIcon = (props: IconProps) => (
   </Icon>
 );
 
+const CopyIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <rect x="9" y="9" width="12" height="12" rx="2" />
+    <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+  </Icon>
+);
+
+const FileTextIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6" />
+  </Icon>
+);
+
+const FilesIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M15 3H8v14h11V7zM15 3v4h4M5 7v14h10" />
+  </Icon>
+);
+
 const ChevronDownIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="m6 9 6 6 6-6" />
@@ -134,6 +153,9 @@ export {
   BitbucketIcon,
   ChevronDownIcon,
   CodeIcon,
+  CopyIcon,
+  FileTextIcon,
+  FilesIcon,
   GitHubIcon,
   GitLabIcon,
   GlobeIcon,

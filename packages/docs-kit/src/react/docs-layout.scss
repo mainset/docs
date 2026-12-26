@@ -107,7 +107,13 @@
   margin-inline: auto;
 }
 
-.msd-article__edit {
+// NOTE: they wrap on a narrow screen, each one stays whole
+.msd-article__actions {
+  flex-wrap: wrap;
+  row-gap: var(--ms-spacing-scale-element-xs);
+}
+
+.msd-article__action {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;

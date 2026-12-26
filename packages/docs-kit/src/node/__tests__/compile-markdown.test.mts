@@ -55,6 +55,55 @@ describe('compileMarkdown', () => {
     ]);
   });
 
+  it("turns links to another section's pages, and `[name]: url` ones, into page links too", async () => {
+    const { html, warnings } = await compile(
+      [
+        '[errors](../../../../ms-auth/content/en/03-reference/01-errors.md#codes)',
+        '[grid], [переклад](../../../../ms-auth/content/uk/index.md)',
+        '',
+        '[grid]: ./grid.md',
+      ].join('\n'),
+    );
+
+    expect(html).toContain('href="msd://ms-auth/reference/errors#codes"');
+    expect(html).toContain('href="msd:elements/grid"');
+    expect(warnings).toEqual([
+      expect.stringContaining('ms-auth/content/uk/index.md'),
+    ]);
+  });
+
+  it('keeps the Markdown, without its frontmatter and title, with the same links', async () => {
+    const { markdown } = await compile(
+      [
+        '---',
+        'title: Box',
+        '---',
+        '',
+        '# Box',
+        '',
+        'See [`./grid.md`](./grid.md "Grid"), [a **bold** one](../02-theming/04-tokens.md#x) and [grid].',
+        '',
+        '```md',
+        '[grid](./grid.md)',
+        '```',
+        '',
+        '[grid]: ./grid.md',
+      ].join('\n'),
+    );
+
+    expect(markdown).toBe(
+      [
+        'See [`./grid.md`](msd:elements/grid "Grid"), [a **bold** one](msd:theming/tokens#x) and [grid].',
+        '',
+        '```md',
+        '[grid](./grid.md)',
+        '```',
+        '',
+        '[grid]: msd:elements/grid',
+      ].join('\n'),
+    );
+  });
+
   it('renders GitHub alerts as ui-core alerts, titled in the page language', async () => {
     const { html } = await compile(
       '> [!WARNING]\n> Mind the gap.\n',

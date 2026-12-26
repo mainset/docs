@@ -1,3 +1,4 @@
+import type { DocsPageLink } from './content-path.mjs';
 import type { DocsSection, DocsSectionGroup, DocsSite } from './docs.types.mjs';
 import { localePrefix } from './locale-path.mjs';
 
@@ -38,6 +39,16 @@ function findSection(
   });
 }
 
+/** The section a page link leads to: its `sectionId`'s, else {section}, the one it is on */
+const findLinkedSection = (
+  site: DocsSite,
+  section: DocsSection,
+  { sectionId }: DocsPageLink,
+): DocsSection | undefined =>
+  sectionId === undefined
+    ? section
+    : site.sections.find(({ id }) => id === sectionId);
+
 type DocsRepositoryHostId = 'github' | 'gitlab' | 'bitbucket' | 'other';
 
 interface DocsRepositoryHost {
@@ -69,5 +80,5 @@ function repositoryHost(repositoryUrl: string): DocsRepositoryHost {
     : { id: 'other', name: hostname };
 }
 
-export { findSection, groupSections, repositoryHost };
+export { findLinkedSection, findSection, groupSections, repositoryHost };
 export type { DocsRepositoryHost, DocsRepositoryHostId, DocsSectionList };

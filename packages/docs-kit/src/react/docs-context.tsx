@@ -5,7 +5,12 @@ import { Outlet, ScrollRestoration, useHref, useLocation } from 'react-router';
 
 import type { DocsSite, DocsSiteLocale } from '../core/docs.types.mjs';
 import type { DocsDocumentHead } from '../core/document-head.mjs';
-import { resolveLocalized, switchLocalePath } from '../core/locale-path.mjs';
+import {
+  resolveLocalized,
+  siteUrl,
+  switchLocalePath,
+} from '../core/locale-path.mjs';
+import { siteTextPath } from '../core/text-pages.mjs';
 import type { DocsUiStrings } from '../core/ui-strings.mjs';
 import { resolveUiStrings } from '../core/ui-strings.mjs';
 import { DocsHead } from './docs-head.js';
@@ -69,13 +74,20 @@ function DocsLocaleRoute({ site, locale, chrome }: DocsLocaleRouteProps) {
   // NOTE: the same page in every locale (each locale has the same routes), as real URLs:
   // absolute with `site.url`, else with the router's basename
   const { pathname } = useLocation();
-  const basePath = useHref('/').replace(/\/$/, '');
-  const toUrl = (routerPath: string) =>
-    `${site.url ? site.url.replace(/\/$/, '') : basePath}${routerPath}`;
+  const basename = useHref('/');
+  const toUrl = (routerPath: string) => siteUrl(site, routerPath, basename);
   const head: DocsDocumentHead = {
     title: value.siteTitle,
     lang: localeConfig.lang,
     dir: localeConfig.dir,
+    // NOTE: a docs page's own ones take their place (`DocsPageView`)
+    textVersions: [
+      {
+        type: 'text/plain',
+        title: 'llms.txt',
+        href: toUrl(siteTextPath(site, locale)),
+      },
+    ],
   };
 
   if (site.url) head.canonical = toUrl(pathname);

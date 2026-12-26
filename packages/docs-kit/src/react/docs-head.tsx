@@ -75,6 +75,7 @@ function DocsHead({
   dir,
   canonical,
   alternates,
+  textVersions,
 }: DocsDocumentHead) {
   const collector = React.useContext(DocsHeadContext);
 
@@ -87,6 +88,7 @@ function DocsHead({
     if (dir) collector.dir = dir;
     if (canonical) collector.canonical = canonical;
     if (alternates) collector.alternates = alternates;
+    if (textVersions) collector.textVersions = textVersions;
   }
 
   // NOTE: by value, so a new array with the same links doesn't rewrite the head

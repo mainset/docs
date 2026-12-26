@@ -7,6 +7,13 @@ interface DocsHeadAlternate {
   href: string;
 }
 
+/** The page, its section or the site as text: found by tools, and by the static export */
+interface DocsHeadTextVersion {
+  type: 'text/markdown' | 'text/plain';
+  title: string;
+  href: string;
+}
+
 interface DocsDocumentHead {
   title?: string;
   description?: string;
@@ -16,6 +23,8 @@ interface DocsDocumentHead {
   canonical?: string;
   /** The same page in every language: search engines show the reader's one */
   alternates?: DocsHeadAlternate[];
+  /** In the server's HTML only: a script on the page has no use for them */
+  textVersions?: DocsHeadTextVersion[];
 }
 
 const escapeHtml = (value: string) =>
@@ -83,6 +92,10 @@ function applyDocumentHead(template: string, head: DocsDocumentHead): string {
       ({ hreflang, href }) =>
         `<link rel="alternate" hreflang="${escapeHtml(hreflang)}" href="${escapeHtml(href)}" />`,
     ),
+    ...(head.textVersions ?? []).map(
+      ({ type, title, href }) =>
+        `<link rel="alternate" type="${type}" title="${escapeHtml(title)}" href="${escapeHtml(href)}" />`,
+    ),
   ];
 
   if (links.length > 0) {
@@ -97,4 +110,4 @@ function applyDocumentHead(template: string, head: DocsDocumentHead): string {
 }
 
 export { applyDocumentHead };
-export type { DocsDocumentHead, DocsHeadAlternate };
+export type { DocsDocumentHead, DocsHeadAlternate, DocsHeadTextVersion };

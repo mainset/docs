@@ -14,6 +14,8 @@ Server-rendered while you write, exported as static HTML for any static host (Gi
 - **Your routes.** The docs are route objects next to your own pages, in every locale.
 - **Search** (⌘K / Ctrl+K / `/`) over every page title and heading, language and color scheme
   menus, previous / next, breadcrumbs, edit links, a menu drawer on small screens.
+- **For AI agents too.** Every page is also Markdown, every section also one file, with an
+  `llms.txt` that lists them. No setup.
 - **Fast.** Each page's HTML is a chunk of its own, the code is highlighted at build time, the
   pages hydrate (no duplicated payload).
 
@@ -73,6 +75,7 @@ import { defineDocsApp } from '@mainset/docs-kit';
 
 export default defineDocsApp({
   title: 'mainset UI',
+  description: 'CSS elements, tokens and themes.', // optional: the start of the `llms.txt`
   defaultLocale: 'en',
   locales: { en: { label: 'English' }, uk: { label: 'Українська' } }, // + lang, dir: 'rtl'
   // every `src/pages/<id>/content` folder is a section; listed ones come first, in this order
@@ -176,7 +179,7 @@ export default defineDocsApp({
   // …
   groups: {
     packages: { label: { en: 'Packages', uk: 'Пакети' } },
-    services: { label: 'Services' },
+    services: { label: 'Services', description: 'Hosted by us.' },
   },
   sections: {
     'ui-core': {
@@ -203,6 +206,26 @@ export default defineDocsApp({
   what is linked, so with `'menu'`, link every section from a page: these cards do.
 - Sections without a group come first. A `group` that isn't in `groups` fails the build.
 - `useDocsSection()` is the current page's section, for your own components.
+
+### For AI agents
+
+The same pages as text, in every locale, made from the same Markdown files. They need no setup,
+in `pnpm dev`, the server build and the static export alike:
+
+| URL                        | Holds                                                      |
+| -------------------------- | ---------------------------------------------------------- |
+| `/ui-core/elements/box.md` | the page `/ui-core/elements/box`                           |
+| `/llms.txt`                | the sections, by group, each a link to its own `llms.txt`  |
+| `/ui-core/llms.txt`        | the section's pages, by category: title, link, description |
+| `/ui-core/llms-full.txt`   | the whole section in one file                              |
+
+They are under the locale's root, like the pages: `/en/docs/llms.txt`, `/uk/docs/ui-core/llms.txt`.
+Their links are full URLs when the config has the site's `url`. A page's `<head>` names its texts
+(`<link rel="alternate" type="text/markdown">`), and under its title are "Copy page", "View as
+Markdown" and "All pages in one file".
+
+So one sentence teaches an agent a section: "Read https://mainset.io/en/docs/ui-core/llms-full.txt,
+then …". For a large section, give it the `llms.txt`: it reads only the pages it needs.
 
 ### `ms-docs eject`
 
@@ -274,7 +297,8 @@ toc: true # `false` hides "On this page"
 
 # Button
 
-Links to other pages are relative `.md` paths: [tokens](../02-theming/04-tokens.md#button).
+Links to other pages are relative `.md` paths: [tokens](../02-theming/04-tokens.md#button),
+to another section's too: [errors](../../../../ms-auth/content/en/03-reference/01-errors.md).
 
 > [!TIP]
 > GitHub's alerts (NOTE, TIP, IMPORTANT, WARNING, CAUTION) render as ui-core alerts.
@@ -294,8 +318,10 @@ Links to other pages are relative `.md` paths: [tokens](../02-theming/04-tokens.
 - `html preview` code blocks render their HTML above the code: a live example.
 - Code is highlighted by [Shiki](https://shiki.style) at build time, in a light and a dark theme
   that follow `data-theme`.
-- Tables, links and alerts get ui-core classes. A link to a `.md` file outside the locale folder
-  stays as written and warns at build time.
+- Tables, links and alerts get ui-core classes. A link to a `.md` file that is no page of the same
+  locale stays as written: the build warns, the export fails.
+- A page that isn't translated links to the headings of the default locale's pages. Where the page
+  it links to is translated, keep the old id above the heading: `<a id="typefaces"></a>`.
 
 ## Static export
 
@@ -307,7 +333,8 @@ ms-docs preview                                  # serves it like GitHub Pages d
 `ms-docs export` renders every page of the SSR build into HTML. It needs no list of routes: from
 `/`, it follows each page's links (and its `hreflang` alternates, so every locale; with a site
 `url` those are absolute, and the export reads them as its own pages), writes
-`404.html` and `.nojekyll`, and **fails on a broken internal link**. For a project site, build and
+`404.html` and `.nojekyll`, and **fails on a broken internal link**: to a page or a file that isn't
+there, to a heading its page doesn't have, or a relative one. For a project site, build and
 export with the same base path: `PUBLIC_PATH=/repo/`. With a `PUBLIC_PATH` URL, the pages are
 written at the root of `dist/static` (`en/docs/…`), next to the scripts and styles. With
 `PAGES_PATH`, the scripts and styles are in their own folder (`docs-assets/`), so a host serves

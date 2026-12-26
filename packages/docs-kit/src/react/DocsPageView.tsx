@@ -15,10 +15,22 @@ import { spacingRecipe } from '@mainset/ui-core';
 import React from 'react';
 import { Link, useHref } from 'react-router';
 
-import { resolveLocalized, sectionPagePath } from '../core/locale-path.mjs';
+import {
+  resolveLocalized,
+  sectionPagePath,
+  siteUrl,
+} from '../core/locale-path.mjs';
 import { findNavTrail, findSiblingPages } from '../core/nav-tree.mjs';
 import { readPageContent, resolvePageLinks } from '../core/page-content.mjs';
+import { findLinkedSection } from '../core/site-sections.mjs';
+import {
+  pageTextPath,
+  sectionFullTextPath,
+  sectionTextPath,
+  siteTextPath,
+} from '../core/text-pages.mjs';
 import { DocsArticleContent } from './DocsArticleContent.js';
+import { DocsPageTextLinks } from './DocsPageTextLinks.js';
 import { useDocs } from './docs-context.js';
 import { DocsHead } from './docs-head.js';
 import { useDocsPage } from './docs-routes.js';
@@ -64,15 +76,21 @@ function DocsPageView() {
   const page = useDocsPage();
   const { site, locale, ui, siteTitle } = useDocs();
   const section = site.sections.find(({ id }) => id === page?.sectionId);
-  const sectionPath = section ? sectionPagePath(site, section, locale) : '/';
-  const sectionHref = useHref(sectionPath);
+  const basename = useHref('/');
   const content = page ? readPageContent(page) : undefined;
   const html = React.useMemo(
     () =>
       content && section
-        ? resolvePageLinks(content.html, sectionHref, section.pagePath)
+        ? resolvePageLinks(content.html, (link) => {
+            const linkedSection = findLinkedSection(site, section, link);
+
+            return (
+              linkedSection &&
+              `${basename.replace(/\/$/, '')}${sectionPagePath(site, linkedSection, locale, link.pageKey)}${link.hash}`
+            );
+          })
         : '',
-    [content, sectionHref, section],
+    [content, basename, section, site, locale],
   );
 
   if (!page || !section) return null;
@@ -87,12 +105,37 @@ function DocsPageView() {
   const { previous, next } = findSiblingPages(index, page);
   const pagePath = (key: string) => sectionPagePath(site, section, locale, key);
   const { title, description, frontmatter } = page.meta;
+  const markdownPath = pageTextPath(site, section, locale, page.key);
+  const fullSectionPath = sectionFullTextPath(site, section, locale);
+  const textUrl = (routerPath: string) => siteUrl(site, routerPath, basename);
 
   return (
     <article className="msd-article">
       <DocsHead
         title={`${title} | ${sectionLabel} | ${siteTitle}`}
         description={description}
+        textVersions={[
+          {
+            type: 'text/markdown',
+            title,
+            href: textUrl(markdownPath),
+          },
+          {
+            type: 'text/plain',
+            title: `${sectionLabel}: llms.txt`,
+            href: textUrl(sectionTextPath(site, section, locale)),
+          },
+          {
+            type: 'text/plain',
+            title: `${sectionLabel}: llms-full.txt`,
+            href: textUrl(fullSectionPath),
+          },
+          {
+            type: 'text/plain',
+            title: 'llms.txt',
+            href: textUrl(siteTextPath(site, locale)),
+          },
+        ]}
       />
 
       <Breadcrumb
@@ -103,7 +146,7 @@ function DocsPageView() {
           spcSize: 'sm',
         })}
       >
-        <Breadcrumb.Item brcAs={Link} to={sectionPath}>
+        <Breadcrumb.Item brcAs={Link} to={pagePath('')}>
           {sectionLabel}
         </Breadcrumb.Item>
         {trail.map((category) =>
@@ -144,6 +187,10 @@ function DocsPageView() {
             {frontmatter.description}
           </TextSection>
         )}
+        <DocsPageTextLinks
+          pagePath={markdownPath}
+          fullSectionPath={fullSectionPath}
+        />
       </Stack>
 
       {page.isFallback && (
@@ -184,7 +231,7 @@ function DocsPageView() {
             href={`${section.editUrl}${page.filePath}`}
             lnkUnderline="hover"
             txtColor="muted"
-            className="msd-article__edit"
+            className="msd-article__action"
           >
             <PencilIcon /> {ui.editPage}
           </TextLink>

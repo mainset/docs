@@ -6,11 +6,13 @@ import type {
 } from './compile-markdown.mjs';
 import { compileMarkdown } from './compile-markdown.mjs';
 
-// webpack loader for `*.md` pages. One file makes two modules:
+// webpack loader for `*.md` pages. One file makes up to three modules:
 // - `page.md`: the page's meta, eager (sidebar, search, <head>), and `loadContent()`,
-// - `page.md?msd-content`: its HTML, in a chunk of its own, loaded when the page is opened.
+// - `page.md?msd-content`: its HTML, in a chunk of its own, loaded when the page is opened,
+// - `page.md?msd-markdown`: its Markdown, in the server's bundle only (`renderDocsTextPage`).
 
 const CONTENT__RESOURCE_QUERY = 'msd-content';
+const MARKDOWN__RESOURCE_QUERY = 'msd-markdown';
 
 type DocsMarkdownLoaderOptions = Pick<
   CompileMarkdownOptions,
@@ -70,9 +72,18 @@ function docsMarkdownLoader(this: MarkdownLoaderContext, source: string) {
     (contentMode ?? (isNodeTarget ? 'eager' : 'lazy')) === 'eager';
 
   compileOnce(this.resourcePath, source, compileOptions).then(
-    ({ meta, html, warnings }) => {
+    ({ meta, html, markdown, warnings }) => {
       if (isContentModule) {
         callback(null, `export const html = ${JSON.stringify(html)};\n`);
+
+        return;
+      }
+
+      if (this.resourceQuery.includes(MARKDOWN__RESOURCE_QUERY)) {
+        callback(
+          null,
+          `export const markdown = ${JSON.stringify(markdown)};\n`,
+        );
 
         return;
       }
@@ -81,17 +92,24 @@ function docsMarkdownLoader(this: MarkdownLoaderContext, source: string) {
         this.emitWarning(new Error(`[docs-kit] ${warning}`)),
       );
 
-      const contentRequest = JSON.stringify(
-        `./${path.basename(this.resourcePath)}?${CONTENT__RESOURCE_QUERY}`,
-      );
+      // NOTE: no chunk name: webpack merges the chunks that share one, every page must stay a
+      // chunk of its own
+      const importModule = (query: string) =>
+        `import(${isEager ? '/* webpackMode: "eager" */ ' : ''}${JSON.stringify(
+          `./${path.basename(this.resourcePath)}?${query}`,
+        )})`;
 
       callback(
         null,
         [
           `export const meta = ${JSON.stringify(meta)};`,
-          // NOTE: no chunk name: webpack merges the chunks that share one, every page must
-          // stay a chunk of its own
-          `export function loadContent() { return import(${isEager ? '/* webpackMode: "eager" */ ' : ''}${contentRequest}); }`,
+          `export function loadContent() { return ${importModule(CONTENT__RESOURCE_QUERY)}; }`,
+          // NOTE: the browser fetches a page's `.md` instead, only when it is copied
+          ...(isNodeTarget
+            ? [
+                `export function loadMarkdown() { return ${importModule(MARKDOWN__RESOURCE_QUERY)}; }`,
+              ]
+            : []),
           '',
         ].join('\n'),
       );

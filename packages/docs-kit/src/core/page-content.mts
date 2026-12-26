@@ -1,3 +1,4 @@
+import type { DocsPageLink } from './content-path.mjs';
 import { PAGE_LINK__PREFIX } from './content-path.mjs';
 import type { DocsPage, DocsPageContent } from './docs.types.mjs';
 
@@ -43,27 +44,34 @@ function readPageContent(page: DocsPage): DocsPageContent | undefined {
   return contentByFile.get(cacheKey(page));
 }
 
+// NOTE: after `href="` in a page's HTML, after `](` or `[name]: ` in its Markdown: the same
+// characters in a page's code stay as they are
 const PAGE_LINK__REGEX = new RegExp(
-  `href="${PAGE_LINK__PREFIX}([^"#]*)(#[^"]*)?"`,
+  String.raw`(href="|\]\(|\]: )${PAGE_LINK__PREFIX}(?://([^/#"\s)]+)/)?([^#"\s)]*)(#[^"\s)]*)?`,
   'g',
 );
 
 /**
- * Points the compiled links between pages (`msd:layout/box#props`) at their URLs in this
- * section and locale. {sectionHref} is a real href, basename included: `/uk/ui-core`;
- * {toPagePath} turns a page key into its URL inside the section (`DocsSection.pagePath`).
+ * Points the compiled links between pages (`msd:layout/box#props`), in a page's HTML or
+ * Markdown, at the URLs {toUrl} gives them. A link it has no URL for stays as it is: the static
+ * export reports it.
  */
 function resolvePageLinks(
-  html: string,
-  sectionHref: string,
-  toPagePath: (pageKey: string) => string = (pageKey) => pageKey,
+  content: string,
+  toUrl: (link: DocsPageLink) => string | undefined,
 ): string {
-  return html.replace(
+  return content.replace(
     PAGE_LINK__REGEX,
-    (_match, pageKey: string, hash = '') => {
-      const pagePath = toPagePath(pageKey);
+    (
+      match,
+      before: string,
+      sectionId: string | undefined,
+      pageKey: string,
+      hash = '',
+    ) => {
+      const url = toUrl({ sectionId, pageKey, hash });
 
-      return `href="${sectionHref}${pagePath ? `/${pagePath}` : ''}${hash}"`;
+      return url === undefined ? match : `${before}${url}`;
     },
   );
 }

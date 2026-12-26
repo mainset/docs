@@ -15,6 +15,8 @@ export {
 } from './docs-routes.js';
 export type { DocsRouteHandle } from './docs-routes.js';
 export { DocsLocaleMenu } from './DocsLocaleMenu.js';
+export { DocsPageTextLinks } from './DocsPageTextLinks.js';
+export type { DocsPageTextLinksProps } from './DocsPageTextLinks.js';
 export { DocsPageView } from './DocsPageView.js';
 export { DocsSearch, buildSearchEntries, searchEntries } from './DocsSearch.js';
 export type { SearchEntry } from './DocsSearch.js';
