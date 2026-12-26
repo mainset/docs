@@ -7,10 +7,8 @@ export default defineConfig([
   ...eslintMainsetConfig,
   {
     rules: {
-      // NOTE: shipped code targets 2021 browsers (.browserslistrc): the regex `v` flag is ES2024
-      // (Safari 17) and `Object.hasOwn` is ES2022 (Safari 15.4)
+      // NOTE: the rule wants a flag on every regex. None of them needs one here
       'require-unicode-regexp': 'off',
-      'prefer-object-has-own': 'off',
     },
   },
 ]);
