@@ -51,7 +51,7 @@ Be a senior engineer and a critical partner, not an assistant who agrees. We wan
 3. **The test's name says the behavior,** in the scenario's words: `it('fails the export on a link to a page that is not there')`.
 4. **The cheapest kind that proves it:** a unit test for a rule, a test of the export for what a reader gets.
 5. **Check results, not calls.** Fake only what isn't ours. A security test has to fail when its check is removed.
-6. **Coverage: at least 95% of the lines** of the files you add or change (the command is below). A whole repository is never lower after your change. docs-kit's code is far from it (48% of the lines on 2026-12-27), so a change leaves its files better tested than it found them. When a small fix lands in a big untested file, test what you changed, and say in the pull request what is still missing.
+6. **Coverage: never under 95%** of the lines and of the branches, in each file you add or change: `pnpm test:changed` fails below it. The minimum is fixed: it doesn't follow what the repository has today, and a small fix or an old file is no exception. A file you touch that is under it gets its missing tests in the same pull request. Never lower the number, take a file out of the count or hide a line from it: split code that a test can't reach until it can. Only the owner makes an exception.
 
 Tests are in `__tests__` next to the code. A change of words needs no test: the export checks its links.
 
@@ -65,8 +65,8 @@ pnpm run build:static     # the export; fails on a broken link
 pnpm run lint --fix
 pnpm test
 
-# Coverage of what your branch changed: fails under 95%
-pnpm test --changed origin/main --coverage --coverage.thresholds.lines=95
+# The tests of what your branch changed. Fails when one of its files is under 95%
+pnpm test:changed
 ```
 
 - **Node.js 26.15.1 or later.** Check `node -v` first: a shell may start with an older one (`nvm use 26`).
@@ -75,7 +75,12 @@ pnpm test --changed origin/main --coverage --coverage.thresholds.lines=95
 ## Contributing
 
 1. **Branch from a fresh `origin/main`:** `feat/…`, `fix/…`, `docs/…`. A change across repositories has the same branch name in each.
-2. **Others work here at the same time.** If the checkout has someone's branch or changes, use a git worktree of your own, and run `pnpm install` in it: without it the git hooks that check a commit don't run. Leave branches, servers and files you didn't make alone.
+2. **Work in a git worktree of your own, always.** Other chats and people work on this repository at the same time, and a folder that looks free may be taken a minute later. The main folder stays on `main`. Run `pnpm install` in the worktree: without it the git hooks that check a commit don't run. Leave branches, servers and files you didn't make alone.
+
+   ```bash
+   git fetch origin && git worktree add -b feat/<topic> ../docs.<topic> origin/main
+   ```
+
 3. **One stage, one pull request** in each repository it touches, small enough to review.
 4. **Commits** are [Conventional Commits](https://www.conventionalcommits.org) with the app or package as the scope, and say what changes for the user: `feat(docs-kit): every page as Markdown`. Lines have 100 characters at most.
 5. **The author of a commit is who wrote it.** An AI agent never commits as the computer's git user. Claude is `Claude <noreply@anthropic.com>`; another AI uses its own name and its vendor's address. Check `git var GIT_AUTHOR_IDENT` before the first commit.
@@ -85,7 +90,7 @@ pnpm test --changed origin/main --coverage --coverage.thresholds.lines=95
    - a feature becomes one commit;
    - small bug fixes, up to five in one pull request, stay one commit each;
    - both with "Rebase and merge". GitHub's "Squash and merge" would make the app the author, so squash a feature on its branch first ([the commands](.claude/skills/finish-stage/SKILL.md)).
-9. **After the merge:** update local `main`, and remove your branches and worktrees.
+9. **After the merge:** update local `main`, and remove the branches and worktrees that are merged: yours, your agents', and those other chats left behind. What isn't merged stays.
 
 **Only when the owner asks for it:** releasing the docs, publishing a package, deleting data.
 

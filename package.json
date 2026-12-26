@@ -15,7 +15,8 @@
     "build:static": "pnpm --filter \"./apps/**\" build:static",
     "purge": "ms-cli purge",
     "lint": "ms-cli lint",
-    "test": "ms-cli test"
+    "test": "ms-cli test",
+    "test:changed": "ms-cli test --changed origin/main --coverage --coverage.thresholds.perFile --coverage.thresholds.lines=95 --coverage.thresholds.branches=95"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
