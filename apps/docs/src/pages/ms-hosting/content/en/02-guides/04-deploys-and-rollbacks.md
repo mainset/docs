@@ -31,6 +31,8 @@ With each new name you say what it's for:
 
 **One more:** the app → **Add environment**. An app can have 5.
 
+**One for each pull request,** made and removed by itself: [Previews](./15-previews.md).
+
 **One less:** the app → **Settings** → **Delete environment**, with your passkey. It stops at once, and its
 address, variables and history are gone for good. Its databases stay in the workspace's list. An app keeps at
 least one.

@@ -13,6 +13,8 @@ msHosting runs your app on mainset's servers. An app is one of four kinds:
 A program in Node.js, Python, Ruby, PHP, Java, .NET, Go or Rust [needs no Dockerfile](./02-guides/14-without-a-dockerfile.md).
 Anything else that runs in a container works with one.
 
+A pull request can have [a copy of the app](./02-guides/15-previews.md) to itself, until it's closed.
+
 You push to GitHub, and GitHub Actions builds the app and deploys it. There's no deploy key to store:
 GitHub vouches for your repository on every run. The new version of a web service starts beside the
 old one, and takes over only once it answers. If it doesn't, the old one goes on serving.
@@ -59,12 +61,12 @@ the new month. [Access and limits](./02-guides/08-access-and-limits.md) has the 
 
 ## Roles
 
-| Can                                                                        | Owner | Member |
-| -------------------------------------------------------------------------- | :---: | :----: |
-| See apps, variables, deploys, logs, databases, usage, Activity             |   ✓   |   ✓    |
-| Deploy a release, roll back, promote, stop, start, run a timer now         |   ✓   |   ✓    |
-| Create, change and delete apps, variables, databases; connect a repository |   ✓   |        |
-| Ask for access, accept the terms, set a limit for the month                |   ✓   |        |
+| Can                                                                                          | Owner | Member |
+| -------------------------------------------------------------------------------------------- | :---: | :----: |
+| See apps, variables, deploys, logs, databases, usage, Activity                               |   ✓   |   ✓    |
+| Deploy a release, roll back, promote, stop, start, run a timer now, end a preview            |   ✓   |   ✓    |
+| Create, change and delete apps, variables, databases; connect a repository; turn previews on |   ✓   |        |
+| Ask for access, accept the terms, set a limit for the month                                  |   ✓   |        |
 
 A change to an environment for visitors also asks you to confirm it's you, with your passkey:
 [what asks for it](./03-reference/01-errors.md#confirming-its-you). Every change, whoever made it, is in
@@ -95,6 +97,7 @@ which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
 4. [What isn't allowed](./02-guides/09-what-isnt-allowed.md), and how to report an app.
 
 Everything else: [deploys and rollbacks](./02-guides/04-deploys-and-rollbacks.md),
+[previews of pull requests](./02-guides/15-previews.md),
 [databases](./02-guides/05-databases.md), [your own domain](./02-guides/11-your-own-domain.md),
 [addresses and network](./02-guides/06-network.md),
 [sizes and usage](./02-guides/07-sizes-and-usage.md),

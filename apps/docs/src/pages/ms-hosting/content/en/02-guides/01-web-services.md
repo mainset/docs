@@ -81,16 +81,18 @@ Keep data in a [database](./05-databases.md), and files with an object storage s
 
 ## What the container gets
 
-| Variable              | Value                                                                                           |
-| --------------------- | ----------------------------------------------------------------------------------------------- |
-| Your own              | The environment's [variables](#variables)                                                       |
-| Your secrets          | Those of the [msSecrets](/en/docs/ms-secrets/guides/ms-hosting) groups bound to the environment |
-| Your databases        | The URL of each [attached database](./05-databases.md), such as `DATABASE_URL`                  |
-| `PORT`                | The port to listen on                                                                           |
-| `HOSTING_ENVIRONMENT` | The environment's name, such as `production`                                                    |
-| `HOSTING_RELEASE_ID`  | The release (`rel_…`)                                                                           |
-| `HOSTING_COMMIT_SHA`  | The commit it was built from                                                                    |
-| `HOSTING_COPY`        | Which of its [copies](./13-several-copies.md) it is, from `1`                                   |
+| Variable               | Value                                                                                           |
+| ---------------------- | ----------------------------------------------------------------------------------------------- |
+| Your own               | The environment's [variables](#variables)                                                       |
+| Your secrets           | Those of the [msSecrets](/en/docs/ms-secrets/guides/ms-hosting) groups bound to the environment |
+| Your databases         | The URL of each [attached database](./05-databases.md), such as `DATABASE_URL`                  |
+| `PORT`                 | The port to listen on                                                                           |
+| `HOSTING_URL`          | The app's own address on `mset.to`, such as `https://my-shop-x7k2p9qd.mset.to`                  |
+| `HOSTING_ENVIRONMENT`  | The environment's name, such as `production`                                                    |
+| `HOSTING_RELEASE_ID`   | The release (`rel_…`)                                                                           |
+| `HOSTING_COMMIT_SHA`   | The commit it was built from                                                                    |
+| `HOSTING_COPY`         | Which of its [copies](./13-several-copies.md) it is, from `1`                                   |
+| `HOSTING_PULL_REQUEST` | In a [preview](./15-previews.md) only: the pull request's number                                |
 
 Memory and CPU are those of its [size](./07-sizes-and-usage.md#sizes). There's no swap: an app that needs
 more memory than it has is ended, and started again. It can have about 250 processes and threads at once.

@@ -34,6 +34,7 @@ What a deploy itself can fail with isn't here, but in
 | ------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `release_not_allowed`          | 403    | This run may not release this app, or there's no such app. On the first run that's expected: [connect the repository](../02-guides/03-releases-from-ci.md#connecting-a-repository). Later: check [who may deploy](../02-guides/03-releases-from-ci.md#who-may-deploy) |
 | `access_required`              | 403    | The workspace has no access yet: [ask for it](../02-guides/08-access-and-limits.md#ask-for-access)                                                                                                                                                                    |
+| `not_a_pull_request`           | 400    | `preview: true` is for a job that runs on `pull_request`. For any other, say `deploy-to`: [the workflow file](../02-guides/15-previews.md#the-workflow-file)                                                                                                          |
 | `owner_email_not_verified`     | 403    | No owner of the workspace has a confirmed email. Confirm yours in the console, and run the job again                                                                                                                                                                  |
 | `invalid_ci_token`             | 401    | GitHub's token is wrong, too old, or was used before. Run the job again                                                                                                                                                                                               |
 | `image_storage_limit_reached`  | 403    | The images that have to stay fill your storage. Wait a day, delete an app you don't need, or make the images smaller                                                                                                                                                  |
@@ -60,6 +61,7 @@ was built or deployed:
 | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `No OIDC token for this job`                                                                         | Add `id-token: write` under `permissions` in the workflow file                                                                                                                                                             |
 | `app-id must be`, `deploy-to must be`, `platforms must be`, `build-args must be`                     | An input isn't written as it should be: [the inputs](../02-guides/03-releases-from-ci.md#the-actions-inputs-and-outputs)                                                                                                   |
+| `preview is for jobs that run on pull_request`                                                       | Leave `preview` out of this job, or run it on `pull_request`: [the workflow file](../02-guides/15-previews.md#the-workflow-file)                                                                                           |
 | `site-dir is deployed as it is: leave out …`                                                         | A static site takes no `context`, `dockerfile` or `build-args`                                                                                                                                                             |
 | `Nothing is in …`                                                                                    | Get your code first, in a step with `actions/checkout`                                                                                                                                                                     |
 | `Nothing in … says how to build it`                                                                  | Say with `context` where the app is. For a static site, give its folder as `site-dir`                                                                                                                                      |
@@ -109,16 +111,16 @@ And later:
 
 ## Deploying and starting
 
-| Code                       | Status | What it means, and what to do                                                                                                                                         |
-| -------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `memory_limit_reached`     | 403    | All that runs together would need more memory than your workspace has. Pick a smaller size, or stop something. `limit_mb`, `used_mb` and `needed_mb` have the numbers |
-| `not_enough_credit`        | 403    | The credit that's left wouldn't last a day at this size. New credit comes on the first of the month                                                                   |
-| `environment_stopped`      | 409    | It's stopped. `reasons` says by whom: `owner` (someone in your workspace), `budget` (credit or traffic), `abuse` or `access` (mainset), `closing`                     |
-| `nothing_to_promote`       | 409    | Nothing is live in the environment you promote from                                                                                                                   |
-| `app_runs_nothing`         | 400    | A static site has no program, so it has no **Logs**                                                                                                                   |
-| `too_many_words`           | 400    | You looked for more than 10 words in **Logs**                                                                                                                         |
-| `workspace_closing`        | 409    | The workspace is being closed, and gets nothing new                                                                                                                   |
-| `budget_check_unavailable` | 503    | mainset can't check budgets right now, so nothing new starts. What runs goes on. Try again in a few minutes                                                           |
+| Code                       | Status | What it means, and what to do                                                                                                                                                                                       |
+| -------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `memory_limit_reached`     | 403    | All that runs together would need more memory than your workspace has. Pick a smaller size, or stop something. `limit_mb`, `used_mb` and `needed_mb` have the numbers                                               |
+| `not_enough_credit`        | 403    | The credit that's left wouldn't last a day at this size. A [preview](../02-guides/15-previews.md#when-it-ends) is refused when less than a tenth of the month's is left. New credit comes on the first of the month |
+| `environment_stopped`      | 409    | It's stopped. `reasons` says by whom: `owner` (someone in your workspace), `budget` (credit or traffic), `abuse` or `access` (mainset), `closing`                                                                   |
+| `nothing_to_promote`       | 409    | Nothing is live in the environment you promote from                                                                                                                                                                 |
+| `app_runs_nothing`         | 400    | A static site has no program, so it has no **Logs**                                                                                                                                                                 |
+| `too_many_words`           | 400    | You looked for more than 10 words in **Logs**                                                                                                                                                                       |
+| `workspace_closing`        | 409    | The workspace is being closed, and gets nothing new                                                                                                                                                                 |
+| `budget_check_unavailable` | 503    | mainset can't check budgets right now, so nothing new starts. What runs goes on. Try again in a few minutes                                                                                                         |
 
 ## Timers
 
@@ -158,6 +160,7 @@ How a run itself can fail: [What happened](../02-guides/12-workers-and-timers.md
 | --------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | `environment_not_found`     | 404    | The app has no environment of this name. Compare `deploy-to` in the workflow file with the names in the console                 |
 | `invalid_environment_name`  | 400    | A name has 1 to 20 lowercase letters and digits, with hyphens between them                                                      |
+| `environment_name_reserved` | 400    | `pr-` and a number is what a pull request's [preview](../02-guides/15-previews.md) is called. Pick another name                 |
 | `environment_tier_required` | 400    | Your workspace doesn't have this name yet. Say what it's for: `tier` is `prod` (for visitors) or `non_prod` (for trying things) |
 | `environment_tier_mismatch` | 409    | Your workspace has this name for the other thing, which `tier` says. Pick another name                                          |
 | `environment_exists`        | 409    | The app has one of this name                                                                                                    |
@@ -165,6 +168,17 @@ How a run itself can fail: [What happened](../02-guides/12-workers-and-timers.md
 | `environment_limit_reached` | 403    | An app can have 5, and a workspace 20 names. `limit` says which it was                                                          |
 | `environment_in_use`        | 409    | Apps use this name, `apps` of them. Delete the environment in each first                                                        |
 | `last_environment`          | 409    | It's the app's only one. Delete the app instead                                                                                 |
+
+## Previews
+
+[How they work](../02-guides/15-previews.md).
+
+| Code                      | Status | What it means, and what to do                                                                                                                 |
+| ------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `previews_need_non_prod`  | 409    | This environment is for visitors, and code nobody has reviewed never gets its secrets. Turn previews on for one that's for trying things      |
+| `previews_elsewhere`      | 409    | Another environment of the app has them, which `environment` names. Turn them off there first                                                 |
+| `preview_has_no_settings` | 409    | A preview has the settings, variables and secrets of the environment it's a copy of. Change them there                                        |
+| `release_of_a_preview`    | 409    | This version was built for a pull request, and runs only in its preview. Merge the pull request, and deploy what your workflow publishes then |
 
 ## Domains
 
@@ -279,8 +293,8 @@ start.
 | Asks for it                                                                                                                                                              | Doesn't                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
 | In an environment for visitors: deploy, roll back, promote, stop, start, run a timer now, cancel a run, change the size, a setting or a variable, add or remove a domain | The same in one for trying things |
-| Connect a repository, disconnect it                                                                                                                                      | Create or rename an app           |
-| Delete an app, or any environment                                                                                                                                        | Accept new terms                  |
+| Connect a repository, disconnect it, turn on [previews](../02-guides/15-previews.md)                                                                                     | Create or rename an app           |
+| Delete an app, or any environment but a preview                                                                                                                          | Accept new terms                  |
 | Connect, create, change, attach, detach or delete a database                                                                                                             | Look at anything                  |
 | Ask for access, set a limit of your own                                                                                                                                  |                                   |
 
