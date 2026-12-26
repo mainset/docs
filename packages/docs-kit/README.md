@@ -266,7 +266,9 @@ src/pages/cli/content/_package.json
 ```
 
 The other locales' folders stay yours: a translated `content/uk/index.md` shows in place of the
-README, the pages without a translation show the original with a notice.
+README, the pages without a translation show the original with a notice. The pages keep the file
+names of the package, `docs/web-app.md` is `web-app.md`, so a link to one stays right when the
+README lists them in another order.
 
 | Option              | Default                | Meaning                                                                                                  |
 | ------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------- |
