@@ -1,5 +1,5 @@
 import type { Element, ElementContent, Root as HastRoot } from 'hast';
-import type { Code, Root as MdastRoot } from 'mdast';
+import type { Code, Definition, Link, Root as MdastRoot } from 'mdast';
 import path from 'node:path';
 import rehypeStringify from 'rehype-stringify';
 import remarkGfm from 'remark-gfm';
@@ -7,10 +7,7 @@ import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
 
-import {
-  PAGE_LINK__PREFIX,
-  contentPathToPageKey,
-} from '../core/content-path.mjs';
+import { contentPathToPageKey, formatPageLink } from '../core/content-path.mjs';
 import type {
   DocsHeading,
   DocsPageFrontmatter,
@@ -38,6 +35,8 @@ interface CompileMarkdownOptions {
 interface CompiledMarkdown {
   meta: DocsPageMeta;
   html: string;
+  /** The source without its frontmatter and `# h1`, its links to pages compiled like the HTML's */
+  markdown: string;
   /** Links that can't be resolved, and the like: reported by the loader as build warnings */
   warnings: string[];
 }
@@ -86,16 +85,31 @@ const TABLE_ALIGN__BY_GFM_ALIGN: Record<string, string> = {
   right: 'end',
 };
 
-/** Where the file sits: its locale and its path inside the locale folder */
-function locateContentFile(filePath: string, contentDirName: string) {
+interface ContentFileLocation {
+  /** The folder of the sections: `src/pages` */
+  sectionsRoot: string;
+  sectionId: string;
+  locale: string;
+  /** Inside the locale folder: `03-elements/01-box.md` */
+  relativePath: string;
+}
+
+/** Where a page's file is: `<sectionsRoot>/<section>/content/<locale>/<relativePath>` */
+function locateContentFile(
+  filePath: string,
+  contentDirName: string,
+): ContentFileLocation | null {
   const segments = filePath.split(path.sep);
   const contentIndex = segments.lastIndexOf(contentDirName);
+  const [locale, ...pagePath] = segments.slice(contentIndex + 1);
 
-  if (contentIndex === -1 || contentIndex + 2 >= segments.length) return null;
+  if (contentIndex === -1 || !locale || pagePath.length === 0) return null;
 
   return {
-    locale: segments[contentIndex + 1],
-    localeRoot: segments.slice(0, contentIndex + 2).join(path.sep),
+    sectionsRoot: segments.slice(0, Math.max(contentIndex - 1, 0)).join('/'),
+    sectionId: segments[contentIndex - 1] ?? '',
+    locale,
+    relativePath: pagePath.join('/'),
   };
 }
 
@@ -127,10 +141,14 @@ function splitFrontmatter(
 
 const isExternalUrl = (url: string) => /^[a-z][a-z\d+.-]*:/i.test(url);
 
-/** `./tokens.md#colors` → `msd:theming/tokens#colors` (null: not a link to a page) */
-function resolvePageLink(
+/**
+ * `./tokens.md#colors` → `msd:theming/tokens#colors`, another section's page in the same locale
+ * (`../../../auth/content/en/errors.md`) → `msd://auth/errors` (null: not a link to a page)
+ */
+function compilePageLink(
   url: string,
-  file: { filePath: string; localeRoot: string },
+  filePath: string,
+  contentDirName: string,
 ): string | null {
   if (!url || url.startsWith('#') || url.startsWith('/') || isExternalUrl(url))
     return null;
@@ -139,17 +157,48 @@ function resolvePageLink(
 
   if (!/\.md$/i.test(linkPath)) return null;
 
-  const target = path.resolve(path.dirname(file.filePath), linkPath);
-  const relativeTarget = path.relative(file.localeRoot, target);
-
-  if (relativeTarget.startsWith('..') || path.isAbsolute(relativeTarget))
-    return null;
-
-  const pageKey = contentPathToPageKey(
-    relativeTarget.split(path.sep).join('/'),
+  const file = locateContentFile(filePath, contentDirName);
+  const target = locateContentFile(
+    path.resolve(path.dirname(filePath), linkPath),
+    contentDirName,
   );
 
-  return `${PAGE_LINK__PREFIX}${pageKey}${hash ? `#${hash}` : ''}`;
+  if (
+    !file ||
+    !target ||
+    target.sectionsRoot !== file.sectionsRoot ||
+    target.locale !== file.locale
+  ) {
+    return null;
+  }
+
+  return formatPageLink({
+    ...(target.sectionId !== file.sectionId && {
+      sectionId: target.sectionId,
+    }),
+    pageKey: contentPathToPageKey(target.relativePath),
+    hash: hash ? `#${hash}` : '',
+  });
+}
+
+/** {source} with the URL of {node}, a link or a `[name]: url`, replaced */
+function replaceUrl(
+  source: string,
+  node: Link | Definition,
+  url: string,
+): string {
+  const start = node.position?.start.offset ?? 0;
+  const end = node.position?.end.offset ?? 0;
+  // NOTE: after the link's own text, which may hold the same characters
+  const textEnd =
+    ('children' in node && node.children.at(-1)?.position?.end.offset) || start;
+  const urlStart = source.indexOf(node.url, textEnd);
+
+  return urlStart === -1 || urlStart >= end
+    ? source
+    : source.slice(0, urlStart) +
+        url +
+        source.slice(urlStart + node.url.length);
 }
 
 const element = (
@@ -293,10 +342,12 @@ async function compileMarkdown(
 
   // ========== title: the leading `# h1` (the layout renders the title itself) ==========
   let { title } = frontmatter;
+  let titleEnd = 0;
   const [firstNode] = mdast.children;
 
   if (firstNode?.type === 'heading' && firstNode.depth === 1) {
     title ??= nodeToText(firstNode);
+    titleEnd = firstNode.position?.end.offset ?? 0;
     mdast.children.shift();
   }
 
@@ -318,21 +369,40 @@ async function compileMarkdown(
   }
 
   // ========== links between pages ==========
-  visit(mdast, 'link', (node) => {
+  const pageLinks: { node: Link | Definition; pageLink: string }[] = [];
+  const collectPageLink = (node: Link | Definition) => {
     if (!location) return;
 
-    const pageLink = resolvePageLink(node.url, {
-      filePath,
-      localeRoot: location.localeRoot,
-    });
+    const pageLink = compilePageLink(node.url, filePath, contentDirName);
 
     if (pageLink) {
-      node.url = pageLink;
+      pageLinks.push({ node, pageLink });
     } else if (/\.md(#|$)/i.test(node.url) && !isExternalUrl(node.url)) {
       warnings.push(
         `link to "${node.url}" points outside the "${locale}" pages, so it is left as it is`,
       );
     }
+  };
+
+  visit(mdast, 'link', collectPageLink);
+  visit(mdast, 'definition', collectPageLink);
+
+  // NOTE: from the last one to the first, so the positions of the others stay right
+  const markdown = pageLinks
+    .toSorted(
+      (a, b) =>
+        (b.node.position?.start.offset ?? 0) -
+        (a.node.position?.start.offset ?? 0),
+    )
+    .reduce(
+      (source, { node, pageLink }) => replaceUrl(source, node, pageLink),
+      body,
+    )
+    .slice(titleEnd)
+    .trim();
+
+  pageLinks.forEach(({ node, pageLink }) => {
+    node.url = pageLink;
   });
 
   // ========== code blocks: highlighted at build time ==========
@@ -394,6 +464,7 @@ async function compileMarkdown(
   return {
     meta: { title, description, headings, frontmatter },
     html,
+    markdown,
     warnings,
   };
 }

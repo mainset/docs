@@ -4,8 +4,9 @@ import fs from 'fs';
 import path from 'path';
 import ReactDOMServer from 'react-dom/server';
 
-import { applyDocumentHead } from '../../index.mjs';
-import { APP_ROOT__ID } from './app.constants.js';
+import { applyDocumentHead, renderDocsTextPage } from '../../index.mjs';
+import { APP_ROOT__ID, ROUTER_BASENAME } from './app.constants.js';
+import { DOCS_SITE } from './app.routes.js';
 import provideServerReactApp from './app.server.js';
 
 const APP_ROOT__PLACEHOLDER = `<div id="${APP_ROOT__ID}"></div>`;
@@ -21,6 +22,19 @@ const ssrServerConfig: SSRConfigParams = {
   renderSSRContentByPath: {
     // NOTE: also what `ms-docs export` calls for every page of the static site
     async '/{*any}'({ fullUrl }) {
+      // NOTE: a page's Markdown (`/ui-core/box.md`), `llms.txt`, `llms-full.txt`
+      const textPage = await renderDocsTextPage(DOCS_SITE, {
+        pathname: new URL(fullUrl).pathname,
+        basename: ROUTER_BASENAME,
+      });
+
+      if (textPage) {
+        return {
+          html: textPage.text,
+          headers: { 'Content-Type': textPage.contentType },
+        };
+      }
+
       const template = await fs.promises.readFile(
         path.join(runtimePathById.dist, 'public', 'server.html'),
         'utf8',

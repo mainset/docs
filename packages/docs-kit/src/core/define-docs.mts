@@ -250,6 +250,7 @@ function buildLocaleIndex(
       isHidden: Boolean(sidebar.hidden),
       meta,
       loadContent: file.module.loadContent,
+      loadMarkdown: file.module.loadMarkdown,
     };
   });
 
@@ -373,9 +374,9 @@ function defineDocsSite(
   }
 
   const { groups: groupOptions = {}, ...siteOptions } = options;
-  const groups = Object.entries(groupOptions).map(([id, { label }]) => ({
+  const groups = Object.entries(groupOptions).map(([id, group]) => ({
+    ...group,
     id,
-    label,
   }));
   const ungroupedSection = options.sections.find(
     ({ options: { group } }) => group !== undefined && !(group in groupOptions),

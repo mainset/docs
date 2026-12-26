@@ -43,9 +43,15 @@ interface DocsPageContent {
   html: string;
 }
 
+/** A page's text for `renderDocsTextPage`: in the server's bundle only */
+interface DocsPageMarkdown {
+  markdown: string;
+}
+
 interface DocsMarkdownModule {
   meta: DocsPageMeta;
   loadContent: () => Promise<DocsPageContent>;
+  loadMarkdown?: () => Promise<DocsPageMarkdown>;
 }
 
 /** A folder's entry in `content/_categories.json`: its structure, the same in every locale */
@@ -120,6 +126,8 @@ interface DocsSectionOptions {
 /** A heading the sections are listed under: `Packages`, `APIs`… */
 interface DocsSectionGroupOptions {
   label: DocsLocalized<string>;
+  /** One sentence on what its sections have in common, under its heading */
+  description?: DocsLocalized<string>;
 }
 
 /**
@@ -131,6 +139,8 @@ type DocsSectionNavigationMode = 'links' | 'menu';
 
 interface DocsSiteOptions {
   title: DocsLocalized<string>;
+  /** One sentence on what the site documents: the start of its `llms.txt` */
+  description?: DocsLocalized<string>;
   defaultLocale: string;
   locales: Record<string, DocsLocaleConfig>;
   /** Overrides of the built-in interface strings, per locale */
@@ -191,6 +201,8 @@ interface DocsPage {
   isHidden: boolean;
   meta: DocsPageMeta;
   loadContent: () => Promise<DocsPageContent>;
+  /** On the server only */
+  loadMarkdown?: (() => Promise<DocsPageMarkdown>) | undefined;
 }
 
 interface DocsNavPage {
@@ -227,13 +239,13 @@ interface DocsSection extends Omit<DocsSectionOptions, 'path' | 'content'> {
   getLocaleIndex: (locale: string) => DocsSectionLocaleIndex;
 }
 
-interface DocsSectionGroup {
+interface DocsSectionGroup extends DocsSectionGroupOptions {
   id: string;
-  label: DocsLocalized<string>;
 }
 
 interface DocsSite {
   title: DocsLocalized<string>;
+  description?: DocsLocalized<string>;
   defaultLocale: string;
   locales: Record<string, DocsSiteLocale>;
   sections: DocsSection[];
@@ -264,6 +276,7 @@ export type {
   DocsPage,
   DocsPageContent,
   DocsPageFrontmatter,
+  DocsPageMarkdown,
   DocsPageMeta,
   DocsSection,
   DocsSectionGroup,

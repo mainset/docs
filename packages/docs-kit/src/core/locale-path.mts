@@ -80,6 +80,14 @@ function routerBasename(publicPath: string): string {
   return publicPath.replace(/\/+$/, '') || '/';
 }
 
+/**
+ * A router path as a link that works anywhere: a full URL when the site has its `url`, else
+ * with the router's {basename}
+ */
+function siteUrl(site: DocsSite, routerPath: string, basename = '/'): string {
+  return `${(site.url ?? basename).replace(/\/+$/, '')}${routerPath}`;
+}
+
 function resolveLocalized<T>(
   value: T | Record<string, T>,
   locale: string,
@@ -107,6 +115,7 @@ export {
   resolveLocalized,
   routerBasename,
   sectionPagePath,
+  siteUrl,
   splitLocalePath,
   switchLocalePath,
 };

@@ -43,14 +43,27 @@ function humanizeSegment(name: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-// NOTE: links between pages are compiled to `msd:<page key>#<hash>` (the compiler can't know
-// where the section is mounted, nor the locale of the route), then resolved when rendered
+// NOTE: links between pages are compiled to `msd:<page key>#<hash>`, to a page of another section
+// `msd://<section>/<page key>#<hash>` (the compiler can't know where a section is mounted, nor
+// the locale of the route), then resolved when rendered
 const PAGE_LINK__PREFIX = 'msd:';
+
+interface DocsPageLink {
+  /** `undefined`: the section of the page the link is on */
+  sectionId?: string | undefined;
+  pageKey: string;
+  /** With its `#`; `''` without one */
+  hash: string;
+}
+
+const formatPageLink = ({ sectionId, pageKey, hash }: DocsPageLink) =>
+  `${PAGE_LINK__PREFIX}${sectionId === undefined ? '' : `//${sectionId}/`}${pageKey}${hash}`;
 
 export {
   PAGE_LINK__PREFIX,
   contentPathToPageKey,
+  formatPageLink,
   humanizeSegment,
   parsePathSegment,
 };
-export type { PathSegment };
+export type { DocsPageLink, PathSegment };

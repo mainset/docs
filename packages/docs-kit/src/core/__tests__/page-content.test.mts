@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from '@mainset/cli/test';
 
+import type { DocsPageLink } from '../content-path.mjs';
 import type { DocsPage } from '../docs.types.mjs';
 import {
   loadPageContent,
@@ -11,23 +12,32 @@ const fakePage = (filePath: string, loadContent: DocsPage['loadContent']) =>
   ({ sectionId: 'test', filePath, loadContent }) as DocsPage;
 
 describe('page content', () => {
-  it('points page links at the section, in any locale and under any base path', () => {
-    const html =
-      '<a href="msd:layout/box#props">Box</a> <a href="msd:">Intro</a> <a href="msd:#top">Top</a> <a href="https://x.dev">x</a>';
+  it('gives page links their URLs, in HTML and in Markdown', () => {
+    const toUrl = ({ sectionId = 'ui-core', pageKey, hash }: DocsPageLink) =>
+      `/uk/${sectionId}/${pageKey}${hash}`;
 
-    expect(resolvePageLinks(html, '/ui-stack/uk/ui-core')).toBe(
-      '<a href="/ui-stack/uk/ui-core/layout/box#props">Box</a> <a href="/ui-stack/uk/ui-core">Intro</a> <a href="/ui-stack/uk/ui-core#top">Top</a> <a href="https://x.dev">x</a>',
+    expect(
+      resolvePageLinks(
+        '<a href="msd:layout/box#props">Box</a> <a href="msd:">Intro</a> <a href="msd://auth/errors">Errors</a> <a href="https://x.dev">x</a>',
+        toUrl,
+      ),
+    ).toBe(
+      '<a href="/uk/ui-core/layout/box#props">Box</a> <a href="/uk/ui-core/">Intro</a> <a href="/uk/auth/errors">Errors</a> <a href="https://x.dev">x</a>',
+    );
+    expect(
+      resolvePageLinks(
+        '[Box](msd:layout/box#props) [Errors](msd://auth/ "All") [grid]\n\n[grid]: msd:#top\n\n`msd:code`',
+        toUrl,
+      ),
+    ).toBe(
+      '[Box](/uk/ui-core/layout/box#props) [Errors](/uk/auth/ "All") [grid]\n\n[grid]: /uk/ui-core/#top\n\n`msd:code`',
     );
   });
 
-  it("points them at the page's URL, the categories' `path` applied", () => {
-    expect(
-      resolvePageLinks(
-        '<a href="msd:elements/box#props">Box</a>',
-        '/ui-core',
-        (pageKey) => pageKey.replace(/^elements/, 'components'),
-      ),
-    ).toBe('<a href="/ui-core/components/box#props">Box</a>');
+  it('leaves a link without a URL as it is', () => {
+    const html = '<a href="msd://gone/x">Gone</a>';
+
+    expect(resolvePageLinks(html, () => undefined)).toBe(html);
   });
 
   it('loads a page once, then reads it synchronously', async () => {
