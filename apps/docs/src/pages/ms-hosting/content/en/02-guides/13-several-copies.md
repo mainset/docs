@@ -129,7 +129,8 @@ start in the same way: each has to run for 10 seconds, or its
 ## What it costs
 
 The memory of all copies counts, for every second they're there: three of size S are 1.5 GB, so about €2.40 of
-[credit](./07-sizes-and-usage.md#this-months-usage) a month. At a deploy, the second version is free, as always.
+[credit](./07-sizes-and-usage.md#this-months-usage) a month. At a deploy the second version
+counts for as long as the deploy takes, as always, and that is next to nothing.
 
 They also share what [one app can call](./06-network.md#what-an-app-can-call): the new and the open connections are
 counted for all of them together.

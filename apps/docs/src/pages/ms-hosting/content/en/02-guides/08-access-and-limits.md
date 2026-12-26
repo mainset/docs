@@ -65,6 +65,7 @@ raise the limits of a workspace.
 When the month's credit **or** its traffic is used up, all apps of the workspace stop, within a few minutes.
 Their addresses answer 404, a timer's run that is under way is canceled, and nothing runs at its times.
 
+- **No image can be pushed** without credit (`not_enough_credit`). When it's only the traffic that is used up, it can.
 - **Nothing is lost.** Settings, variables, releases and connected databases stay.
 - **They start again by themselves** on the first of the next month (UTC), or earlier if mainset raises your
   limit. What's left of a month isn't carried over.
