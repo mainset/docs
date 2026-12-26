@@ -104,8 +104,9 @@ if (process.env.HOSTING_COPY === '1') {
   that copy runs again. Only what it was just answering is lost, with a 502.
 - **A request that reached a copy is never sent to a second one.** So an order isn't placed twice by us, and a request
   that makes your app crash ends one copy, not all of them.
-- **One that hangs still gets its share.** msHosting sees when a program ends, not when it stops answering. End it
-  yourself when it can't go on.
+- **One that hangs still gets its share,** and those visitors wait. After a few minutes without an answer
+  [it's started again](./01-web-services.md#when-the-app-hangs), and the other copies go on. If your app knows that it
+  can't go on, let it end: that's quicker.
 
 ## What a deploy does
 
@@ -115,7 +116,8 @@ if (process.env.HOSTING_COPY === '1') {
 4. New requests go to the new copies. The old ones finish what they have, and are told to stop.
 
 If one of them doesn't get healthy, all the new ones are removed, and the old ones go on serving. A worker's copies
-start in the same way: each has to run for 10 seconds.
+start in the same way: each has to run for 10 seconds, or its
+[health command](./12-workers-and-timers.md#a-health-command) has to work.
 
 ## What you see of them
 

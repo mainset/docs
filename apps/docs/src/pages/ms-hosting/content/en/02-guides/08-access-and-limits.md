@@ -94,12 +94,14 @@ They are the same for every workspace:
 | Processes and threads of an app                                                  | About 250                                                                                               |
 | What an app prints                                                               | Kept for 7 days, the newest 50 MB of each environment                                                   |
 | The release command                                                              | 15 minutes                                                                                              |
-| A command, and a release command                                                 | 32 arguments of up to 1,024 characters                                                                  |
+| A command, a release command, a health command                                   | 32 arguments of up to 1,024 characters                                                                  |
 | How often a timer runs                                                           | Every 5 minutes at most                                                                                 |
 | A timer's run                                                                    | [6 hours](./12-workers-and-timers.md#how-long-a-run-may-take)                                           |
 | How long a run waits for memory or a server                                      | 1 hour                                                                                                  |
 | A timer's history                                                                | [200 runs, and those of the last 2 days](./12-workers-and-timers.md#what-happened), for 90 days at most |
 | The health check                                                                 | 90 seconds from the start                                                                               |
+| A live app that doesn't answer                                                   | [Started again](./01-web-services.md#when-the-app-hangs) after three minutes in a row                   |
+| A worker's health command                                                        | Every minute, [30 seconds at most](./12-workers-and-timers.md#a-health-command)                         |
 | Requests and connections                                                         | [Addresses and network](./06-network.md#requests)                                                       |
 | How often you may ask the API                                                    | [Rate limits](../03-reference/01-errors.md#rate-limits)                                                 |
 

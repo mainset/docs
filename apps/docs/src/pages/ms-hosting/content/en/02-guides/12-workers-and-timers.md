@@ -26,7 +26,7 @@ worker, the second a timer.
 Most of what the guide on web services says goes for both too: [files](./01-web-services.md#files),
 [variables](./01-web-services.md#variables) and [what an app prints](./01-web-services.md#what-your-app-prints). They
 can have [databases](./05-databases.md) and [secrets](/en/docs/ms-secrets/guides/ms-hosting). What they don't have is a
-port, a health check and domains. They don't get `PORT` either.
+port, an address and domains. They don't get `PORT` either.
 
 ## A worker
 
@@ -116,30 +116,84 @@ What it prints is in the app → **Logs**. Does it calculate for hours?
 
 ### It has to end when it can't go on
 
-Nobody asks a worker whether it works: it has no health check. So it has to show it itself.
+Nobody can call a worker to see whether it works. So it has to show it itself.
 
 - **End with an error when you can't go on,** such as when the queue doesn't answer any more. msHosting then starts the
   worker again, and it can connect anew. In both examples an error that nobody catches does that.
-- **Don't catch an error only to print it and wait.** Such a worker looks healthy, and does nothing.
+- **Don't catch an error only to print it and wait.** Such a worker looks healthy, and does nothing. If yours can
+  hang, give it a [health command](#a-health-command).
 - **It has to go on when there's nothing to do.** One that ends without an error is started again too.
 
 If one worker isn't enough, run [several copies](./13-several-copies.md) of it.
+
+### A health command
+
+A worker that hangs doesn't end: it waits for ever for a queue that is gone, or one job never comes to its end. A
+health command finds that out. It's a small program of yours that says whether the worker works. msHosting runs it
+beside the worker, in the same container, every minute.
+
+The worker leaves a sign each time it goes round:
+
+```js
+// In worker.js
+import { writeFileSync } from 'node:fs';
+
+while (!isStopping) {
+  writeFileSync('/tmp/alive', '');
+  // … take a job, and do it
+}
+```
+
+And the command looks how old that sign is:
+
+```js
+// healthy.js
+import { statSync } from 'node:fs';
+
+// Longer than your longest job.
+const LIMIT_MS = 10 * 60 * 1000;
+
+const age = Date.now() - statSync('/tmp/alive').mtimeMs;
+if (age > LIMIT_MS) {
+  console.error(`nothing done for ${Math.round(age / 60_000)} minutes`);
+  process.exit(1);
+}
+```
+
+In the app → **Settings** → **Health command**, write one argument on each line, and deploy:
+
+```
+node
+healthy.js
+```
+
+- **Exit code 0 means that it works.** Anything else doesn't, and neither does a command that takes longer than
+  30 seconds.
+- **After three failures in a row the worker is started again,** the same version with the same settings. The owners get
+  an email, once a day at most. The app → **Usage** and its **Logs** say when and how often it was.
+- **At a deploy, a new version is live once its health command has worked.** Until then it's asked every 5 seconds, for
+  90 seconds at most. Then the deploy fails, and its log has what the command printed.
+- **There's no shell,** as with [the command](./01-web-services.md#the-command), and the program has to be in the image.
+- **It uses the worker's own memory and CPU.** Don't let it do more than look.
+- **Ask only what a new start can help.** If it asks the database, an hour without one is an hour of restarts.
 
 ### When a new version takes over
 
 1. The [release command](./01-web-services.md#the-release-command) runs, if you have one.
 2. The new version starts beside the old one.
-3. Once it has run for 10 seconds without ending, it's live.
+3. Once it has run for 10 seconds without ending, it's live. With a [health command](#a-health-command), once that
+   has worked.
 4. The old one gets the signal `SIGTERM`, and has 30 seconds to end.
 
-If the new version ends within those 10 seconds, the deploy fails, and the old one goes on. The deploy's log has the
-last lines it printed.
+If the new version ends before it's live, the deploy fails, and the old one goes on. The deploy's log has the last lines
+it printed.
 
 > [!IMPORTANT]
-> Both versions work at once for a moment: 10 seconds, and as long as the old one takes to end. So your queue has to
-> cope with two consumers, and give each job to one of them only.
+> Both versions work at once for a moment: until the new one is live, and as long as the old one takes to end. So your
+> queue has to cope with two consumers, and give each job to one of them only.
 
-Ten seconds show that it starts, not that it does its work. Look at its **Logs** after a deploy.
+Ten seconds show that it starts, not that it does its work. Look at its **Logs** after a deploy, or give it a health
+command.
 
 ### How it's told to stop
 
