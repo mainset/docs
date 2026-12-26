@@ -74,8 +74,9 @@ attack is over. That can happen because of another customer's app too.
 ## Long connections
 
 > [!IMPORTANT]
-> A WebSocket can be cut at any moment. It happens at your own deploys, and also when another customer deploys
-> an app on the same server.
+> A WebSocket is cut at your own deploys, when the old version ends. It can also happen at any other moment, though
+> seldom: when another app on your server starts for the first time, stops, or changes its port or its number of
+> copies. All other deploys of other customers leave it open.
 
 Any other request has 10 minutes. Server-sent events, a stream or a slow download that takes longer is cut
 then, and at your own deploys. So your code has to expect it:
