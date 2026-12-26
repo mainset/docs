@@ -75,15 +75,16 @@ describe('importPackages', () => {
     expect(importPackages({ root, packageNames: ['@org/cli'] })).toEqual([
       expect.objectContaining({
         sectionId: 'cli',
-        files: ['en/index.md', 'en/01-build.md', 'en/02-recipes.md'],
+        files: ['en/index.md', 'en/build.md', 'en/recipes.md'],
         warnings: [],
       }),
     ]);
     expect(list('src/pages/cli/content/en')).toEqual([
-      '01-build.md',
-      '02-recipes.md',
+      'build.md',
       'index.md',
+      'recipes.md',
     ]);
+    expect(read('src/pages/cli/content/en/recipes.md')).toContain('order: 2');
     expect(JSON.parse(read('src/pages/cli/content/_package.json'))).toEqual({
       name: '@org/cli',
       version: '1.2.0',
@@ -100,13 +101,13 @@ describe('importPackages', () => {
     expect(read('src/pages/cli/content/en/index.md')).toContain(
       '[License](https://github.com/org/repo/blob/main/packages/cli/LICENSE) ![logo](https://github.com/org/repo/raw/main/packages/cli/logo.png) [web](https://x.dev) [top](#orgcli)',
     );
-    expect(read('src/pages/cli/content/en/01-build.md')).toContain(
+    expect(read('src/pages/cli/content/en/build.md')).toContain(
       [
-        '[Recipes](./02-recipes.md#ci)',
+        '[Recipes](./recipes.md#ci)',
         '[home](./index.md)',
-        '[kit](../../../kit/content/en/01-api.md#x)',
+        '[kit](../../../kit/content/en/api.md#x)',
         '[guide](https://github.com/org/repo/blob/main/docs/guide.md)',
-        '[`./recipes.md`][r]\n\n[r]: ./02-recipes.md',
+        '[`./recipes.md`][r]\n\n[r]: ./recipes.md',
       ].join(', '),
     );
   });
@@ -123,7 +124,7 @@ describe('importPackages', () => {
 
   it('writes pages the kit reads: their edit link, and links to other sections', async () => {
     const { root, read } = createFolder({ ...CLI_FILES, ...KIT_FILES });
-    const filePath = 'src/pages/cli/content/en/01-build.md';
+    const filePath = 'src/pages/cli/content/en/build.md';
 
     importPackages({ root, packageNames: ['@org/cli', '@org/kit'] });
 
@@ -135,6 +136,7 @@ describe('importPackages', () => {
     expect(meta).toMatchObject({
       title: 'Build',
       frontmatter: {
+        sidebar: { order: 1 },
         editUrl:
           'https://github.com/org/repo/edit/main/packages/cli/docs/build.md',
       },
@@ -155,8 +157,8 @@ describe('importPackages', () => {
     importPackages({ root, packageNames: ['@org/cli'] });
 
     expect(list('src/pages/cli/content/en')).toEqual([
-      '01-recipes.md',
       'index.md',
+      'recipes.md',
     ]);
     expect(read('src/pages/cli/content/uk/index.md')).toBe('# Огляд');
     expect(() => importPackages({ root, packageNames: ['@org/kit'] })).toThrow(
@@ -179,7 +181,7 @@ describe('importPackages', () => {
         fromDir: 'repo/packages',
       })[0]?.warnings,
     ).toEqual(["@org/kit: its README doesn't link to docs/api.md"]);
-    expect(list('src/pages/kit/content/en')).toEqual(['01-api.md', 'index.md']);
+    expect(list('src/pages/kit/content/en')).toEqual(['api.md', 'index.md']);
   });
 
   it('says what is wrong', () => {
@@ -201,6 +203,15 @@ describe('importPackages', () => {
         fromDir: 'packages',
       }),
     ).toThrow('holds @other/kit, not @org/kit');
+
+    const { root: indexRoot } = createFolder({
+      ...KIT_FILES,
+      'node_modules/@org/kit/docs/index.md': '# Index\n',
+    });
+
+    expect(() =>
+      importPackages({ root: indexRoot, packageNames: ['@org/kit'] }),
+    ).toThrow('rename docs/index.md');
   });
 });
 
