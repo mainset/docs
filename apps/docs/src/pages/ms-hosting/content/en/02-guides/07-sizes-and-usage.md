@@ -73,6 +73,8 @@ Beside the graphs, the console says when the last 24 hours show it, and which si
 | It ran out of memory          | It was ended for that, once is enough                                     |
 | It needs more CPU than it has | It waited for a quarter of each minute or longer, for 10 minutes in a row |
 
+It also says when the app [hung and was started again](./01-web-services.md#when-the-app-hangs).
+
 A bigger size isn't the only way to more CPU: [more copies](./13-several-copies.md) are another. For memory they aren't.
 
 If its memory grows for days and never goes down, a bigger size only buys time. The app is keeping something

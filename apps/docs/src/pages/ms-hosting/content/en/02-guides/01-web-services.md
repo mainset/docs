@@ -41,11 +41,30 @@ version that can't never takes over from one that can. Don't let it do more work
 - **A path of your own has to answer without a sign-in.** A redirect counts as an answer, and isn't followed.
 - **It's asked with your app's own address as `Host`,** as a visitor would. If your framework has a list of
   allowed hosts, put that address on it.
-- It's asked at a deploy only, never after. An app that ends later is started again.
+- **It goes on being asked** once the version is live: [When the app hangs](#when-the-app-hangs).
 - A `HEALTHCHECK` in your `Dockerfile` is ignored.
 
 When it isn't healthy in time, the deploy fails and says what was answered:
 [When a deploy fails](./04-deploys-and-rollbacks.md#when-a-deploy-fails).
+
+### When the app hangs
+
+An app that ends is started again at once. One can also run and do nothing any more: it's in a loop without an end,
+or waits for ever for a database that is gone. So once a version is live, msHosting asks each of its
+[copies](./13-several-copies.md) for the same path every minute. After three in a row without any answer, it starts that
+copy again: 2 to 4 minutes after it hung.
+
+- **Only silence counts.** Any answer within 10 seconds will do, a 500 or a 503 too. An app that says it has lost its
+  database wouldn't find it sooner by starting again. If yours can only be helped by a new start, let it end: that's
+  `process.exit(1)` in Node.js.
+- **It's the same version, with the same settings.** What was in its memory and in `/tmp` is gone. It gets `SIGTERM`
+  first, and has 10 seconds to end.
+- **You hear of it.** The workspace's owners get an email, once a day at most for an environment. The app → **Usage** says
+  how often it was in the last 24 hours, and a note in its **Logs** is where it stopped. What it printed right before
+  is what to look at.
+- **Work that takes minutes belongs in a [worker](./12-workers-and-timers.md#a-worker).** An app that is so busy that it
+  can't answer for three minutes looks like one that hangs.
+- The questions aren't counted as requests. In your app's own log they have the user agent `msHosting-health-check`.
 
 ## Files
 
@@ -133,7 +152,7 @@ The app → **Settings**, for each environment. They apply from the next deploy.
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Deploy what CI publishes | On: what a push publishes for this environment is deployed at once. Off: you deploy it. At first on, but for one for visitors that isn't the app's only one |
 | Port                     | What the app gets as `PORT`. At first 3000                                                                                                                  |
-| Health check             | [Its path](#the-health-check). At first `/`                                                                                                                 |
+| Health check             | [Its path](#the-health-check), at a deploy and each minute after. At first `/`                                                                              |
 | Size                     | [Memory and CPU](./07-sizes-and-usage.md#sizes). At first what you picked for the new app                                                                   |
 | Copies                   | [How many of it run](./13-several-copies.md) beside each other. At first 1                                                                                  |
 | Command                  | [What starts the app](#the-command), in place of the image's own command. At first none                                                                     |
