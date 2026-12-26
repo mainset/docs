@@ -4,8 +4,8 @@ description: From sign-up to a live URL. Ask for access, create an app, add one 
 
 # Quickstart
 
-This takes a Node.js, Python or Go app, one with a `Dockerfile`, or a static site from your GitHub repository to a
-live URL. You need an owner's role in a workspace, and it's yours if you create one.
+This takes an app in Node.js, Python, Ruby, PHP, Java, .NET, Go or Rust, one with a `Dockerfile`, or a static site from
+your GitHub repository to a live URL. You need an owner's role in a workspace, and it's yours if you create one.
 
 ## 1. Sign up
 
@@ -74,17 +74,23 @@ createServer((request, response) => {
 
 Run `npm install` once to make its lockfile, and commit that too.
 
-If your app reads a `.env` file, set its values in the console: the app → **Variables**. A `.env` file [never gets into the image](../02-guides/03-releases-from-ci.md#env-files).
+If your app reads a `.env` file, set its values in the console: the app → **Variables**. A `.env` file [never gets into the image](../02-guides/14-without-a-dockerfile.md#env-files).
 
-### A Python or Go app
+### An app in another language
 
-It needs no `Dockerfile` either, and has to listen on the port in `PORT`, on `0.0.0.0`.
+It needs no `Dockerfile` either. Commit its lockfile, and read its section:
 
-- **Python:** commit the `uv.lock`, `poetry.lock` or `requirements.txt`, and a file named `Procfile` that says how to
-  start the app: `web: uvicorn main:app --host 0.0.0.0 --port $PORT`.
-  [More about Python](../02-guides/03-releases-from-ci.md#a-python-app)
-- **Go:** commit the `go.mod` and `go.sum`. The program is in the same folder, or the only one in `cmd`.
-  [More about Go](../02-guides/03-releases-from-ci.md#a-go-app)
+| Language                                                                | Besides the code, commit                                                                                                                        |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Python](../02-guides/14-without-a-dockerfile.md#python)                | `uv.lock`, `poetry.lock` or `requirements.txt`, and a `Procfile` that says how to start it: `web: uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| [Ruby](../02-guides/14-without-a-dockerfile.md#ruby)                    | `Gemfile.lock`. Rails starts by itself                                                                                                          |
+| [PHP](../02-guides/14-without-a-dockerfile.md#php)                      | `composer.lock`. The `index.php` is in `public`, `web` or the folder itself                                                                     |
+| [Java, Kotlin](../02-guides/14-without-a-dockerfile.md#java-and-kotlin) | `pom.xml`, or `build.gradle` with `gradlew`                                                                                                     |
+| [.NET](../02-guides/14-without-a-dockerfile.md#net)                     | The project's file, such as `Shop.csproj`                                                                                                       |
+| [Go](../02-guides/14-without-a-dockerfile.md#go)                        | `go.mod` and `go.sum`                                                                                                                           |
+| [Rust](../02-guides/14-without-a-dockerfile.md#rust)                    | `Cargo.toml` and `Cargo.lock`                                                                                                                   |
+
+In Python, Go and Rust your own code has to listen on the port in `PORT`, on `0.0.0.0`. The others do that by themselves.
 
 ### An app with a `Dockerfile`
 

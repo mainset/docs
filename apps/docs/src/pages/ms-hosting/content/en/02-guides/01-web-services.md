@@ -4,9 +4,9 @@ description: What a web service has to do on msHosting, what its container gets,
 
 # Web services
 
-A web service is a program in a container that answers HTTP on one port. Node.js, Python and Go
-apps get their container from their own files; any other from your `Dockerfile`:
-[how it's built](./03-releases-from-ci.md#how-the-app-is-built).
+A web service is a program in a container that answers HTTP on one port. In
+[most languages](./14-without-a-dockerfile.md) the app's own files say how that container is made. In any other, your
+`Dockerfile` does: [how it's built](./03-releases-from-ci.md#how-the-app-is-built).
 
 A program that nobody calls is a [worker or a timer](./12-workers-and-timers.md) instead.
 
@@ -115,7 +115,7 @@ The app → **Variables**, for each environment: plain settings your app reads, 
   that begin with `HOSTING_` are msHosting's own.
 - **Values** have up to 32,768 characters.
 - **They take the place of a `.env` file.** An app without a `Dockerfile` never has one when it runs:
-  [`.env` files](./03-releases-from-ci.md#env-files).
+  [`.env` files](./14-without-a-dockerfile.md#env-files).
 - **A name is there once per environment,** whether it's a variable, a secret or a database's. The second one
   is refused (`variable_conflict`). An environment can have 200 names in all.
 - **A change reaches the app with its next deploy.** Until then the console says **Needs a deploy**:
@@ -217,7 +217,7 @@ migrate
 - It has 15 minutes. If it fails or takes longer, nothing changes, and the old version goes on serving.
 - What it prints is in the deploy's log.
 - **Its program has to be in the image.** In a Node.js app without a `Dockerfile`, the development dependencies
-  are gone by then. So a migration tool belongs in `dependencies`. The same goes for a Python app.
+  are gone by then. So a migration tool belongs in `dependencies`. The same goes for Python, Ruby and PHP.
 - It runs again at every deploy, also when you roll back or change the size. So it must do nothing when
   there's nothing to do.
 - **A migration must suit the version before it too:** that one still runs while the command does its work, and
