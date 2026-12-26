@@ -1,6 +1,6 @@
 ---
 title: Огляд
-description: msHosting запускає ваші вебсервіси, статичні сайти, воркери й таймери на серверах mainset, на Node.js, Python, Ruby, PHP, Java, .NET, Go, Rust або в будь-якому контейнері. Розгортання йде з GitHub Actions без жодного ключа.
+description: msHosting запускає ваші вебсервіси, статичні сайти, воркери й таймери на серверах mainset, на Node.js, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go, Rust або в будь-якому контейнері. Розгортання йде з GitHub Actions без жодного ключа.
 ---
 
 msHosting запускає ваш застосунок на серверах mainset. Застосунок буває чотирьох типів:

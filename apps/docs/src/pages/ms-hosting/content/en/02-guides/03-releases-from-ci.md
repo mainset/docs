@@ -121,8 +121,8 @@ It builds your `Dockerfile`. Beyond [what every web service has to do](./01-web-
 
 ### Without a Dockerfile
 
-The files in the folder say what the app is, and it's built from them: Node.js or Bun, Python, Ruby, PHP, Java or Kotlin,
-.NET, Go or Rust. [Apps without a Dockerfile](./14-without-a-dockerfile.md) says what has to be there in each language, how
+The files in the folder say what the app is, and it's built from them: Node.js, Bun or Deno, Python, Ruby, PHP, Elixir,
+Java or Kotlin, .NET, Go or Rust. [Apps without a Dockerfile](./14-without-a-dockerfile.md) says what has to be there in each language, how
 the app is started, and what Rails, Django, Laravel, Symfony and Spring Boot need.
 
 No `.env` file gets into the image: [where its values go](./14-without-a-dockerfile.md#env-files).

@@ -1,5 +1,5 @@
 ---
-description: Deploy an app in Node.js, Bun, Python, Ruby, PHP, Java, Kotlin, .NET, Go or Rust without writing a Dockerfile. What has to be in the repository, how it's built and started, and what Rails, Django, Laravel, Symfony and Spring Boot need.
+description: Deploy an app in Node.js, Bun, Deno, Python, Ruby, PHP, Elixir, Java, Kotlin, .NET, Go or Rust without writing a Dockerfile. What has to be in the repository, how it's built and started, and what Rails, Django, Laravel, Symfony, Phoenix and Spring Boot need.
 sidebar:
   order: 3.5
 ---
@@ -11,12 +11,14 @@ builds it from them:
 
 | There is                                                                   | It's built as                                             |
 | -------------------------------------------------------------------------- | --------------------------------------------------------- |
+| A `deno.json` with a `start` task                                          | [Deno](#deno), whatever else is there                     |
 | A `package.json` with a `start` script                                     | [Node.js or Bun](#nodejs-and-bun), whatever else is there |
 | `go.mod`                                                                   | [Go](#go)                                                 |
 | `Cargo.toml`                                                               | [Rust](#rust)                                             |
 | `pom.xml`, `build.gradle` or `build.gradle.kts`                            | [Java or Kotlin](#java-and-kotlin)                        |
 | A `.csproj`, `.fsproj`, `.vbproj`, `.sln` or `.slnx`                       | [.NET](#net)                                              |
 | `Gemfile`                                                                  | [Ruby](#ruby)                                             |
+| `mix.exs`                                                                  | [Elixir](#elixir)                                         |
 | `composer.json`, or an `index.php` in `public`, `web` or the folder itself | [PHP](#php)                                               |
 | `uv.lock`, `poetry.lock` or `requirements.txt`                             | [Python](#python)                                         |
 
@@ -39,7 +41,7 @@ a program or a library of the system's. [What it has to do](./03-releases-from-c
 
 ### Styles and scripts of your pages
 
-Does your Ruby, PHP, Python, Java, .NET, Go or Rust app have a `package.json` too, with a `build` script and no `start`
+Does your Ruby, PHP, Python, Elixir, Java, .NET, Go or Rust app have a `package.json` too, with a `build` script and no `start`
 script? Then Node.js runs that script while the app is built, for Vite or Tailwind for example. It isn't in the image
 that runs the app. Commit the lockfile: without one the script isn't run, and the job's log says so.
 
@@ -59,7 +61,7 @@ ones were left out.
 ### The Procfile
 
 A file named `Procfile`, beside your code, says how to start the app. Python always needs one. In Ruby, PHP, Java and
-.NET it takes the place of the usual start. Node.js, Go and Rust don't read it.
+.NET it takes the place of the usual start. Node.js, Deno, Elixir, Go and Rust don't read it.
 
 ```
 web: gunicorn app:app --bind 0.0.0.0:$PORT
@@ -88,6 +90,34 @@ them, 26. A name like `lts/*` isn't read, and `>=22` in `engines.node` means 26 
 **Bun** runs the app if the `start` script begins with `bun`, such as `bun server.ts`. It's the version in
 `packageManager` or `.bun-version`, else the newest 1. With a `bun.lock` and any other `start` script, Bun only installs
 the packages, and Node.js runs the app.
+
+## Deno
+
+The tasks in `deno.json` say what to do:
+
+```json
+{
+  "tasks": {
+    "build": "vite build",
+    "start": "deno serve --allow-net --allow-env main.ts"
+  }
+}
+```
+
+1. It installs what `deno.lock` says. Run `deno install` and commit that file: the build stops at a package that isn't
+   in it.
+2. It runs the `build` task, if there is one. So [Fresh](https://fresh.deno.dev) works as it is.
+3. In the container, `deno task start` runs the app.
+
+- **The port** is set, whatever your code says. `deno serve` needs `--allow-net` for that. Only a server from `node:http`
+  has to read `PORT` itself.
+- **At a deploy,** `deno serve` finishes the requests it's answering. If your code calls `Deno.serve` instead, it has to
+  do that by itself: `Deno.addSignalListener('SIGTERM', () => server.shutdown())`.
+- **Name your packages in `deno.json`** (`imports`) if a second program needs them, such as a
+  [worker](./12-workers-and-timers.md) with a command of its own. Of packages that only the code names
+  (`import … from 'jsr:…'`), those of the `start` task's program are there, and no others.
+
+**Which Deno:** the version in `.dvmrc` or `.tool-versions`, such as `2.9.10`. Without one of them, 2.9.10.
 
 ## Python
 
@@ -155,6 +185,30 @@ What `pg`, `mysql2`, `ruby-vips` and `rmagick` need of the system is there.
 - **Uploads:** keep them in an object storage, with Active Storage. The `local` service can't write here.
 
 It takes about 10 seconds to start at size S.
+
+## Elixir
+
+It gets your packages by `mix.lock`, and makes a [release](https://hexdocs.pm/mix/Mix.Tasks.Release.html). For Phoenix, it
+runs `mix assets.setup` and `mix assets.deploy` first. If `assets` has a `package.json`, commit its lockfile too.
+
+The app starts by itself, without a `Procfile`. In the [command](./01-web-services.md#the-command) and the
+[release command](./01-web-services.md#the-release-command), your release is called `app`, whatever its name is.
+
+**Which Elixir:** the version in `.tool-versions`, with its Erlang if it says one (`elixir 1.19.3-otp-28`). Else 1.20, or an
+older one if `mix.exs` allows only that.
+
+### Phoenix
+
+- **Variables:** `PHX_HOST` is your app's address, such as `shop.example.com`, without `https://`. With another one there,
+  LiveView can't connect. Keep `SECRET_KEY_BASE` (`mix phx.gen.secret` prints one) and `DATABASE_URL` in
+  [msSecrets](/en/docs/ms-secrets/guides/ms-hosting).
+- **Migrations:** run `mix phx.gen.release` once, and commit what it writes. Then the release command is `app`, `eval` and
+  `Shop.Release.migrate`, each on a line of its own, with your app's name in place of `Shop`.
+- **[Several copies](./13-several-copies.md) don't know of each other.** What one of them sends with `Phoenix.PubSub`, only
+  its own visitors get. PubSub's Redis adapter reaches them all.
+- **Memory:** a new Phoenix app takes some 200 MB, so size S at least.
+
+Did `mix phx.gen.release --docker` write a `Dockerfile`? Then that one is used, and works too.
 
 ## PHP
 
