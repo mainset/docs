@@ -47,12 +47,12 @@ The version you then deploy is checked too.
 
 ### A newer base image
 
-That's the system, and Node.js with npm or Python with pip, which your app runs on. One new build usually takes care of most of them.
+That's the system, and what comes with your language, such as npm or pip. One new build usually takes care of most of them.
 
-| Your app has    | Do this                                                                                                                                               |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No `Dockerfile` | Run the workflow again on GitHub. It takes the newest image of [your version](./03-releases-from-ci.md#without-a-dockerfile) of Node.js, Python or Go |
-| A `Dockerfile`  | Name a newer one in `FROM`, and push. With a tag such as `node:26-slim` running the workflow again is enough                                          |
+| Your app has    | Do this                                                                                                                |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| No `Dockerfile` | Run the workflow again on GitHub. It takes the newest image of [your language's version](./14-without-a-dockerfile.md) |
+| A `Dockerfile`  | Name a newer one in `FROM`, and push. With a tag such as `node:26-slim` running the workflow again is enough           |
 
 A smaller base image has fewer packages, so fewer vulnerabilities: `node:26-slim` instead of `node:26`.
 
@@ -70,14 +70,18 @@ of it takes a new major version. With another package manager, use its own comma
 Is it a package you never asked for? Then another one brings it along. `npm explain <package>` says which: update
 that. With **Also in the base image** beside it, the same version came with npm too: that one takes a newer base image.
 
-In a Python or Go project, take a newer version of the package that is named, commit the files that change, and push:
+In another language, take a newer version of the package that is named, commit the files that change, and push:
 
-| Your project has   | Do this                                                                                      |
-| ------------------ | -------------------------------------------------------------------------------------------- |
-| `uv.lock`          | `uv lock --upgrade-package <package>`                                                        |
-| `poetry.lock`      | `poetry update <package>`                                                                    |
-| `requirements.txt` | Write the newer version there                                                                |
-| `go.mod`           | `go get <package>@latest`, then `go mod tidy`. `stdlib` is Go itself: run the workflow again |
+| Your project has          | Do this                                                                                      |
+| ------------------------- | -------------------------------------------------------------------------------------------- |
+| `uv.lock`                 | `uv lock --upgrade-package <package>`                                                        |
+| `poetry.lock`             | `poetry update <package>`                                                                    |
+| `requirements.txt`        | Write the newer version there                                                                |
+| `Gemfile.lock`            | `bundle update --conservative <gem>`                                                         |
+| `composer.lock`           | `composer update <package>`                                                                  |
+| `pom.xml`, `build.gradle` | Write the newer version there. With Spring Boot, a newer Spring Boot brings most of them     |
+| A `.csproj`               | `dotnet add package <package>`                                                               |
+| `go.mod`                  | `go get <package>@latest`, then `go mod tidy`. `stdlib` is Go itself: run the workflow again |
 
 > [!NOTE]
 > Which list a package is in is a good guess, by its kind and its place in the image. What your `Dockerfile` installs
@@ -90,6 +94,7 @@ A check knows only what somebody has written down before. It doesn't find:
 - **mistakes in your own code;**
 - **packages that were built into one file,** as bundlers do: Vite, esbuild, Next.js. The same goes for the scripts of a
   [static site](./02-static-sites.md). Run `npm audit` in the project for those;
+- **the packages in a Rust program:** it doesn't say which it's made of. Run `cargo audit` in the project;
 - **what your app downloads** after it starts;
 - **anything new,** that nobody knows of yet.
 

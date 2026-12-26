@@ -1,6 +1,6 @@
 ---
 title: Overview
-description: msHosting runs your web services, static sites, workers and timers on mainset's servers, in Node.js, Python, Go or any container, deployed from GitHub Actions without a key.
+description: msHosting runs your web services, static sites, workers and timers on mainset's servers, in Node.js, Python, Ruby, PHP, Java, .NET, Go, Rust or any container, deployed from GitHub Actions without a key.
 ---
 
 msHosting runs your app on mainset's servers. An app is one of four kinds:
@@ -10,7 +10,8 @@ msHosting runs your app on mainset's servers. An app is one of four kinds:
 - **Worker:** a program that runs all the time in the background, such as a queue's consumer or a bot.
 - **Timer:** a program that runs at set times and ends, such as a nightly clean-up.
 
-A program in Node.js, Python or Go needs no Dockerfile. Anything else that runs in a container works with one.
+A program in Node.js, Python, Ruby, PHP, Java, .NET, Go or Rust [needs no Dockerfile](./02-guides/14-without-a-dockerfile.md).
+Anything else that runs in a container works with one.
 
 You push to GitHub, and GitHub Actions builds the app and deploys it. There's no deploy key to store:
 GitHub vouches for your repository on every run. The new version of a web service starts beside the
@@ -90,7 +91,7 @@ which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
 2. [Web services](./02-guides/01-web-services.md), [static sites](./02-guides/02-static-sites.md) or
    [workers and timers](./02-guides/12-workers-and-timers.md): what your app gets, and what it has to do.
 3. [Releases from CI](./02-guides/03-releases-from-ci.md): the workflow file, the build, and who may
-   deploy.
+   deploy. [Apps without a Dockerfile](./02-guides/14-without-a-dockerfile.md): each language, and its frameworks.
 4. [What isn't allowed](./02-guides/09-what-isnt-allowed.md), and how to report an app.
 
 Everything else: [deploys and rollbacks](./02-guides/04-deploys-and-rollbacks.md),

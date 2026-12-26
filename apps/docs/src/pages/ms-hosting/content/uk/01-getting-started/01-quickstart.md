@@ -5,8 +5,8 @@ description: Від реєстрації до адреси, що працює. �
 
 # Швидкий старт
 
-Тут ви проведете застосунок на Node.js, Python або Go, застосунок із `Dockerfile` або статичний сайт від
-репозиторію на GitHub до адреси, яку можна відкрити. Потрібна роль власника робочого простору. Якщо ви його створили, вона у вас є.
+Тут ви проведете застосунок на Node.js, Python, Ruby, PHP, Java, .NET, Go або Rust, застосунок із `Dockerfile` або
+статичний сайт від репозиторію на GitHub до адреси, яку можна відкрити. Потрібна роль власника робочого простору. Якщо ви його створили, вона у вас є.
 
 ## 1. Зареєструйтеся
 
@@ -75,17 +75,23 @@ createServer((request, response) => {
 
 Один раз виконайте `npm install`, щоб з'явився lock-файл, і додайте його в коміт.
 
-Якщо застосунок читає файл `.env`, задайте ці значення в консолі: застосунок → **Змінні**. Сам файл `.env` [ніколи не потрапляє в образ](../02-guides/03-releases-from-ci.md#env-files).
+Якщо застосунок читає файл `.env`, задайте ці значення в консолі: застосунок → **Змінні**. Сам файл `.env` [ніколи не потрапляє в образ](../02-guides/14-without-a-dockerfile.md#env-files).
 
-### Застосунок на Python або Go
+### Застосунок іншою мовою
 
-Йому `Dockerfile` теж не потрібен. Слухати він має порт зі змінної `PORT` на `0.0.0.0`.
+Йому `Dockerfile` теж не потрібен. Додайте в коміт lock-файл і прочитайте розділ про свою мову (поки що англійською):
 
-- **Python:** додайте в коміт `uv.lock`, `poetry.lock` або `requirements.txt`, а також файл із назвою `Procfile`. У
-  ньому написано, як запустити застосунок: `web: uvicorn main:app --host 0.0.0.0 --port $PORT`.
-  [Докладніше про Python](../02-guides/03-releases-from-ci.md#a-python-app)
-- **Go:** додайте в коміт `go.mod` і `go.sum`. Програма лежить у тій самій теці, або вона єдина в `cmd`.
-  [Докладніше про Go](../02-guides/03-releases-from-ci.md#a-go-app)
+| Мова                                                                    | Що додати в коміт, крім коду                                                                                                                                        |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Python](../02-guides/14-without-a-dockerfile.md#python)                | `uv.lock`, `poetry.lock` або `requirements.txt`, а також `Procfile`. У ньому написано, як запустити застосунок: `web: uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| [Ruby](../02-guides/14-without-a-dockerfile.md#ruby)                    | `Gemfile.lock`. Rails запускається сам                                                                                                                              |
+| [PHP](../02-guides/14-without-a-dockerfile.md#php)                      | `composer.lock`. Файл `index.php` лежить у `public`, `web` або в самій теці                                                                                         |
+| [Java, Kotlin](../02-guides/14-without-a-dockerfile.md#java-and-kotlin) | `pom.xml` або `build.gradle` разом із `gradlew`                                                                                                                     |
+| [.NET](../02-guides/14-without-a-dockerfile.md#net)                     | Файл проєкту, наприклад `Shop.csproj`                                                                                                                               |
+| [Go](../02-guides/14-without-a-dockerfile.md#go)                        | `go.mod` і `go.sum`                                                                                                                                                 |
+| [Rust](../02-guides/14-without-a-dockerfile.md#rust)                    | `Cargo.toml` і `Cargo.lock`                                                                                                                                         |
+
+На Python, Go і Rust ваш код сам має слухати порт зі змінної `PORT` на `0.0.0.0`. Іншими мовами це відбувається без вас.
 
 ### Застосунок із `Dockerfile`
 

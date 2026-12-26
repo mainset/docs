@@ -427,10 +427,10 @@ jobs:
   [attached to one environment](./05-databases.md#which-databases) at a time: give the others its URL through
   [msSecrets](/en/docs/ms-secrets/guides/ms-hosting).
 
-## A Procfile for a Python worker
+## A Procfile for a worker
 
-A Python app without a `Dockerfile` needs a [`Procfile`](./03-releases-from-ci.md#a-python-app). For a repository that is
-only a worker or only a timer, one line is enough, and its name doesn't matter:
+Without a `Dockerfile`, a [`Procfile`](./14-without-a-dockerfile.md#the-procfile) says how to start an app in Python, Ruby,
+PHP, Java or .NET. For a repository that is only a worker or only a timer, one line is enough, and its name doesn't matter:
 
 ```
 worker: celery -A shop worker
