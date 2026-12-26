@@ -173,7 +173,7 @@ If anything fails before step 4, the new version is removed, and the old one goe
 log then has the last 50 lines the app printed.
 
 > [!IMPORTANT]
-> A WebSocket is cut at your deploys, and at other customers' too: see
+> A WebSocket is cut at your deploys, once the old version ends: see
 > [Long connections](./06-network.md#long-connections).
 
 ## How an app is told to stop
