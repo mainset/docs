@@ -94,7 +94,8 @@ A check knows only what somebody has written down before. It doesn't find:
 - **mistakes in your own code;**
 - **packages that were built into one file,** as bundlers do: Vite, esbuild, Next.js. The same goes for the scripts of a
   [static site](./02-static-sites.md). Run `npm audit` in the project for those;
-- **the packages in a Rust program:** it doesn't say which it's made of. Run `cargo audit` in the project;
+- **the packages in a Rust or Elixir app,** and those that Deno takes from JSR: the image doesn't say which they are. Run
+  `cargo audit` in a Rust project. In an Elixir one, `mix hex.audit` names those that their authors have withdrawn;
 - **what your app downloads** after it starts;
 - **anything new,** that nobody knows of yet.
 

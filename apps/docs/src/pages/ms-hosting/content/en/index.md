@@ -1,6 +1,6 @@
 ---
 title: Overview
-description: msHosting runs your web services, static sites, workers and timers on mainset's servers, in Node.js, Python, Ruby, PHP, Java, .NET, Go, Rust or any container, deployed from GitHub Actions without a key.
+description: msHosting runs your web services, static sites, workers and timers on mainset's servers, in Node.js, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go, Rust or any container, deployed from GitHub Actions without a key.
 ---
 
 msHosting runs your app on mainset's servers. An app is one of four kinds:

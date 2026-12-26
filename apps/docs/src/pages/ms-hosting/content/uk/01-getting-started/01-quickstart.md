@@ -5,7 +5,7 @@ description: Від реєстрації до адреси, що працює. �
 
 # Швидкий старт
 
-Тут ви проведете застосунок на Node.js, Python, Ruby, PHP, Java, .NET, Go або Rust, застосунок із `Dockerfile` або
+Тут ви проведете застосунок на Node.js, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go або Rust, застосунок із `Dockerfile` або
 статичний сайт від репозиторію на GitHub до адреси, яку можна відкрити. Потрібна роль власника робочого простору. Якщо ви його створили, вона у вас є.
 
 ## 1. Зареєструйтеся
@@ -83,9 +83,11 @@ createServer((request, response) => {
 
 | Мова                                                                    | Що додати в коміт, крім коду                                                                                                                                        |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Deno](../02-guides/14-without-a-dockerfile.md#deno)                    | `deno.lock` і задача `start` у `deno.json`                                                                                                                          |
 | [Python](../02-guides/14-without-a-dockerfile.md#python)                | `uv.lock`, `poetry.lock` або `requirements.txt`, а також `Procfile`. У ньому написано, як запустити застосунок: `web: uvicorn main:app --host 0.0.0.0 --port $PORT` |
 | [Ruby](../02-guides/14-without-a-dockerfile.md#ruby)                    | `Gemfile.lock`. Rails запускається сам                                                                                                                              |
 | [PHP](../02-guides/14-without-a-dockerfile.md#php)                      | `composer.lock`. Файл `index.php` лежить у `public`, `web` або в самій теці                                                                                         |
+| [Elixir](../02-guides/14-without-a-dockerfile.md#elixir)                | `mix.exs` і `mix.lock`. Phoenix запускається сам                                                                                                                    |
 | [Java, Kotlin](../02-guides/14-without-a-dockerfile.md#java-and-kotlin) | `pom.xml` або `build.gradle` разом із `gradlew`                                                                                                                     |
 | [.NET](../02-guides/14-without-a-dockerfile.md#net)                     | Файл проєкту, наприклад `Shop.csproj`                                                                                                                               |
 | [Go](../02-guides/14-without-a-dockerfile.md#go)                        | `go.mod` і `go.sum`                                                                                                                                                 |

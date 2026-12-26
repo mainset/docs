@@ -4,7 +4,7 @@ description: From sign-up to a live URL. Ask for access, create an app, add one 
 
 # Quickstart
 
-This takes an app in Node.js, Python, Ruby, PHP, Java, .NET, Go or Rust, one with a `Dockerfile`, or a static site from
+This takes an app in Node.js, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go or Rust, one with a `Dockerfile`, or a static site from
 your GitHub repository to a live URL. You need an owner's role in a workspace, and it's yours if you create one.
 
 ## 1. Sign up
@@ -82,9 +82,11 @@ It needs no `Dockerfile` either. Commit its lockfile, and read its section:
 
 | Language                                                                | Besides the code, commit                                                                                                                        |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Deno](../02-guides/14-without-a-dockerfile.md#deno)                    | `deno.lock`, and a `start` task in `deno.json`                                                                                                  |
 | [Python](../02-guides/14-without-a-dockerfile.md#python)                | `uv.lock`, `poetry.lock` or `requirements.txt`, and a `Procfile` that says how to start it: `web: uvicorn main:app --host 0.0.0.0 --port $PORT` |
 | [Ruby](../02-guides/14-without-a-dockerfile.md#ruby)                    | `Gemfile.lock`. Rails starts by itself                                                                                                          |
 | [PHP](../02-guides/14-without-a-dockerfile.md#php)                      | `composer.lock`. The `index.php` is in `public`, `web` or the folder itself                                                                     |
+| [Elixir](../02-guides/14-without-a-dockerfile.md#elixir)                | `mix.exs` and `mix.lock`. Phoenix starts by itself                                                                                              |
 | [Java, Kotlin](../02-guides/14-without-a-dockerfile.md#java-and-kotlin) | `pom.xml`, or `build.gradle` with `gradlew`                                                                                                     |
 | [.NET](../02-guides/14-without-a-dockerfile.md#net)                     | The project's file, such as `Shop.csproj`                                                                                                       |
 | [Go](../02-guides/14-without-a-dockerfile.md#go)                        | `go.mod` and `go.sum`                                                                                                                           |
