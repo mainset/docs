@@ -31,7 +31,7 @@ permissions:
 
 jobs:
   deploy:
-    runs-on: ubuntu-24.04-arm # what msHosting's servers run
+    runs-on: ubuntu-24.04 # Intel/AMD, as msHosting's servers are
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,8 +43,8 @@ jobs:
           deploy-to: production
 ```
 
-`ubuntu-24.04-arm` matters. On an Intel runner (`ubuntu-latest`) the build works too, but slowly: the
-runner has to act as an Arm processor.
+Use an Intel/AMD runner, such as `ubuntu-24.04` or `ubuntu-latest`. On an Arm one (`ubuntu-24.04-arm`) the
+build works too, but slowly: the runner has to act as an Intel/AMD processor.
 
 ### A static site
 

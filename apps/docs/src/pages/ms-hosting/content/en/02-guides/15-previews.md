@@ -48,7 +48,7 @@ jobs:
     if: github.event_name == 'push'
     # A newer push waits for the deploy before it.
     concurrency: deploy-production
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -66,7 +66,7 @@ jobs:
     concurrency:
       group: preview-${{ github.event.number }}
       cancel-in-progress: true
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

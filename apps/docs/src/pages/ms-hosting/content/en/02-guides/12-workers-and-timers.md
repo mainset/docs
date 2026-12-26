@@ -458,7 +458,7 @@ jobs:
           - hap_0123456789abcdef # my-shop
           - hap_123456789abcdef0 # my-shop-worker
           - hap_23456789abcdef01 # my-shop-cleanup
-    runs-on: ubuntu-24.04-arm # what msHosting's servers run
+    runs-on: ubuntu-24.04 # Intel/AMD, as msHosting's servers are
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

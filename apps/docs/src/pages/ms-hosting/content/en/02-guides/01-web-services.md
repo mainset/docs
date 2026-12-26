@@ -14,7 +14,7 @@ A program that nobody calls is a [worker or a timer](./12-workers-and-timers.md)
 
 - **Listen on `PORT`,** on all interfaces (`0.0.0.0`). It's 3000, unless you change it in the settings.
 - **Answer its [health check](#the-health-check)** within 90 seconds of starting.
-- **Run on `linux/arm64`:** that's what msHosting's servers are. The deploy action builds for it.
+- **Run on `linux/amd64`** (Intel/AMD): that's what msHosting's servers are. The deploy action builds for it.
 - **Write to `/tmp` only.** [Files](#files) says what else can't be written to.
 - **Stop when it's told to.** [How an app is told to stop](#how-an-app-is-told-to-stop) says when, and who
   has to do something about it.
