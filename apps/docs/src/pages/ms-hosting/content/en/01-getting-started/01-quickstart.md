@@ -102,7 +102,8 @@ Any language works. The container has to:
   the app → **Settings** → **Port**, before you push.
 - **Write to `/tmp` only.** The rest of its disk is read-only.
 - **Start without special rights.** A program that changes its user or a file's owner as it starts won't work.
-- **Run on Arm (`linux/arm64`).** The workflow file builds for it. Your base image has to be there for it too.
+- **Run on Intel/AMD (`linux/amd64`).** The workflow file builds for it. An image you built on a Mac with an
+  Apple chip doesn't fit: let the workflow build it.
 
 If your `Dockerfile` only puts a built site behind a web server, you don't need it: deploy that site as a
 static site.
@@ -139,7 +140,7 @@ permissions:
 
 jobs:
   deploy:
-    runs-on: ubuntu-24.04-arm # what msHosting's servers run
+    runs-on: ubuntu-24.04 # Intel/AMD, as msHosting's servers are
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

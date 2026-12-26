@@ -87,7 +87,7 @@ was built or deployed:
 | `site-dir has a package.json`, or `node_modules` or `.git`                                           | That's your project. Give the folder your build makes, such as `dist`, `build` or `out`                                                                                                                                    |
 | `site-dir has files that anybody could read on your site`                                            | It names a `.env…` or a `.git`. Take them out of the folder your build copies them from, such as `public`, or delete them in a step before this one                                                                        |
 | `site-dir has a link`                                                                                | Put a copy of the file there instead                                                                                                                                                                                       |
-| `This runner has no Docker with buildx`                                                              | Use GitHub's own Linux runner: `runs-on: ubuntu-24.04-arm`                                                                                                                                                                 |
+| `This runner has no Docker with buildx`                                                              | Use GitHub's own Linux runner: `runs-on: ubuntu-24.04`                                                                                                                                                                     |
 
 And later:
 
@@ -102,7 +102,7 @@ And later:
 | Code                           | Status | What it means, and what to do                                                                                                                              |
 | ------------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `image_too_large`              | 400    | More than 1 GB, compressed. Start from a slim base, and leave the build tools out with a second stage                                                      |
-| `image_platform_not_supported` | 400    | It's for another processor. Leave the action's `platforms` out, or build for `linux/arm64`                                                                 |
+| `image_platform_not_supported` | 400    | It's for another processor. Leave the action's `platforms` out, or build for `linux/amd64`                                                                 |
 | `image_platform_unknown`       | 400    | It doesn't say which processor it's for. Build it with the deploy action                                                                                   |
 | `image_not_supported`          | 400    | It isn't an image that can run, or it has more than 300 layers, those for all its processors together. Then put commands that belong together in one `RUN` |
 | `image_size_wrong`             | 400    | The image says of one of its layers that it's bigger or smaller than it is. Build it again with the deploy action                                          |
