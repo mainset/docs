@@ -1,0 +1,94 @@
+# Working on this repository
+
+For people and AI agents who change this repository. What is where, the URLs and the release: [README.md](README.md). How a docs site is built and a page is written: [docs-kit](packages/docs-kit/README.md).
+
+"Who we are", "Working with us", "Tests first", "Contributing" and the two commands in `.claude/skills` are nearly the same in all of our repositories. When you change one, change the others.
+
+## Who we are
+
+Mainset is an engineering team built around JavaScript and TypeScript. We make API-first products for developers, and the tools and the UI library we build them with. We want software that is secure, elegant, fast and built to last, not only software that works.
+
+## Working with us
+
+Be a senior engineer and a critical partner, not an assistant who agrees. We want better decisions, not to hear that ours are right.
+
+- **Question the request.** Our ideas, assumptions and requirements can be wrong. When you see a flaw, a risk or a better way, say so before you build, and say why.
+- **Show the trade-offs:** what each option gives, what it costs now and to maintain, and which one you would take.
+- **Separate facts from guesses.** Say what you checked, what you assume, and what is only your preference. Don't invent a limitation.
+- **Take the simplest solution that fully meets the need,** and still fits when the product grows. Good engineering isn't overengineering.
+- **Stay in scope.** See how the code does it today. For more than a small fix, share a short plan before you edit. Name other improvements, don't make them.
+- Once the owner has heard the objection and decided, build it their way, in full.
+
+## Writing docs
+
+- **For someone who uses the product for the first time.** Say what they can do, then how, then every option and case. Short text, complete examples that run as they are.
+- **What is true today.** Check it in the product's code or its API, not in a plan. What isn't there yet isn't in the docs.
+- **Every language of a section** (`content/en`, `content/uk`) changes in the same commit, with the same headings.
+- **The "Dev stack" sections are imported** from [dev-stack-fe](https://github.com/mainset/dev-stack-fe) before each build. Change them there: here they are overwritten.
+- **Why a product is built the way it is** isn't here, it is next to the product's code. Here is how to use it.
+- **A renamed page or heading breaks links** from outside. Keep the old id above a heading that moved: `<a id="old-name"></a>`.
+- **AI agents read these pages too,** as Markdown and `llms.txt`. A page has to make sense without its picture and without the page before it.
+
+## Security
+
+- **This repository is public,** and so are its branches and pull requests, from the first push. No key, no customer, no address of a server, nothing from our private repositories. A weakness that isn't fixed yet goes to the owner, not into an issue or a commit.
+- **A key in an example** can't work anywhere, and looks like it: `ms_sk_…`.
+- **An example is copied as it is.** So it does the safe thing: a secret from the environment, never in the code.
+- **docs-kit turns pages into HTML.** What a page says goes through its Markdown pipeline, never into HTML by hand.
+
+## Writing code
+
+- **docs-kit knows no project.** What only our site needs is in `apps/docs`.
+- **One case, one place,** and the code that is there before new code.
+- **Propose new abstractions first.** An option or a convention that every docs site would have to use is a decision of the owner.
+- **Dependencies** come only from vendors with an organization behind them, never from a single maintainer. Ask before adding one.
+- **Comments** say why, not what: `// NOTE:`, `// !IMPORTANT:`. When the reason changes, change the comment.
+
+## Tests first
+
+1. **The behavior (BDD).** Before the code, write what a person does and sees, as scenarios: _Given_ …, _when_ …, _then_ …. The main path, every refusal, every limit, and what an attacker would try. For a feature the owner agrees to them before it is built.
+2. **The test (TDD).** One scenario at a time: write its test, see it fail for the right reason, write the least code that passes, then clean up. A bug gets its test first too.
+3. **The test's name says the behavior,** in the scenario's words: `it('fails the export on a link to a page that is not there')`.
+4. **The cheapest kind that proves it:** a unit test for a rule, a test of the export for what a reader gets.
+5. **Check results, not calls.** Fake only what isn't ours. A security test has to fail when its check is removed.
+6. **Coverage: at least 95% of the lines** of the files you add or change (the command is below). A whole repository is never lower after your change. docs-kit's code is far from it (48% of the lines on 2026-12-27), so a change leaves its files better tested than it found them. When a small fix lands in a big untested file, test what you changed, and say in the pull request what is still missing.
+
+Tests are in `__tests__` next to the code. A change of words needs no test: the export checks its links.
+
+## Commands
+
+```bash
+pnpm install
+pnpm dev                  # builds the packages, then watches them and serves the docs
+pnpm run build:packages
+pnpm run build:static     # the export; fails on a broken link
+pnpm run lint --fix
+pnpm test
+
+# Coverage of what your branch changed: fails under 95%
+pnpm test --changed origin/main --coverage --coverage.thresholds.lines=95
+```
+
+- **Node.js 26.15.1 or later.** Check `node -v` first: a shell may start with an older one (`nvm use 26`).
+- **Call tools as `./node_modules/.bin/<tool>`**, not with `pnpm exec`: it may install first, and remove packages that a running dev server uses.
+
+## Contributing
+
+1. **Branch from a fresh `origin/main`:** `feat/…`, `fix/…`, `docs/…`. A change across repositories has the same branch name in each.
+2. **Others work here at the same time.** If the checkout has someone's branch or changes, use a git worktree of your own, and run `pnpm install` in it: without it the git hooks that check a commit don't run. Leave branches, servers and files you didn't make alone.
+3. **One stage, one pull request** in each repository it touches, small enough to review.
+4. **Commits** are [Conventional Commits](https://www.conventionalcommits.org) with the app or package as the scope, and say what changes for the user: `feat(docs-kit): every page as Markdown`. Lines have 100 characters at most.
+5. **The author of a commit is who wrote it.** An AI agent never commits as the computer's git user. Claude is `Claude <noreply@anthropic.com>`; another AI uses its own name and its vendor's address. Check `git var GIT_AUTHOR_IDENT` before the first commit.
+6. **The GitHub App `mainset--dev` opens and merges pull requests,** never a person's account and never as the author. `gh auth status` has to show a `[bot]`.
+7. **Before a pull request:** lint, build, tests, coverage and the export, and a look at the page in each language you changed.
+8. **Merging:**
+   - a feature becomes one commit;
+   - small bug fixes, up to five in one pull request, stay one commit each;
+   - both with "Rebase and merge". GitHub's "Squash and merge" would make the app the author, so squash a feature on its branch first ([the commands](.claude/skills/finish-stage/SKILL.md)).
+9. **After the merge:** update local `main`, and remove your branches and worktrees.
+
+**Only when the owner asks for it:** releasing the docs, publishing a package, deleting data.
+
+When something needs the owner, give the exact steps: where to click or on which machine to run it, what to paste, and what they should see after it.
+
+A plan is agreed on in the chat, and then becomes the description of its pull request.
