@@ -41,8 +41,10 @@ await fetch(`${MS_AUTH}/apps/${APP_ID}/sign-out`, {
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify({ refresh_token }),
 });
-// always 204
+// 204, also when the session is over already
 ```
+
+A `500` means that the session may still be open: ask again.
 
 ## The user's devices
 
