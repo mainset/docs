@@ -148,7 +148,8 @@ your range has it, and without a range too.
 - **Django reads its settings while it's built,** and your variables aren't there yet. If it stops at a missing
   `SECRET_KEY`, give it any other value in `build-args`: `SECRET_KEY=only-for-the-build`. The real one goes in
   [msSecrets](/en/docs/ms-secrets/guides/ms-hosting).
-- **`ALLOWED_HOSTS`** needs your app's address and your own domains.
+- **`ALLOWED_HOSTS`** needs your app's address and your own domains. The address is in `HOSTING_URL`, so you don't have to
+  write it down: [how](./15-previews.md#its-address-in-your-code).
 - **For `https`** it needs one line: `SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')`. Without it, forms
   may be refused, and redirects can go in circles.
 
@@ -200,7 +201,7 @@ older one if `mix.exs` allows only that.
 ### Phoenix
 
 - **Variables:** `PHX_HOST` is your app's address, such as `shop.example.com`, without `https://`. With another one there,
-  LiveView can't connect. Keep `SECRET_KEY_BASE` (`mix phx.gen.secret` prints one) and `DATABASE_URL` in
+  LiveView can't connect. For [previews](./15-previews.md#its-address-in-your-code), let your code read `HOSTING_URL` instead. Keep `SECRET_KEY_BASE` (`mix phx.gen.secret` prints one) and `DATABASE_URL` in
   [msSecrets](/en/docs/ms-secrets/guides/ms-hosting).
 - **Migrations:** run `mix phx.gen.release` once, and commit what it writes. Then the release command is `app`, `eval` and
   `Shop.Release.migrate`, each on a line of its own, with your app's name in place of `Shop`.

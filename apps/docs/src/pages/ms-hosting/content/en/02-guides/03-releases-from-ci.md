@@ -68,6 +68,11 @@ steps:
 
 The step fails if the folder has [a file that nobody should read](./02-static-sites.md#limits), such as `.env`.
 
+### Pull requests
+
+With a second job, each pull request gets a copy of the app at an address of its own:
+[Previews of pull requests](./15-previews.md).
+
 ### A worker or a timer
 
 The file is the same as for a web service. If one repository is a web service and a worker or a timer too,
@@ -75,15 +80,16 @@ The file is the same as for a web service. If one repository is a web service an
 
 ## The action's inputs and outputs
 
-| Input        | Notes                                                                                                    |
-| ------------ | -------------------------------------------------------------------------------------------------------- |
-| `app-id`     | Required. The app's id (`hap_…`). It isn't a secret                                                      |
-| `deploy-to`  | The environment, by its name. Without it the release is only published, and you deploy it in the console |
-| `context`    | The folder to build. The repository's root, unless you say otherwise                                     |
-| `dockerfile` | The Dockerfile. `Dockerfile` in the context, unless you say otherwise                                    |
-| `build-args` | Arguments of the build, a `NAME=value` on each line. **Never a secret:** they can be read from the image |
-| `platforms`  | What to build for. Leave it out: the action asks msHosting                                               |
-| `site-dir`   | The folder of a built static site. Not together with `context`, `dockerfile` or `build-args`             |
+| Input        | Notes                                                                                                      |
+| ------------ | ---------------------------------------------------------------------------------------------------------- |
+| `app-id`     | Required. The app's id (`hap_…`). It isn't a secret                                                        |
+| `deploy-to`  | The environment, by its name. Without it the release is only published, and you deploy it in the console   |
+| `preview`    | `true` in a job for pull requests, in place of `deploy-to`: [a copy of the app for each](./15-previews.md) |
+| `context`    | The folder to build. The repository's root, unless you say otherwise                                       |
+| `dockerfile` | The Dockerfile. `Dockerfile` in the context, unless you say otherwise                                      |
+| `build-args` | Arguments of the build, a `NAME=value` on each line. **Never a secret:** they can be read from the image   |
+| `platforms`  | What to build for. Leave it out: the action asks msHosting                                                 |
+| `site-dir`   | The folder of a built static site. Not together with `context`, `dockerfile` or `build-args`               |
 
 All folders are given from the repository's root.
 
@@ -96,13 +102,14 @@ All folders are given from the repository's root.
 
 The step waits until the deploy is over, 15 minutes at most:
 
-| What happened                                                          | The step                                             |
-| ---------------------------------------------------------------------- | ---------------------------------------------------- |
-| It's live. For a timer: its next run uses this version                 | Succeeds                                             |
-| The app didn't start, ended at once, or didn't answer its health check | Fails, with the reason. What was live still is       |
-| A newer deploy took its place                                          | Succeeds, with a warning                             |
-| The environment doesn't deploy what CI publishes, or it's stopped      | Succeeds, with a warning. The release is there       |
-| It isn't over after 15 minutes, or msHosting stops answering           | Fails. The deploy goes on: look at it in the console |
+| What happened                                                          | The step                                                    |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------- |
+| It's live. For a timer: its next run uses this version                 | Succeeds                                                    |
+| The app didn't start, ended at once, or didn't answer its health check | Fails, with the reason. What was live still is              |
+| A newer deploy took its place                                          | Succeeds, with a warning                                    |
+| The environment doesn't deploy what CI publishes, or it's stopped      | Succeeds, with a warning. The release is there              |
+| A pull request gets no preview                                         | Succeeds, and says [why](./15-previews.md#when-theres-none) |
+| It isn't over after 15 minutes, or msHosting stops answering           | Fails. The deploy goes on: look at it in the console        |
 
 ## How the app is built
 
@@ -168,7 +175,7 @@ A run gets in when all of this is true:
 - it uses the workflow file named in the app → CI. If none is named, any of the repository's may. The file is
   named with its repository, so after renaming that, change it here too;
 - for an [environment for visitors](./04-deploys-and-rollbacks.md#environments), it runs on the production
-  branch, which the app → CI names too. A run for a pull request never deploys there;
+  branch, which the app → CI names too. A run for a pull request never deploys there. It can have [a preview](./15-previews.md);
 - an owner of the workspace has a confirmed email.
 
 Whoever can push to your production branch can deploy to your visitors. Protect that branch on GitHub.
@@ -198,6 +205,7 @@ an image from another registry.
 
 - **What stays:** what's live or ran last in each environment, what you pushed in the last day, the last 10
   versions each environment ran, and the app's 10 newest releases.
+- **What was built for a pull request** stays only while its [preview](./15-previews.md) runs it.
 - **What goes:** everything older. When your images take more than your workspace may store, the older ones
   of those 10 go too. The release stays in the list, marked **Image deleted**, and can't be deployed any more.
   To go back to it, run the workflow for its commit again: that makes a new release.
