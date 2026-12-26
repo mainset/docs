@@ -96,15 +96,15 @@ Anything on the internet, except:
 | Other protocols than TCP and UDP | Only `ping` works beside them                                                                                                |
 | Private and reserved addresses   | Nothing of yours is there. That's also why one app can't reach another but by its public address                             |
 
-And within limits:
+And within limits, for all [copies](./13-several-copies.md) of an app together:
 
-| What             | Limit for each app             |
-| ---------------- | ------------------------------ |
-| Sending          | 100 Mbit/s                     |
-| Sending over UDP | 10 Mbit/s                      |
-| New connections  | 100 a second, 1,000 in a burst |
-| Open connections | 4,096                          |
-| DNS lookups      | 200 a second                   |
+| What             | Limit for each app                               |
+| ---------------- | ------------------------------------------------ |
+| Sending          | 100 Mbit/s, and with several copies 200 together |
+| Sending over UDP | 10 Mbit/s                                        |
+| New connections  | 100 a second, 1,000 in a burst                   |
+| Open connections | 4,096                                            |
+| DNS lookups      | 200 a second                                     |
 
 An app that opens a new connection for every request gets there soon. Keep connections open and use them
 again: a pool for the database, `keep-alive` for HTTP.

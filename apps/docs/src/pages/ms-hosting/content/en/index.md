@@ -77,8 +77,8 @@ which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
 - **Databases.** mainset doesn't run one for you. [Connect one you have](./02-guides/05-databases.md) by
   its URL.
 - **Disks.** What an app writes is gone when it restarts. Keep files and data elsewhere.
-- **More than one instance.** One container runs in each environment. A bigger size is the way to more
-  power.
+- **More than one server for an app.** It can run as [several copies](./02-guides/13-several-copies.md), and they're
+  all on one server. Their number changes only when you change it.
 - **Choosing a region.** You can't pick where an app runs.
 - **Keeping logs for longer than 7 days.** For a week you can [read and search](./02-guides/01-web-services.md#what-your-app-prints)
   what an app printed. To keep it longer, send it to a log service of your own.
@@ -97,6 +97,7 @@ Everything else: [deploys and rollbacks](./02-guides/04-deploys-and-rollbacks.md
 [databases](./02-guides/05-databases.md), [your own domain](./02-guides/11-your-own-domain.md),
 [addresses and network](./02-guides/06-network.md),
 [sizes and usage](./02-guides/07-sizes-and-usage.md),
+[several copies of an app](./02-guides/13-several-copies.md),
 [access and limits](./02-guides/08-access-and-limits.md),
 [security checks](./02-guides/10-security-checks.md) of what you run, and
 [errors](./03-reference/01-errors.md).
