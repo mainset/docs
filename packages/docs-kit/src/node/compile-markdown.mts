@@ -19,6 +19,8 @@ import {
   parseFrontmatter,
 } from './frontmatter.mjs';
 import { highlightCode } from './highlight-code.mjs';
+import type { UrlReplacement } from './markdown-urls.mjs';
+import { replaceUrls } from './markdown-urls.mjs';
 import { createSlugger } from './slugger.mjs';
 import { nodeToText, visit } from './syntax-tree.mjs';
 
@@ -179,26 +181,6 @@ function compilePageLink(
     pageKey: contentPathToPageKey(target.relativePath),
     hash: hash ? `#${hash}` : '',
   });
-}
-
-/** {source} with the URL of {node}, a link or a `[name]: url`, replaced */
-function replaceUrl(
-  source: string,
-  node: Link | Definition,
-  url: string,
-): string {
-  const start = node.position?.start.offset ?? 0;
-  const end = node.position?.end.offset ?? 0;
-  // NOTE: after the link's own text, which may hold the same characters
-  const textEnd =
-    ('children' in node && node.children.at(-1)?.position?.end.offset) || start;
-  const urlStart = source.indexOf(node.url, textEnd);
-
-  return urlStart === -1 || urlStart >= end
-    ? source
-    : source.slice(0, urlStart) +
-        url +
-        source.slice(urlStart + node.url.length);
 }
 
 const element = (
@@ -369,14 +351,14 @@ async function compileMarkdown(
   }
 
   // ========== links between pages ==========
-  const pageLinks: { node: Link | Definition; pageLink: string }[] = [];
+  const pageLinks: UrlReplacement[] = [];
   const collectPageLink = (node: Link | Definition) => {
     if (!location) return;
 
     const pageLink = compilePageLink(node.url, filePath, contentDirName);
 
     if (pageLink) {
-      pageLinks.push({ node, pageLink });
+      pageLinks.push({ node, url: pageLink });
     } else if (/\.md(#|$)/i.test(node.url) && !isExternalUrl(node.url)) {
       warnings.push(
         `link to "${node.url}" points outside the "${locale}" pages, so it is left as it is`,
@@ -387,22 +369,10 @@ async function compileMarkdown(
   visit(mdast, 'link', collectPageLink);
   visit(mdast, 'definition', collectPageLink);
 
-  // NOTE: from the last one to the first, so the positions of the others stay right
-  const markdown = pageLinks
-    .toSorted(
-      (a, b) =>
-        (b.node.position?.start.offset ?? 0) -
-        (a.node.position?.start.offset ?? 0),
-    )
-    .reduce(
-      (source, { node, pageLink }) => replaceUrl(source, node, pageLink),
-      body,
-    )
-    .slice(titleEnd)
-    .trim();
+  const markdown = replaceUrls(body, pageLinks).slice(titleEnd).trim();
 
-  pageLinks.forEach(({ node, pageLink }) => {
-    node.url = pageLink;
+  pageLinks.forEach(({ node, url }) => {
+    node.url = url;
   });
 
   // ========== code blocks: highlighted at build time ==========

@@ -107,6 +107,9 @@ function DocsPageView() {
   const { title, description, frontmatter } = page.meta;
   const markdownPath = pageTextPath(site, section, locale, page.key);
   const fullSectionPath = sectionFullTextPath(site, section, locale);
+  const editUrl =
+    frontmatter.editUrl ??
+    (section.editUrl && `${section.editUrl}${page.filePath}`);
   const textUrl = (routerPath: string) => siteUrl(site, routerPath, basename);
 
   return (
@@ -226,9 +229,9 @@ function DocsPageView() {
       >
         <Hr className="msd-divider" />
 
-        {section.editUrl && (
+        {editUrl && (
           <TextLink
-            href={`${section.editUrl}${page.filePath}`}
+            href={editUrl}
             lnkUnderline="hover"
             txtColor="muted"
             className="msd-article__action"

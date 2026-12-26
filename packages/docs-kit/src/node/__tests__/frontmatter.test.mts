@@ -99,7 +99,7 @@ describe('checkFrontmatter', () => {
     });
 
     expect(warnings).toEqual([
-      'unknown frontmatter field "sidbar" (known: title, description, toc, sidebar)',
+      'unknown frontmatter field "sidbar" (known: title, description, toc, editUrl, sidebar)',
       'unknown frontmatter field "sidebar.ordr" (known: label, order, hidden, anchors)',
     ]);
   });

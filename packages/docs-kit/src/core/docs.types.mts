@@ -27,6 +27,8 @@ interface DocsPageFrontmatter {
   };
   /** `false` hides the "On this page" panel */
   toc?: boolean;
+  /** Where the page is edited, when not in the section's `editUrl` (`ms-docs import` sets it) */
+  editUrl?: string;
   [key: string]: unknown;
 }
 
@@ -77,6 +79,16 @@ type DocsCategoriesConfig = Record<string, DocsCategoryConfig>;
  */
 type DocsCategoryLabels = Record<string, string>;
 
+/** `content/_package.json`: the npm package a section's pages come from (`ms-docs import`) */
+interface DocsPackage {
+  /** `@mainset/cli` */
+  name: string;
+  version: string;
+  description?: string;
+  /** Its folder in the repository */
+  repositoryUrl?: string;
+}
+
 /** What `import.meta.webpackContext()` / `require.context()` return */
 interface DocsContentContext {
   keys(): string[];
@@ -108,11 +120,17 @@ interface DocsSectionOptions {
   /** URL segment of the section @default id */
   path?: string;
   label: DocsLocalized<string>;
-  /** One sentence on what it documents: the section's card (`DocsSectionCards`) */
+  /**
+   * One sentence on what it documents: the section's card, the header's menu, `llms.txt`
+   * @default the description of its npm package, if it is one's
+   */
   description?: DocsLocalized<string>;
   /** The id of its group (`DocsSiteOptions.groups`): sections are listed by group */
   group?: string;
-  /** The source of what it documents: the header's repository link on its pages */
+  /**
+   * The source of what it documents: the header's repository link on its pages
+   * @default the repository of its npm package, if it is one's
+   */
   repositoryUrl?: string;
   /**
    * The section's pages: `import.meta.webpackContext('./content', { recursive: true, regExp: /\.(md|json)$/ })`.
@@ -233,6 +251,8 @@ interface DocsSectionLocaleIndex {
 /** A section of the site: its options (but its content, read into the index), `path` resolved */
 interface DocsSection extends Omit<DocsSectionOptions, 'path' | 'content'> {
   path: string;
+  /** The npm package it documents, when its pages come from one (`ms-docs import`) */
+  package?: DocsPackage;
   /** A page key's URL inside the section: the categories' `path` applied (the same in every locale) */
   pagePath: (pageKey: string) => string;
   /** Built on first use and cached: the sidebar and pages of the section in one locale */
@@ -273,6 +293,7 @@ export type {
   DocsNavCategory,
   DocsNavItem,
   DocsNavPage,
+  DocsPackage,
   DocsPage,
   DocsPageContent,
   DocsPageFrontmatter,

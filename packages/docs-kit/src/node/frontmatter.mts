@@ -177,6 +177,7 @@ const FRONTMATTER__SCHEMA: Record<
   title: 'string',
   description: 'string',
   toc: 'boolean',
+  editUrl: 'string',
   sidebar: {
     label: 'string',
     order: 'number',

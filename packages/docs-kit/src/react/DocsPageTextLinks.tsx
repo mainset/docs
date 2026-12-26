@@ -1,6 +1,10 @@
 'use client';
 
-import { HStack, Link as TextLink } from '@mainset/react/elements';
+import {
+  HStack,
+  Link as TextLink,
+  VisuallyHidden,
+} from '@mainset/react/elements';
 import React from 'react';
 import { useHref } from 'react-router';
 
@@ -83,8 +87,7 @@ function DocsPageTextLinks({
           );
         }}
       >
-        <CopyIcon />{' '}
-        <span role="status">{isCopied ? ui.copiedCode : ui.copyPage}</span>
+        <CopyIcon /> {isCopied ? ui.copiedCode : ui.copyPage}
       </TextLink>
       <TextLink {...linkProps} href={pageHref}>
         <FileTextIcon /> {ui.viewAsMarkdown}
@@ -92,6 +95,8 @@ function DocsPageTextLinks({
       <TextLink {...linkProps} href={fullSectionHref}>
         <FilesIcon /> {ui.allPagesInOneFile}
       </TextLink>
+      {/* NOTE: outside the button: inside, it would take the button's name away */}
+      <VisuallyHidden role="status">{isCopied && ui.copiedCode}</VisuallyHidden>
     </HStack>
   );
 }
