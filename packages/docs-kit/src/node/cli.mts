@@ -3,14 +3,17 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { ejectDocsApp } from './eject.mjs';
+import { importPackages } from './import-packages.mjs';
 import { initDocsApp } from './init.mjs';
 import { exportStaticSite } from './static-export.mjs';
 import { previewStaticSite } from './static-preview.mjs';
 
-const USAGE = `Usage: ms-docs <init [dir] | export | preview | eject> [options]
+const USAGE = `Usage: ms-docs <init [dir] | import <package…> | export | preview | eject> [options]
 
 init     creates a docs project in [dir] (default: the current folder): config, home page,
          routes, a first section; never overwrites a file
+import   makes a section of the docs each npm package ships (README.md, docs/*.md); run it before
+         every build, what it writes is generated
 export   renders every page of an ms-cli SSR build (run \`ms-cli web-app --exec build\` first)
          into static HTML, following the site's links from the entries
 preview  serves the export like a static host would (GitHub Pages), to check it locally
@@ -18,6 +21,10 @@ eject    copies the app engine (entries, server render, routes, HTML template) i
          project, to change it; the project's copies are built instead of the kit's
 
 Options:
+  --from <dir>         import: the folder that holds the packages' folders, to see docs before they
+                       are published (default: the installed packages)
+  --locale <locale>    import: the locale the docs are written in (default: en)
+  --branch <name>      import: the branch of the links to the repository (default: main)
   --out <dir>          output folder (default: dist/static)
   --entry <path>       where crawling starts, repeatable (default: /)
   --not-found <path>   rendered into 404.html (default: /404)
@@ -32,6 +39,9 @@ const parseCliArgs = (argv: string[]) =>
     args: argv,
     allowPositionals: true,
     options: {
+      from: { type: 'string' },
+      locale: { type: 'string' },
+      branch: { type: 'string' },
       out: { type: 'string' },
       entry: { type: 'string', multiple: true },
       'not-found': { type: 'string' },
@@ -68,6 +78,31 @@ function initCommand({ positionals }: CliArgs) {
       list('already there, left as they were', skipped) +
       `\n   Next: ${cdStep}pnpm install && pnpm run dev\n`,
   );
+}
+
+function importCommand({ positionals, values }: CliArgs) {
+  try {
+    const sections = importPackages({
+      packageNames: positionals.slice(1),
+      ...(values.from !== undefined && { fromDir: values.from }),
+      ...(values.locale !== undefined && { locale: values.locale }),
+      ...(values.branch !== undefined && { branch: values.branch }),
+    });
+
+    sections
+      .flatMap(({ warnings }) => warnings)
+      .forEach((warning) => console.warn(`⚠️  ${warning}`));
+    console.log(
+      `\n✅ [ms-docs] imported:\n${sections
+        .map(
+          (section) =>
+            `   ${section.package.name} ${section.package.version}: ${section.files.length} pages in src/pages/${section.sectionId}/content`,
+        )
+        .join('\n')}\n`,
+    );
+  } catch (error) {
+    reportFailure(error);
+  }
 }
 
 function ejectCommand() {
@@ -134,6 +169,7 @@ const COMMAND__BY_NAME: Record<
   (args: CliArgs) => void | Promise<void>
 > = {
   init: initCommand,
+  import: importCommand,
   export: exportCommand,
   preview: previewCommand,
   eject: ejectCommand,

@@ -4,3 +4,26 @@
   padding: 0;
   list-style: none;
 }
+
+// ========== The header's menu ==========
+
+// NOTE: a description wraps instead of stretching the menu; many sections scroll
+.msd-section-menu {
+  max-inline-size: 26rem;
+  max-block-size: calc(100vh - var(--msd-header-height) - var(--ms-space-4));
+  overflow-y: auto;
+}
+
+.msd-section-menu__item {
+  min-inline-size: 0;
+  white-space: normal;
+}
+
+// ========== The sidebar's title ==========
+
+.msd-section-title {
+  margin-block-end: var(--ms-space-4);
+
+  // NOTE: in line with the text of the links below it
+  padding-inline: var(--ms-space-2);
+}

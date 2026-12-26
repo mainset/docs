@@ -32,6 +32,7 @@ export {
   DocsSectionLinks,
   DocsSectionMenu,
   DocsSectionNavigation,
+  DocsSectionTitle,
   useDocsSection,
 } from './DocsSections.js';
 export type { DocsSectionCardsProps } from './DocsSections.js';

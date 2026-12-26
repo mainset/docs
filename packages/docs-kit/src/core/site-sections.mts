@@ -49,6 +49,10 @@ const findLinkedSection = (
     ? section
     : site.sections.find(({ id }) => id === sectionId);
 
+/** The page of an npm package on npm */
+const npmPackageUrl = (packageName: string) =>
+  `https://www.npmjs.com/package/${packageName}`;
+
 type DocsRepositoryHostId = 'github' | 'gitlab' | 'bitbucket' | 'other';
 
 interface DocsRepositoryHost {
@@ -80,5 +84,11 @@ function repositoryHost(repositoryUrl: string): DocsRepositoryHost {
     : { id: 'other', name: hostname };
 }
 
-export { findLinkedSection, findSection, groupSections, repositoryHost };
+export {
+  findLinkedSection,
+  findSection,
+  groupSections,
+  npmPackageUrl,
+  repositoryHost,
+};
 export type { DocsRepositoryHost, DocsRepositoryHostId, DocsSectionList };

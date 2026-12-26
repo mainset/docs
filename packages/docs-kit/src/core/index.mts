@@ -32,6 +32,7 @@ export {
 export {
   findSection,
   groupSections,
+  npmPackageUrl,
   repositoryHost,
 } from './site-sections.mjs';
 export type {

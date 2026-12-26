@@ -6,6 +6,7 @@ import { Outlet } from 'react-router';
 
 import type { DocsPage } from '../core/docs.types.mjs';
 import { sectionPagePath } from '../core/locale-path.mjs';
+import { DocsSectionTitle } from './DocsSections.js';
 import { DOCS_MAIN__ID, DocsShell } from './DocsShell.js';
 import { DocsSidebar } from './DocsSidebar.js';
 import { DocsToc, DocsTocDisclosure } from './DocsToc.js';
@@ -45,13 +46,16 @@ function DocsSectionLayout({ sectionId }: { sectionId: string }) {
   );
 
   const sidebar = (
-    <DocsSidebar
-      items={nav}
-      currentPageKey={page?.key}
-      activeHeadingId={activeHeadingId}
-      getPagePath={getPagePath}
-      label={ui.pageNavigation}
-    />
+    <>
+      <DocsSectionTitle section={section} />
+      <DocsSidebar
+        items={nav}
+        currentPageKey={page?.key}
+        activeHeadingId={activeHeadingId}
+        getPagePath={getPagePath}
+        label={ui.pageNavigation}
+      />
+    </>
   );
 
   return (

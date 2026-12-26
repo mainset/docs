@@ -15,7 +15,11 @@ import { Link, useLocation } from 'react-router';
 
 import type { DocsSection } from '../core/docs.types.mjs';
 import { resolveLocalized, sectionPagePath } from '../core/locale-path.mjs';
-import { findSection, groupSections } from '../core/site-sections.mjs';
+import {
+  findSection,
+  groupSections,
+  npmPackageUrl,
+} from '../core/site-sections.mjs';
 import { useDocs } from './docs-context.js';
 import './docs-sections.scss';
 import { ArrowRightIcon, ChevronDownIcon } from './icons.js';
@@ -42,6 +46,39 @@ function useSectionText() {
       section.description &&
       resolveLocalized(section.description, locale, site.defaultLocale),
   });
+}
+
+/**
+ * At the top of the sidebar: which section the pages below are of, and for an npm package's
+ * docs, the version they are for
+ */
+function DocsSectionTitle({ section }: { section: DocsSection }) {
+  const sectionText = useSectionText();
+  const { href, label } = sectionText(section);
+
+  return (
+    <Stack layGapSize="xs" className="msd-section-title">
+      <TextLink
+        lnkAs={Link}
+        to={href}
+        lnkUnderline="none"
+        txtColor="base"
+        txtWeight="semibold"
+      >
+        {label}
+      </TextLink>
+      {section.package && (
+        <TextLink
+          href={npmPackageUrl(section.package.name)}
+          lnkUnderline="hover"
+          txtColor="muted"
+          txtSize="sm"
+        >
+          {section.package.name} {section.package.version}
+        </TextLink>
+      )}
+    </Stack>
+  );
 }
 
 /** Links to every section, the current one marked; in a column, under their groups */
@@ -115,7 +152,7 @@ function DocsSectionMenu() {
   const lists = groupSections(site);
 
   const renderItem = (section: DocsSection) => {
-    const { href, label } = sectionText(section);
+    const { href, label, description } = sectionText(section);
     const isCurrent = section === currentSection;
 
     return (
@@ -125,7 +162,14 @@ function DocsSectionMenu() {
         to={href}
         aria-current={isCurrent ? 'true' : undefined}
       >
-        {label}
+        <Stack stkAs="span" layGapSize="xs" className="msd-section-menu__item">
+          <span>{label}</span>
+          {description && (
+            <TextSection txtSize="xs" txtColor="muted">
+              {description}
+            </TextSection>
+          )}
+        </Stack>
       </Menu.Item>
     );
   };
@@ -144,7 +188,7 @@ function DocsSectionMenu() {
             : ui.sectionNavigation}
         </Button>
       </Menu.Trigger>
-      <Menu.List aria-label={ui.sectionNavigation}>
+      <Menu.List aria-label={ui.sectionNavigation} className="msd-section-menu">
         {lists.map(({ group, sections }) =>
           group ? (
             <Menu.Group
@@ -200,9 +244,20 @@ function DocsSectionCards({ headingLevel = 'h2' }: DocsSectionCardsProps) {
       {lists.map(({ group, sections }) => (
         <Stack key={group?.id ?? ''} stkAs="section" layGapSize="base">
           {group && (
-            <Heading hAs={headingLevel} txtSize="lg">
-              {resolveLocalized(group.label, locale, site.defaultLocale)}
-            </Heading>
+            <Stack layGapSize="xs">
+              <Heading hAs={headingLevel} txtSize="lg">
+                {resolveLocalized(group.label, locale, site.defaultLocale)}
+              </Heading>
+              {group.description && (
+                <TextSection txtAs="p" txtColor="muted">
+                  {resolveLocalized(
+                    group.description,
+                    locale,
+                    site.defaultLocale,
+                  )}
+                </TextSection>
+              )}
+            </Stack>
           )}
           <Grid
             grdAs="ul"
@@ -253,6 +308,7 @@ export {
   DocsSectionLinks,
   DocsSectionMenu,
   DocsSectionNavigation,
+  DocsSectionTitle,
   useDocsSection,
 };
 export type { DocsSectionCardsProps };

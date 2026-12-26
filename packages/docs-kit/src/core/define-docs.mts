@@ -11,6 +11,7 @@ import type {
   DocsMarkdownModule,
   DocsNavCategory,
   DocsNavItem,
+  DocsPackage,
   DocsPage,
   DocsSection,
   DocsSectionLocaleIndex,
@@ -22,6 +23,7 @@ import { localePrefix } from './locale-path.mjs';
 import { resolveUiStrings } from './ui-strings.mjs';
 
 const CATEGORIES_CONFIG__FILE_NAME = '_categories.json';
+const PACKAGE_INFO__FILE_NAME = '_package.json';
 
 interface ContentFile {
   key: string;
@@ -46,6 +48,7 @@ interface ContentCategory {
 
 interface DocsSectionDefinition {
   options: Omit<DocsSectionOptions, 'content'>;
+  packageInfo: DocsPackage | undefined;
   filesByLocale: Map<string, Map<string, ContentFile>>;
   categoryByKey: Map<string, ContentCategory>;
 }
@@ -59,6 +62,7 @@ function readContent(context: DocsContentContext) {
   const filesByLocale = new Map<string, Map<string, ContentFile>>();
   const categoryByKey = new Map<string, ContentCategory>();
   let categoriesConfig: DocsCategoriesConfig = {};
+  let packageInfo: DocsPackage | undefined;
   const categoryLabelsByLocale = new Map<string, DocsCategoryLabels>();
 
   // NOTE: webpack lists each file twice when a `resolve.modules` entry contains the folder
@@ -76,6 +80,13 @@ function readContent(context: DocsContentContext) {
       categoriesConfig = unwrapModule<DocsCategoriesConfig>(
         context(contextKey),
       );
+
+      return;
+    }
+
+    // NOTE: the npm package the pages come from, written by `ms-docs import`
+    if (filePath === PACKAGE_INFO__FILE_NAME) {
+      packageInfo = unwrapModule<DocsPackage>(context(contextKey));
 
       return;
     }
@@ -151,7 +162,7 @@ function readContent(context: DocsContentContext) {
     }),
   );
 
-  return { filesByLocale, categoryByKey };
+  return { filesByLocale, categoryByKey, packageInfo };
 }
 
 /**
@@ -215,7 +226,7 @@ function buildLocaleIndex(
   site: DocsSite,
   locale: string,
 ): DocsSectionLocaleIndex {
-  const { options, filesByLocale, categoryByKey } = definition;
+  const { options, filesByLocale, categoryByKey, packageInfo } = definition;
   const ui = resolveUiStrings(locale, site.ui);
   const defaultFiles = filesByLocale.get(site.defaultLocale) ?? new Map();
   const localeFiles = filesByLocale.get(locale) ?? new Map();
@@ -233,7 +244,9 @@ function buildLocaleIndex(
     const file: ContentFile = localeFiles.get(key) ?? defaultFiles.get(key);
     const { meta } = file.module;
     const sidebar = meta.frontmatter.sidebar ?? {};
-    const isCategoryIndex = key !== '' && key === file.categoryKey;
+    // NOTE: a package's first page is its README, titled with the package's name
+    const isOverview =
+      key === file.categoryKey && (key !== '' || packageInfo !== undefined);
 
     categoryKeyByPageKey.set(key, file.categoryKey);
 
@@ -246,7 +259,7 @@ function buildLocaleIndex(
       isFallback: file.locale !== locale,
       filePath: file.filePath,
       order: sidebar.order ?? file.order,
-      label: sidebar.label ?? (isCategoryIndex ? ui.overview : meta.title),
+      label: sidebar.label ?? (isOverview ? ui.overview : meta.title),
       isHidden: Boolean(sidebar.hidden),
       meta,
       loadContent: file.module.loadContent,
@@ -340,10 +353,18 @@ function bindSection(
   definition: DocsSectionDefinition,
   site: DocsSite,
 ): DocsSection {
-  const { options } = definition;
+  const { options, packageInfo } = definition;
   const indexByLocale = new Map<string, DocsSectionLocaleIndex>();
 
   return {
+    // NOTE: the package's own words, unless the site has others
+    ...(packageInfo && {
+      package: packageInfo,
+      ...(packageInfo.description && { description: packageInfo.description }),
+      ...(packageInfo.repositoryUrl && {
+        repositoryUrl: packageInfo.repositoryUrl,
+      }),
+    }),
     ...options,
     path: options.path ?? options.id,
     pagePath: (pageKey) => toPagePath(definition.categoryByKey, pageKey),

@@ -54,6 +54,21 @@ const SECTION = defineDocsSection({
   }),
 });
 
+const PACKAGE_SECTION = defineDocsSection({
+  id: 'cli',
+  label: 'CLI',
+  content: fakeContext({
+    './_package.json': {
+      name: '@org/cli',
+      version: '1.2.0',
+      description: 'Builds apps.',
+      repositoryUrl: 'https://github.com/org/repo',
+    },
+    './en/index.md': page('@org/cli'),
+    './en/01-build.md': page('Build'),
+  }),
+});
+
 const SITE = defineDocsSite({
   title: 'Docs',
   defaultLocale: 'en',
@@ -217,5 +232,45 @@ describe('defineDocsSection / defineDocsSite', () => {
         ],
       }),
     ).toThrow(/also a locale/);
+  });
+});
+
+describe("a section of an npm package's docs", () => {
+  const defineSection = (options = {}) =>
+    at(
+      defineDocsSite({
+        title: 'Docs',
+        defaultLocale: 'en',
+        locales: { en: { label: 'English' }, uk: { label: 'Українська' } },
+        sections: [
+          {
+            ...PACKAGE_SECTION,
+            options: { ...PACKAGE_SECTION.options, ...options },
+          },
+        ],
+      }).sections,
+      0,
+    );
+
+  it("has the package's description and repository, unless the site has others", () => {
+    expect(defineSection()).toMatchObject({
+      label: 'CLI',
+      description: 'Builds apps.',
+      repositoryUrl: 'https://github.com/org/repo',
+      package: { name: '@org/cli', version: '1.2.0' },
+    });
+    expect(defineSection({ description: 'Ours.' })).toMatchObject({
+      description: 'Ours.',
+    });
+  });
+
+  it('calls its README the overview', () => {
+    const labels = (locale: string) =>
+      defineSection()
+        .getLocaleIndex(locale)
+        .pages.map(({ label }) => label);
+
+    expect(labels('en')).toEqual(['Overview', 'Build']);
+    expect(labels('uk')).toEqual(['Огляд', 'Build']);
   });
 });

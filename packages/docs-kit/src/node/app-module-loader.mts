@@ -29,10 +29,10 @@ const APP_FOLDER_MODULE__BY_NAME: Record<
   { dir: string[]; regExp: string }
 > = {
   // `src/pages/<section>/content/<locale>/**`: the pages, the section's and each locale's
-  // `_categories.json`
+  // `_categories.json`, the section's `_package.json`
   content: {
     dir: ['src', 'pages'],
-    regExp: String.raw`/^\.\/[^/]+\/content\/(.+\.md|([^/]+\/)?_categories\.json)$/`,
+    regExp: String.raw`/^\.\/[^/]+\/content\/(.+\.md|([^/]+\/)?_categories\.json|_package\.json)$/`,
   },
   // `src/i18n/locales/<locale>/translation.json`
   translations: {

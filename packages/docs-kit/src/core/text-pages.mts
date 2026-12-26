@@ -12,7 +12,11 @@ import {
   splitLocalePath,
 } from './locale-path.mjs';
 import { resolvePageLinks } from './page-content.mjs';
-import { findLinkedSection, groupSections } from './site-sections.mjs';
+import {
+  findLinkedSection,
+  groupSections,
+  npmPackageUrl,
+} from './site-sections.mjs';
 import { resolveUiStrings } from './ui-strings.mjs';
 
 // The site as text, for AI agents and anyone who reads Markdown (https://llmstxt.org), beside
@@ -97,6 +101,8 @@ function createTextRenderer(site: DocsSite, locale: string, basename: string) {
   const renderSectionHeader = (section: DocsSection) => [
     `# ${localize(section.label)}`,
     toQuote(localize(section.description)),
+    section.package &&
+      `npm: [${section.package.name}](${npmPackageUrl(section.package.name)}) ${section.package.version}`,
   ];
 
   /** The section's pages under their categories: `## Guides`, `## Guides › Advanced`… */

@@ -16,6 +16,8 @@ Server-rendered while you write, exported as static HTML for any static host (Gi
   menus, previous / next, breadcrumbs, edit links, a menu drawer on small screens.
 - **For AI agents too.** Every page is also Markdown, every section also one file, with an
   `llms.txt` that lists them. No setup.
+- **Docs of npm packages.** `ms-docs import` makes a section of the docs a package ships, for the
+  version the site has installed.
 - **Fast.** Each page's HTML is a chunk of its own, the code is highlighted at build time, the
   pages hydrate (no duplicated payload).
 
@@ -204,6 +206,8 @@ export default defineDocsApp({
 - **`<DocsSectionCards />`** renders a card per section, by group (label, description, a link):
   a home page that leads everywhere. A closed menu holds no links, and the export only finds
   what is linked, so with `'menu'`, link every section from a page: these cards do.
+- **The sidebar** starts with the section's name; a section of an npm package shows the package's
+  name and version under it, a link to its folder in the repository.
 - Sections without a group come first. A `group` that isn't in `groups` fails the build.
 - `useDocsSection()` is the current page's section, for your own components.
 
@@ -226,6 +230,52 @@ Markdown" and "All pages in one file".
 
 So one sentence teaches an agent a section: "Read https://mainset.io/en/docs/ui-core/llms-full.txt,
 then …". For a large section, give it the `llms.txt`: it reads only the pages it needs.
+
+### Docs that live in a package
+
+A package that ships its docs in npm (`README.md` and `docs/*.md`, both in `files`) doesn't need
+them written again for the site. Install it in the docs project and import it before each build:
+
+```json
+{
+  "scripts": {
+    "docs:import": "ms-docs import @org/cli @org/toolkit",
+    "dev": "pnpm run docs:import && cross-env NODE_ENV=development ms-cli web-app --exec serve",
+    "build:static": "pnpm run docs:import && ms-cli web-app --exec build && ms-docs export"
+  }
+}
+```
+
+Each package becomes a section named after it without the scope (`src/pages/cli/content/`), with
+the docs of the version that is installed:
+
+- **The README** is the section's first page. The pages of `docs/` follow in the order the README
+  lists them (the table or list with the most links to them); one it doesn't link to comes last,
+  with a warning. Folders inside `docs/` are not read.
+- **Links** between the package's files lead to the pages made of them, also from one imported
+  package to another of the same repository. A link to any other file leads to the repository
+  (`repository` in `package.json`, with its `directory`), and so does "Edit this page".
+- **The section's description** and repository link are the package's, unless `sections` in
+  `docs.config.tsx` gives them. Its label is worth setting: `sections: { cli: { label: 'CLI' } }`.
+
+What it writes is generated, and replaced by the next import. Keep it out of Git:
+
+```gitignore
+src/pages/cli/content/en/
+src/pages/cli/content/_package.json
+```
+
+The other locales' folders stay yours: a translated `content/uk/index.md` shows in place of the
+README, the pages without a translation show the original with a notice.
+
+| Option              | Default                | Meaning                                                                                                  |
+| ------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------- |
+| `--from <dir>`      | the installed packages | the folder with the packages' own folders (`../my-repo/packages`), to see docs before they are published |
+| `--locale <locale>` | `en`                   | the locale the docs are written in                                                                       |
+| `--branch <name>`   | `main`                 | the branch that links to the repository use                                                              |
+
+HTML in the Markdown reaches the page as it is: import only packages you trust. It never replaces
+pages it didn't write: a section with your own pages in that locale is an error.
 
 ### `ms-docs eject`
 
@@ -293,6 +343,7 @@ sidebar:
   hidden: false # routable, not listed
   anchors: true # lists the page's `##` headings under it in the sidebar
 toc: true # `false` hides "On this page"
+editUrl: https://… # this page's "Edit this page", when its source isn't the site's
 ---
 
 # Button
@@ -356,7 +407,7 @@ written at the root of `dist/static` (`en/docs/…`), next to the scripts and st
 | `@mainset/docs-kit`              | `defineDocsApp`, routes, React components and hooks (browser and server) |
 | `@mainset/docs-kit/node`         | `docsWebpackConfig`, `initDocsApp`, `ejectDocsApp`, `exportStaticSite`…  |
 | `@mainset/docs-kit/global-types` | types for `*.md` modules and `import.meta.webpackContext`                |
-| `ms-docs` (bin)                  | `init`, `export`, `preview`, `eject`                                     |
+| `ms-docs` (bin)                  | `init`, `import`, `export`, `preview`, `eject`                           |
 
 The pure model (`src/core`: content registry, sidebar tree, locale paths) has no React and no
 Node; the markdown compiler (`src/node`) is a plain function with a thin webpack loader around it,
