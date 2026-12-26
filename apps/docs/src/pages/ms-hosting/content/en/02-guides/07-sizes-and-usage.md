@@ -95,6 +95,8 @@ What takes credit:
 | ------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Memory        | €1.60 a month per GB | The memory of the app's size, of each copy, for every second it's there. How much of it the app really uses doesn't matter |
 | Traffic       | €1 per TB            | Everything your apps send                                                                                                  |
+| A deploy      | As memory            | The new version's memory, from the deploy's start to its end                                                               |
+| Pushed images | €0.005 per GB        | What a push really sends, published or not. A layer that hasn't changed isn't sent again                                   |
 | Stored images | €0.02 a month per GB | Every release whose image is kept                                                                                          |
 | CPU, requests | Nothing              | They're there for the graphs                                                                                               |
 
@@ -105,8 +107,9 @@ What counts, and what doesn't:
 
 - **An app that ends and starts again counts all the time,** also while it waits for its next start. Its memory is
   kept for it.
-- **A deploy's second container is free.** The old version and the new one run side by side for a while, and only
-  the size of the live one counts.
+- **A deploy costs next to nothing.** The old version and the new one run side by side for a while, and both count.
+  Two minutes at 1 GB are less than a hundredth of a cent, also when the deploy fails. The wait for its turn is
+  free.
 - **Without a live version, the new one counts from its start,** with its release command, and even if it never gets
   healthy. So a first deploy that fails uses some credit too.
 - **All that is sent is traffic,** also by a release command, and also what the
@@ -115,7 +118,8 @@ What counts, and what doesn't:
   month.
 - **A stopped app counts nothing** but its stored images.
 
-A workspace that stays within its memory, traffic and storage doesn't use up its credit. What happens if it
+A workspace that stays within its memory, traffic and storage doesn't use up its credit, with ten deploys a
+day besides. What happens if it
 does: [when it's used up](./08-access-and-limits.md#when-its-used-up).
 
 ## A limit of your own

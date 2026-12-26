@@ -209,8 +209,9 @@ an image from another registry.
 - **What goes:** everything older. When your images take more than your workspace may store, the older ones
   of those 10 go too. The release stays in the list, marked **Image deleted**, and can't be deployed any more.
   To go back to it, run the workflow for its commit again: that makes a new release.
-- **A push is refused** when what has to stay fills your storage alone (`image_storage_limit_reached`), or
-  when you pushed enough for a day (`push_limit_reached`): three times your storage, or 2,000
+- **A push is refused** when what has to stay fills your storage alone (`image_storage_limit_reached`), when
+  the month's credit is used up (`not_enough_credit`), or when you pushed enough for a day
+  (`push_limit_reached`): three times your storage, or 2,000
   [manifests](./08-access-and-limits.md#fixed-limits). [How much you have](./08-access-and-limits.md#what-you-get).
 
 To keep images small and pushes quick, copy what changes often last in your `Dockerfile`: a layer that hasn't
