@@ -31,6 +31,7 @@ const CONTENT_TYPE__BY_EXTENSION: Record<string, string> = {
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
 };
 
 function previewStaticSite({
@@ -55,7 +56,7 @@ function previewStaticSite({
       const filePath = path.resolve(root, candidate);
 
       // NOTE: never outside the root (`/../../etc/passwd`)
-      if (!filePath.startsWith(root)) return null;
+      if (!filePath.startsWith(`${path.resolve(root)}${path.sep}`)) return null;
       if (fs.existsSync(filePath) && fs.statSync(filePath).isFile())
         return filePath;
     }

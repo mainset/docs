@@ -34,7 +34,8 @@ const ssrServerConfig: SSRConfigParams = {
       return {
         html: applyDocumentHead(template, head).replace(
           APP_ROOT__PLACEHOLDER,
-          `<div id="${APP_ROOT__ID}">${appHtml}</div>`,
+          // NOTE: a function: in a string, a `$&` of the page's code would be a pattern
+          () => `<div id="${APP_ROOT__ID}">${appHtml}</div>`,
         ),
         status,
       };

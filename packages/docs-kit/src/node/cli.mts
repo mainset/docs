@@ -118,6 +118,7 @@ async function exportCommand({ values }: CliArgs) {
     );
     console.log(
       `\n✅ [ms-docs] exported ${result.pages.length} pages` +
+        (result.texts.length ? `, ${result.texts.length} text files` : '') +
         (result.redirects.length
           ? `, ${result.redirects.length} redirects`
           : '') +

@@ -78,6 +78,29 @@ describe('compileMarkdown', () => {
     expect(html).not.toContain('align=');
   });
 
+  it('styles the links and tables inside tables and alerts too', async () => {
+    const { html } = await compile(
+      [
+        '| A |',
+        '| --- |',
+        '| [grid](./grid.md) |',
+        '',
+        '> [!NOTE]',
+        '> See [web](https://x.dev).',
+        '>',
+        '> | B |',
+        '> | --- |',
+        '> | 1 |',
+      ].join('\n'),
+    );
+
+    expect(html).toContain('<a href="msd:elements/grid" class="ms-link">');
+    expect(html).toContain('<a href="https://x.dev" class="ms-link">');
+    expect(
+      html.match(/<table class="ms-table ms-table--size-sm">/g),
+    ).toHaveLength(2);
+  });
+
   it('highlights code and renders `html preview` fences live', async () => {
     const { html } = await compile(
       '```ts\nconst a = 1;\n```\n\n```html preview\n<button class="ms-button">Hi</button>\n```\n',

@@ -1,9 +1,12 @@
-import { describe, expect, it } from '@mainset/cli/test';
+import { afterEach, describe, expect, it, vi } from '@mainset/cli/test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
-import { extractInternalLinks } from '../static-export.mjs';
+import { exportStaticSite, extractInternalLinks } from '../static-export.mjs';
 
 describe('extractInternalLinks', () => {
-  it('follows the pages a page links to, under the base path only', () => {
+  it('reads what a page links to, under the base path only', () => {
     const html = `
       <a href="/ui-stack/ui-core/box#props">Box</a>
       <a class="x" href="/ui-stack/ui-core/grid/?tab=1">Grid</a>
@@ -18,6 +21,8 @@ describe('extractInternalLinks', () => {
 
     expect(extractInternalLinks(html, '/ui-stack/').sort()).toEqual([
       '/ui-stack',
+      '/ui-stack/assets/report.pdf',
+      '/ui-stack/css/main.css',
       '/ui-stack/ui-core/box',
       '/ui-stack/ui-core/grid',
       '/ui-stack/uk/ui-core/box',
@@ -51,5 +56,121 @@ describe('extractInternalLinks', () => {
     expect(
       extractInternalLinks(html, '/ui-stack/', '/ui-stack/').sort(),
     ).toEqual(['/ui-stack', '/ui-stack/uk']);
+  });
+});
+
+describe('exportStaticSite', () => {
+  const roots: string[] = [];
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    roots.splice(0).forEach((root) => fs.rmSync(root, { recursive: true }));
+  });
+
+  /** A project with an SSR build that answers {responses}, by path; anything else is a 404 */
+  function createBuild(
+    responses: Record<
+      string,
+      string | { html: string; headers?: Record<string, string> }
+    >,
+    publicFiles: string[] = [],
+  ) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-kit-export-'));
+    const write = (filePath: string, content: string) => {
+      const target = path.join(root, 'dist', filePath);
+
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, content);
+    };
+
+    roots.push(root);
+    write('public/server.html', '');
+    publicFiles.forEach((filePath) => write(`public/${filePath}`, 'asset'));
+    write(
+      'private/ssr-server.config.mjs',
+      `const responses = ${JSON.stringify(responses)};
+      export default { renderSSRContentByPath: { '/{*any}': async ({ reqUrl }) => {
+        const response = responses[reqUrl];
+        if (response === undefined) return { html: 'Not found', status: 404 };
+        return typeof response === 'string' ? { html: response } : response;
+      } } };`,
+    );
+
+    return {
+      root,
+      read: (filePath: string) =>
+        fs.readFileSync(path.join(root, 'dist/static', filePath), 'utf8'),
+    };
+  }
+
+  it('writes every page it finds, one with a dot in its name too', async () => {
+    const { root, read } = createBuild(
+      {
+        '/': '<a href="/changes-1.0">1.0</a> <a href="/logo.svg">Logo</a>',
+        '/changes-1.0': 'Changes',
+      },
+      ['logo.svg'],
+    );
+
+    expect(await exportStaticSite({ root })).toMatchObject({
+      pages: ['/', '/changes-1.0'],
+      brokenLinks: [],
+    });
+    expect(read('changes-1.0/index.html')).toBe('Changes');
+    expect(read('logo.svg')).toBe('asset');
+    expect(read('404.html')).toBe('Not found');
+  });
+
+  it("leaves the build's files alone where they have a folder of their own", async () => {
+    vi.stubEnv('PAGES_PATH', '/');
+    vi.stubEnv('PUBLIC_PATH', '/docs-assets/');
+
+    const { root, read } = createBuild(
+      { '/': '<link rel="stylesheet" href="/docs-assets/css/main.css" />' },
+      ['css/main.css'],
+    );
+
+    expect((await exportStaticSite({ root })).pages).toEqual(['/']);
+    expect(read('docs-assets/css/main.css')).toBe('asset');
+  });
+
+  it("writes a page's text versions at their own URLs", async () => {
+    const { root, read } = createBuild({
+      '/': '<link rel="alternate" type="text/markdown" href="/box.md" />',
+      '/box.md': {
+        html: '# Box <a href="/nowhere">',
+        headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
+      },
+    });
+
+    expect((await exportStaticSite({ root })).texts).toEqual(['/box.md']);
+    expect(read('box.md')).toBe('# Box <a href="/nowhere">');
+  });
+
+  it.each([
+    ['a page that is not there', '/gone', '/gone (404)'],
+    ['a file that is not there', '/gone.svg', '/gone.svg (404)'],
+    ['a heading that is not there', '/box#gone', '/box#gone (no such heading)'],
+    ['its own missing heading', '#gone', '/#gone (no such heading)'],
+    ['a relative link', '../box.md', '../box.md (not a URL of the site)'],
+    [
+      'an unresolved page link',
+      'msd://x/y',
+      'msd://x/y (not a URL of the site)',
+    ],
+  ])('fails on %s', async (_name, href, report) => {
+    const { root } = createBuild({
+      '/': `<a href="${href}">Link</a> <a href="/box#%D1%80%D0%BE%D0%B7%D0%BC%D1%96%D1%80">Size</a>`,
+      '/box': '<h2 id="розмір">Size</h2>',
+    });
+
+    await expect(exportStaticSite({ root })).rejects.toThrow(
+      `broken links:\n  ${report}\n    linked from: /`,
+    );
+    await expect(
+      exportStaticSite({ root, isBrokenLinkAllowed: true }),
+    ).resolves.toMatchObject({
+      brokenLinks: [{ href: report, linkedFrom: ['/'] }],
+    });
   });
 });

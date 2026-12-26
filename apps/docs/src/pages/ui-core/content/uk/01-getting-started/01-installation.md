@@ -68,6 +68,8 @@ buttonRecipe({ srfVariant: 'outlined', srfTheme: 'error', ctlSize: 'sm' });
 | `@mainset/ui-core/styles/fonts.css`         | шрифти mainset, лише `@font-face` ([шрифти](#шрифти))                                                                                             |
 | `@mainset/ui-core/scss/mixins`              | `media-up()`, `responsive-variants`, помічники                                                                                                    |
 
+<a id="typefaces"></a>
+
 ## Шрифти
 
 Текст mainset набрано шрифтом [Onest](https://fonts.google.com/specimen/Onest), а технічні мітки

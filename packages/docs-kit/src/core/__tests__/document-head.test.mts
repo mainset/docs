@@ -37,6 +37,21 @@ describe('applyDocumentHead', () => {
     );
   });
 
+  it('writes a text with `$` as it is', () => {
+    const text = "$& $' $` $1 $$";
+    const html = applyDocumentHead(TEMPLATE, {
+      title: text,
+      description: text,
+      lang: "$' $1",
+      canonical: text,
+    });
+
+    expect(html).toContain('<html lang="$\' $1" data-theme="system">');
+    expect(html).toContain("<title>$&amp; $' $` $1 $$</title>");
+    expect(html).toContain('content="$&amp; $\' $` $1 $$"');
+    expect(html).toContain('href="$&amp; $\' $` $1 $$"');
+  });
+
   it('leaves the template as it is without a head', () => {
     expect(applyDocumentHead(TEMPLATE, {})).toBe(TEMPLATE);
   });

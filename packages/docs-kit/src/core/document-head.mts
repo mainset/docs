@@ -25,13 +25,23 @@ const escapeHtml = (value: string) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
+/**
+ * {html} with what {pattern} finds replaced by {replacement} as it is: in a string given to
+ * `replace()`, `$&`, `$'` or `$1` of a page's text would be read as a pattern.
+ */
+const replaceWithText = (
+  html: string,
+  pattern: string | RegExp,
+  replacement: string,
+) => html.replace(pattern, () => replacement);
+
 function setHtmlAttribute(htmlTag: string, name: string, value: string) {
   const attribute = `${name}="${escapeHtml(value)}"`;
   const existing = new RegExp(`\\s${name}="[^"]*"`);
 
   return existing.test(htmlTag)
-    ? htmlTag.replace(existing, ` ${attribute}`)
-    : htmlTag.replace(/^<html/, `<html ${attribute}`);
+    ? replaceWithText(htmlTag, existing, ` ${attribute}`)
+    : replaceWithText(htmlTag, /^<html/, `<html ${attribute}`);
 }
 
 /** The template with the page's `<title>`, description and `<html lang dir>` */
@@ -50,7 +60,8 @@ function applyDocumentHead(template: string, head: DocsDocumentHead): string {
   }
 
   if (head.title) {
-    html = html.replace(
+    html = replaceWithText(
+      html,
       /<title>[\s\S]*?<\/title>/,
       `<title>${escapeHtml(head.title)}</title>`,
     );
@@ -60,8 +71,8 @@ function applyDocumentHead(template: string, head: DocsDocumentHead): string {
     const meta = `<meta name="description" content="${escapeHtml(head.description)}" />`;
 
     html = /<meta name="description"[^>]*>/.test(html)
-      ? html.replace(/<meta name="description"[^>]*>/, meta)
-      : html.replace('</title>', `</title>\n    ${meta}`);
+      ? replaceWithText(html, /<meta name="description"[^>]*>/, meta)
+      : replaceWithText(html, '</title>', `</title>\n    ${meta}`);
   }
 
   const links = [
@@ -75,7 +86,11 @@ function applyDocumentHead(template: string, head: DocsDocumentHead): string {
   ];
 
   if (links.length > 0) {
-    html = html.replace('</head>', `    ${links.join('\n    ')}\n  </head>`);
+    html = replaceWithText(
+      html,
+      '</head>',
+      `    ${links.join('\n    ')}\n  </head>`,
+    );
   }
 
   return html;
