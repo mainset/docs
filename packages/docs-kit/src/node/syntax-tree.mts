@@ -10,18 +10,16 @@ interface SyntaxParent {
   children: SyntaxNode[];
 }
 
-/** Returned by a visitor: the node's children are not visited (e.g. it was replaced) */
-const SKIP = 'skip';
-
 type Visitor<N> = (
   node: N,
   index: number | undefined,
   parent: SyntaxParent | undefined,
-) => typeof SKIP | void;
+) => void;
 
 /**
  * Calls {visitor} for each node of {type} in {tree}, parents before their children. A visitor
- * may replace the node in `parent.children[index]`, then return `'skip'`.
+ * may replace the node in `parent.children[index]`; the children of the one it was given are
+ * visited next.
  */
 function visit<T extends SyntaxNode['type']>(
   tree: SyntaxNode,
@@ -33,11 +31,8 @@ function visit<T extends SyntaxNode['type']>(
     index: number | undefined,
     parent: SyntaxParent | undefined,
   ) => {
-    if (
-      node.type === type &&
-      visitor(node as Extract<SyntaxNode, { type: T }>, index, parent) === SKIP
-    ) {
-      return;
+    if (node.type === type) {
+      visitor(node as Extract<SyntaxNode, { type: T }>, index, parent);
     }
 
     if ('children' in node) {
@@ -67,4 +62,4 @@ function nodeToText(node: SyntaxNode): string {
   return '';
 }
 
-export { SKIP, nodeToText, visit };
+export { nodeToText, visit };

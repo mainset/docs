@@ -23,7 +23,7 @@ import {
 } from './frontmatter.mjs';
 import { highlightCode } from './highlight-code.mjs';
 import { createSlugger } from './slugger.mjs';
-import { SKIP, nodeToText, visit } from './syntax-tree.mjs';
+import { nodeToText, visit } from './syntax-tree.mjs';
 
 interface CompileMarkdownOptions {
   /** Absolute path of the markdown file */
@@ -363,14 +363,12 @@ async function compileMarkdown(
   visit(hast, 'element', (node, index, parent) => {
     if (/^h[2-6]$/.test(node.tagName)) {
       addHeadingAnchor(node, slug, headings);
-
-      return SKIP;
     }
 
+    // NOTE: a table and an alert keep the node's children, which are visited next: their links
+    // and tables get their classes too
     if (node.tagName === 'table' && parent && typeof index === 'number') {
       parent.children[index] = wrapTable(node);
-
-      return SKIP;
     }
 
     const callout =
@@ -378,8 +376,6 @@ async function compileMarkdown(
 
     if (callout && parent && typeof index === 'number') {
       parent.children[index] = callout;
-
-      return SKIP;
     }
 
     if (node.tagName === 'a' && !node.properties.className) {
@@ -389,8 +385,6 @@ async function compileMarkdown(
     if (node.tagName === 'img') {
       node.properties.loading ??= 'lazy';
     }
-
-    return undefined;
   });
 
   const html = unified()

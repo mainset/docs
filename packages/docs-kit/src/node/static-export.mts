@@ -10,7 +10,8 @@ import { assetsFolder, pagesBasePath } from './export-paths.mjs';
 //
 // It needs no list of routes: starting at the entries (`/`), it renders a page, follows the
 // page's internal links, and so on, until every reachable page is written. A link that
-// answers 404 fails the export, so a broken link never ships.
+// answers 404, or whose `#heading` its page doesn't have, fails the export, so a broken link
+// never ships. The pages' text versions (`.md`, `llms.txt`) are links like any other.
 
 interface StaticExportOptions {
   /** The app's folder (holds `dist/`) @default process.cwd() */
@@ -32,6 +33,8 @@ interface StaticExportOptions {
 
 interface StaticExportResult {
   pages: string[];
+  /** Written as they are: a page's Markdown, `llms.txt` */
+  texts: string[];
   redirects: string[];
   brokenLinks: { href: string; linkedFrom: string[] }[];
 }
@@ -39,6 +42,7 @@ interface StaticExportResult {
 interface SSRRenderResult {
   html: string;
   status?: number;
+  headers?: Record<string, string | string[]>;
 }
 
 type SSRRender = (params: {
@@ -49,7 +53,10 @@ type SSRRender = (params: {
 
 const EXPORT__ORIGIN = 'http://localhost';
 const SSR_TEMPLATE__FILE_NAME = 'server.html';
-const ASSET_EXTENSION__REGEX = /\.(?!html?$)[a-z\d]+$/i;
+
+// NOTE: not `#x`, `?x`, `/x` or `scheme:x`; and the page links of the compiler (`msd:`), which
+// the site turns into URLs
+const UNRESOLVED_LINK__REGEX = /^(?:msd:|(?![#?/]|[a-z][a-z\d+.-]*:).)/i;
 
 const normalizeBasePath = (basePath: string) =>
   `/${basePath.replace(/^\/+|\/+$/g, '')}/`.replace(/^\/\/$/, '/');
@@ -86,18 +93,26 @@ function readSiteUrl(html: string, pageHref: string, basePath: string) {
     : null;
 }
 
+interface PageLinks {
+  /** Under the base path, by the URL they lead to: the headings (`#props`) they point at */
+  hashesByHref: Map<string, Set<string>>;
+  /** Links no page has: relative (`../box.md`), or a page link the site couldn't resolve */
+  unresolved: string[];
+}
+
 /**
- * The internal page URLs an HTML page links to: its `<a href>`s and its `<link href>`s (the
- * `hreflang` alternates lead to every translation). Hashes and queries dropped, assets skipped.
- * With the page's own href, links to the published site (`site.url`, which makes the canonical
- * and `hreflang` links absolute) are internal too.
+ * What an HTML page links to: its `<a href>`s and its `<link href>`s (the `hreflang` alternates
+ * lead to every translation, the text versions to the page's Markdown). With the page's own
+ * href, links to the published site (`site.url`, which makes the canonical and `hreflang` links
+ * absolute) are internal too, and so are the ones to its own headings.
  */
-function extractInternalLinks(
+function readPageLinks(
   html: string,
   basePath: string,
   pageHref?: string,
-): string[] {
-  const links = new Set<string>();
+): PageLinks {
+  const hashesByHref = new Map<string, Set<string>>();
+  const unresolved = new Set<string>();
   const siteUrl = pageHref ? readSiteUrl(html, pageHref, basePath) : null;
   // `https://…/ui-stack/uk` → `<basePath>uk`
   const toLocalHref = (href: string) =>
@@ -110,14 +125,50 @@ function extractInternalLinks(
   )) {
     const href = toLocalHref(decodeHtmlAttribute(rawHref));
 
-    if (!href.startsWith(basePath) || href.startsWith('//')) continue;
+    if (UNRESOLVED_LINK__REGEX.test(href)) unresolved.add(href);
 
-    const pathname = normalizePathname(href.replace(/[?#].*$/, ''));
+    const isOwnHeading = href.startsWith('#') && pageHref !== undefined;
 
-    if (!ASSET_EXTENSION__REGEX.test(pathname)) links.add(pathname);
+    if (!isOwnHeading && (!href.startsWith(basePath) || href.startsWith('//')))
+      continue;
+
+    const [url = '', hash] = href.split('#');
+    const pathname = isOwnHeading
+      ? pageHref
+      : normalizePathname(url.replace(/\?.*$/, ''));
+    const hashes = hashesByHref.get(pathname) ?? new Set();
+
+    if (hash) hashes.add(hash);
+    hashesByHref.set(pathname, hashes);
   }
 
-  return Array.from(links);
+  return { hashesByHref, unresolved: Array.from(unresolved) };
+}
+
+/** The internal URLs an HTML page links to, without their hashes and queries */
+function extractInternalLinks(
+  html: string,
+  basePath: string,
+  pageHref?: string,
+): string[] {
+  return Array.from(
+    readPageLinks(html, basePath, pageHref).hashesByHref.keys(),
+  );
+}
+
+const readElementIds = (html: string) =>
+  new Set(
+    Array.from(html.matchAll(/<[a-z][^>]*?\sid="([^"]*)"/gi), ([, id = '']) =>
+      decodeHtmlAttribute(id),
+    ),
+  );
+
+function decodeHash(hash: string) {
+  try {
+    return decodeURIComponent(hash);
+  } catch {
+    return hash;
+  }
 }
 
 function redirectHtml(location: string) {
@@ -169,6 +220,7 @@ async function loadRender(root: string): Promise<SSRRender> {
 
 type RenderOutcome =
   | { type: 'page'; html: string }
+  | { type: 'text'; text: string }
   | { type: 'redirect'; location: string }
   | { type: 'broken'; status: number };
 
@@ -183,9 +235,32 @@ function classifyRender(rendered: SSRRenderResult | Response): RenderOutcome {
 
   const status = rendered.status ?? 200;
 
-  return status >= 400
-    ? { type: 'broken', status }
-    : { type: 'page', html: rendered.html };
+  if (status >= 400) return { type: 'broken', status };
+
+  const [, contentType = 'text/html'] =
+    Object.entries(rendered.headers ?? {}).find(
+      ([name]) => name.toLowerCase() === 'content-type',
+    ) ?? [];
+
+  return String(contentType).startsWith('text/html')
+    ? { type: 'page', html: rendered.html }
+    : { type: 'text', text: rendered.html };
+}
+
+/** The URLs of the build's files (scripts, styles, `public/`): links to them aren't pages */
+function listAssetHrefs(publicDir: string, assetsHref: string) {
+  return new Set(
+    fs
+      .readdirSync(publicDir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) =>
+        path
+          .relative(publicDir, path.join(entry.parentPath, entry.name))
+          .split(path.sep)
+          .join('/'),
+      )
+      .map((filePath) => `${assetsHref}${filePath}`),
+  );
 }
 
 function assertNoBrokenLinks({ brokenLinks }: StaticExportResult) {
@@ -241,6 +316,11 @@ async function exportStaticSite({
     }
   };
 
+  const assetHrefs = listAssetHrefs(
+    publicDir,
+    normalizeBasePath(`${basePath}${assetsFolder(process.env)}`),
+  );
+
   // Step 2: crawl from the entries, breadth first
   const toHref = (routerPath: string) =>
     normalizePathname(`${basePath}${routerPath.replace(/^\/+/, '')}`);
@@ -251,9 +331,13 @@ async function exportStaticSite({
   const visited = new Set<string>();
   const result: StaticExportResult = {
     pages: [],
+    texts: [],
     redirects: [],
     brokenLinks: [],
   };
+  // NOTE: checked at the end, when every page's headings are known
+  const headingLinks: { href: string; hash: string; from: string }[] = [];
+  const idsByPage = new Map<string, Set<string>>();
 
   const enqueue = (href: string, from: string) => {
     if (!linkedFrom.has(href)) linkedFrom.set(href, new Set());
@@ -272,11 +356,34 @@ async function exportStaticSite({
     const outcome = classifyRender(await renderHref(href));
 
     if (outcome.type === 'page') {
+      const { hashesByHref, unresolved } = readPageLinks(
+        outcome.html,
+        basePath,
+        href,
+      );
+
       writeFile(toFilePath(href), outcome.html);
       result.pages.push(href);
-      extractInternalLinks(outcome.html, basePath, href).forEach((link) =>
-        enqueue(link, href),
+      idsByPage.set(href, readElementIds(outcome.html));
+
+      hashesByHref.forEach((hashes, link) => {
+        if (assetHrefs.has(link)) return;
+
+        enqueue(link, href);
+        hashes.forEach((hash) =>
+          headingLinks.push({ href: link, hash: decodeHash(hash), from: href }),
+        );
+      });
+      unresolved.forEach((link) =>
+        result.brokenLinks.push({
+          href: `${link} (not a URL of the site)`,
+          linkedFrom: [href],
+        }),
       );
+    } else if (outcome.type === 'text') {
+      // NOTE: at its own URL (`/en/docs/llms.txt`), not in a folder of that name
+      writeFile(toFilePath(href, ''), outcome.text);
+      result.texts.push(href);
     } else if (outcome.type === 'redirect') {
       writeFile(toFilePath(href), redirectHtml(outcome.location));
       result.redirects.push(`${href} → ${outcome.location}`);
@@ -290,6 +397,15 @@ async function exportStaticSite({
       });
     }
   }
+
+  headingLinks
+    .filter(({ href, hash }) => idsByPage.get(href)?.has(hash) === false)
+    .forEach(({ href, hash, from }) =>
+      result.brokenLinks.push({
+        href: `${href}#${hash} (no such heading)`,
+        linkedFrom: [from],
+      }),
+    );
 
   // Step 3: the not-found page, served by static hosts for any unknown URL
   const notFound = await renderHref(toHref(notFoundPath));
