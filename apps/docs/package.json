@@ -3,14 +3,15 @@
     "node": ">=26.15.1"
   },
   "scripts": {
-    "dev": "cross-env NODE_ENV=development ms-cli web-app --exec serve",
-    "dev:csr": "cross-env NODE_ENV=development ms-cli web-app --exec serve --serveMode csr",
-    "build": "ms-cli web-app --exec build",
-    "build:csr": "ms-cli web-app --exec build --serveMode csr",
+    "docs:import": "ms-docs import @mainset/cli @mainset/bundler-webpack @mainset/builder-rslib @mainset/dev-stack-fe @mainset/toolkit-js",
+    "dev": "pnpm run docs:import && cross-env NODE_ENV=development ms-cli web-app --exec serve",
+    "dev:csr": "pnpm run docs:import && cross-env NODE_ENV=development ms-cli web-app --exec serve --serveMode csr",
+    "build": "pnpm run docs:import && ms-cli web-app --exec build",
+    "build:csr": "pnpm run docs:import && ms-cli web-app --exec build --serveMode csr",
     "serve": "ms-cli web-app --exec serve-static",
     "serve:csr": "ms-cli web-app --exec serve-static --serveMode csr",
     "config": "ms-cli init -m config",
-    "build:static": "ms-cli web-app --exec build && ms-docs export",
+    "build:static": "pnpm run build && ms-docs export",
     "preview:static": "ms-docs preview"
   },
   "dependencies": {

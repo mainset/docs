@@ -14,13 +14,21 @@ scripts/            the browser-baseline check of docs-kit's build (.browserslis
 
 ```
 apps/docs/src/
-  docs.config.tsx               the site: languages, groups (Packages, Services), sections
+  docs.config.tsx               the site: languages, groups (UI, Dev stack, Services), sections
   pages/home/home.page.tsx      the hub: a card per section, by group
   pages/<project>/content/      a project's pages: <locale>/**/*.md (see docs-kit's README)
   i18n/locales/<locale>/        the hub's texts
 ```
 
 A new project's docs are a new section: a folder `apps/docs/src/pages/<project>/content/en/` with its pages (`index.md` first), and an entry in `sections` of `docs.config.tsx` with its `label`, `group`, `description` and, when its source isn't this repository, `repositoryUrl`. The hub, the header's menu and the search pick it up. A page not translated yet shows the English one, with a notice.
+
+**The "Dev stack" sections are npm packages whose docs are written beside their code**, in [dev-stack-fe](https://github.com/mainset/dev-stack-fe): `packages/<name>/README.md` and `docs/`. `ms-docs import` (docs-kit's README) writes their English pages from the installed versions before every build, so they aren't in Git. Only the Ukrainian overview of each, `content/uk/index.md`, is written here. To show new docs, install the package's new version in `apps/docs`. To look at them before that, with both repositories side by side:
+
+```sh
+cd apps/docs
+pnpm run docs:import --from ../../../dev-stack-fe/packages
+pnpm exec cross-env NODE_ENV=development ms-cli web-app --exec serve   # `pnpm dev` would import the installed ones again
+```
 
 ## URLs
 

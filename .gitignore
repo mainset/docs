@@ -19,3 +19,15 @@ test-results
 
 # Cloudflare Workers (wrangler's local state)
 .wrangler
+
+# docs of npm packages: `ms-docs import` writes them again before every build
+apps/docs/src/pages/cli/content/_package.json
+apps/docs/src/pages/cli/content/en/
+apps/docs/src/pages/bundler-webpack/content/_package.json
+apps/docs/src/pages/bundler-webpack/content/en/
+apps/docs/src/pages/builder-rslib/content/_package.json
+apps/docs/src/pages/builder-rslib/content/en/
+apps/docs/src/pages/dev-stack-fe/content/_package.json
+apps/docs/src/pages/dev-stack-fe/content/en/
+apps/docs/src/pages/toolkit-js/content/_package.json
+apps/docs/src/pages/toolkit-js/content/en/
