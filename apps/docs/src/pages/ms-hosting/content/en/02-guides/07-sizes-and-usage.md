@@ -40,6 +40,9 @@ visitors the console asks for your passkey. A timer isn't deployed for it: its n
 
 It runs at one size until you change it. Nothing grows by itself.
 
+**Copies** is there too: an app can run [more than once](./13-several-copies.md), each copy with the whole size. That
+helps a program that can't use a second CPU, such as most in Node.js.
+
 A bigger size is refused if your workspace hasn't got the memory (`memory_limit_reached`), or if its credit
 wouldn't last a day at that size (`not_enough_credit`). What runs can always be replaced at the same size or
 a smaller one, so a fix gets out in any case.
@@ -70,6 +73,8 @@ Beside the graphs, the console says when the last 24 hours show it, and which si
 | It ran out of memory          | It was ended for that, once is enough                                     |
 | It needs more CPU than it has | It waited for a quarter of each minute or longer, for 10 minutes in a row |
 
+A bigger size isn't the only way to more CPU: [more copies](./13-several-copies.md) are another. For memory they aren't.
+
 If its memory grows for days and never goes down, a bigger size only buys time. The app is keeping something
 it should let go.
 
@@ -84,12 +89,12 @@ out, each on its own:
 
 What takes credit:
 
-| What          | Price                | How it's counted                                                                                             |
-| ------------- | -------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Memory        | €1.60 a month per GB | The memory of the app's size, for every second it's there. How much of it the app really uses doesn't matter |
-| Traffic       | €1 per TB            | Everything your apps send                                                                                    |
-| Stored images | €0.02 a month per GB | Every release whose image is kept                                                                            |
-| CPU, requests | Nothing              | They're there for the graphs                                                                                 |
+| What          | Price                | How it's counted                                                                                                           |
+| ------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Memory        | €1.60 a month per GB | The memory of the app's size, of each copy, for every second it's there. How much of it the app really uses doesn't matter |
+| Traffic       | €1 per TB            | Everything your apps send                                                                                                  |
+| Stored images | €0.02 a month per GB | Every release whose image is kept                                                                                          |
+| CPU, requests | Nothing              | They're there for the graphs                                                                                               |
 
 **Example:** `production` and `staging`, both of size S, run all month. Together that's 1 GB, so about €1.60 of the
 €2 you get.

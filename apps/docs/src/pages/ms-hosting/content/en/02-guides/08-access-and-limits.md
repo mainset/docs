@@ -82,7 +82,7 @@ They are the same for every workspace:
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | Environments of an app                                                           | 5                                                                                                       |
 | Names of environments in a workspace                                             | 20                                                                                                      |
-| Containers in an environment                                                     | 1, and a second one during a deploy. Of a timer never two                                               |
+| Copies of an app in an environment                                               | [10, with 8 GB of memory together](./13-several-copies.md#how-to-get-them). Of a timer never two        |
 | Names in an environment: variables, secrets, databases                           | 200                                                                                                     |
 | A variable's value                                                               | 32,768 characters                                                                                       |
 | Databases of a workspace                                                         | 20                                                                                                      |

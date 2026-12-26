@@ -19,7 +19,8 @@ A program that nobody calls is a [worker or a timer](./12-workers-and-timers.md)
 - **Stop when it's told to.** [How an app is told to stop](#how-an-app-is-told-to-stop) says when, and who
   has to do something about it.
 - **Bear a second copy of itself for a moment.** During a deploy the old version and the new one run side by
-  side, with the same variables and the same database.
+  side, with the same variables and the same database. For more than a moment, there are
+  [copies](./13-several-copies.md).
 - **Do without special rights.** The container has no Linux capabilities, and can't get any. A program that
   changes its user or a file's owner when it starts won't work.
 
@@ -70,6 +71,7 @@ Keep data in a [database](./05-databases.md), and files with an object storage s
 | `HOSTING_ENVIRONMENT` | The environment's name, such as `production`                                                    |
 | `HOSTING_RELEASE_ID`  | The release (`rel_…`)                                                                           |
 | `HOSTING_COMMIT_SHA`  | The commit it was built from                                                                    |
+| `HOSTING_COPY`        | Which of its [copies](./13-several-copies.md) it is, from `1`                                   |
 
 Memory and CPU are those of its [size](./07-sizes-and-usage.md#sizes). There's no swap: an app that needs
 more memory than it has is ended, and started again. It can have about 250 processes and threads at once.
@@ -133,6 +135,7 @@ The app → **Settings**, for each environment. They apply from the next deploy.
 | Port                     | What the app gets as `PORT`. At first 3000                                                                                                                  |
 | Health check             | [Its path](#the-health-check). At first `/`                                                                                                                 |
 | Size                     | [Memory and CPU](./07-sizes-and-usage.md#sizes). At first what you picked for the new app                                                                   |
+| Copies                   | [How many of it run](./13-several-copies.md) beside each other. At first 1                                                                                  |
 | Command                  | [What starts the app](#the-command), in place of the image's own command. At first none                                                                     |
 | Release command          | [What runs before a new version starts](#the-release-command), such as database migrations. At first none                                                   |
 

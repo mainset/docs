@@ -123,6 +123,8 @@ Nobody asks a worker whether it works: it has no health check. So it has to show
 - **Don't catch an error only to print it and wait.** Such a worker looks healthy, and does nothing.
 - **It has to go on when there's nothing to do.** One that ends without an error is started again too.
 
+If one worker isn't enough, run [several copies](./13-several-copies.md) of it.
+
 ### When a new version takes over
 
 1. The [release command](./01-web-services.md#the-release-command) runs, if you have one.
