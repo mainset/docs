@@ -86,6 +86,7 @@ They are the same for every workspace:
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | Environments of an app                                                           | 5                                                                                                       |
 | [Previews](./15-previews.md) of an app                                           | 10 at once, for 30 days without a push. A workspace can start 60 new ones a day                         |
+| [The password](./15-previews.md#a-password) of an environment                    | 5 changes an hour: on, off, another one, and trying again                                               |
 | Names of environments in a workspace                                             | 20                                                                                                      |
 | Copies of an app in an environment                                               | [10, with 8 GB of memory together](./13-several-copies.md#how-to-get-them). Of a timer never two        |
 | Names in an environment: variables, secrets, databases                           | 200                                                                                                     |

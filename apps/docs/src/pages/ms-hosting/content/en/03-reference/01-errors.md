@@ -184,8 +184,17 @@ How a run itself can fail: [What happened](../02-guides/12-workers-and-timers.md
 | ------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `previews_need_non_prod`  | 409    | This environment is for visitors, and code nobody has reviewed never gets its secrets. Turn previews on for one that's for trying things      |
 | `previews_elsewhere`      | 409    | Another environment of the app has them, which `environment` names. Turn them off there first                                                 |
-| `preview_has_no_settings` | 409    | A preview has the settings, variables and secrets of the environment it's a copy of. Change them there                                        |
+| `preview_has_no_settings` | 409    | A preview has the settings, variables, secrets and password of the environment it's a copy of. Change them there                              |
 | `release_of_a_preview`    | 409    | This version was built for a pull request, and runs only in its preview. Merge the pull request, and deploy what your workflow publishes then |
+
+About [their password](../02-guides/15-previews.md#a-password):
+
+| Code                      | Status | What it means, and what to do                                                                                                                       |
+| ------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `password_needs_non_prod` | 409    | This environment is for visitors, and they would have nobody to ask for a password. Turn one on where you try things                                |
+| `password_changed`        | 409    | Somebody else turned it on or off, or got another one, since you opened the page. Nothing was changed. Look at what there is now, then decide again |
+| `password_not_available`  | 403    | The apps of this workspace can't have a password                                                                                                    |
+| `app_has_no_address`      | 400    | A [worker or a timer](../02-guides/12-workers-and-timers.md) can't have one: nobody can open it                                                     |
 
 ## Domains
 
@@ -337,15 +346,16 @@ Your role is looked at first: nobody is asked for a passkey for something they m
 
 ## Rate limits
 
-| What                                                                                                  | Limit                                  |
-| ----------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Changes in the console                                                                                | 120 in 15 minutes, for each person     |
-| Deploys from GitHub Actions                                                                           | 60 in 15 minutes, for each repository  |
-| Readings of, and searches in, [what apps print](../02-guides/01-web-services.md#what-your-app-prints) | 300 in 15 minutes, for each workspace  |
-| Adding a domain, and looking at one again                                                             | 60 in 15 minutes, for each workspace   |
-| Lists of your repositories at GitHub, and picking one                                                 | 40 in 15 minutes, for each person      |
-| Releases from GitHub Actions, and calls that were refused                                             | 120 in 15 minutes, for each IP address |
-| Reports of an app                                                                                     | 10 an hour, for each IP address        |
+| What                                                                                                    | Limit                                  |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Changes in the console                                                                                  | 120 in 15 minutes, for each person     |
+| Deploys from GitHub Actions                                                                             | 60 in 15 minutes, for each repository  |
+| Readings of, and searches in, [what apps print](../02-guides/01-web-services.md#what-your-app-prints)   | 300 in 15 minutes, for each workspace  |
+| Adding a domain, and looking at one again                                                               | 60 in 15 minutes, for each workspace   |
+| Lists of your repositories at GitHub, and picking one                                                   | 40 in 15 minutes, for each person      |
+| Releases from GitHub Actions, and calls that were refused                                               | 120 in 15 minutes, for each IP address |
+| Changes of [a password](../02-guides/15-previews.md#a-password): on, off, another one, and trying again | 5 an hour, for each environment        |
+| Reports of an app                                                                                       | 10 an hour, for each IP address        |
 
 What a workspace and an app can have:
 [Access and limits](../02-guides/08-access-and-limits.md#fixed-limits).

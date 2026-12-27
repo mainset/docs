@@ -63,12 +63,12 @@ the new month. [Access and limits](./02-guides/08-access-and-limits.md) has the 
 
 ## Roles
 
-| Can                                                                                                                                      | Owner | Member |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | :---: | :----: |
-| See apps, variables, deploys, logs, databases, usage, Activity                                                                           |   ✓   |   ✓    |
-| Deploy a release, roll back, promote, stop, start, run a timer now, end a preview                                                        |   ✓   |   ✓    |
-| Create, change and delete apps, variables, databases; connect a repository; turn previews on; connect a server, choose where an app runs |   ✓   |        |
-| Ask for access, accept the terms, set a limit for the month                                                                              |   ✓   |        |
+| Can                                                                                                                                                               | Owner | Member |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---: | :----: |
+| See apps, variables, deploys, logs, databases, usage, Activity                                                                                                    |   ✓   |   ✓    |
+| Deploy a release, roll back, promote, stop, start, run a timer now, end a preview                                                                                 |   ✓   |   ✓    |
+| Create, change and delete apps, variables, databases; connect a repository; turn previews on, and a password for them; connect a server, choose where an app runs |   ✓   |        |
+| Ask for access, accept the terms, set a limit for the month                                                                                                       |   ✓   |        |
 
 A change to an environment for visitors also asks you to confirm it's you, with your passkey:
 [what asks for it](./03-reference/01-errors.md#confirming-its-you). Every change, whoever made it, is in
