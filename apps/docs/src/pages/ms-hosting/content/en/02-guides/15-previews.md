@@ -112,6 +112,31 @@ preview:
         preview: true
 ```
 
+## A comment with the address
+
+Connected [with the GitHub App](./03-releases-from-ci.md#with-the-github-app), mainset writes one comment on each pull request that
+has a preview, and keeps it up to date:
+
+| App       | Preview                                                                          | Merge commit |
+| --------- | -------------------------------------------------------------------------------- | ------------ |
+| `my-shop` | **Up** at my-shop-pr-12-k4w7n2xb.mset.to                                         | `4f1c2ab`    |
+| `my-api`  | **Failed.** The deploy's log in the console says why. `9d03e71` is still up at … | `4f1c2ab`    |
+
+- **One comment, however often you push.** Several apps of one repository are lines in it. Deleted it? It isn't written again for
+  this pull request.
+- **The commit is the one GitHub built:** your branch merged into its target. So it isn't your branch's last one.
+- **It never says what your app printed.** For that, its links lead to the console, which only your workspace can open.
+- **When the preview ends,** the comment stays and says why.
+
+> [!IMPORTANT]
+> In a public repository everybody can read the comment, and so [open the preview](#who-can-see-it).
+
+**Was the app connected without the App?** The app → **CI** → **Comments on pull requests** → **Connect GitHub**, and pick the same
+repository. Nothing changes for your deploys.
+
+**Don't want the comments?** Take mainset's app off the repository [at GitHub](./03-releases-from-ci.md#what-the-github-app-may-do).
+Your deploys and previews go on.
+
 ## What it's a copy of
 
 A preview has the settings, size, variables, secrets and databases of the environment you chose. You change them there: a

@@ -1,5 +1,5 @@
 ---
-description: From sign-up to a live URL. Ask for access, create an app, add one workflow file to your GitHub repository, and connect the repository.
+description: From sign-up to a live URL. Ask for access, create an app, connect your GitHub repository, and add one workflow file to it.
 ---
 
 # Quickstart
@@ -23,7 +23,7 @@ Your workspace → **Hosting** → **Settings** → **Ask for access**. Say in a
 and who uses it, give a link that shows who you are, and accept the terms.
 
 A person at mainset reads every request, and the workspace's owners get an email with the answer. We
-can't promise how long that takes. You don't have to wait for it: steps 3 to 6 work without access.
+can't promise how long that takes. You don't have to wait for it: only the deploy itself needs access.
 
 ## 3. Create an app
 
@@ -119,10 +119,45 @@ The site's build has to make a folder with an `index.html` in it, such as `dist`
 do, not even for an app that finds its pages in the browser (React Router, Vue Router).
 [Static sites](../02-guides/02-static-sites.md) says which file is served at which URL.
 
-## 5. Add the workflow file
+## 5. Connect the repository, and deploy
 
-Copy the file from the console, where your app's id is filled in, and save it as
-`.github/workflows/deploy.yml`. For a program, with a `Dockerfile` or without:
+The app's **First steps** lead you through it, in one of two ways. If they begin with **Connect GitHub**, take the first:
+it's shorter. If they don't, or you'd rather give mainset no access at GitHub, take the second.
+
+### With the GitHub App
+
+1. **Connect GitHub.** Sign in there, and say yes to mainset's app. It sees which repositories you choose, and writes on
+   their pull requests: [what it may do](../02-guides/03-releases-from-ci.md#what-the-github-app-may-do).
+2. Back in the console, pick the repository. If it isn't in the list, open **Choose repositories at GitHub**, give mainset's
+   app that repository, and come back: the list is read again by itself.
+3. Check the **Production branch**, choose **Connect**, and confirm with your passkey.
+4. **Add the workflow.** It opens GitHub's page for a new file, already filled in with
+   [the file below](#the-workflow-file). Look at it, and commit it to that branch.
+
+The commit starts the first run, and that one deploys. If your workspace has no access yet, the run fails with
+`access_required`: once you have the email, open the run on GitHub and choose **Re-run jobs** → **Re-run all jobs**.
+
+### Without the GitHub App
+
+Here the first run introduces your repository, and the second one deploys.
+
+1. Copy [the file below](#the-workflow-file) from the console, where your app's id is filled in, and save it as
+   `.github/workflows/deploy.yml`. Commit it, and push. **This first run fails, and it should:** msHosting doesn't know your
+   repository yet. The run says `release_not_allowed`. If it names another problem too, such as a missing lockfile, fix that
+   and push again.
+2. **First steps** now show the repository that the run came from. Check that it's yours, choose **Connect**, and confirm
+   with your passkey.
+3. Wait for the email that says your workspace has access. Then open the failed run on GitHub, to which **First steps** has a
+   link, and choose **Re-run jobs** → **Re-run all jobs**.
+
+> [!WARNING]
+> Read the owner and the name letter by letter. Your app's id is in the workflow file, and anybody can
+> read that in a public repository. So a stranger's repository can show up here too, with a name that
+> looks like yours. The one you connect can deploy to your app.
+
+### The workflow file
+
+For a program, with a `Dockerfile` or without:
 
 ```yaml
 name: Deploy
@@ -170,26 +205,9 @@ steps:
       deploy-to: production
 ```
 
-If you push to another branch than `main`, change it in the file's first lines.
+If you push to another branch than `main`, change it in the file's first lines. With the GitHub App it's filled in.
 
-Commit it, and push. **This first run fails, and it should:** msHosting doesn't know your
-repository yet. The run says `release_not_allowed`. If it names another problem too, such as a missing
-lockfile, fix that and push again.
-
-## 6. Connect the repository
-
-The app's **First steps** now show the repository that the run came from, and so does its **CI** tab. Check
-that it's yours, choose **Connect**, and confirm with your passkey.
-
-> [!WARNING]
-> Read the owner and the name letter by letter. Your app's id is in the workflow file, and anybody can
-> read that in a public repository. So a stranger's repository can show up here too, with a name that
-> looks like yours. The one you connect can deploy to your app.
-
-## 7. Run it again
-
-Wait for the email that says your workspace has access. Then open the failed run on GitHub, to which **First
-steps** has a link, and choose **Re-run jobs** → **Re-run all jobs**.
+### When it's live
 
 The run builds the app, deploys it and waits until it's live. The address is in its summary and in the
 console, such as `https://my-shop-x7k2p9qd.mset.to`. Open it: that's your app, and the address is the one to
@@ -197,7 +215,7 @@ share.
 
 From now on, every push to that branch does the same.
 
-## 8. Try things first, if you like
+## 6. Try things first, if you like
 
 To see a version before your visitors do, give the app a second environment, such as `staging`: the app →
 **Add environment**. Send your pushes there, and take what you like from it to `production`:
