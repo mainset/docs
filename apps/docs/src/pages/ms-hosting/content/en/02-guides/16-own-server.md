@@ -199,12 +199,12 @@ If your access gives you more, you have more. Pushed and stored images take
 
 Our agent calls mainset. mainset never connects to your server, and nobody at mainset can sign in there.
 
-| mainset gets                                                                      | mainset doesn't get                         |
-| --------------------------------------------------------------------------------- | ------------------------------------------- |
-| The server's address, processor, memory and free disk                             | Any way to sign in                          |
-| How each deploy and each run went, and its log                                    | Your files, or your visitors' requests      |
-| How much memory, CPU and traffic each app uses, and how many requests it gets     | What is in your databases                   |
-| What an app prints, while somebody looks at its **Logs**. It stays on your server | Anything about what else runs on the server |
+| mainset gets                                                                                                                                              | mainset doesn't get                         |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| The server's address, processor, memory and free disk                                                                                                     | Any way to sign in                          |
+| How each deploy and each run went, and its log                                                                                                            | Your files, or your visitors' requests      |
+| How much memory, CPU and traffic each app uses, and how many requests it gets                                                                             | What is in your databases                   |
+| What an app prints, while somebody looks at its **Logs**. It stays on your server. To [your log service](./17-log-service.md) it goes straight from there | Anything about what else runs on the server |
 
 - **Our software is root there,** as it starts and stops containers, and it updates itself. So you trust mainset with this server. That's one
   more reason to keep nothing else on it.

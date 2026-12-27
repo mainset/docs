@@ -116,7 +116,7 @@ Good to know:
 
 - **It's kept for 7 days,** the newest 50 MB of each environment, on the server the app runs on. Every version's
   lines are together, and a stopped app's are still there. They go when you delete the environment, or when the app
-  moves to another server. To keep them longer, let the app send them to a log service of your own.
+  moves to another server. To keep them longer, [send them to a log service of your own](./17-log-service.md).
 - **Your secrets are taken out:** the values of the app's variables, secrets and database URLs show as
   `[redacted]`. Values under 8 characters stay as they are. With more than about 300 KB of values in all, the
   page says so and shows no output.

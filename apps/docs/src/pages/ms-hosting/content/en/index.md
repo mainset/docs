@@ -63,12 +63,12 @@ the new month. [Access and limits](./02-guides/08-access-and-limits.md) has the 
 
 ## Roles
 
-| Can                                                                                                                                                               | Owner | Member |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---: | :----: |
-| See apps, variables, deploys, logs, databases, usage, Activity                                                                                                    |   ✓   |   ✓    |
-| Deploy a release, roll back, promote, stop, start, run a timer now, end a preview                                                                                 |   ✓   |   ✓    |
-| Create, change and delete apps, variables, databases; connect a repository; turn previews on, and a password for them; connect a server, choose where an app runs |   ✓   |        |
-| Ask for access, accept the terms, set a limit for the month                                                                                                       |   ✓   |        |
+| Can                                                                                                                                                                                                         | Owner | Member |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---: | :----: |
+| See apps, variables, deploys, logs, databases, usage, Activity                                                                                                                                              |   ✓   |   ✓    |
+| Deploy a release, roll back, promote, stop, start, run a timer now, end a preview                                                                                                                           |   ✓   |   ✓    |
+| Create, change and delete apps, variables, databases; connect a repository; turn previews on, and a password for them; send what an app prints to a log service; connect a server, choose where an app runs |   ✓   |        |
+| Ask for access, accept the terms, set a limit for the month                                                                                                                                                 |   ✓   |        |
 
 A change to an environment for visitors also asks you to confirm it's you, with your passkey:
 [what asks for it](./03-reference/01-errors.md#confirming-its-you). Every change, whoever made it, is in
@@ -87,7 +87,7 @@ which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
 - **Choosing a region.** You can't pick where on mainset's servers an app runs. [A server of your own](./02-guides/16-own-server.md)
   can be anywhere.
 - **Keeping logs for longer than 7 days.** For a week you can [read and search](./02-guides/01-web-services.md#what-your-app-prints)
-  what an app printed. To keep it longer, send it to a log service of your own.
+  what an app printed. To keep it longer, send it to [a log service of your own](./02-guides/17-log-service.md).
 - **Deploying from anywhere but GitHub Actions.**
 
 ## Where to start
@@ -107,5 +107,6 @@ Everything else: [deploys and rollbacks](./02-guides/04-deploys-and-rollbacks.md
 [several copies of an app](./02-guides/13-several-copies.md),
 [access and limits](./02-guides/08-access-and-limits.md),
 [your own server](./02-guides/16-own-server.md),
+[a log service of your own](./02-guides/17-log-service.md),
 [security checks](./02-guides/10-security-checks.md) of what you run, and
 [errors](./03-reference/01-errors.md).
