@@ -13,9 +13,10 @@ The console is at `https://my.mainset.io/<workspace>`. Its sidebar has two kinds
 - **Products,** such as Hosting, Secrets and Email. Each has docs of its own.
 - **What serves all products.** That's what this section is about:
 
-| Page                       | What it's for                                                          |
-| -------------------------- | ---------------------------------------------------------------------- |
-| [Domains](./01-domains.md) | Prove once that a domain is yours. Then your apps and email can use it |
+| Page                       | What it's for                                                             |
+| -------------------------- | ------------------------------------------------------------------------- |
+| [Domains](./01-domains.md) | Prove once that a domain is yours. Then your apps and email can use it    |
+| [Billing](./02-billing.md) | Add credit, see what each product used and what it cost, and get invoices |
 
 ## People
 
@@ -26,6 +27,7 @@ Everybody in a workspace is an owner or a member. Both see its people and work w
 | See the workspace, its people, its domains              |           ✓            |   ✓    |
 | Work with a product: what a member may do says its docs |           ✓            |   ✓    |
 | Add, check and remove domains                           |           ✓            |        |
+| Add credit, and see payments and invoices               |           ✓            |        |
 | Invite people, change roles, remove people              |           ✓            |        |
 | Read the workspace's log: who did what, for 400 days    |           ✓            |        |
 | Leave                                                   | ✓, unless the last one |   ✓    |
