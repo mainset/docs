@@ -1,15 +1,15 @@
 name: Release docs
 
 # Manual only: Actions → Release docs → Run workflow, from main. Builds the
-# static docs and deploys them to msHosting as any customer deploys a static
-# site (/en/docs/ms-hosting/guides/releases-from-ci). The app has one environment,
-# `production`, and an address of its own on mset.to, and
-# mainset.io's proxy fetches from it, on the same paths:
+# static docs, packs them into an image (files only, nothing runs) and publishes
+# it as a release of the docs' app on msHosting, deployed straight to `production`.
+# The app is one of mainset's own, on mainset.io's server, with these routes:
 #   mainset.io/{lang}/docs/…    the pages
 #   mainset.io/docs-assets/…    their scripts, styles and fonts
-# (the website repository's deploy/README.md → The docs). A page still open from
-# an earlier release keeps working: msHosting keeps the hashed files of the two
-# releases before. Rolling back is the console's: an earlier release, no rebuild.
+# Rolling back is the console's: an earlier release, no rebuild.
+# NOTE: not with `mainset/gh-actions/deploy`, as customers do: it pushes to
+# msHosting's own registry, and mainset.io's server runs only images from
+# ghcr.io/mainset (the api repository's services/ms-hosting/docs/images-and-deploys.md).
 on:
   workflow_dispatch:
 
@@ -20,6 +20,7 @@ concurrency:
 
 permissions:
   contents: read
+  packages: write # Required to push the image to GitHub Container Registry
   id-token: write # Required to prove to msHosting which repository and workflow this is
 
 jobs:
@@ -39,8 +40,8 @@ jobs:
       # The docs apps import @mainset/docs-kit from its dist/ output
       - uses: ./.github/actions/build-packages
 
-      # NOTE: mainset.io's proxy fetches `/{lang}/docs` and `/docs-assets`, and
-      # nothing else: whatever a page loads has to be under one of them.
+      # NOTE: the app's routes are `/{lang}/docs` and `/docs-assets`, and nothing
+      # else is served: whatever a page loads has to be under one of them.
       - name: Build static docs
         run: pnpm run build:static
         working-directory: apps/docs
@@ -48,12 +49,55 @@ jobs:
           PAGES_PATH: /
           PUBLIC_PATH: /docs-assets/
 
-      # NOTE: the environment follows CI only while the app says so (its settings →
-      # Deploy what CI publishes). Otherwise the release waits in the console, and
-      # the step warns.
-      - name: Deploy
-        uses: mainset/gh-actions/deploy@v1
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
-          app-id: ${{ vars.HOSTING_DOCS_APP_ID }}
-          site-dir: apps/docs/dist/static
-          deploy-to: production
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # NOTE: msHosting serves an image's /site as it is, each file at its URL's path.
+      - name: Write the image's Dockerfile
+        run: printf 'FROM scratch\nCOPY . /site\n' > "$RUNNER_TEMP/Dockerfile"
+
+      # NOTE: msHosting deploys it by its digest, the tag is for people.
+      - name: Build and push image
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: apps/docs/dist/static
+          file: ${{ runner.temp }}/Dockerfile
+          push: true
+          provenance: false
+          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+
+      # NOTE: msHosting checks the token GitHub signs for this run: the repository
+      # and its owner by id, the workflow and the branch (the app's CI settings in
+      # the console). The body only says which app, which image and where to.
+      - name: Publish the release
+        run: |
+          IMAGE="ghcr.io/${REPOSITORY,,}@$DIGEST"
+          TOKEN="$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.$REMOTE_DOMAIN/hosting" | jq -r .value)"
+          echo "::add-mask::$TOKEN"
+          ANSWER="$(jq -n --arg app "$APP_ID" --arg image "$IMAGE" \
+            '{app_id: $app, image: $image, deploy_to: "production"}' \
+            | curl -sS --fail-with-body -X POST "https://api.$REMOTE_DOMAIN/hosting/v1/releases" \
+              -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' --data-binary @-)" \
+            || { echo "$ANSWER" >&2; exit 1; }
+          RELEASE="$(jq -r .release.id <<< "$ANSWER")"
+          DEPLOY="$(jq -r '.deploy_id // empty' <<< "$ANSWER")"
+          # NOTE: the environment follows CI only while the app says so (its settings →
+          # Deploy what CI publishes). Otherwise the release waits in the console.
+          if [ -z "$DEPLOY" ]; then
+            echo "::warning::Released $RELEASE but not deployed ($(jq -r .deploy_skipped <<< "$ANSWER")): deploy it in the console, or turn on 'Deploy what CI publishes' for production"
+          fi
+          echo "Released $RELEASE ($IMAGE), deploy ${DEPLOY:-none}: my.$REMOTE_DOMAIN → Hosting → docs" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          REMOTE_DOMAIN: ${{ vars.REMOTE_DOMAIN }}
+          APP_ID: ${{ vars.HOSTING_DOCS_APP_ID }}
+          REPOSITORY: ${{ github.repository }}
+          DIGEST: ${{ steps.push.outputs.digest }}
