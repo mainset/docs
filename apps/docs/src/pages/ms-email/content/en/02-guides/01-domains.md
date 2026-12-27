@@ -7,6 +7,8 @@ description: Add a sending domain, publish its DKIM, MAIL FROM and DMARC records
 A workspace sends only from domains it has verified. Verifying proves the domain is yours, and sets
 it up so mailbox providers trust what you send:
 
+- **The proof** says whose the domain is. You give it once, for all of
+  [your workspace's products](../../../../workspace/content/en/01-domains.md).
 - **DKIM** signs every message with a key published under your domain.
 - **MAIL FROM** (`send.<domain>`) is where bounces go. Being on your domain, it makes SPF align
   with your `From` address.
@@ -39,6 +41,14 @@ It answers `201` with the domain and the records to publish:
   "dmarc_status": "missing",
   "records": [
     {
+      "type": "TXT",
+      "name": "_mainset-challenge.acme.com",
+      "value": "9sKq…",
+      "purpose": "ownership",
+      "required": true,
+      "status": "pending"
+    },
+    {
       "type": "CNAME",
       "name": "abc123._domainkey.acme.com",
       "value": "abc123.dkim.amazonses.com",
@@ -65,15 +75,20 @@ It answers `201` with the domain and the records to publish:
 The name is stored lowercase, without a trailing dot. An internationalized name is stored in its
 punycode form (`xn--…`). It must have at least two labels and an alphabetic top-level domain, and
 can't be an IP address; anything else is `400 validation_failed`, with the issue `invalid_domain`
-on `name`. mainset's own domains are refused (`403 domain_not_allowed`).
+on `name`. mainset's own domains are refused (`403 domain_not_allowed`), and so are endings that many
+share, such as `co.uk` (`400 public_suffix`).
 
 A workspace can have up to 10 domains, failed and expired ones included
 (`403 domain_limit_reached`): delete the ones you no longer use.
+
+**The domain is added to your workspace too,** if it isn't there yet: your apps can use it as well. That takes an owner
+with a confirmed email address (`403 owner_email_not_verified`), because we write there when something is wrong with it.
 
 ## The records
 
 | Purpose     | Type      | Name                          | Value                                                   | Required    |
 | ----------- | --------- | ----------------------------- | ------------------------------------------------------- | ----------- |
+| `ownership` | TXT       | `_mainset-challenge.acme.com` | Your workspace's own                                    | yes         |
 | `dkim`      | CNAME × 3 | `<token>._domainkey.acme.com` | `<token>.dkim.amazonses.com`                            | yes         |
 | `mail_from` | MX        | `send.acme.com`               | `feedback-smtp.eu-central-1.amazonses.com`, priority 10 | yes         |
 | `spf`       | TXT       | `send.acme.com`               | `v=spf1 include:amazonses.com ~all`                     | yes         |
@@ -81,11 +96,15 @@ A workspace can have up to 10 domains, failed and expired ones included
 
 Copy the values from the console or from `records`: the three DKIM tokens are your domain's own.
 
+- **The first one proves that the domain is yours.** If your workspace has proven it already, or the domain above it, there's nothing
+  to add: its `status` is `verified`. Keep the record: we look for it every day.
+- **Only the first one is there?** Another workspace asked for this domain too. The others follow once
+  yours is found.
 - **Your own mail isn't touched.** The MX and SPF records go on `send.acme.com`, not on `acme.com`:
   the MX that receives your mail, and an SPF record you already have on `acme.com`, stay as they
   are.
 - **Names, at some DNS providers,** are relative to your domain: there, enter `abc123._domainkey`,
-  `send` and `_dmarc`, or the provider makes them `….acme.com.acme.com`.
+  `send`, `_dmarc` and `_mainset-challenge`, or the provider makes them `….acme.com.acme.com`.
 - **A domain you already send from** with another service keeps working: DKIM keys are per
   service, and each sends with its own MAIL FROM.
 
@@ -116,8 +135,8 @@ DMARC is optional to send, and required to leave the sandbox. The domain's `dmar
 
 ## Verification
 
-msEmail checks a new domain every 5 minutes, for 72 hours. To check at once: **Verify now** on the
-domain's page, or
+msEmail looks for the records by itself for 7 days: often at first, then every hour. To check at once:
+**Verify now** on the domain's page, or
 
 ```bash
 curl -X POST https://api.mainset.io/email/v1/domains/dom_…/verify \
@@ -127,34 +146,41 @@ curl -X POST https://api.mainset.io/email/v1/domains/dom_…/verify \
 It answers the domain, as it stands after the check: at most once per 10 seconds per domain
 (`429 too_many_requests`).
 
-| `status`            | Means                                                          |
-| ------------------- | -------------------------------------------------------------- |
-| `pending`           | Not all the records are found yet                              |
-| `verified`          | Both DKIM and the MAIL FROM are verified: you can send from it |
-| `failed`            | The records weren't found in time, or were removed later       |
-| `temporary_failure` | The check couldn't be completed this time: it's tried again    |
+| `status`            | Means                                                             |
+| ------------------- | ----------------------------------------------------------------- |
+| `pending`           | Not all the records are found yet                                 |
+| `verified`          | The proof, DKIM and the MAIL FROM are there: you can send from it |
+| `failed`            | The records weren't found in time, or were removed later          |
+| `temporary_failure` | The check couldn't be completed this time: it's tried again       |
 
 `mail_from_status` has the same values for the MAIL FROM alone, and every record has a `status` of
 its own: the console marks which record is missing.
 
-**Expiry.** A domain not verified within 72 hours expires: it stays `failed`, verifying answers
-`409 conflict`, and the name is free again. Delete it, add it again, and publish the records it
-then lists.
+**Nothing found for 7 days.** The domain becomes `failed`. It stays in your list, with its API keys.
+Set the records, then press **Verify now**: it starts over.
 
 **Re-checks.** A verified domain is checked again once a day, since DNS records can be removed
 later. One whose records are gone becomes `failed`, and sending from it answers
-`422 domain_not_verified` until it's verified again. `verified_at` keeps the time it last became
+`422 domain_not_verified` until it's verified again. `verified_at` is when it last became
 verified. [Webhooks](./06-webhooks.md) tell you as it happens: `domain.verified` and
 `domain.failed`.
 
+**The proof is different:** without it, email still goes for 3 days, and the record's `status` is `temporary_failure`.
+The workspace's owners get an email at once. After 3 days the domain is `failed`, and emails that are
+still queued fail. Put the record back, and it's verified again by itself.
+
 ## Who owns a name
 
-A domain belongs to one workspace across msEmail:
+A domain belongs to whoever proves it, across all of mainset. How that works, and what happens when a
+domain is sold: [Domains](../../../../workspace/content/en/01-domains.md#when-a-domain-changes-hands). In
+msEmail:
 
-- A domain another workspace has verified, or has added in the last 72 hours, answers
-  `409 domain_taken`. So does adding one your workspace has already.
-- A claim never verified within 72 hours can be taken: when anyone adds the name after that, the
-  old claim is removed, with API keys held to it. Verify your domain in time.
+- **Adding one your workspace has already** answers `409 domain_exists`.
+- **Another workspace has it:** you can add it, and it stays `pending`. It's yours once their record is gone
+  for 3 days and yours is there.
+- **Somebody else proved it, or an owner removed it from the workspace:** it becomes `failed`, and nothing
+  is sent from it. Its API keys, emails and logs stay with you.
+- **An app of yours is on `send.acme.com`:** `409 host_in_use`. Bounces come back there, so move the app first.
 
 ## Link domains
 

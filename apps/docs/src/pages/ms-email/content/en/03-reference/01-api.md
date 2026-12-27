@@ -168,7 +168,7 @@ The fields, the checks and the statuses: [Sending](../02-guides/02-sending.md).
 | `GET /domains`                    | `read`     | `{ domains, next_cursor }`                                                               |
 | `POST /domains`                   | `manage`   | `{ name }`. `201`, the domain, with the records to publish                               |
 | `GET /domains/:id`                | `read`     | The domain                                                                               |
-| `POST /domains/:id/verify`        | `manage`   | Checks now; the domain. Once per 10 s per domain. An expired one: `409 conflict`         |
+| `POST /domains/:id/verify`        | `manage`   | Checks now; the domain. Once per 10 s per domain. A failed one starts over               |
 | `DELETE /domains/:id`             | `manage`   | `204`. Its link domain goes, and keys held to it are deleted                             |
 | `PUT /domains/:id/link-domain`    | `manage`   | `{ subdomain }`. The domain: sets its link domain, replaces it, or checks it now         |
 | `DELETE /domains/:id/link-domain` | `manage`   | `204`. Links in email already sent stop working. `404 link_domain_not_found` without one |

@@ -73,8 +73,8 @@ Failed authentications are limited per IP: see [Rate limits](#rate-limits).
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `permission_denied`               | The key, or your role, lacks the permission in `details.permission`. Use a `full` key, or ask an owner                                                                                                                        |
 | `api_key_suspended`               | The key suddenly sent far more than usual, and was suspended. An owner resumes it, or revokes it if it leaked: see [a key that suddenly sends too much](../02-guides/03-sending-levels.md#a-key-that-suddenly-sends-too-much) |
-| `owner_email_not_verified`        | No owner of the key's workspace has a confirmed email. Confirm yours in the console: the key works again at once                                                                                                              |
-| `email_not_verified`              | In the console: confirm your email before you create an API key or a webhook, schedule an email or send a broadcast                                                                                                           |
+| `owner_email_not_verified`        | No owner of the workspace has a confirmed email. Confirm yours in the console: the key works again at once, and domains can be added                                                                                          |
+| `email_not_verified`              | In the console: confirm your email before you add a domain, create an API key or a webhook, schedule an email or send a broadcast                                                                                             |
 | `domain_not_allowed`              | The key is held to another domain than `from`'s; or, when adding a domain, it's one of mainset's own                                                                                                                          |
 | `sending_paused`                  | The workspace's sending is paused: Email → Settings says why. See [paused sending](../02-guides/03-sending-levels.md#paused-sending)                                                                                          |
 | `resume_not_allowed`              | In the console: only mainset can lift this pause                                                                                                                                                                              |
@@ -82,7 +82,7 @@ Failed authentications are limited per IP: see [Rate limits](#rate-limits).
 | `production_access_required`      | A link domain is for workspaces out of the sandbox: [ask for production access](../02-guides/03-sending-levels.md#leaving-the-sandbox)                                                                                        |
 | `broadcasts_not_enabled`          | Broadcasts aren't enabled for the workspace yet: [ask for them](../02-guides/03-sending-levels.md#broadcasts)                                                                                                                 |
 | `api_key_limit_reached`           | 50 active keys: revoke one first                                                                                                                                                                                              |
-| `domain_limit_reached`            | 10 domains, failed and expired ones included: delete one first                                                                                                                                                                |
+| `domain_limit_reached`            | 10 domains in msEmail, failed ones included, or [50 in the workspace](../../../../workspace/content/en/01-domains.md#good-to-know): delete one first                                                                          |
 | `template_limit_reached`          | 200 templates: delete one first                                                                                                                                                                                               |
 | `webhook_limit_reached`           | 10 webhooks: delete one first                                                                                                                                                                                                 |
 | `sandbox_recipient_limit_reached` | 10 sandbox recipients: remove one first                                                                                                                                                                                       |
@@ -106,7 +106,9 @@ Failed authentications are limited per IP: see [Rate limits](#rate-limits).
 | Code                                                             | Means, and what to do                                                                                                                                                  |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `idempotency_key_reused`                                         | This `Idempotency-Key` went with another request, or with a batch for a single email (or the other way round). Use a new key for a new request                         |
-| `domain_taken`                                                   | Another workspace has verified this domain, or is verifying it; or your workspace has it already                                                                       |
+| `domain_exists`                                                  | Your workspace has this domain already                                                                                                                                 |
+| `domain_removing`                                                | The workspace is giving this domain up right now. Try again in a minute or two                                                                                         |
+| `host_in_use`                                                    | Another product of your workspace is on this name: `details.host` and `details.product` say which. Remove it there, or take another name                               |
 | `link_domain_required`                                           | A broadcast, its test or a double opt-in confirmation needs a working [link domain](../02-guides/01-domains.md#link-domains) on its `from`'s domain (`details.domain`) |
 | `link_domain_taken`                                              | Another workspace has this link domain                                                                                                                                 |
 | `not_cancellable`                                                | The email isn't `scheduled` any more, or the broadcast isn't `scheduled` or `sending`                                                                                  |
@@ -118,7 +120,7 @@ Failed authentications are limited per IP: see [Rate limits](#rate-limits).
 | `contact_exists`                                                 | The address is a contact already: `details.contact_id` says which                                                                                                      |
 | `contact_not_confirmable`                                        | The contact `complained` or `bounced`: it can't be asked to subscribe again                                                                                            |
 | `broadcast_not_draft`                                            | Only a draft can be changed, deleted or sent                                                                                                                           |
-| `conflict`                                                       | The state doesn't allow it, such as verifying an expired domain, or asking for production access twice                                                                 |
+| `conflict`                                                       | The state doesn't allow it, such as asking for production access twice                                                                                                 |
 
 ### 413 Payload Too Large
 
@@ -193,7 +195,7 @@ A refusal of the batch as a whole has no index: a body that isn't a list of 1–
 | A request body                           | 1 MB                                                                            |
 | A batch                                  | 100 emails, 5 MB                                                                |
 | `Idempotency-Key`                        | 256 characters, kept 30 days                                                    |
-| Domains per workspace                    | 10, failed and expired ones included                                            |
+| Domains per workspace                    | 10, failed ones included                                                        |
 | Link domains                             | One per domain                                                                  |
 | API keys per workspace                   | 50 active                                                                       |
 | Webhooks per workspace                   | 10                                                                              |
@@ -216,6 +218,7 @@ What a workspace may send (recipients per day, requests per second) is its sendi
 | Requests                                    | 600 a minute per API key                                         |
 | Failed authentications                      | 60 per 15 minutes per IP                                         |
 | Changes in the console                      | 120 per 15 minutes per person                                    |
+| Adding a domain                             | 60 in 15 minutes per workspace                                   |
 | Checking a domain                           | once per 10 s per domain                                         |
 | Sandbox confirmation emails                 | 10 a day per workspace; 3 in 7 days to one address, whoever asks |
 | Changing or checking a link domain          | 20 an hour per workspace                                         |

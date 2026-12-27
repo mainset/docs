@@ -1,5 +1,5 @@
 ---
-description: Give an app a domain you have, such as shop.acme.com. The DNS record to add, root domains and Cloudflare, moving a live site, and what to do when a domain stops working.
+description: Give an app a domain you have, such as shop.acme.com. The two DNS records to add, root domains and Cloudflare, moving a live site, and what to do when a domain stops working.
 ---
 
 # Your own domain
@@ -15,22 +15,27 @@ You need access to where the domain's DNS is managed. That's usually where you b
 
 1. In the console, open **Hosting**, your app, then **Settings** → **Domains**. Type the domain, and press
    **Add domain**.
-2. The console shows a DNS record. Add it at your DNS provider:
+2. The console shows two DNS records. Add them at your DNS provider:
 
-   | Type  | Name            | Value                      |
-   | ----- | --------------- | -------------------------- |
-   | CNAME | `shop.acme.com` | `my-shop-x7k2p9qd.mset.to` |
+   | Type  | Name                          | Value                      | What it does                    |
+   | ----- | ----------------------------- | -------------------------- | ------------------------------- |
+   | TXT   | `_mainset-challenge.acme.com` | Your workspace's own       | Proves that the domain is yours |
+   | CNAME | `shop.acme.com`               | `my-shop-x7k2p9qd.mset.to` | Leads visitors to your app      |
 
-   The value is your own app's address: copy it from the console. Some providers add your domain to the name by
-   themselves. There, type only `shop`.
+   Copy both from the console. Some providers add your domain to the name by themselves. There, type only
+   `_mainset-challenge` and `shop`.
+
+   **The first one is needed once** for all of `acme.com`, in [every product](../../../../workspace/content/en/01-domains.md). Is it there
+   already, only the second one is missing.
 
 3. Wait until the console says **Working**. DNS can take from a few minutes to a few hours, and the certificate a
-   few minutes more. We look for the record by ourselves, for 7 days. **Check again** looks at once.
+   few minutes more. We look for the records by ourselves, for 7 days. **Check again** looks at once.
 
 That's all: `https://shop.acme.com` is your app. No new deploy is needed.
 
 > [!IMPORTANT]
-> Keep the record. It isn't only for the beginning: the domain works for as long as the record is there.
+> Keep both records. Without the CNAME the domain stops working. Without the TXT record it isn't yours to us any more, and
+> somebody else who proves it can take it.
 
 ## A root domain
 
@@ -39,19 +44,14 @@ That's all: `https://shop.acme.com` is your app. No new deploy is needed.
 - **Use `www.acme.com`** instead, and let your DNS provider send `acme.com` there. Many call that a redirect or
   forwarding. It works everywhere.
 - **Use a record that does the same as a CNAME,** if your provider has one: `ALIAS`, `ANAME` or "CNAME
-  flattening". Give it the same value. We can't see from outside where such a record leads, so add a second
-  one that says it's yours:
-
-  | Type | Name                | Value                      |
-  | ---- | ------------------- | -------------------------- |
-  | TXT  | `_mainset.acme.com` | `my-shop-x7k2p9qd.mset.to` |
+  flattening". Give it the same value, then press **Check again**.
 
 An `A` record with an IP address doesn't work.
 
 ## A domain that is on Cloudflare
 
-Set the record to **DNS only**, the grey cloud. With the orange one, Cloudflare hides where the record leads,
-and the console goes on waiting. If you need the orange cloud, add the TXT record from above as well.
+**DNS only,** the grey cloud, is quickest. The orange one works too, but it hides where the record leads, so it can take a
+few hours until we know. After a change, press **Check again**.
 
 ## Moving a live site here
 
@@ -69,7 +69,12 @@ instead of your site. Pick a quiet hour.
 
 Add the domain at the new app, and change the record to that app's address. The record decides where the domain
 leads. The old app's entry turns to **Not working** by itself: remove it there. It works the same way between two
-environments, and between two workspaces.
+environments.
+
+With a root domain, or behind the orange cloud, we can't see which of the two apps the record leads to. There, remove the domain from the
+old app first.
+
+To another workspace, [the whole domain moves](../../../../workspace/content/en/01-domains.md#when-a-domain-changes-hands).
 
 ## What your app sees
 
@@ -95,17 +100,19 @@ On your own domain, a cookie is yours alone. On `mset.to` it takes
 
 ## When it doesn't work
 
-| The console says                     | What it means, and what to do                                                                                                                                        |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Waiting for DNS**                  | We don't see the record yet, or it leads elsewhere. After a few hours, compare it with the console's, letter by letter                                               |
-| **Setting up**                       | The record is right, and the certificate is on its way. Usually a few minutes                                                                                        |
-| **Stopped working**                  | It worked, and now the record is gone or leads elsewhere. Put it back. After 3 days we stop looking                                                                  |
-| **Not working**                      | We stopped looking: the record never came, or was gone for 3 days. The owners get an email. Set the record right, then press **Check again**                         |
-| **Not working**, about a certificate | Your DNS may have a `CAA` record, which says who may make certificates for the domain. Allow `letsencrypt.org`, `pki.goog` and `ssl.com` there, or remove the record |
+| The console says                                    | What it means, and what to do                                                                                                                                        |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Waiting for DNS**                                 | We don't see a record yet, or it leads elsewhere. Each has a status of its own beside it. After a few hours, compare it with the console's, letter by letter         |
+| **Setting up**                                      | The records are right, and the certificate is on its way. Usually a few minutes                                                                                      |
+| **Stopped working**                                 | It worked, and now the record is gone or leads elsewhere. Put it back. After 3 days we stop looking                                                                  |
+| **Not working**                                     | We stopped looking: a record never came, or was gone for 3 days. The owners get an email. Set the records right, then press **Check again**                          |
+| **Not working**, and nothing proves that it's yours | The domain left your workspace: an owner removed it on the page **Domains**, or somebody else proved it. **Check again** starts over                                 |
+| **Not working**, about a certificate                | Your DNS may have a `CAA` record, which says who may make certificates for the domain. Allow `letsencrypt.org`, `pki.goog` and `ssl.com` there, or remove the record |
 
 See what the world sees, in a terminal:
 
 ```sh
+dig +short TXT _mainset-challenge.acme.com
 dig +short CNAME shop.acme.com
 # my-shop-x7k2p9qd.mset.to.
 ```
@@ -117,4 +124,4 @@ dig +short CNAME shop.acme.com
 - **Who:** only an owner adds and removes them. In an environment for visitors the console asks for your passkey.
 - **One name each.** `acme.com` and `www.acme.com` are two domains. A wildcard (`*.acme.com`) isn't possible.
 - **While the app is stopped,** its domains answer 404, as its own address does.
-- **Removing one** takes it off within seconds. Remove the DNS record too.
+- **Removing one** takes it off within seconds. Remove its CNAME record too. The TXT record stays: it's for the whole domain.

@@ -12,12 +12,13 @@ can go from any address on it or on a subdomain of it: `hello@acme.com`, `billin
 
 The console lists the DNS records to publish at your DNS provider:
 
-| Type      | Name                          | Value                                      | Why                                            |
-| --------- | ----------------------------- | ------------------------------------------ | ---------------------------------------------- |
-| CNAME × 3 | `<token>._domainkey.acme.com` | `<token>.dkim.amazonses.com`               | DKIM: your domain signs your mail              |
-| MX        | `send.acme.com`               | `feedback-smtp.eu-central-1.amazonses.com` | MAIL FROM, priority 10: bounces come back here |
-| TXT       | `send.acme.com`               | `v=spf1 include:amazonses.com ~all`        | SPF for the MAIL FROM                          |
-| TXT       | `_dmarc.acme.com`             | `v=DMARC1; p=none;`                        | DMARC: needed to leave the sandbox             |
+| Type      | Name                          | Value                                      | Why                                                    |
+| --------- | ----------------------------- | ------------------------------------------ | ------------------------------------------------------ |
+| TXT       | `_mainset-challenge.acme.com` | Your workspace's own                       | Proves that the domain is yours. Once for all products |
+| CNAME × 3 | `<token>._domainkey.acme.com` | `<token>.dkim.amazonses.com`               | DKIM: your domain signs your mail                      |
+| MX        | `send.acme.com`               | `feedback-smtp.eu-central-1.amazonses.com` | MAIL FROM, priority 10: bounces come back here         |
+| TXT       | `send.acme.com`               | `v=spf1 include:amazonses.com ~all`        | SPF for the MAIL FROM                                  |
+| TXT       | `_dmarc.acme.com`             | `v=DMARC1; p=none;`                        | DMARC: needed to leave the sandbox                     |
 
 Copy them from the console: the DKIM tokens are your domain's own. The MX and SPF records go on
 `send.acme.com`, so the mail you receive at `acme.com` isn't affected.
@@ -26,11 +27,9 @@ Cloudflare.
 
 ## 2. Wait for verification
 
-msEmail checks the records every 5 minutes; **Verify now** on the domain's page checks at once. New
-records usually show within minutes, sometimes in a few hours. The domain is `verified` once both
-DKIM and the MAIL FROM are.
-
-A domain not verified within 72 hours expires: delete it, and add it again.
+msEmail looks for the records by itself for 7 days; **Verify now** on the domain's page checks at once. New
+records usually show within minutes, sometimes in a few hours. The domain is `verified` once the
+proof, DKIM and the MAIL FROM are there.
 
 ## 3. Confirm a sandbox recipient
 

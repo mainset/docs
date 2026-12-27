@@ -207,23 +207,23 @@ Any Standard Webhooks library verifies these deliveries too.
 
 ## Events
 
-| Type                     | When                                                                            |
-| ------------------------ | ------------------------------------------------------------------------------- |
-| `email.scheduled`        | An email with `scheduled_at` was accepted                                       |
-| `email.sent`             | The relay accepted the email                                                    |
-| `email.delivered`        | A recipient's mail server accepted it                                           |
-| `email.delivery_delayed` | A recipient's mail server deferred it; the relay keeps trying                   |
-| `email.bounced`          | It bounced for a recipient. `bounce.type` says whether for good                 |
-| `email.complained`       | A recipient marked it as spam                                                   |
-| `email.rejected`         | The relay refused to send it to a recipient                                     |
-| `email.failed`           | It didn't go out: the email's `last_error` says why                             |
-| `email.suppressed`       | A recipient was left out, being suppressed                                      |
-| `email.cancelled`        | A scheduled email was cancelled                                                 |
-| `email.clicked`          | A recipient followed a tracked link in a broadcast: once per recipient and link |
-| `domain.verified`        | A domain became verified                                                        |
-| `domain.failed`          | A domain became failed: not verified in time, or its records were removed       |
-| `contact.subscribed`     | A contact became subscribed, or joined a topic on the preferences page          |
-| `contact.unsubscribed`   | A contact unsubscribed, or left a topic on the preferences page                 |
+| Type                     | When                                                                                                  |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `email.scheduled`        | An email with `scheduled_at` was accepted                                                             |
+| `email.sent`             | The relay accepted the email                                                                          |
+| `email.delivered`        | A recipient's mail server accepted it                                                                 |
+| `email.delivery_delayed` | A recipient's mail server deferred it; the relay keeps trying                                         |
+| `email.bounced`          | It bounced for a recipient. `bounce.type` says whether for good                                       |
+| `email.complained`       | A recipient marked it as spam                                                                         |
+| `email.rejected`         | The relay refused to send it to a recipient                                                           |
+| `email.failed`           | It didn't go out: the email's `last_error` says why                                                   |
+| `email.suppressed`       | A recipient was left out, being suppressed                                                            |
+| `email.cancelled`        | A scheduled email was cancelled                                                                       |
+| `email.clicked`          | A recipient followed a tracked link in a broadcast: once per recipient and link                       |
+| `domain.verified`        | A domain became verified                                                                              |
+| `domain.failed`          | A domain became failed: its records weren't found in time or were removed, or it isn't yours any more |
+| `contact.subscribed`     | A contact became subscribed, or joined a topic on the preferences page                                |
+| `contact.unsubscribed`   | A contact unsubscribed, or left a topic on the preferences page                                       |
 
 What's in `data`:
 
