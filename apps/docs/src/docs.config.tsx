@@ -103,8 +103,8 @@ export default defineDocsApp({
       label: { en: 'Your workspace', uk: 'Робочий простір' },
       group: 'services',
       description: {
-        en: 'What all products share: the people of a workspace and its domains.',
-        uk: 'Що спільного в усіх продуктів: люди робочого простору та його домени.',
+        en: 'What all products share: the people of a workspace, its domains and what it pays.',
+        uk: 'Що спільного в усіх продуктів: люди робочого простору, його домени та оплата.',
       },
     },
     'ms-auth': {
@@ -137,6 +137,14 @@ export default defineDocsApp({
       description: {
         en: 'Transactional email through an API, and broadcasts: your own domains, your own reputation.',
         uk: 'Транзакційні листи через API і розсилки: ваші власні домени, ваша власна репутація.',
+      },
+    },
+    'ms-payments': {
+      label: 'msPayments',
+      group: 'services',
+      description: {
+        en: 'Take payments in your app through one API, with your own account at a payment company.',
+        uk: 'Приймайте платежі у своєму застосунку через один API — з власним обліковим записом у платіжній компанії.',
       },
     },
   },
