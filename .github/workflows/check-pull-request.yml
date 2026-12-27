@@ -15,32 +15,12 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          # NOTE: all of the history: `test:changed` compares with origin/main
-          fetch-depth: 0
-
-      - uses: ./.github/actions/install-and-cache-dependencies
-
-      - name: Lint
-        run: pnpm run lint
-
+    uses: mainset/gh-actions/.github/workflows/check-pull-request.yml@pipelines-v1
+    with:
       # Builds + type-checks every package, then guards the output against the browser baseline
-      - uses: ./.github/actions/build-packages
-
-      - name: Test
-        run: pnpm run test
-
-      # NOTE: not on main: there is nothing to compare it with
-      - name: At least 95% coverage in every changed file
-        if: github.ref != 'refs/heads/main'
-        run: pnpm run test:changed
-
+      build-command: pnpm run build:packages
+      coverage-command: pnpm run test:changed
       # Renders every page of every docs app: fails on a broken internal link
-      - name: Build static docs
-        run: pnpm run build:static
+      build-apps-command: pnpm run build:static
+      # Everything is linted and tested, also on a pull request
+      only-changed: false

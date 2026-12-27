@@ -67,7 +67,7 @@ The docs' dev server: `apps/docs/.env` (`PORT`, see `.env.example`); `/` redirec
 
 | Workflow                               | Does                                                                                                                         |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/check-pull-request` | lint, build the packages, test, export every app                                                                             |
+| `.github/workflows/check-pull-request` | build the packages, lint, test, export every app                                                                             |
 | `.github/workflows/release-docs`       | run by hand, from `main`: exports `apps/docs`, pushes it as an image to `ghcr.io/mainset/docs` and publishes it to msHosting |
 
 `release-docs` needs:
