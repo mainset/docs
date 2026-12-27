@@ -27,7 +27,7 @@ const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 ```
 
 Only an owner can connect, attach or change a database, and the console asks for a passkey each time. It
-takes [access](./08-access-and-limits.md): a new workspace can't connect one yet.
+takes [access](./08-access-and-limits.md) or [a server of your own](./16-own-server.md): a new workspace can't connect one yet.
 
 ## Create one at Supabase
 
@@ -133,6 +133,7 @@ each run.
 - **Take off what isn't listed any more.** An address we gave up can belong to somebody else tomorrow.
 - **They aren't yours alone.** Other customers' apps call from the same ones. So letting them in doesn't
   replace a strong password, nor TLS.
+- **An app on [your own server](./16-own-server.md)** calls from that server's address, which is on the list too.
 
 ## A new password, or a new place
 

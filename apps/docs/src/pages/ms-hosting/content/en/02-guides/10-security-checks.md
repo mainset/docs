@@ -23,7 +23,8 @@ There's nothing to set up, and nothing to pay. **Nothing is stopped by a check a
 | A check that failed                   | Again by itself, within a day at the latest |
 
 So a version that had nothing yesterday can have something today: not because it changed, but because somebody
-found out. A release that was never deployed isn't checked, nor is what you stopped.
+found out. A release that was never deployed isn't checked, nor is what you stopped, nor what runs on
+[a server of your own](./16-own-server.md).
 
 ## Known vulnerabilities
 

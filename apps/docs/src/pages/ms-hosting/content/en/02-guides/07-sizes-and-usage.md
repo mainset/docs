@@ -122,6 +122,11 @@ A workspace that stays within its memory, traffic and storage doesn't use up its
 day besides. What happens if it
 does: [when it's used up](./08-access-and-limits.md#when-its-used-up).
 
+## On a server of your own
+
+What runs on [a server you rent](./16-own-server.md) takes no credit, no traffic and none of your workspace's memory. Its
+graphs are the same. Only pushing and keeping its images takes credit.
+
 ## A limit of your own
 
 **Hosting** → **Usage** → **A limit of your own**. An owner can set less than the month's credit. At that

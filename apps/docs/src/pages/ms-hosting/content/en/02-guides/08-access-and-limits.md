@@ -16,6 +16,8 @@ A new workspace can:
 
 It can't deploy, push an image or connect a database yet. Those are refused with `access_required`.
 
+On [a server you rent yourself](./16-own-server.md) apps run without any of this: nobody has to give you access for it.
+
 ## Ask for access
 
 **Hosting** → **Settings** → **Ask for access**. An owner of the workspace does it. It takes:
@@ -44,15 +46,16 @@ answer by email.
 Access is free. There are no payments yet, and nobody asks for a card. These are the limits of a workspace,
 for all its apps together:
 
-| What                    | At first (`trial`) |
-| ----------------------- | ------------------ |
-| Memory of all that runs | 1 GB               |
-| Apps                    | 5                  |
-| Traffic                 | 50 GB a month      |
-| Credit                  | €2 a month         |
-| Stored images           | 5 GB               |
-| Images pushed           | 15 GB a day        |
-| Own domains             | 3                  |
+| What                                                      | At first (`trial`) |
+| --------------------------------------------------------- | ------------------ |
+| Memory of all that runs                                   | 1 GB               |
+| Apps                                                      | 5                  |
+| Traffic                                                   | 50 GB a month      |
+| Credit                                                    | €2 a month         |
+| Stored images                                             | 5 GB               |
+| Images pushed                                             | 15 GB a day        |
+| Images downloaded, by your workflows and your own servers | 25 GB a day        |
+| Own domains                                               | 3                  |
 
 Your own are in **Hosting** → **Settings** → **Your limits**. How usage is counted:
 [This month's usage](./07-sizes-and-usage.md#this-months-usage).

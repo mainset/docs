@@ -7,6 +7,8 @@ description: Give an app a domain you have, such as shop.acme.com. The DNS recor
 Every environment of a web service or a static site has an address on `mset.to`. You can also give it a domain you have, such as
 `shop.acme.com`. mainset gets its certificate and renews it. The `mset.to` address goes on working beside it.
 
+This page is for apps on mainset's servers. On [a server of your own](./16-own-server.md#a-domain) a domain needs another record.
+
 ## Add a domain
 
 You need access to where the domain's DNS is managed. That's usually where you bought it.
