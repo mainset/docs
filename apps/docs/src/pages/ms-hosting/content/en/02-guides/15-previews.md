@@ -135,7 +135,8 @@ has a preview, and keeps it up to date:
 repository. Nothing changes for your deploys.
 
 **Don't want the comments?** Take mainset's app off the repository [at GitHub](./03-releases-from-ci.md#what-the-github-app-may-do).
-Your deploys and previews go on.
+Your deploys and previews go on. To have the comments back, put the App on the repository again, and connect GitHub again in the
+app → **CI**. The next push brings them up to date.
 
 ## What it's a copy of
 
