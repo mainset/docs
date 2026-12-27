@@ -122,11 +122,12 @@ The app's `mset.to` address ends once it has moved. The way back to mainset's se
 
 On your own server an app has no address on `mset.to`. **Without a domain of yours nobody can open it.**
 
-The app → **Settings** → **Domains** → **Add domain**. The console shows the record to add at your DNS provider:
+The app → **Settings** → **Domains** → **Add domain**. The console shows two records to add at your DNS provider:
 
-| Type | Name            | Value                          |
-| ---- | --------------- | ------------------------------ |
-| A    | `shop.acme.com` | Your server's address: copy it |
+| Type | Name                          | Value                          | What it does                                                                                             |
+| ---- | ----------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| TXT  | `_mainset-challenge.acme.com` | Your workspace's own           | Proves that the domain is yours, [once for all products](../../../../workspace/content/en/01-domains.md) |
+| A    | `shop.acme.com`               | Your server's address: copy it | Leads visitors to your server                                                                            |
 
 - **A root domain works too:** `acme.com` can have an `A` record.
 - **No `AAAA` record, and no second `A` record** beside it. Some of your visitors would end up there.
@@ -137,11 +138,11 @@ The app → **Settings** → **Domains** → **Add domain**. The console shows t
 
 They don't count towards the domains of your access. A workspace with a server can have 20.
 
-| The console says                           | What to do                                                                                                                                                                                                 |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Waiting for DNS** for hours              | Compare the record with the console's, and look for a second one: `dig +short A shop.acme.com` shows one address, `dig +short AAAA shop.acme.com` shows nothing                                            |
-| **Setting up** for more than a few minutes | See if the ports 80 and 443 are open, also in your provider's firewall                                                                                                                                     |
-| That it works for another workspace now    | Its record there is still in your DNS. Delete every other `A`, `AAAA` and `CNAME` record of the name, and wait a few hours. If that doesn't help, write to [contact@mainset.io](mailto:contact@mainset.io) |
+| The console says                           | What to do                                                                                                                                                      |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Waiting for DNS** for hours              | Compare the record with the console's, and look for a second one: `dig +short A shop.acme.com` shows one address, `dig +short AAAA shop.acme.com` shows nothing |
+| **Setting up** for more than a few minutes | See if the ports 80 and 443 are open, also in your provider's firewall                                                                                          |
+| That nothing proves it's yours             | The domain left your workspace: an owner removed it on the page **Domains**, or somebody else proved it. **Check again** starts over                            |
 
 The rest is as for [any domain of yours](./11-your-own-domain.md).
 
@@ -156,7 +157,9 @@ needs a domain, once:
    | ---- | ------------------------ | ------------------------------ |
    | A    | `*.previews.example.com` | Your server's address: copy it |
 
-2. **Hosting** → **Servers** → your server's menu → **Domain for previews**: `previews.example.com`.
+2. Your workspace has to have [proven the domain](../../../../workspace/content/en/01-domains.md). If it hasn't, the next step shows the record for
+   that too.
+3. **Hosting** → **Servers** → your server's menu → **Domain for previews**: `previews.example.com`.
 
 A preview is then at an address such as `my-shop-pr-12-k4w7n2xb.previews.example.com`. Previews from before that get one with their
 next push. Without a domain they run, and nobody can open them.

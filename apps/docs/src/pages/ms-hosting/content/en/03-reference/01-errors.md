@@ -187,16 +187,20 @@ How a run itself can fail: [What happened](../02-guides/12-workers-and-timers.md
 
 About [your own domain](../02-guides/11-your-own-domain.md):
 
-| Code                           | Status | What it means, and what to do                                                                                                                                  |
-| ------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `invalid_host`                 | 400    | Give a whole name, such as `shop.acme.com`: without `https://`, without anything after it, and no wildcard (`*.acme.com`)                                      |
-| `app_has_no_address`           | 400    | A [worker or a timer](../02-guides/12-workers-and-timers.md) can't have a domain: nobody can reach it                                                          |
-| `domain_reserved`              | 400    | It's one of mainset's own names, or under one. Give a domain of yours                                                                                          |
-| `domain_exists`                | 409    | This environment has it already                                                                                                                                |
-| `domain_limit_reached`         | 403    | Your workspace has as many as it may. Remove one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get)                                         |
-| `domain_not_found`             | 404    | Somebody removed it. Load the page again                                                                                                                       |
-| `custom_domains_not_available` | 404    | Domains of your own aren't possible here right now                                                                                                             |
-| `stopped_for_abuse`            | 409    | mainset stopped one of your apps. Until that's settled you can't add a domain: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong) |
+| Code                                             | Status | What it means, and what to do                                                                                                                                                                                           |
+| ------------------------------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invalid_host`                                   | 400    | Give a whole name, such as `shop.acme.com`: without `https://`, without anything after it, and no wildcard (`*.acme.com`)                                                                                               |
+| `app_has_no_address`                             | 400    | A [worker or a timer](../02-guides/12-workers-and-timers.md) can't have a domain: nobody can reach it                                                                                                                   |
+| `domain_reserved`                                | 400    | It's one of mainset's own names, or under one. Give a domain of yours                                                                                                                                                   |
+| `domain_exists`                                  | 409    | This environment has it already                                                                                                                                                                                         |
+| `domain_limit_reached`                           | 403    | Your workspace has as many as it may. Remove one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get). In all products together it's [50](../../../../workspace/content/en/01-domains.md#good-to-know) |
+| `public_suffix`                                  | 400    | It's only an ending that many share, such as `co.uk`. Give your whole domain                                                                                                                                            |
+| `host_in_use`                                    | 409    | Your workspace's email uses this name. Take another one, or remove it there                                                                                                                                             |
+| `domain_removing`                                | 409    | Your workspace is giving this domain up right now. Try again in a minute or two                                                                                                                                         |
+| `email_not_verified`, `owner_email_not_verified` | 403    | A new domain takes a confirmed email address: yours, and an owner's. We write there when something is wrong with the domain                                                                                             |
+| `domain_not_found`                               | 404    | Somebody removed it. Load the page again                                                                                                                                                                                |
+| `custom_domains_not_available`                   | 404    | Domains of your own aren't possible here right now                                                                                                                                                                      |
+| `stopped_for_abuse`                              | 409    | mainset stopped one of your apps. Until that's settled you can't add a domain: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong)                                                          |
 
 ## Servers of your own
 
@@ -216,6 +220,7 @@ About [your own server](../02-guides/16-own-server.md). What the command says on
 | `invalid_server_name`                      | 400    | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                                                    |
 | `server_name_taken`                        | 409    | A server of your workspace has this name                                                                                                                      |
 | `server_in_use`                            | 409    | Apps still run there, which `environments` lists. Move them, or stop them. If the server is gone for good, wait until nobody has heard from it for 10 minutes |
+| `domain_not_proven`                        | 409    | Nothing proves yet that the domain for [previews](../02-guides/16-own-server.md#previews) is yours. `records` has what to add                                 |
 | `previews_domain_not_pointing`             | 409    | The record for [previews](../02-guides/16-own-server.md#previews) isn't there yet, or there's a second one. `records` has the one to add                      |
 | `dns_unavailable`                          | 409    | DNS doesn't answer for this name right now. Try again in a minute                                                                                             |
 

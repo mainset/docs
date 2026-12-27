@@ -98,6 +98,15 @@ export default defineDocsApp({
         uk: 'Невеликі функції JavaScript для браузера й Node, без залежностей.',
       },
     },
+    // What serves every product: the console's pages of the workspace
+    workspace: {
+      label: { en: 'Your workspace', uk: 'Робочий простір' },
+      group: 'services',
+      description: {
+        en: 'What all products share: the people of a workspace and its domains.',
+        uk: 'Що спільного в усіх продуктів: люди робочого простору та його домени.',
+      },
+    },
     'ms-auth': {
       label: 'msAuth',
       group: 'services',
