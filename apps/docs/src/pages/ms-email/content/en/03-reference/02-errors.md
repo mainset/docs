@@ -44,7 +44,7 @@ items by their index (`to.0`, `blocks.2.url`), and its `code` says what's wrong.
 | `invalid_address`                       | Not an address: `local@domain`                                                                                                 |
 | `invalid_domain`                        | A domain's `name` that isn't a domain msEmail can add                                                                          |
 | `invalid_format`                        | Not in the expected format, such as a date that isn't ISO 8601                                                                 |
-| `in_the_past`, `too_far_ahead`          | A `scheduled_at` that isn't in the next 30 days                                                                                |
+| `in_the_past`, `too_far_ahead`          | A `scheduled_at` that has passed (an email's: 5 minutes ago or more), or is over 30 days ahead                                 |
 | `invalid_variable`                      | A template's `{{` that doesn't start a variable                                                                                |
 | `unknown_variable`                      | A broadcast's `{{ … }}` that isn't `first_name`, `last_name` or `email`                                                        |
 | `url_not_allowed`, `invalid_url`        | A broadcast link with a scheme it can't have, or that isn't a URL                                                              |
