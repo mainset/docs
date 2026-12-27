@@ -145,7 +145,9 @@ email in your app's own queue, and send it later with the same key. See
 ## Scheduling
 
 `scheduled_at` holds the email until then (at most 30 days ahead): it answers
-`202 { "status": "scheduled" }`, and goes out within seconds of the time.
+`202 { "status": "scheduled" }`, and goes out within seconds of the time. A time that passed less than
+5 minutes ago is accepted too, and the email goes out at once: your clock may be a little behind, or a
+retry a little late. An older one is refused (`in_the_past`).
 
 ```json
 { "scheduled_at": "2026-12-22T09:00:00Z" }
