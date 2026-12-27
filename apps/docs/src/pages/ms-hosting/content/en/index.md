@@ -25,6 +25,8 @@ old one, and takes over only once it answers. If it doesn't, the old one goes on
 | Your app      | `https://<app>-<random>.mset.to`, and [your own domain](./02-guides/11-your-own-domain.md). A worker and a timer have no address |
 | Deploy action | `mainset/gh-actions/deploy@v1`                                                                                                   |
 
+It runs on mainset's servers, or on [a server you rent yourself](./02-guides/16-own-server.md).
+
 ## Early access
 
 > [!NOTE]
@@ -61,12 +63,12 @@ the new month. [Access and limits](./02-guides/08-access-and-limits.md) has the 
 
 ## Roles
 
-| Can                                                                                          | Owner | Member |
-| -------------------------------------------------------------------------------------------- | :---: | :----: |
-| See apps, variables, deploys, logs, databases, usage, Activity                               |   ✓   |   ✓    |
-| Deploy a release, roll back, promote, stop, start, run a timer now, end a preview            |   ✓   |   ✓    |
-| Create, change and delete apps, variables, databases; connect a repository; turn previews on |   ✓   |        |
-| Ask for access, accept the terms, set a limit for the month                                  |   ✓   |        |
+| Can                                                                                                                                      | Owner | Member |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | :---: | :----: |
+| See apps, variables, deploys, logs, databases, usage, Activity                                                                           |   ✓   |   ✓    |
+| Deploy a release, roll back, promote, stop, start, run a timer now, end a preview                                                        |   ✓   |   ✓    |
+| Create, change and delete apps, variables, databases; connect a repository; turn previews on; connect a server, choose where an app runs |   ✓   |        |
+| Ask for access, accept the terms, set a limit for the month                                                                              |   ✓   |        |
 
 A change to an environment for visitors also asks you to confirm it's you, with your passkey:
 [what asks for it](./03-reference/01-errors.md#confirming-its-you). Every change, whoever made it, is in
@@ -82,7 +84,8 @@ which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
 - **Disks.** What an app writes is gone when it restarts. Keep files and data elsewhere.
 - **More than one server for an app.** It can run as [several copies](./02-guides/13-several-copies.md), and they're
   all on one server. Their number changes only when you change it.
-- **Choosing a region.** You can't pick where an app runs.
+- **Choosing a region.** You can't pick where on mainset's servers an app runs. [A server of your own](./02-guides/16-own-server.md)
+  can be anywhere.
 - **Keeping logs for longer than 7 days.** For a week you can [read and search](./02-guides/01-web-services.md#what-your-app-prints)
   what an app printed. To keep it longer, send it to a log service of your own.
 - **Deploying from anywhere but GitHub Actions.**
@@ -103,5 +106,6 @@ Everything else: [deploys and rollbacks](./02-guides/04-deploys-and-rollbacks.md
 [sizes and usage](./02-guides/07-sizes-and-usage.md),
 [several copies of an app](./02-guides/13-several-copies.md),
 [access and limits](./02-guides/08-access-and-limits.md),
+[your own server](./02-guides/16-own-server.md),
 [security checks](./02-guides/10-security-checks.md) of what you run, and
 [errors](./03-reference/01-errors.md).

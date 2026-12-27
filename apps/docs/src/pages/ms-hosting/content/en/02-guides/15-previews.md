@@ -165,6 +165,8 @@ sign in there with an email and a password, or with a user made for it.
 **Everybody who has the address.** Nobody can guess it, and search engines are told to leave it out, but it asks for no
 password. If something mustn't be seen yet, let your app ask for one.
 
+On [a server of your own](./16-own-server.md#previews) a preview has an address only once you've given the server a domain for them.
+
 ## When it ends
 
 | What happens                                                       | The preview                                               |

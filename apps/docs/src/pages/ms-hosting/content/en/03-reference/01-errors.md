@@ -40,6 +40,7 @@ What a deploy itself can fail with isn't here, but in
 | `image_storage_limit_reached`  | 403    | The images that have to stay fill your storage. Wait a day, delete an app you don't need, or make the images smaller                                                                                                                                                  |
 | `not_enough_credit`            | 403    | The month's credit is used up, and what is pushed takes credit. New credit comes on the first of the month                                                                                                                                                            |
 | `push_limit_reached`           | 403    | Your workspace pushed as much as it may in a day. It goes on after midnight UTC. With `limit_mb` it's the megabytes: make your images smaller. With `limit_manifests` it's how many builds there were: build less often                                               |
+| `pull_limit_reached`           | 403    | Your workflows and your [own servers](../02-guides/16-own-server.md#what-it-costs-here) downloaded as many images as they may in a day. It goes on after midnight UTC. `limit_mb` and `used_mb` have the numbers                                                      |
 | `stopped_for_abuse`            | 409    | mainset stopped the app, and it gets no new images: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong)                                                                                                                                   |
 | `invalid_registry_credentials` | 401    | The password for the registry has expired: it's good for an hour. Run the job again                                                                                                                                                                                   |
 | `too_many_at_once`             | 429    | Too many runs asked msHosting at the same moment, or two of your workspace's published at once. Run the job again                                                                                                                                                     |
@@ -99,16 +100,16 @@ And later:
 
 ## The image
 
-| Code                           | Status | What it means, and what to do                                                                                                                              |
-| ------------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `image_too_large`              | 400    | More than 1 GB, compressed. Start from a slim base, and leave the build tools out with a second stage                                                      |
-| `image_platform_not_supported` | 400    | It's for another processor. Leave the action's `platforms` out, or build for `linux/amd64`                                                                 |
-| `image_platform_unknown`       | 400    | It doesn't say which processor it's for. Build it with the deploy action                                                                                   |
-| `image_not_supported`          | 400    | It isn't an image that can run, or it has more than 300 layers, those for all its processors together. Then put commands that belong together in one `RUN` |
-| `image_size_wrong`             | 400    | The image says of one of its layers that it's bigger or smaller than it is. Build it again with the deploy action                                          |
-| `image_not_found`              | 400    | It isn't in the registry. Run the job again                                                                                                                |
-| `image_not_allowed`            | 400    | It isn't from this app's own place in mainset's registry. Images from elsewhere can't be deployed                                                          |
-| `release_image_deleted`        | 409    | The release's image is gone, [as old ones are](../02-guides/03-releases-from-ci.md#images). Deploy a newer one, or run the job for that commit again       |
+| Code                           | Status | What it means, and what to do                                                                                                                                                           |
+| ------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `image_too_large`              | 400    | More than 1 GB, compressed. Start from a slim base, and leave the build tools out with a second stage                                                                                   |
+| `image_platform_not_supported` | 400    | It's for another processor. Leave the action's `platforms` out, or build for `linux/amd64`. For [your own server](../02-guides/16-own-server.md#what-to-rent), build for the one it has |
+| `image_platform_unknown`       | 400    | It doesn't say which processor it's for. Build it with the deploy action                                                                                                                |
+| `image_not_supported`          | 400    | It isn't an image that can run, or it has more than 300 layers, those for all its processors together. Then put commands that belong together in one `RUN`                              |
+| `image_size_wrong`             | 400    | The image says of one of its layers that it's bigger or smaller than it is. Build it again with the deploy action                                                                       |
+| `image_not_found`              | 400    | It isn't in the registry. Run the job again                                                                                                                                             |
+| `image_not_allowed`            | 400    | It isn't from this app's own place in mainset's registry. Images from elsewhere can't be deployed                                                                                       |
+| `release_image_deleted`        | 409    | The release's image is gone, [as old ones are](../02-guides/03-releases-from-ci.md#images). Deploy a newer one, or run the job for that commit again                                    |
 
 ## Deploying and starting
 
@@ -118,6 +119,7 @@ And later:
 | `not_enough_credit`        | 403    | The credit that's left wouldn't last a day at this size. A [preview](../02-guides/15-previews.md#when-it-ends) is refused when less than a tenth of the month's is left. New credit comes on the first of the month |
 | `environment_stopped`      | 409    | It's stopped. `reasons` says by whom: `owner` (someone in your workspace), `budget` (credit or traffic), `abuse` or `access` (mainset), `closing`                                                                   |
 | `nothing_to_promote`       | 409    | Nothing is live in the environment you promote from                                                                                                                                                                 |
+| `server_removed`           | 409    | [The server](../02-guides/16-own-server.md#remove-it) it was set to run on is removed. Choose in its **Settings** where it runs, and try again                                                                      |
 | `app_runs_nothing`         | 400    | A static site has no program, so it has no **Logs**                                                                                                                                                                 |
 | `too_many_words`           | 400    | You looked for more than 10 words in **Logs**                                                                                                                                                                       |
 | `workspace_closing`        | 409    | The workspace is being closed, and gets nothing new                                                                                                                                                                 |
@@ -196,6 +198,27 @@ About [your own domain](../02-guides/11-your-own-domain.md):
 | `custom_domains_not_available` | 404    | Domains of your own aren't possible here right now                                                                                                             |
 | `stopped_for_abuse`            | 409    | mainset stopped one of your apps. Until that's settled you can't add a domain: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong) |
 
+## Servers of your own
+
+About [your own server](../02-guides/16-own-server.md). What the command says on the server itself is
+[there](../02-guides/16-own-server.md#when-it-cant-be-connected).
+
+| Code                                       | Status | What it means, and what to do                                                                                                                                 |
+| ------------------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `own_servers_not_available`                | 403    | Your workspace can't have servers of its own yet: we open this step by step                                                                                   |
+| `server_limit_reached`                     | 403    | A workspace can have 3. Remove one first                                                                                                                      |
+| `server_too_small`                         | 400    | It has less than 2 GB of memory                                                                                                                               |
+| `ipv4_needed`                              | 400    | The server called us over IPv6, or from a private network. It needs an IPv4 address of its own                                                                |
+| `join_token_invalid`                       | 401    | The command is older than an hour, was used, or was taken back. Make a new one                                                                                |
+| `server_already_connected`                 | 409    | This server is connected already, or was. Run `sudo remove-hosting-server` there, then a new command                                                          |
+| `own_servers_release_missing`              | 503    | mainset has no software for your server to give out right now. Try again later, and tell us if it stays                                                       |
+| `server_not_found`, `join_token_not_found` | 404    | Somebody removed it. Load the page again                                                                                                                      |
+| `invalid_server_name`                      | 400    | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                                                    |
+| `server_name_taken`                        | 409    | A server of your workspace has this name                                                                                                                      |
+| `server_in_use`                            | 409    | Apps still run there, which `environments` lists. Move them, or stop them. If the server is gone for good, wait until nobody has heard from it for 10 minutes |
+| `previews_domain_not_pointing`             | 409    | The record for [previews](../02-guides/16-own-server.md#previews) isn't there yet, or there's a second one. `records` has the one to add                      |
+| `dns_unavailable`                          | 409    | DNS doesn't answer for this name right now. Try again in a minute                                                                                             |
+
 ## Variables
 
 | Code                     | Status | What it means, and what to do                                                                      |
@@ -211,7 +234,7 @@ About [your own domain](../02-guides/11-your-own-domain.md):
 
 | Code                       | Status | What it means, and what to do                                                                                                               |
 | -------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `access_required`          | 403    | A workspace needs access before it can connect one                                                                                          |
+| `access_required`          | 403    | A workspace needs access before it can connect one, or [a server of its own](../02-guides/16-own-server.md)                                 |
 | `database_url_invalid`     | 400    | msHosting can't read the URL, usually because of a [special character in the password](../02-guides/05-databases.md#which-urls-are-refused) |
 | `database_url_unreachable` | 400    | An app can't get to [an address like this](../02-guides/05-databases.md#which-urls-are-refused)                                             |
 | `database_engine_differs`  | 400    | The new URL is of another kind of database. Connect it as a new one                                                                         |
@@ -274,15 +297,16 @@ What msSecrets answers is in [its own list](/en/docs/ms-secrets/reference/errors
 
 ## Who may do it
 
-| Action                                                                        | Owner | Member |
-| ----------------------------------------------------------------------------- | :---: | :----: |
-| See everything                                                                |   ✓   |   ✓    |
-| Deploy, roll back, promote, stop, start; run a timer now, cancel a run        |   ✓   |   ✓    |
-| Create, rename and delete apps; change settings, sizes, variables and domains |   ✓   |        |
-| Connect a repository, connect and attach databases                            |   ✓   |        |
-| Ask for access, accept the terms, set a limit of your own                     |   ✓   |        |
+| Action                                                                                                        | Owner | Member |
+| ------------------------------------------------------------------------------------------------------------- | :---: | :----: |
+| See everything                                                                                                |   ✓   |   ✓    |
+| Deploy, roll back, promote, stop, start; run a timer now, cancel a run                                        |   ✓   |   ✓    |
+| Create, rename and delete apps; change settings, sizes, variables and domains                                 |   ✓   |        |
+| Connect a repository, connect and attach databases                                                            |   ✓   |        |
+| Connect, rename and remove [servers of your own](../02-guides/16-own-server.md), and choose where an app runs |   ✓   |        |
+| Ask for access, accept the terms, set a limit of your own                                                     |   ✓   |        |
 
-**A confirmed email** is needed to connect a repository and to ask for access. Releases from GitHub Actions work
+**A confirmed email** is needed to connect a repository or a server, and to ask for access. Releases from GitHub Actions work
 only while at least one owner has one.
 
 ### Confirming it's you
@@ -291,13 +315,14 @@ Some actions ask for your passkey, or a recovery code, even though you're signed
 minutes, and is for one workspace. So [add a passkey](/en/docs/ms-secrets/guides/passkeys-and-step-up) before you
 start.
 
-| Asks for it                                                                                                                                                              | Doesn't                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
-| In an environment for visitors: deploy, roll back, promote, stop, start, run a timer now, cancel a run, change the size, a setting or a variable, add or remove a domain | The same in one for trying things |
-| Connect a repository, disconnect it, turn on [previews](../02-guides/15-previews.md)                                                                                     | Create or rename an app           |
-| Delete an app, or any environment but a preview                                                                                                                          | Accept new terms                  |
-| Connect, create, change, attach, detach or delete a database                                                                                                             | Look at anything                  |
-| Ask for access, set a limit of your own                                                                                                                                  |                                   |
+| Asks for it                                                                                                                                                              | Doesn't                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| In an environment for visitors: deploy, roll back, promote, stop, start, run a timer now, cancel a run, change the size, a setting or a variable, add or remove a domain | The same in one for trying things                                   |
+| Connect a repository, disconnect it, turn on [previews](../02-guides/15-previews.md)                                                                                     | Create or rename an app                                             |
+| Delete an app, or any environment but a preview                                                                                                                          | Accept new terms                                                    |
+| Connect, create, change, attach, detach or delete a database                                                                                                             | Look at anything                                                    |
+| Ask for access, set a limit of your own                                                                                                                                  |                                                                     |
+| Connect or remove a [server of your own](../02-guides/16-own-server.md), choose where an app runs, in any environment                                                    | Rename a server, give it a domain for previews, take back a command |
 
 Your role is looked at first: nobody is asked for a passkey for something they may not do anyway.
 

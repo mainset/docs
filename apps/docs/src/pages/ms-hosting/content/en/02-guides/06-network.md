@@ -4,6 +4,9 @@ description: An app's address, what a request brings with it, why long connectio
 
 # Addresses and network
 
+This is how it is on mainset's servers. What is different on one that you rent:
+[your own server](./16-own-server.md#what-your-app-gets).
+
 ## The address
 
 Each environment of a web service or a static site gets one, as soon as the app exists. A
