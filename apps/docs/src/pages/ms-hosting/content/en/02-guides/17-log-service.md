@@ -21,6 +21,9 @@ An owner does it, with a confirmed email and a passkey, for each environment of 
 4. Wait for up to a minute. A line of ours goes first, `[mainset] msHosting sends what my-shop / production prints here`, and
    the page says whether the service took it. So you know that it works, also for an app that prints only at night.
 
+Every owner of the workspace gets an email about it, and again when somebody changes the address or the key. If you get one and nobody of you
+did it, [turn it off](#turn-it-off), and look in **Activity** who it was.
+
 > [!IMPORTANT]
 > **Everything the app prints goes there from then on.** If it prints what your visitors type, the log service has that too.
 
