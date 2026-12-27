@@ -136,12 +136,63 @@ No `.env` file gets into the image: [where its values go](./14-without-a-dockerf
 
 ## Connecting a repository
 
-An app takes releases from one repository, and one repository can release several apps. You don't have to look anything
-up: the first run introduces it.
+An app takes releases from one repository, and one repository can release several apps. There are two ways to connect it, and
+runs deploy in the same way after both.
+
+It takes an owner of the workspace with a [confirmed email](../03-reference/01-errors.md#who-may-do-it), and a passkey.
+
+### With the GitHub App
+
+You sign in to GitHub, and pick the repository from a list. No run has to fail first, and
+[pull requests get a comment](./15-previews.md#a-comment-with-the-address) with their preview's address.
+
+1. The app → **CI**, or **First steps** in a new app → **Connect GitHub**. Sign in there, and say yes to mainset's app.
+2. Pick the repository. The list has those that mainset may see and you can push to. If yours is missing, open
+   **Choose repositories at GitHub**, and come back: the list is read again by itself.
+3. Check the **Production branch**, choose **Connect**, and confirm with your passkey.
+4. **Add the workflow** opens GitHub's page for a new file, already filled in. Look at it, and commit it to that branch. The
+   commit starts the first run.
+
+You have half an hour to pick. After that, connect GitHub again.
+
+If the console shows no **Connect GitHub**, connect the repository [without the App](#without-the-github-app).
+
+**A repository isn't in the list?**
+
+- mainset's app isn't on it. At GitHub, under **Choose repositories at GitHub**, you say which ones it may see. In an
+  organization, an owner of it may have to agree.
+- You can't push to it, or it's archived.
+- Your organization asks for its own sign-in (SAML). Sign in to it at `github.com/orgs/<its name>/sso`, then connect GitHub
+  again.
+- You can push to more than 1,000. The list ends there.
+
+The way without the App works for each of them, if you can add the workflow file.
+
+### What the GitHub App may do
+
+GitHub shows what it asks for before you say yes, and that's all it can do, in the repositories you choose:
+
+| It may                                                  | What mainset does with it                                                                                                              |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| See that they're there (**Metadata**, read)             | Shows you the list                                                                                                                     |
+| Read and write **pull requests**, with what they change | Writes [one comment](./15-previews.md#a-comment-with-the-address) on those with a preview. It doesn't read what a pull request changes |
+
+It can't read your branches, change a file, start a run or see your secrets. The workflow file is yours: you commit it yourself.
+
+**Your own sign-in** is only for the list. mainset gives that access back to GitHub once you've picked a repository, or after half an
+hour, and keeps nothing of it.
+
+**To take the App away again:** GitHub → your picture → **Settings** → **Applications** → **Installed GitHub Apps** →
+**Configure**. For an organization it's in the organization's settings, under **GitHub Apps**. The comments stop, and your
+deploys go on: GitHub vouches for each run without the App.
+
+### Without the GitHub App
+
+You don't have to look anything up: the first run introduces the repository.
 
 1. Add the workflow file, and push. The run fails with `release_not_allowed`. If your code isn't ready either, it
    says that too.
-2. The app → **CI** shows the repository, for a day after its run.
+2. The app → **CI** → **Connect without the GitHub App**, if it's there. You see the repository, for a day after its run.
 3. Check that it's yours, choose **Connect**, and confirm with your passkey.
 4. Run the job again on GitHub.
 
@@ -150,11 +201,6 @@ up: the first run introduces it.
 > repository can show up here, with a name that looks like yours. Read the owner and the name letter by
 > letter: the one you connect can deploy to your app.
 
-Two things are settled as you connect it, and you can change both later in the app → **CI**:
-
-- **The production branch** is the one that the run was on.
-- **The workflow file** can be any in the repository, unless you choose **Only this workflow file may deploy**.
-
 You can also connect a repository before its first run: choose **Type it in by hand**. The console then asks
 for its number and its owner's, because a name can change hands and a number can't:
 
@@ -162,9 +208,19 @@ for its number and its owner's, because a name can change hands and a number can
 gh api repos/acme/my-shop --jq '.id, .owner.id'
 ```
 
-It takes an owner of the workspace with a [confirmed email](../03-reference/01-errors.md#who-may-do-it).
 While a repository is connected, no other is shown: to have one introduce itself, disconnect the old one
 first.
+
+### What you can change later
+
+In the app → **CI**, by hand:
+
+- **The production branch.** With the App you chose it. Without, it's the one that the run was on.
+- **The workflow file.** Any in the repository may deploy, unless you name one there. Without the App you can choose
+  **Only this workflow file may deploy** as you connect it.
+
+Both leave the comments on pull requests as they are. If you type in another repository, they stop until you
+connect GitHub for that one.
 
 ## Who may deploy
 
