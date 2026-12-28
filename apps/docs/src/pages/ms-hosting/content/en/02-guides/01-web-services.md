@@ -122,6 +122,8 @@ Good to know:
   `[redacted]`. Values under 8 characters stay as they are. With more than about 300 KB of values in all, the
   page says so and shows no output.
 - **Every member of the workspace can read it.** So don't print what your visitors tell you.
+- **A workspace can read 500 MB a day here,** all its members together: about 8 hours of looking at an app that prints a
+  lot. After midnight UTC it goes on. A [log service](./17-log-service.md) gets every line, whatever you read here.
 - **A line has 2000 characters at most.** The rest of a longer one is cut off.
 - **An app that prints a lot,** more than about 500 lines a second, loses some. A note says where.
 - **If a new version didn't start,** what it printed is here too, and in the
