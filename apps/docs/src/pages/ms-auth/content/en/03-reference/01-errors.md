@@ -72,8 +72,8 @@ answers `400 invalid_grant` as for any session that is over.
 | Sign-up               | 20 per hour per IP; 300 per hour per app                                       |
 | Sign-in               | 50 per 15 min per IP                                                           |
 | Failed sign-ins       | 10 per 15 min per account and IP; 100 per 15 min per account (existing or not) |
-| Password reset emails | 10 per hour per IP; 3 per hour per account                                     |
-| Emails to one address | 3 per hour per app and kind of email                                           |
+| Password reset emails | 10 per hour per IP; 3 per hour and 10 per day per account                      |
+| Emails to one address | 3 per hour and 10 per day, per app and kind of email                           |
 | Emails per app        | 1,000 per day                                                                  |
 | Verification emails   | 5 per hour per user                                                            |
 | Confirming a link     | 30 per 15 min per IP, or per user when signed in; 5 passwords per link         |
