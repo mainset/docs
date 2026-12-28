@@ -151,12 +151,18 @@ time that it stops working, and 3 a day at most for an environment.
 as it works, also with another key or address. 50 MB is about an hour of an app that prints 100 lines a second. If more has to wait, the
 oldest are lost. The page then says about how many: **Lost**.
 
+**When the app moves to another server,** the one before sends what it has until the app is removed there, a few minutes later. What
+the log service hasn't taken by then is lost. So if lines are waiting, put that right before you move.
+
 **Refused** on the page are lines that the service wouldn't take, though it took the others. They aren't sent again.
 
 ## Another key or address
 
 Choose **Change**, and give all of it again, even if only the key is new. What waits is sent with the new one. Make the new key first, and
 revoke the old one once the page says that it works.
+
+**Don't you trust [a server of yours](./16-own-server.md) any more?** While your app runs there, that server gets every new key. So set
+the app to [run elsewhere](./16-own-server.md#run-an-app-there), deploy or stop it, and only then make the new key and revoke the old one.
 
 Turning it on, changing it and trying again: 10 times an hour, all together, for each environment.
 
