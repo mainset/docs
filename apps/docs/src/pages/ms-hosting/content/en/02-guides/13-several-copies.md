@@ -22,6 +22,9 @@ requests goes to one of the copies.
 > All copies run on the same server. When that server restarts or breaks, they're away together, just as one would be.
 > An app on several servers isn't possible yet.
 
+In [free](./18-free-apps.md#what-isnt-in-it) an app has one copy, however busy it is. A range that starts at 1 is
+kept, and counts again once there's credit.
+
 If the app runs out of memory, copies don't help: each of them needs as much as one does. Pick a bigger
 [size](./07-sizes-and-usage.md#sizes) then.
 

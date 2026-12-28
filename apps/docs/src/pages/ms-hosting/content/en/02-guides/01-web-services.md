@@ -16,6 +16,7 @@ A program that nobody calls is a [worker or a timer](./12-workers-and-timers.md)
 - **Answer its [health check](#the-health-check)** within 90 seconds of starting.
 - **Run on `linux/amd64`** (Intel/AMD): that's what msHosting's servers are. The deploy action builds for it.
 - **Write to `/tmp` only.** [Files](#files) says what else can't be written to.
+- **Bear that it sleeps,** if it's a [free app](./18-free-apps.md#while-it-sleeps): what it had in memory is gone then.
 - **Stop when it's told to.** [How an app is told to stop](#how-an-app-is-told-to-stop) says when, and who
   has to do something about it.
 - **Bear a second copy of itself for a moment.** During a deploy the old version and the new one run side by
@@ -189,6 +190,7 @@ requests are cut.
 | A new version is live                                             | Go to the new version  | 10 seconds later                                         | 30 seconds       |
 | [One of its copies goes](./13-several-copies.md#when-a-copy-goes) | Go to the other copies | Once its requests are answered, 10 minutes later at most | 30 seconds       |
 | It's stopped or deleted                                           | Are answered with 404  | At once                                                  | 10 seconds       |
+| A [free app](./18-free-apps.md#while-it-sleeps) falls asleep      | Wait until it's awake  | At once                                                  | 10 seconds       |
 
 **Most apps need nothing for this.** At a deploy, a request that takes less than 10 seconds is over before the
 signal comes. If yours take longer, let the app answer them first:

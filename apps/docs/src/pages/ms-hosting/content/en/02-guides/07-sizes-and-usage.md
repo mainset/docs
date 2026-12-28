@@ -29,7 +29,7 @@ A web service, a worker and a timer have a size in each environment: the memory 
 You pick it for a new app, and all its environments get it. S is picked already, and a small Node.js app is fine
 with that. Later, each environment's size is changed on its own.
 
-**XS is for what does little,** such as a small API or a bot. An app that's idle most of the time runs in it, but
+**XS is for what does little,** such as a small API or a bot. It's the one size [in free](./18-free-apps.md). An app that's idle most of the time runs in it, but
 starts more slowly. A big framework's server, such as Next.js, usually
 needs more.
 
@@ -122,6 +122,9 @@ What counts, and what doesn't:
 - **A timer counts for the seconds it runs.** One of size S that takes ten minutes each night comes to less than a cent a
   month.
 - **A stopped app counts nothing** but its stored images.
+
+**In [free](./18-free-apps.md#the-months-hours-and-traffic)** there's no credit. The page shows the hours that your web services were awake,
+the traffic, and how many of each kind you have.
 
 A workspace that stays within its memory, traffic and storage doesn't use up its credit, with ten deploys a
 day besides. What happens if it

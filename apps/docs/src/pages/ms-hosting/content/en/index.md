@@ -29,25 +29,31 @@ It runs on mainset's servers, or on [a server you rent yourself](./02-guides/16-
 
 ## Early access
 
+msHosting is in early access. Any workspace can set up its apps. To run them on mainset's servers there are two ways,
+and neither needs a card:
+
+- **[For free](./02-guides/18-free-apps.md):** a small app or two, that sleep while nobody visits them. The next visitor wakes one,
+  and waits a moment. It takes a GitHub account that is at least 90 days old.
+- **With access:** apps that never sleep. An owner asks for it in the console, and a person at mainset reads every request. We can't
+  promise how long that takes.
+
 > [!NOTE]
-> msHosting is in early access. Any workspace can set up its apps, but they run only once mainset has
-> given it access. An owner asks for it in the console, and a person reads every request. We can't
-> promise how long that takes.
+> We open free apps step by step. Where they're open, the console offers **Start for free**.
 
-There are no payments yet: access is free, and no card is needed. It gives a workspace this much, for
-all its apps together:
+A workspace gets this much, for all its apps together:
 
-| What          | How much      |
-| ------------- | ------------- |
-| Memory        | 1 GB          |
-| Apps          | 5             |
-| Traffic       | 50 GB a month |
-| Credit        | €2 a month    |
-| Stored images | 5 GB          |
-| Own domains   | 3             |
+| What                                    | For free                                       | With access, at first              |
+| --------------------------------------- | ---------------------------------------------- | ---------------------------------- |
+| Web services                            | 2 of size XS (256 MB), 300 hours awake a month | As many as fit into 1 GB of memory |
+| Static sites                            | 5                                              | 5 apps of any kind in all          |
+| Workers, timers, previews, larger sizes | No                                             | Yes                                |
+| Traffic                                 | 10 GB a month                                  | 50 GB a month                      |
+| Credit                                  | None is needed                                 | €2 a month                         |
+| Stored images                           | 1 GB                                           | 5 GB                               |
+| Own domains                             | None                                           | 3                                  |
 
-When the month's credit or traffic is used up, all your apps stop. They start again by themselves with
-the new month. [Access and limits](./02-guides/08-access-and-limits.md) has the details.
+When the month's credit or traffic is used up, all your apps stop, and when the hours are, the free web services do. They start again
+by themselves with the new month. [Access and limits](./02-guides/08-access-and-limits.md) has the details.
 
 ## Concepts
 
@@ -68,7 +74,7 @@ the new month. [Access and limits](./02-guides/08-access-and-limits.md) has the 
 | See apps, variables, deploys, logs, databases, usage, Activity                                                                                                                                              |   ✓   |   ✓    |
 | Deploy a release, roll back, promote, stop, start, run a timer now, end a preview                                                                                                                           |   ✓   |   ✓    |
 | Create, change and delete apps, variables, databases; connect a repository; turn previews on, and a password for them; send what an app prints to a log service; connect a server, choose where an app runs |   ✓   |        |
-| Ask for access, accept the terms, set a limit for the month                                                                                                                                                 |   ✓   |        |
+| Start for free, ask for access, accept the terms, set a limit for the month                                                                                                                                 |   ✓   |        |
 
 A change to an environment for visitors also asks you to confirm it's you, with your passkey:
 [what asks for it](./03-reference/01-errors.md#confirming-its-you). Every change, whoever made it, is in
@@ -105,6 +111,7 @@ Everything else: [deploys and rollbacks](./02-guides/04-deploys-and-rollbacks.md
 [addresses and network](./02-guides/06-network.md),
 [sizes and usage](./02-guides/07-sizes-and-usage.md),
 [several copies of an app](./02-guides/13-several-copies.md),
+[free apps](./02-guides/18-free-apps.md),
 [access and limits](./02-guides/08-access-and-limits.md),
 [your own server](./02-guides/16-own-server.md),
 [a log service of your own](./02-guides/17-log-service.md),

@@ -11,19 +11,20 @@ it deploys, restarts, shows logs and graphs, gets certificates, and keeps its ow
 > We open this step by step, so not every workspace has it yet. If you see no **Servers** button in **Hosting**, yours doesn't.
 > Write to [contact@mainset.io](mailto:contact@mainset.io) if you'd like to be among the first.
 
-|                      | On mainset's servers                                                       | On your own                                                         |
-| -------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Before you can start | A person at mainset [gives you access](./08-access-and-limits.md)          | Nobody has to                                                       |
-| Memory               | 1 GB at first, for all your apps                                           | What the server has                                                 |
-| What runs there      | Takes [credit](./07-sizes-and-usage.md#this-months-usage) and traffic      | Takes neither, and never stops for it                               |
-| Address              | One on `mset.to`, and domains of yours                                     | [Domains of yours](#a-domain) only                                  |
-| Visitors             | Come through Cloudflare                                                    | Come straight to your server                                        |
-| Your app calls from  | [Addresses](./05-databases.md#let-your-app-in) it shares with other people | The server's own address                                            |
-| Who looks after it   | mainset                                                                    | You and your provider. mainset looks after [its software](#updates) |
-| Security checks      | [For each version](./10-security-checks.md)                                | None. Look for vulnerabilities in your project, such as `npm audit` |
+|                      | On mainset's servers                                                                                                                                 | On your own                                                         |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Before you can start | A person at mainset [gives you access](./08-access-and-limits.md), or you [start for free](./18-free-apps.md)                                        | Nobody has to                                                       |
+| Memory               | 1 GB at first, for all your apps. In free 2 web services of 256 MB                                                                                   | What the server has                                                 |
+| What runs there      | Takes [credit](./07-sizes-and-usage.md#this-months-usage) and traffic. In free [it sleeps](./18-free-apps.md#while-it-sleeps) while nobody visits it | Takes neither, never stops for it, and never sleeps                 |
+| Address              | One on `mset.to`, and domains of yours                                                                                                               | [Domains of yours](#a-domain) only                                  |
+| Visitors             | Come through Cloudflare                                                                                                                              | Come straight to your server                                        |
+| Your app calls from  | [Addresses](./05-databases.md#let-your-app-in) it shares with other people                                                                           | The server's own address                                            |
+| Who looks after it   | mainset                                                                                                                                              | You and your provider. mainset looks after [its software](#updates) |
+| Security checks      | [For each version](./10-security-checks.md)                                                                                                          | None. Look for vulnerabilities in your project, such as `npm audit` |
 
 Everything else is the same: the workflow file, releases, rollbacks, variables, secrets, databases, workers, timers, copies and
-previews. You can have apps on both, and move one from here to there.
+previews. You can have apps on both, and move one from here to there. A workspace that is [free](./18-free-apps.md) on
+mainset's servers can run workers, timers, larger sizes and more apps on a server of its own.
 
 > [!WARNING]
 > **Whoever is root on the server can read the secrets of every app on it.** Connect only a server where you trust

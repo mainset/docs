@@ -10,6 +10,7 @@ Each pull request can have a copy of your app, at an address of its own. You loo
 and send the address to whoever should see it. The copy follows every push, and is gone once the pull request is closed.
 
 It works for web services and static sites. A worker and a timer have no address, so there would be nothing to look at.
+Previews aren't in [free](./18-free-apps.md#what-isnt-in-it): they take credit, or a server of your own.
 
 ## Turn them on
 
