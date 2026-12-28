@@ -8,6 +8,7 @@ Every environment of a web service or a static site has an address on `mset.to`.
 `shop.acme.com`. mainset gets its certificate and renews it. The `mset.to` address goes on working beside it.
 
 This page is for apps on mainset's servers. On [a server of your own](./16-own-server.md#a-domain) a domain needs another record.
+In [free](./17-free-apps.md#what-isnt-in-it) an app has only its address on `mset.to`.
 
 ## Add a domain
 

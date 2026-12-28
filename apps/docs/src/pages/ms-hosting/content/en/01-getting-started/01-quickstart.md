@@ -1,5 +1,5 @@
 ---
-description: From sign-up to a live URL. Ask for access, create an app, connect your GitHub repository, and add one workflow file to it.
+description: From sign-up to a live URL. Start for free or ask for access, create an app, connect your GitHub repository, and add one workflow file to it.
 ---
 
 # Quickstart
@@ -10,20 +10,24 @@ your GitHub repository to a live URL. You need an owner's role in a workspace, a
 ## 1. Sign up
 
 1. [Sign up](https://my.mainset.io/signup), and create a workspace.
-2. **Confirm your email** with the link we send you. Without it you can't ask for access or connect a
+2. **Confirm your email** with the link we send you. Without it you can't start for free, ask for access or connect a
    repository.
 3. **Add a passkey:** account menu → **Security** → **Add a passkey**. It's a key your device keeps,
    unlocked by your fingerprint, face or PIN. The console asks for it before whatever changes what your
    visitors get. Keep the recovery codes you get with it. More in
    [Passkeys and step-up](/en/docs/ms-secrets/guides/passkeys-and-step-up).
 
-## 2. Ask for access
+## 2. Start for free, or ask for access
 
-Your workspace → **Hosting** → **Settings** → **Ask for access**. Say in a few sentences what you'll run
-and who uses it, give a link that shows who you are, and accept the terms.
+**For free:** your workspace → **Hosting** → **Start for free**. Accept the terms, and sign in to a GitHub account that is at least 90 days
+old. Your app sleeps while nobody visits it, and what it had in memory is gone then:
+[what you get, and what is lost](../02-guides/17-free-apps.md). You see no **Start for free**? It isn't open yet.
 
-A person at mainset reads every request, and the workspace's owners get an email with the answer. We
-can't promise how long that takes. You don't have to wait for it: only the deploy itself needs access.
+**With access** apps never sleep: **Hosting** → **Settings** → **Ask for access**. Say in a few sentences what you'll run
+and who uses it, give a link that shows who you are, and accept the terms. A person at mainset reads every request, and the
+workspace's owners get an email with the answer. We can't promise how long that takes.
+
+You don't have to wait for it: only the deploy itself needs one of the two.
 
 ## 3. Create an app
 
@@ -36,7 +40,7 @@ can't promise how long that takes. You don't have to wait for it: only the deplo
   [a guide of their own](../02-guides/12-workers-and-timers.md).
 - **Environments:** leave `production`. It's where your visitors are, and one is enough to start with. You can
   [add another](../02-guides/04-deploys-and-rollbacks.md#environments) any time, to try things first.
-- **Size** (not for static sites): leave S, which is 512 MB of memory.
+- **Size** (not for static sites): leave what is picked. That's S, 512 MB of memory, or in free XS, 256 MB.
 
 The app opens on **First steps**. It already has its address, which answers 404 until the first deploy.
 
@@ -134,8 +138,8 @@ it's shorter. If they don't, or you'd rather give mainset no access at GitHub, t
 4. **Add the workflow.** It opens GitHub's page for a new file, already filled in with
    [the file below](#the-workflow-file). Look at it, and commit it to that branch.
 
-The commit starts the first run, and that one deploys. If your workspace has no access yet, the run fails with
-`access_required`: once you have the email, open the run on GitHub and choose **Re-run jobs** → **Re-run all jobs**.
+The commit starts the first run, and that one deploys. If your workspace can't run apps yet, the run fails with
+`access_required`: once it's free or has access, open the run on GitHub and choose **Re-run jobs** → **Re-run all jobs**.
 
 ### Without the GitHub App
 
@@ -147,7 +151,7 @@ Here the first run introduces your repository, and the second one deploys.
    and push again.
 2. **First steps** now show the repository that the run came from. Check that it's yours, choose **Connect**, and confirm
    with your passkey.
-3. Wait for the email that says your workspace has access. Then open the failed run on GitHub, to which **First steps** has a
+3. If you asked for access, wait for the email that says you have it. Then open the failed run on GitHub, to which **First steps** has a
    link, and choose **Re-run jobs** → **Re-run all jobs**.
 
 > [!WARNING]
@@ -225,18 +229,18 @@ To see a version before your visitors do, give the app a second environment, suc
 
 What the run or the deploy's log says, and what to do:
 
-| It says                                                                                          | Do this                                                                                                                 |
-| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `release_not_allowed`, though you connected the repository                                       | Compare the app's id in the workflow file with the one in the console, and the repository with the one that's connected |
-| `access_required`                                                                                | Your workspace has no access yet. Run it again once you have the email                                                  |
-| `No OIDC token for this job`                                                                     | The workflow has no `id-token: write` under `permissions`                                                               |
-| `package.json has no start script`, `No lockfile`, `doesn’t say which pnpm`, `needs a .env file` | [Get the code ready](#4-get-the-code-ready): put it right, and commit it                                                |
-| `nothing answered on port 3000`                                                                  | The app runs, but it listens on another port, or on `localhost` only                                                    |
-| `/ answered 500`, or another number from 500 up                                                  | The app starts, and fails at its first page. What it printed is in the deploy's log, in the console                     |
-| `The new container stopped before it was healthy`                                                | The app ended by itself, usually with an error. What it printed is in the deploy's log too                              |
-| `EROFS`, or `read-only file system`, in the app's own words                                      | An app can write to `/tmp` only. See [Files](../02-guides/01-web-services.md#files)                                     |
-| Nothing: the site is live, but its first page is a 404                                           | `site-dir` isn't the folder with `index.html`                                                                           |
-| Nothing: the app is live, and does something wrong                                               | The app → **Logs** shows [what it prints](../02-guides/01-web-services.md#what-your-app-prints)                         |
+| It says                                                                                          | Do this                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `release_not_allowed`, though you connected the repository                                       | Compare the app's id in the workflow file with the one in the console, and the repository with the one that's connected                    |
+| `access_required`                                                                                | Your workspace can't run apps yet: [start for free](../02-guides/17-free-apps.md#start-for-free), or wait for the email. Then run it again |
+| `No OIDC token for this job`                                                                     | The workflow has no `id-token: write` under `permissions`                                                                                  |
+| `package.json has no start script`, `No lockfile`, `doesn’t say which pnpm`, `needs a .env file` | [Get the code ready](#4-get-the-code-ready): put it right, and commit it                                                                   |
+| `nothing answered on port 3000`                                                                  | The app runs, but it listens on another port, or on `localhost` only                                                                       |
+| `/ answered 500`, or another number from 500 up                                                  | The app starts, and fails at its first page. What it printed is in the deploy's log, in the console                                        |
+| `The new container stopped before it was healthy`                                                | The app ended by itself, usually with an error. What it printed is in the deploy's log too                                                 |
+| `EROFS`, or `read-only file system`, in the app's own words                                      | An app can write to `/tmp` only. See [Files](../02-guides/01-web-services.md#files)                                                        |
+| Nothing: the site is live, but its first page is a 404                                           | `site-dir` isn't the folder with `index.html`                                                                                              |
+| Nothing: the app is live, and does something wrong                                               | The app → **Logs** shows [what it prints](../02-guides/01-web-services.md#what-your-app-prints)                                            |
 
 Everything else a run can say is in
 [Errors and limits](../03-reference/01-errors.md#from-github-actions).

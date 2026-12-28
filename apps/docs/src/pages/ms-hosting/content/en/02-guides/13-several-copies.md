@@ -21,6 +21,8 @@ address, and each of their requests goes to one of the copies.
 > All copies run on the same server. When that server restarts or breaks, they're away together, just as one would be.
 > An app on several servers isn't possible yet.
 
+In [free](./17-free-apps.md#what-isnt-in-it) an app has one copy.
+
 If the app runs out of memory, copies don't help: each of them needs as much as one does. Pick a bigger
 [size](./07-sizes-and-usage.md#sizes) then.
 

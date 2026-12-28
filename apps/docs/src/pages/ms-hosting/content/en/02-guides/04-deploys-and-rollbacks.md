@@ -87,8 +87,15 @@ A timer that is stopped doesn't run at its times, and a run that is under way is
 While it's stopped nothing is deployed to it, and a release from CI only waits in **Releases**.
 
 mainset can stop an app too, when the month's
-[credit or traffic is used up](./08-access-and-limits.md#when-its-used-up), or for
+[credit or traffic is used up](./08-access-and-limits.md#when-its-used-up), when a free workspace has used
+[its hours](./17-free-apps.md#the-months-hours-and-traffic), or for
 [what it does](./09-what-isnt-allowed.md#what-happens-then). The console says which of them it was.
+
+**Asleep is not stopped.** A [free](./17-free-apps.md#while-it-sleeps) web service that nobody visits sleeps, and the next visitor wakes it. You
+can deploy to it meanwhile, change it or stop it, as if it were awake.
+
+**Not in free** beside an environment means that it's off because [a free workspace can't run it](./17-free-apps.md#what-isnt-in-it). **Start** tells you
+why.
 
 ## When a deploy fails
 
@@ -106,7 +113,7 @@ What was live goes on serving, and nothing has changed. The deploy's page says w
 | `The image’s own settings … at most 32 KB here`                                                                  | The labels' names, `ENV`, `EXPOSE` and `CMD` of your image are too long together. Put long values in a file                                           |
 | `The image is too big: this server takes 2048 MB at most, unpacked`                                              | Start from a slim base, and leave the build tools out with a second stage                                                                             |
 | `This has too many files: 200,000 at most`                                                                       | The image has more, usually in `node_modules`. Leave the development dependencies out                                                                 |
-| `The environment was stopped before this deploy started`, or `… before this was done`, or `… during this deploy` | Someone stopped it, or the month's credit or traffic ran out meanwhile                                                                                |
+| `The environment was stopped before this deploy started`, or `… before this was done`, or `… during this deploy` | Someone stopped it, or the month's credit, traffic or free hours ran out meanwhile                                                                    |
 
 The deploy's log has the last 50 lines the new version printed, or the last 200 of the release command. If
 that ran past its 15 minutes, there are none. A timer's runs have [logs of their own](./12-workers-and-timers.md#what-happened). All that every version printed in the last week is in [**Logs**](./01-web-services.md#what-your-app-prints). In both, the value of
@@ -117,6 +124,8 @@ a variable or a secret shows as `[redacted]`, unless it has under 8 characters.
 **Waiting for room** means that no server has room for it right now. It starts by itself once one has, and
 what was live goes on serving. You don't have to do anything. A timer's run waits too, but
 [for an hour at most](./12-workers-and-timers.md#memory-and-waiting-for-it).
+
+**Waiting for a free place** is the same for a free app: [all places for them are taken](./17-free-apps.md#when-it-waits-for-a-free-place) right now.
 
 ## Deleting an app
 

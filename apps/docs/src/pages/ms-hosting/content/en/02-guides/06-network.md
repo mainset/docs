@@ -24,6 +24,7 @@ Each environment of a web service or a static site gets one, as soon as the app 
   `app-x7k2p9qd.mset.to`. That's against phishing, and goes for an environment's name too. In the console both keep
   their names.
 - **Without a running app it answers 404:** before the first deploy, and while it's stopped.
+- **While a [free app](./17-free-apps.md#while-it-sleeps) sleeps,** the first request waits until it's awake.
 - **When the app runs and doesn't answer,** visitors get a page with status 502, "This app isn't answering".
 
 HTTPS is there from the start, and there's nothing to set up. `http://` goes to `https://`.

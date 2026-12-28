@@ -30,7 +30,8 @@ used of them, at €0.
    number.
 4. Your bank asks you to confirm the payment.
 5. Back in the console, the credit is there within a minute. Apps that had stopped for want of it start again by
-   themselves.
+   themselves. [Free apps](../../../ms-hosting/content/en/02-guides/17-free-apps.md#when-you-add-credit) stop sleeping, and what they used before isn't
+   taken from it.
 
 You can close the browser after paying: the credit comes all the same.
 
@@ -86,6 +87,8 @@ From then on:
 - The owners get an email at 75 % and at 90 %, with the day it ends if you go on like that.
 - At zero your apps on mainset's servers stop, within a few minutes. Apps
   [on your own server](../../../ms-hosting/content/en/02-guides/16-own-server.md) go on.
+- Was the workspace [free](../../../ms-hosting/content/en/02-guides/17-free-apps.md#when-the-credit-is-used-up) before? Then what is in free goes on for free after a minute or
+  two, and sleeps while nobody visits it. The rest stays off.
 - Nothing is deleted because of it for 30 days. After that stored images may be, and the owners get two emails before.
 - As soon as there is credit, everything starts again by itself. What you stopped stays stopped.
 

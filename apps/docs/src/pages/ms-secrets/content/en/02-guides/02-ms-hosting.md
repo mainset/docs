@@ -8,9 +8,9 @@ A secret group **bound** to an msHosting environment puts its secrets into that 
 containers, every time it deploys. A [timer](/en/docs/ms-hosting/guides/workers-and-timers) gets them at each run.
 
 > [!NOTE]
-> msHosting is in early access. You can bind a group before your workspace has access, but an app runs,
-> and gets its secrets, only once mainset has given it:
-> [Access and limits](/en/docs/ms-hosting/guides/access-and-limits).
+> msHosting is in early access. You can bind a group before your workspace can run apps, but an app runs,
+> and gets its secrets, only once the workspace has [started for free](/en/docs/ms-hosting/guides/free-apps) or
+> [has access](/en/docs/ms-hosting/guides/access-and-limits).
 
 ## Bind a group
 

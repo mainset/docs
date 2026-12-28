@@ -22,6 +22,7 @@ worker, the second a timer.
   address, so nobody can reach them, not even your other apps.
 - **Does it have to run more often than every 5 minutes?** Then it's a worker that waits in between.
 - **You can't change an app's kind later.** Make a new app instead.
+- **Neither is in [free](./17-free-apps.md#what-isnt-in-it).** They take credit, or [a server of your own](./16-own-server.md).
 
 Most of what the guide on web services says goes for both too: [files](./01-web-services.md#files),
 [variables](./01-web-services.md#variables) and [what an app prints](./01-web-services.md#what-your-app-prints). They

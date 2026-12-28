@@ -33,7 +33,7 @@ What a deploy itself can fail with isn't here, but in
 | Code                           | Status | What it means, and what to do                                                                                                                                                                                                                                         |
 | ------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `release_not_allowed`          | 403    | This run may not release this app, or there's no such app. On the first run that's expected: [connect the repository](../02-guides/03-releases-from-ci.md#connecting-a-repository). Later: check [who may deploy](../02-guides/03-releases-from-ci.md#who-may-deploy) |
-| `access_required`              | 403    | The workspace has no access yet: [ask for it](../02-guides/08-access-and-limits.md#ask-for-access)                                                                                                                                                                    |
+| `access_required`              | 403    | The workspace can't run apps yet: [start for free](../02-guides/17-free-apps.md#start-for-free), or [ask for access](../02-guides/08-access-and-limits.md#ask-for-access)                                                                                             |
 | `not_a_pull_request`           | 400    | `preview: true` is for a job that runs on `pull_request`. For any other, say `deploy-to`: [the workflow file](../02-guides/15-previews.md#the-workflow-file)                                                                                                          |
 | `owner_email_not_verified`     | 403    | No owner of the workspace has a confirmed email. Confirm yours in the console, and run the job again                                                                                                                                                                  |
 | `invalid_ci_token`             | 401    | GitHub's token is wrong, too old, or was used before. Run the job again                                                                                                                                                                                               |
@@ -113,17 +113,19 @@ And later:
 
 ## Deploying and starting
 
-| Code                       | Status | What it means, and what to do                                                                                                                                                                                       |
-| -------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `memory_limit_reached`     | 403    | All that runs together would need more memory than your workspace has. Pick a smaller size, or stop something. `limit_mb`, `used_mb` and `needed_mb` have the numbers                                               |
-| `not_enough_credit`        | 403    | The credit that's left wouldn't last a day at this size. A [preview](../02-guides/15-previews.md#when-it-ends) is refused when less than a tenth of the month's is left. New credit comes on the first of the month |
-| `environment_stopped`      | 409    | It's stopped. `reasons` says by whom: `owner` (someone in your workspace), `budget` (credit or traffic), `abuse` or `access` (mainset), `closing`                                                                   |
-| `nothing_to_promote`       | 409    | Nothing is live in the environment you promote from                                                                                                                                                                 |
-| `server_removed`           | 409    | [The server](../02-guides/16-own-server.md#remove-it) it was set to run on is removed. Choose in its **Settings** where it runs, and try again                                                                      |
-| `app_runs_nothing`         | 400    | A static site has no program, so it has no **Logs**                                                                                                                                                                 |
-| `too_many_words`           | 400    | You looked for more than 10 words in **Logs**                                                                                                                                                                       |
-| `workspace_closing`        | 409    | The workspace is being closed, and gets nothing new                                                                                                                                                                 |
-| `budget_check_unavailable` | 503    | mainset can't check budgets right now, so nothing new starts. What runs goes on. Try again in a few minutes                                                                                                         |
+| Code                       | Status | What it means, and what to do                                                                                                                                                                                                                                                                              |
+| -------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `memory_limit_reached`     | 403    | All that runs together would need more memory than your workspace has. Pick a smaller size, or stop something. `limit_mb`, `used_mb` and `needed_mb` have the numbers                                                                                                                                      |
+| `not_enough_credit`        | 403    | The credit that's left wouldn't last a day at this size. A [preview](../02-guides/15-previews.md#when-it-ends) is refused when less than a tenth of the month's is left. New credit comes on the first of the month                                                                                        |
+| `environment_stopped`      | 409    | It's stopped. `reasons` says by whom: `owner` (someone in your workspace), `budget` (credit or traffic), `free_hours` ([the month's hours](../02-guides/17-free-apps.md#the-months-hours-and-traffic) of free apps), `abuse` or `access` (mainset), `closing`                                              |
+| `not_in_free`              | 403    | [A free workspace can't run it](../02-guides/17-free-apps.md#what-isnt-in-it). `reason` says why: `kind` (a worker or a timer), `size`, `copies`, `preview`, `web_services` or `static_sites` (there are as many as may be: `limit` and `used`). Stop another one, set size XS and one copy, or add credit |
+| `free_apps_off`            | 403    | No free app can be started right now. What runs goes on, and can get a new version                                                                                                                                                                                                                         |
+| `nothing_to_promote`       | 409    | Nothing is live in the environment you promote from                                                                                                                                                                                                                                                        |
+| `server_removed`           | 409    | [The server](../02-guides/16-own-server.md#remove-it) it was set to run on is removed. Choose in its **Settings** where it runs, and try again                                                                                                                                                             |
+| `app_runs_nothing`         | 400    | A static site has no program, so it has no **Logs**                                                                                                                                                                                                                                                        |
+| `too_many_words`           | 400    | You looked for more than 10 words in **Logs**                                                                                                                                                                                                                                                              |
+| `workspace_closing`        | 409    | The workspace is being closed, and gets nothing new                                                                                                                                                                                                                                                        |
+| `budget_check_unavailable` | 503    | mainset can't check budgets right now, so nothing new starts. What runs goes on. Try again in a few minutes                                                                                                                                                                                                |
 
 ## Timers
 
@@ -191,20 +193,20 @@ How a run itself can fail: [What happened](../02-guides/12-workers-and-timers.md
 
 About [your own domain](../02-guides/11-your-own-domain.md):
 
-| Code                                             | Status | What it means, and what to do                                                                                                                                                                                           |
-| ------------------------------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `invalid_host`                                   | 400    | Give a whole name, such as `shop.acme.com`: without `https://`, without anything after it, and no wildcard (`*.acme.com`)                                                                                               |
-| `app_has_no_address`                             | 400    | A [worker or a timer](../02-guides/12-workers-and-timers.md) can't have a domain: nobody can reach it                                                                                                                   |
-| `domain_reserved`                                | 400    | It's one of mainset's own names, or under one. Give a domain of yours                                                                                                                                                   |
-| `domain_exists`                                  | 409    | This environment has it already                                                                                                                                                                                         |
-| `domain_limit_reached`                           | 403    | Your workspace has as many as it may. Remove one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get). In all products together it's [50](../../../../workspace/content/en/01-domains.md#good-to-know) |
-| `public_suffix`                                  | 400    | It's only an ending that many share, such as `co.uk`. Give your whole domain                                                                                                                                            |
-| `host_in_use`                                    | 409    | Your workspace's email uses this name. Take another one, or remove it there                                                                                                                                             |
-| `domain_removing`                                | 409    | Your workspace is giving this domain up right now. Try again in a minute or two                                                                                                                                         |
-| `email_not_verified`, `owner_email_not_verified` | 403    | A new domain takes a confirmed email address: yours, and an owner's. We write there when something is wrong with the domain                                                                                             |
-| `domain_not_found`                               | 404    | Somebody removed it. Load the page again                                                                                                                                                                                |
-| `custom_domains_not_available`                   | 404    | Domains of your own aren't possible here right now                                                                                                                                                                      |
-| `stopped_for_abuse`                              | 409    | mainset stopped one of your apps. Until that's settled you can't add a domain: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong)                                                          |
+| Code                                             | Status | What it means, and what to do                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invalid_host`                                   | 400    | Give a whole name, such as `shop.acme.com`: without `https://`, without anything after it, and no wildcard (`*.acme.com`)                                                                                                                                                                                       |
+| `app_has_no_address`                             | 400    | A [worker or a timer](../02-guides/12-workers-and-timers.md) can't have a domain: nobody can reach it                                                                                                                                                                                                           |
+| `domain_reserved`                                | 400    | It's one of mainset's own names, or under one. Give a domain of yours                                                                                                                                                                                                                                           |
+| `domain_exists`                                  | 409    | This environment has it already                                                                                                                                                                                                                                                                                 |
+| `domain_limit_reached`                           | 403    | Your workspace has as many as it may. Remove one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get). With `limit` 0 it's [free](../02-guides/17-free-apps.md#what-isnt-in-it), and has none. In all products together it's [50](../../../../workspace/content/en/01-domains.md#good-to-know) |
+| `public_suffix`                                  | 400    | It's only an ending that many share, such as `co.uk`. Give your whole domain                                                                                                                                                                                                                                    |
+| `host_in_use`                                    | 409    | Your workspace's email uses this name. Take another one, or remove it there                                                                                                                                                                                                                                     |
+| `domain_removing`                                | 409    | Your workspace is giving this domain up right now. Try again in a minute or two                                                                                                                                                                                                                                 |
+| `email_not_verified`, `owner_email_not_verified` | 403    | A new domain takes a confirmed email address: yours, and an owner's. We write there when something is wrong with the domain                                                                                                                                                                                     |
+| `domain_not_found`                               | 404    | Somebody removed it. Load the page again                                                                                                                                                                                                                                                                        |
+| `custom_domains_not_available`                   | 404    | Domains of your own aren't possible here right now                                                                                                                                                                                                                                                              |
+| `stopped_for_abuse`                              | 409    | mainset stopped one of your apps. Until that's settled you can't add a domain: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong)                                                                                                                                                  |
 
 ## Servers of your own
 
@@ -241,23 +243,44 @@ About [your own server](../02-guides/16-own-server.md). What the command says on
 
 ## Databases
 
-| Code                       | Status | What it means, and what to do                                                                                                               |
-| -------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `access_required`          | 403    | A workspace needs access before it can connect one, or [a server of its own](../02-guides/16-own-server.md)                                 |
-| `database_url_invalid`     | 400    | msHosting can't read the URL, usually because of a [special character in the password](../02-guides/05-databases.md#which-urls-are-refused) |
-| `database_url_unreachable` | 400    | An app can't get to [an address like this](../02-guides/05-databases.md#which-urls-are-refused)                                             |
-| `database_engine_differs`  | 400    | The new URL is of another kind of database. Connect it as a new one                                                                         |
-| `invalid_database_name`    | 400    | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                                  |
-| `database_name_taken`      | 409    | Your workspace has a database with this name                                                                                                |
-| `database_attached`        | 409    | Detach it first                                                                                                                             |
-| `app_runs_nothing`         | 400    | A static site can't have a database: it's only files. Web services, workers and timers can                                                  |
-| `database_limit_reached`   | 403    | A workspace can have 20                                                                                                                     |
-| `databases_not_available`  | 403    | mainset doesn't run databases for you. Connect one you have                                                                                 |
-| `database_not_ready`       | 409    | It's still being created, or [couldn't be set up](../02-guides/05-databases.md#when-it-couldnt-be-set-up)                                   |
-| `supabase_sign_in_ended`   | 404    | A sign-in to Supabase lasts 15 minutes, and is good for one database. Sign in again                                                         |
-| `supabase_refused`         | 400    | Supabase said no to the project. `supabase_message` has its own words, such as that your plan has no room for another                       |
-| `supabase_unavailable`     | 503    | Supabase doesn't answer, and nothing was created. Try again in a minute                                                                     |
-| `supabase_not_available`   | 404    | You can't sign in to Supabase here. Connect the database by its URL                                                                         |
+| Code                       | Status | What it means, and what to do                                                                                                                             |
+| -------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `access_required`          | 403    | A workspace needs access before it can connect one, or [free apps](../02-guides/17-free-apps.md), or [a server of its own](../02-guides/16-own-server.md) |
+| `database_url_invalid`     | 400    | msHosting can't read the URL, usually because of a [special character in the password](../02-guides/05-databases.md#which-urls-are-refused)               |
+| `database_url_unreachable` | 400    | An app can't get to [an address like this](../02-guides/05-databases.md#which-urls-are-refused)                                                           |
+| `database_engine_differs`  | 400    | The new URL is of another kind of database. Connect it as a new one                                                                                       |
+| `invalid_database_name`    | 400    | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                                                |
+| `database_name_taken`      | 409    | Your workspace has a database with this name                                                                                                              |
+| `database_attached`        | 409    | Detach it first                                                                                                                                           |
+| `app_runs_nothing`         | 400    | A static site can't have a database: it's only files. Web services, workers and timers can                                                                |
+| `database_limit_reached`   | 403    | A workspace can have 20                                                                                                                                   |
+| `databases_not_available`  | 403    | mainset doesn't run databases for you. Connect one you have                                                                                               |
+| `database_not_ready`       | 409    | It's still being created, or [couldn't be set up](../02-guides/05-databases.md#when-it-couldnt-be-set-up)                                                 |
+| `supabase_sign_in_ended`   | 404    | A sign-in to Supabase lasts 15 minutes, and is good for one database. Sign in again                                                                       |
+| `supabase_refused`         | 400    | Supabase said no to the project. `supabase_message` has its own words, such as that your plan has no room for another                                     |
+| `supabase_unavailable`     | 503    | Supabase doesn't answer, and nothing was created. Try again in a minute                                                                                   |
+| `supabase_not_available`   | 404    | You can't sign in to Supabase here. Connect the database by its URL                                                                                       |
+
+## Starting for free
+
+About [the way in](../02-guides/17-free-apps.md#start-for-free):
+
+| Code                                        | Status   | What it means, and what to do                                                                                                                                               |
+| ------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `free_apps_off`                             | 404      | Free apps aren't open here right now. [Ask for access](../02-guides/08-access-and-limits.md#ask-for-access)                                                                 |
+| `requirements_not_met`                      | 409      | Something is missing. `missing` says what: `confirmed_email`, `terms_accepted` or `github_account`                                                                          |
+| `email_not_verified`                        | 403      | Confirm your own email first: open the link we sent you                                                                                                                     |
+| `github_account_too_new`                    | 403      | The GitHub account has to be 90 days old. `old_enough_on` is the day from which you can try again. Or [ask for access](../02-guides/08-access-and-limits.md#ask-for-access) |
+| `github_account_in_use`                     | 409      | This GitHub account can't be used: each one gives free apps to one workspace, and after that one is closed not before the next month                                        |
+| `bot_check_failed`                          | 403      | The check that you're a person didn't work. Try again there: you don't have to sign in to GitHub once more                                                                  |
+| `sign_in_not_found`, `github_sign_in_ended` | 404, 410 | The sign-in to GitHub took too long, or you signed in for something else meanwhile. Sign in again                                                                           |
+| `github_unavailable`                        | 503      | GitHub doesn't answer. Try again in a minute                                                                                                                                |
+| `github_app_off`                            | 404      | You can't sign in to GitHub here right now. Try again later                                                                                                                 |
+| `access_removed`                            | 409      | mainset took this workspace's access back. Write to [contact@mainset.io](mailto:contact@mainset.io)                                                                         |
+| `conflict`                                  | 409      | Your workspace is free already, or it has access. Load the page again                                                                                                       |
+| `too_many_requests`                         | 429      | You tried 20 times within an hour. Wait as long as `retry_after_seconds` says                                                                                               |
+
+What can go wrong later is in [Deploying and starting](#deploying-and-starting).
 
 ## Access and usage
 
@@ -313,9 +336,9 @@ What msSecrets answers is in [its own list](/en/docs/ms-secrets/reference/errors
 | Create, rename and delete apps; change settings, sizes, variables and domains                                 |   ✓   |        |
 | Connect a repository, connect and attach databases                                                            |   ✓   |        |
 | Connect, rename and remove [servers of your own](../02-guides/16-own-server.md), and choose where an app runs |   ✓   |        |
-| Ask for access, accept the terms, set a limit of your own                                                     |   ✓   |        |
+| Start for free, ask for access, accept the terms, set a limit of your own                                     |   ✓   |        |
 
-**A confirmed email** is needed to connect a repository or a server, and to ask for access. Releases from GitHub Actions work
+**A confirmed email** is needed to connect a repository or a server, to start for free, and to ask for access. Releases from GitHub Actions work
 only while at least one owner has one.
 
 ### Confirming it's you
@@ -344,6 +367,7 @@ Your role is looked at first: nobody is asked for a passkey for something they m
 | Readings of, and searches in, [what apps print](../02-guides/01-web-services.md#what-your-app-prints) | 300 in 15 minutes, for each workspace  |
 | Adding a domain, and looking at one again                                                             | 60 in 15 minutes, for each workspace   |
 | Lists of your repositories at GitHub, and picking one                                                 | 40 in 15 minutes, for each person      |
+| Tries to start for free                                                                               | 20 an hour, for each person            |
 | Releases from GitHub Actions, and calls that were refused                                             | 120 in 15 minutes, for each IP address |
 | Reports of an app                                                                                     | 10 an hour, for each IP address        |
 
