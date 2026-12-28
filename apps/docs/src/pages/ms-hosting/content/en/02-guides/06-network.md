@@ -24,7 +24,7 @@ Each environment of a web service or a static site gets one, as soon as the app 
   `app-x7k2p9qd.mset.to`. That's against phishing, and goes for an environment's name too. In the console both keep
   their names.
 - **Without a running app it answers 404:** before the first deploy, and while it's stopped.
-- **While a [free app](./17-free-apps.md#while-it-sleeps) sleeps,** the first request waits until it's awake.
+- **While a [free app](./18-free-apps.md#while-it-sleeps) sleeps,** the first request waits until it's awake.
 - **When the app runs and doesn't answer,** visitors get a page with status 502, "This app isn't answering".
 
 HTTPS is there from the start, and there's nothing to set up. `http://` goes to `https://`.
@@ -78,9 +78,10 @@ attack is over. That can happen because of another customer's app too.
 ## Long connections
 
 > [!IMPORTANT]
-> A WebSocket is cut at your own deploys, when the old version ends. It can also happen at any other moment, though
-> seldom: when another app on your server starts for the first time, stops, or changes its port or its number of
-> copies. All other deploys of other customers leave it open.
+> A WebSocket is cut at your own deploys, when the old version ends, and 10 minutes after
+> [the copy it's on](./13-several-copies.md#when-a-copy-goes) has to go. It can also happen at any other moment, though
+> seldom: when another app on your server starts for the first time or stops, or when somebody changes its port or
+> its number of copies. All other deploys of other customers leave it open, and so do copies that come and go by themselves.
 
 Any other request has 10 minutes. Server-sent events, a stream or a slow download that takes longer is cut
 then, and at your own deploys. So your code has to expect it:

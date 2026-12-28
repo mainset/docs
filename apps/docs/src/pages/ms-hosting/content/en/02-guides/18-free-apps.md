@@ -172,14 +172,14 @@ You add it in **Workspace** → [**Billing**](../../../../workspace/content/en/0
 When credit you paid for is used up, a workspace that was free before goes back to it. **Everything stops for a minute or two,** then
 what is in free goes on. The owners get an email that says what is off. `production` comes first, then what is oldest.
 
-| What                                                     | Then                                                                                                                    |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Up to 5 static sites, and 2 web services of XS, one copy | Go on. The web services sleep when nobody visits them                                                                   |
-| More of them                                             | Off. Stop another one, and press **Start**                                                                              |
-| A larger size, or several copies                         | Off. We don't make an app smaller by ourselves, as it could run out of memory. Set XS and one copy, and press **Start** |
-| Workers and timers                                       | Off. What a timer had to do meanwhile isn't done later                                                                  |
-| Previews                                                 | Have ended                                                                                                              |
-| Your own domains                                         | Offline, and kept. The app is at its address on `mset.to`                                                               |
+| What                                                     | Then                                                                                                                                                                    |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Up to 5 static sites, and 2 web services of XS, one copy | Go on. The web services sleep when nobody visits them                                                                                                                   |
+| More of them                                             | Off. Stop another one, and press **Start**                                                                                                                              |
+| A larger size, or several copies                         | Off. We don't make an app smaller by ourselves, as it could run out of memory. Set XS and one copy, and press **Start**. A range that starts at 1 goes on with one copy |
+| Workers and timers                                       | Off. What a timer had to do meanwhile isn't done later                                                                                                                  |
+| Previews                                                 | Have ended                                                                                                                                                              |
+| Your own domains                                         | Offline, and kept. The app is at its address on `mset.to`                                                                                                               |
 
 - **With credit all of it starts again.** Settings, variables, databases and domains stay for as long as you like.
 - **The versions of what is off are deleted** 30 days later at the earliest. The owners get two emails before. After that it takes a new

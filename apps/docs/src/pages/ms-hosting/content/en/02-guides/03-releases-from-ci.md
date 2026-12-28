@@ -93,12 +93,12 @@ The file is the same as for a web service. If one repository is a web service an
 
 All folders are given from the repository's root.
 
-| Output       | What                                                                    |
-| ------------ | ----------------------------------------------------------------------- |
-| `url`        | The environment's address, if it has one. It's in the run's summary too |
-| `release-id` | The release (`rel_…`)                                                   |
-| `deploy-id`  | The deploy (`dep_…`), if something was deployed                         |
-| `image`      | The image, by its digest                                                |
+| Output       | What                                                                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `url`        | The environment's address, if it has one. It's in the run's summary too, which also says when it needs [a password](./15-previews.md#a-password) |
+| `release-id` | The release (`rel_…`)                                                                                                                            |
+| `deploy-id`  | The deploy (`dep_…`), if something was deployed                                                                                                  |
+| `image`      | The image, by its digest                                                                                                                         |
 
 The step waits until the deploy is over, 15 minutes at most:
 

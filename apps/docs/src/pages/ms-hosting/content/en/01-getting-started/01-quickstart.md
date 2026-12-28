@@ -21,7 +21,7 @@ your GitHub repository to a live URL. You need an owner's role in a workspace, a
 
 **For free:** your workspace → **Hosting** → **Start for free**. Accept the terms, and sign in to a GitHub account that is at least 90 days
 old. Your app sleeps while nobody visits it, and what it had in memory is gone then:
-[what you get, and what is lost](../02-guides/17-free-apps.md). You see no **Start for free**? It isn't open yet.
+[what you get, and what is lost](../02-guides/18-free-apps.md). You see no **Start for free**? It isn't open yet.
 
 **With access** apps never sleep: **Hosting** → **Settings** → **Ask for access**. Say in a few sentences what you'll run
 and who uses it, give a link that shows who you are, and accept the terms. A person at mainset reads every request, and the
@@ -232,7 +232,7 @@ What the run or the deploy's log says, and what to do:
 | It says                                                                                          | Do this                                                                                                                                    |
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `release_not_allowed`, though you connected the repository                                       | Compare the app's id in the workflow file with the one in the console, and the repository with the one that's connected                    |
-| `access_required`                                                                                | Your workspace can't run apps yet: [start for free](../02-guides/17-free-apps.md#start-for-free), or wait for the email. Then run it again |
+| `access_required`                                                                                | Your workspace can't run apps yet: [start for free](../02-guides/18-free-apps.md#start-for-free), or wait for the email. Then run it again |
 | `No OIDC token for this job`                                                                     | The workflow has no `id-token: write` under `permissions`                                                                                  |
 | `package.json has no start script`, `No lockfile`, `doesn’t say which pnpm`, `needs a .env file` | [Get the code ready](#4-get-the-code-ready): put it right, and commit it                                                                   |
 | `nothing answered on port 3000`                                                                  | The app runs, but it listens on another port, or on `localhost` only                                                                       |

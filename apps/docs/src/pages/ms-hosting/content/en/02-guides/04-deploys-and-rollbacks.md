@@ -88,13 +88,13 @@ While it's stopped nothing is deployed to it, and a release from CI only waits i
 
 mainset can stop an app too, when the month's
 [credit or traffic is used up](./08-access-and-limits.md#when-its-used-up), when a free workspace has used
-[its hours](./17-free-apps.md#the-months-hours-and-traffic), or for
+[its hours](./18-free-apps.md#the-months-hours-and-traffic), or for
 [what it does](./09-what-isnt-allowed.md#what-happens-then). The console says which of them it was.
 
-**Asleep is not stopped.** A [free](./17-free-apps.md#while-it-sleeps) web service that nobody visits sleeps, and the next visitor wakes it. You
+**Asleep is not stopped.** A [free](./18-free-apps.md#while-it-sleeps) web service that nobody visits sleeps, and the next visitor wakes it. You
 can deploy to it meanwhile, change it or stop it, as if it were awake.
 
-**Not in free** beside an environment means that it's off because [a free workspace can't run it](./17-free-apps.md#what-isnt-in-it). **Start** tells you
+**Not in free** beside an environment means that it's off because [a free workspace can't run it](./18-free-apps.md#what-isnt-in-it). **Start** tells you
 why.
 
 ## When a deploy fails
@@ -125,7 +125,7 @@ a variable or a secret shows as `[redacted]`, unless it has under 8 characters.
 what was live goes on serving. You don't have to do anything. A timer's run waits too, but
 [for an hour at most](./12-workers-and-timers.md#memory-and-waiting-for-it).
 
-**Waiting for a free place** is the same for a free app: [all places for them are taken](./17-free-apps.md#when-it-waits-for-a-free-place) right now.
+**Waiting for a free place** is the same for a free app: [all places for them are taken](./18-free-apps.md#when-it-waits-for-a-free-place) right now.
 
 ## Deleting an app
 

@@ -6,7 +6,7 @@ description: The two ways to run apps on msHosting - for free, or with access - 
 
 msHosting is in early access. Anyone can sign up and set up apps. To run them on mainset's servers there are two ways:
 
-- **[For free](./17-free-apps.md):** small apps that sleep while nobody visits them. We open this step by step, and the console
+- **[For free](./18-free-apps.md):** small apps that sleep while nobody visits them. We open this step by step, and the console
   offers it where it's open.
 - **With access:** apps that never sleep, and more of them. A person at mainset looks at each request first.
 
@@ -18,7 +18,7 @@ A new workspace can:
 - connect a repository.
 
 It can't deploy, push an image or connect a database yet. Those are refused with `access_required`, until it has access or
-[starts for free](./17-free-apps.md#start-for-free).
+[starts for free](./18-free-apps.md#start-for-free).
 
 On [a server you rent yourself](./16-own-server.md) apps run without any of this: nobody has to give you access for it.
 
@@ -49,7 +49,7 @@ answer by email.
 
 Both cost nothing, and nobody asks for a card. These are the limits of a workspace, for all its apps together:
 
-| What                                                      | With access, at first (`trial`) | [For free](./17-free-apps.md)                |
+| What                                                      | With access, at first (`trial`) | [For free](./18-free-apps.md)                |
 | --------------------------------------------------------- | ------------------------------- | -------------------------------------------- |
 | Memory of all that runs                                   | 1 GB                            | 2 web services of 256 MB (XS)                |
 | Apps                                                      | 5                               | 7: 5 static sites and 2 web services can run |
@@ -63,7 +63,7 @@ Both cost nothing, and nobody asks for a card. These are the limits of a workspa
 
 Your own are in **Hosting** → **Settings**. How usage is counted:
 [This month's usage](./07-sizes-and-usage.md#this-months-usage). What isn't in free, and why:
-[Free apps](./17-free-apps.md#what-isnt-in-it).
+[Free apps](./18-free-apps.md#what-isnt-in-it).
 
 **Do you need more?** Add credit in [Billing](../../../../workspace/content/en/02-billing.md), if it's open to you: we open that step by step. Or
 write to [contact@mainset.io](mailto:contact@mainset.io), and say what for. mainset can raise the limits of a workspace.
@@ -80,44 +80,48 @@ Their addresses answer 404, a timer's run that is under way is canceled, and not
 - **The owners get an email** at 75 % and at 90 % of the credit or the traffic, and when the apps stop.
   **Hosting** → **Usage** warns from half on.
 - **A workspace that was free before** goes back to it when paid credit is used up:
-  [what goes on then](./17-free-apps.md#when-the-credit-is-used-up).
+  [what goes on then](./18-free-apps.md#when-the-credit-is-used-up).
 
 To make it last, stop what you don't need, and [serve big files](./02-static-sites.md#caching) so that
 browsers keep them.
 
-**In free** there's no credit that could be used up, but [hours](./17-free-apps.md#the-months-hours-and-traffic) and traffic.
+**In free** there's no credit that could be used up, but [hours](./18-free-apps.md#the-months-hours-and-traffic) and traffic.
 
 ## Fixed limits
 
 They are the same for every workspace:
 
-| What                                                                             | Limit                                                                                                   |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Environments of an app                                                           | 5                                                                                                       |
-| [Previews](./15-previews.md) of an app                                           | 10 at once, for 30 days without a push. A workspace can start 60 new ones a day                         |
-| Names of environments in a workspace                                             | 20                                                                                                      |
-| Copies of an app in an environment                                               | [10, with 8 GB of memory together](./13-several-copies.md#how-to-get-them). Of a timer never two        |
-| Names in an environment: variables, secrets, databases                           | 200                                                                                                     |
-| A variable's value                                                               | 32,768 characters                                                                                       |
-| Databases of a workspace                                                         | 20                                                                                                      |
-| An image                                                                         | 1 GB compressed, 2 GB and 200,000 files unpacked                                                        |
-| What an image says about itself: the names of its labels, `ENV`, `EXPOSE`, `CMD` | 32 KB                                                                                                   |
-| Manifests pushed                                                                 | 2,000 a day. Each build pushes 3 to 5: at least 400 builds                                              |
-| A static site                                                                    | 20,000 files, 512 MB                                                                                    |
-| `/tmp`                                                                           | 256 MB, in the app's memory                                                                             |
-| Processes and threads of an app                                                  | About 250                                                                                               |
-| What an app prints                                                               | Kept for 7 days, the newest 50 MB of each environment                                                   |
-| The release command                                                              | 15 minutes                                                                                              |
-| A command, a release command, a health command                                   | 32 arguments of up to 1,024 characters                                                                  |
-| How often a timer runs                                                           | Every 5 minutes at most                                                                                 |
-| A timer's run                                                                    | [6 hours](./12-workers-and-timers.md#how-long-a-run-may-take)                                           |
-| How long a run waits for memory or a server                                      | 1 hour                                                                                                  |
-| A timer's history                                                                | [200 runs, and those of the last 2 days](./12-workers-and-timers.md#what-happened), for 90 days at most |
-| The health check                                                                 | 90 seconds from the start                                                                               |
-| A live app that doesn't answer                                                   | [Started again](./01-web-services.md#when-the-app-hangs) after three minutes in a row                   |
-| A worker's health command                                                        | Every minute, [30 seconds at most](./12-workers-and-timers.md#a-health-command)                         |
-| Requests and connections                                                         | [Addresses and network](./06-network.md#requests)                                                       |
-| How often you may ask the API                                                    | [Rate limits](../03-reference/01-errors.md#rate-limits)                                                 |
+| What                                                                                        | Limit                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Environments of an app                                                                      | 5                                                                                                                                                                        |
+| [Previews](./15-previews.md) of an app                                                      | 10 at once, for 30 days without a push. A workspace can start 60 new ones a day                                                                                          |
+| [The password](./15-previews.md#a-password) of an environment                               | 5 changes an hour: on, off, another one, and trying again                                                                                                                |
+| [The log service](./17-log-service.md) of an environment                                    | 10 changes an hour: on, another address or key, and trying again. Turning it off is never refused                                                                        |
+| Names of environments in a workspace                                                        | 20                                                                                                                                                                       |
+| Copies of an app in an environment                                                          | [10, with 8 GB of memory together](./13-several-copies.md#how-to-get-them), also if they [come and go](./13-several-copies.md#more-while-its-busy). Of a timer never two |
+| Changes of that number                                                                      | 10 an hour for an environment, and 30 for a workspace. Trying again counts too                                                                                           |
+| Names in an environment: variables, secrets, databases                                      | 200                                                                                                                                                                      |
+| A variable's value                                                                          | 32,768 characters                                                                                                                                                        |
+| Databases of a workspace                                                                    | 20                                                                                                                                                                       |
+| An image                                                                                    | 1 GB compressed, 2 GB and 200,000 files unpacked                                                                                                                         |
+| What an image says about itself: the names of its labels, `ENV`, `EXPOSE`, `CMD`            | 32 KB                                                                                                                                                                    |
+| Manifests pushed                                                                            | 2,000 a day. Each build pushes 3 to 5: at least 400 builds                                                                                                               |
+| A static site                                                                               | 20,000 files, 512 MB                                                                                                                                                     |
+| `/tmp`                                                                                      | 256 MB, in the app's memory                                                                                                                                              |
+| Processes and threads of an app                                                             | About 250                                                                                                                                                                |
+| What an app prints                                                                          | Kept for 7 days, the newest 50 MB of each environment                                                                                                                    |
+| What waits for [a log service](./17-log-service.md#when-nothing-arrives) that takes nothing | The same: 7 days, the newest 50 MB of each environment                                                                                                                   |
+| The release command                                                                         | 15 minutes                                                                                                                                                               |
+| A command, a release command, a health command                                              | 32 arguments of up to 1,024 characters                                                                                                                                   |
+| How often a timer runs                                                                      | Every 5 minutes at most                                                                                                                                                  |
+| A timer's run                                                                               | [6 hours](./12-workers-and-timers.md#how-long-a-run-may-take)                                                                                                            |
+| How long a run waits for memory or a server                                                 | 1 hour                                                                                                                                                                   |
+| A timer's history                                                                           | [200 runs, and those of the last 2 days](./12-workers-and-timers.md#what-happened), for 90 days at most                                                                  |
+| The health check                                                                            | 90 seconds from the start                                                                                                                                                |
+| A live app that doesn't answer                                                              | [Started again](./01-web-services.md#when-the-app-hangs) after three minutes in a row                                                                                    |
+| A worker's health command                                                                   | Every minute, [30 seconds at most](./12-workers-and-timers.md#a-health-command)                                                                                          |
+| Requests and connections                                                                    | [Addresses and network](./06-network.md#requests)                                                                                                                        |
+| How often you may ask the API                                                               | [Rate limits](../03-reference/01-errors.md#rate-limits)                                                                                                                  |
 
 ## Closing a workspace
 
