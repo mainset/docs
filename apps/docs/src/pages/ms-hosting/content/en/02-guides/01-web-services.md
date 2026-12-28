@@ -148,7 +148,8 @@ The app → **Variables**, for each environment: plain settings your app reads, 
 
 ## Settings
 
-The app → **Settings**, for each environment. They apply from the next deploy.
+The app → **Settings**, for each environment. They apply from the next deploy, but for the number of copies: that works
+at once.
 
 | Setting                  | Notes                                                                                                                                                       |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -156,7 +157,7 @@ The app → **Settings**, for each environment. They apply from the next deploy.
 | Port                     | What the app gets as `PORT`. At first 3000                                                                                                                  |
 | Health check             | [Its path](#the-health-check), at a deploy and each minute after. At first `/`                                                                              |
 | Size                     | [Memory and CPU](./07-sizes-and-usage.md#sizes). At first what you picked for the new app                                                                   |
-| Copies                   | [How many of it run](./13-several-copies.md) beside each other. At first 1                                                                                  |
+| Copies                   | [How many of it run](./13-several-copies.md) beside each other: always, or while it's busy. At first 1                                                      |
 | Command                  | [What starts the app](#the-command), in place of the image's own command. At first none                                                                     |
 | Release command          | [What runs before a new version starts](#the-release-command), such as database migrations. At first none                                                   |
 
@@ -183,10 +184,11 @@ log then has the last 50 lines the app printed.
 It gets the signal `SIGTERM`, and some time to end by itself. What still runs after that is ended, and its open
 requests are cut.
 
-| When                    | New requests          | `SIGTERM` comes  | The app then has |
-| ----------------------- | --------------------- | ---------------- | ---------------- |
-| A new version is live   | Go to the new version | 10 seconds later | 30 seconds       |
-| It's stopped or deleted | Are answered with 404 | At once          | 10 seconds       |
+| When                                                              | New requests           | `SIGTERM` comes                                          | The app then has |
+| ----------------------------------------------------------------- | ---------------------- | -------------------------------------------------------- | ---------------- |
+| A new version is live                                             | Go to the new version  | 10 seconds later                                         | 30 seconds       |
+| [One of its copies goes](./13-several-copies.md#when-a-copy-goes) | Go to the other copies | Once its requests are answered, 10 minutes later at most | 30 seconds       |
+| It's stopped or deleted                                           | Are answered with 404  | At once                                                  | 10 seconds       |
 
 **Most apps need nothing for this.** At a deploy, a request that takes less than 10 seconds is over before the
 signal comes. If yours take longer, let the app answer them first:

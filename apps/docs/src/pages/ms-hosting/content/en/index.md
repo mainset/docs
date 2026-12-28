@@ -83,7 +83,7 @@ which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
   its URL.
 - **Disks.** What an app writes is gone when it restarts. Keep files and data elsewhere.
 - **More than one server for an app.** It can run as [several copies](./02-guides/13-several-copies.md), and they're
-  all on one server. Their number changes only when you change it.
+  all on one server. There can be [more of them while it's busy](./02-guides/13-several-copies.md#more-while-its-busy).
 - **Choosing a region.** You can't pick where on mainset's servers an app runs. [A server of your own](./02-guides/16-own-server.md)
   can be anywhere.
 - **Keeping logs for longer than 7 days.** For a week you can [read and search](./02-guides/01-web-services.md#what-your-app-prints)
