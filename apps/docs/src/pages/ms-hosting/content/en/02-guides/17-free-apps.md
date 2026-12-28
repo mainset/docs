@@ -26,6 +26,8 @@ For the whole workspace, all its apps together:
 
 - **Each environment counts.** `production` and `staging` of one app are two.
 - **What you stopped doesn't count.** So you can stop one, and start another.
+- **14 new addresses in any 24 hours.** An environment gets its address when it's made or first deployed, and keeps it. Those
+  of deleted apps count too. After the 14th you can still set up an app: the console says from when on you can deploy it.
 - **XS is 256 MB of memory and a quarter of a CPU.** That's enough for a small API or a small website with a backend. The
   server of a big framework, such as Next.js, usually needs more. If your site can be built as ready-made files, make it
   a [static site](./02-static-sites.md): it needs no memory, and never sleeps.
@@ -162,6 +164,7 @@ You add it in **Workspace** → [**Billing**](../../../../workspace/content/en/0
 - **What was off starts:** what had no hours left, and what isn't in free.
 - **Larger sizes, copies, workers, timers, previews and your own domain** are possible, within
   [your limits](./08-access-and-limits.md#what-you-get).
+- **There's no limit of new addresses a day.**
 - **What you used for free isn't taken from it.** €10 are €10.
 
 ### When the credit is used up
