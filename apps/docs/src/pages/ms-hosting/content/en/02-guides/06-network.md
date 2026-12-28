@@ -77,9 +77,10 @@ attack is over. That can happen because of another customer's app too.
 ## Long connections
 
 > [!IMPORTANT]
-> A WebSocket is cut at your own deploys, when the old version ends. It can also happen at any other moment, though
-> seldom: when another app on your server starts for the first time, stops, or changes its port or its number of
-> copies. All other deploys of other customers leave it open.
+> A WebSocket is cut at your own deploys, when the old version ends, and 10 minutes after
+> [the copy it's on](./13-several-copies.md#when-a-copy-goes) has to go. It can also happen at any other moment, though
+> seldom: when another app on your server starts for the first time or stops, or when somebody changes its port or
+> its number of copies. All other deploys of other customers leave it open, and so do copies that come and go by themselves.
 
 Any other request has 10 minutes. Server-sent events, a stream or a slow download that takes longer is cut
 then, and at your own deploys. So your code has to expect it:

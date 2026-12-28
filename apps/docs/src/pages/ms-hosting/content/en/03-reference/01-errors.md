@@ -142,22 +142,23 @@ How a run itself can fail: [What happened](../02-guides/12-workers-and-timers.md
 
 ## Apps and settings
 
-| Code                                        | Status   | What it means, and what to do                                                                                                                                                                                |
-| ------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `invalid_app_name`                          | 400      | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                                                                                                   |
-| `app_name_taken`                            | 409      | Your workspace has an app with this name                                                                                                                                                                     |
-| `app_limit_reached`                         | 403      | Your workspace has as many apps as it may. Delete one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get)                                                                                  |
-| `apps_not_available`                        | 403      | New apps can't be created right now. Try again later                                                                                                                                                         |
-| `size_required`                             | 400      | Pick one of the [six sizes](../02-guides/07-sizes-and-usage.md#sizes)                                                                                                                                        |
-| `too_many_copies`                           | 400      | So many [copies](../02-guides/13-several-copies.md#how-to-get-them) of this size would have more than 8 GB of memory together. `max_copies` says how many can be                                             |
-| `setting_not_available`                     | 400      | This kind of app has no such setting, such as a port for a worker. `field` says which setting, and `kind` which kind                                                                                         |
-| `invalid_ci_binding`                        | 400      | The repository, its numbers, the workflow file or the branch isn't written as it should be. `field` says which                                                                                               |
-| `github_unavailable`                        | 503      | GitHub doesn't answer, and no repository was connected. Try again in a minute                                                                                                                                |
-| `github_sign_in_ended`, `sign_in_not_found` | 410, 404 | A sign-in to GitHub is good for half an hour and for one repository. [Connect GitHub](../02-guides/03-releases-from-ci.md#with-the-github-app) again                                                         |
-| `repository_not_found`                      | 404      | mainset may not see this repository at GitHub, or you can't push to it: [why it isn't in the list](../02-guides/03-releases-from-ci.md#with-the-github-app)                                                  |
-| `github_app_off`                            | 404      | You can't connect GitHub here. Connect the repository [without the App](../02-guides/03-releases-from-ci.md#without-the-github-app)                                                                          |
-| `email_not_verified`                        | 403      | Confirm your own email first: open the link we sent you                                                                                                                                                      |
-| `stopped_for_abuse`                         | 409      | mainset stopped one of your apps. Until that's settled it can't be deleted, and you can't create another app or environment: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong) |
+| Code                                        | Status   | What it means, and what to do                                                                                                                                                                                                                     |
+| ------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invalid_app_name`                          | 400      | A name has 1 to 40 lowercase letters and digits, with hyphens between them                                                                                                                                                                        |
+| `app_name_taken`                            | 409      | Your workspace has an app with this name                                                                                                                                                                                                          |
+| `app_limit_reached`                         | 403      | Your workspace has as many apps as it may. Delete one, or [ask for more](../02-guides/08-access-and-limits.md#what-you-get)                                                                                                                       |
+| `apps_not_available`                        | 403      | New apps can't be created right now. Try again later                                                                                                                                                                                              |
+| `size_required`                             | 400      | Pick one of the [six sizes](../02-guides/07-sizes-and-usage.md#sizes)                                                                                                                                                                             |
+| `too_many_copies`                           | 400      | So many [copies](../02-guides/13-several-copies.md#how-to-get-them) of this size would have more than 8 GB of memory together. `max_copies` says how many can be, and `field` which number is too high: `copies`, or `copies_max` for the highest |
+| `copies_max_too_low`                        | 400      | The highest number of [copies](../02-guides/13-several-copies.md#more-while-its-busy) is less than the lowest, which `copies` says                                                                                                                |
+| `setting_not_available`                     | 400      | This kind of app has no such setting, such as a port for a worker. `field` says which setting, and `kind` which kind                                                                                                                              |
+| `invalid_ci_binding`                        | 400      | The repository, its numbers, the workflow file or the branch isn't written as it should be. `field` says which                                                                                                                                    |
+| `github_unavailable`                        | 503      | GitHub doesn't answer, and no repository was connected. Try again in a minute                                                                                                                                                                     |
+| `github_sign_in_ended`, `sign_in_not_found` | 410, 404 | A sign-in to GitHub is good for half an hour and for one repository. [Connect GitHub](../02-guides/03-releases-from-ci.md#with-the-github-app) again                                                                                              |
+| `repository_not_found`                      | 404      | mainset may not see this repository at GitHub, or you can't push to it: [why it isn't in the list](../02-guides/03-releases-from-ci.md#with-the-github-app)                                                                                       |
+| `github_app_off`                            | 404      | You can't connect GitHub here. Connect the repository [without the App](../02-guides/03-releases-from-ci.md#without-the-github-app)                                                                                                               |
+| `email_not_verified`                        | 403      | Confirm your own email first: open the link we sent you                                                                                                                                                                                           |
+| `stopped_for_abuse`                         | 409      | mainset stopped one of your apps. Until that's settled it can't be deleted, and you can't create another app or environment: [what to do](../02-guides/09-what-isnt-allowed.md#if-you-think-we-got-it-wrong)                                      |
 
 ## Environments
 
@@ -180,12 +181,31 @@ How a run itself can fail: [What happened](../02-guides/12-workers-and-timers.md
 
 [How they work](../02-guides/15-previews.md).
 
-| Code                      | Status | What it means, and what to do                                                                                                                 |
-| ------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `previews_need_non_prod`  | 409    | This environment is for visitors, and code nobody has reviewed never gets its secrets. Turn previews on for one that's for trying things      |
-| `previews_elsewhere`      | 409    | Another environment of the app has them, which `environment` names. Turn them off there first                                                 |
-| `preview_has_no_settings` | 409    | A preview has the settings, variables and secrets of the environment it's a copy of. Change them there                                        |
-| `release_of_a_preview`    | 409    | This version was built for a pull request, and runs only in its preview. Merge the pull request, and deploy what your workflow publishes then |
+| Code                      | Status | What it means, and what to do                                                                                                                           |
+| ------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `previews_need_non_prod`  | 409    | This environment is for visitors, and code nobody has reviewed never gets its secrets. Turn previews on for one that's for trying things                |
+| `previews_elsewhere`      | 409    | Another environment of the app has them, which `environment` names. Turn them off there first                                                           |
+| `preview_has_no_settings` | 409    | A preview has the settings, variables, secrets and password of the environment it's a copy of. Change them there. What it prints goes to no log service |
+| `release_of_a_preview`    | 409    | This version was built for a pull request, and runs only in its preview. Merge the pull request, and deploy what your workflow publishes then           |
+
+About [their password](../02-guides/15-previews.md#a-password):
+
+| Code                      | Status | What it means, and what to do                                                                                                                       |
+| ------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `password_needs_non_prod` | 409    | This environment is for visitors, and they would have nobody to ask for a password. Turn one on where you try things                                |
+| `password_changed`        | 409    | Somebody else turned it on or off, or got another one, since you opened the page. Nothing was changed. Look at what there is now, then decide again |
+| `password_not_available`  | 403    | The apps of this workspace can't have a password                                                                                                    |
+| `app_has_no_address`      | 400    | A [worker or a timer](../02-guides/12-workers-and-timers.md) can't have one: nobody can open it                                                     |
+
+About [a log service](../02-guides/17-log-service.md):
+
+| Code                            | Status | What it means, and what to do                                                                                                                                                                                                                                                                        |
+| ------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `log_address_not_allowed`       | 400    | Nothing can be sent to this address, and `reason` says why. `not_https`: it has to begin with `https://`. `has_credentials`: put the name and the password into a header. `private`: it's in a private network. `ours`: it's mainset's own, or an app's that runs here. `port`: this one is for mail |
+| `log_header_not_allowed`        | 400    | `name` says which header, and `reason` why. `ours`: we set it ourselves, so leave it out. `twice`: it's there two times                                                                                                                                                                              |
+| `log_destination_changed`       | 409    | Somebody else changed it since you opened the page. Nothing of yours was saved. Look at what is there now, then decide again                                                                                                                                                                         |
+| `app_prints_nothing`            | 400    | A static site runs no program, so there's nothing to send                                                                                                                                                                                                                                            |
+| `log_destination_not_available` | 403    | The apps of this workspace can't send what they print                                                                                                                                                                                                                                                |
 
 ## Domains
 
@@ -312,11 +332,12 @@ What msSecrets answers is in [its own list](/en/docs/ms-secrets/reference/errors
 | Deploy, roll back, promote, stop, start; run a timer now, cancel a run                                        |   ✓   |   ✓    |
 | Create, rename and delete apps; change settings, sizes, variables and domains                                 |   ✓   |        |
 | Connect a repository, connect and attach databases                                                            |   ✓   |        |
+| Send what an app prints to [a log service](../02-guides/17-log-service.md)                                    |   ✓   |        |
 | Connect, rename and remove [servers of your own](../02-guides/16-own-server.md), and choose where an app runs |   ✓   |        |
 | Ask for access, accept the terms, set a limit of your own                                                     |   ✓   |        |
 
-**A confirmed email** is needed to connect a repository or a server, and to ask for access. Releases from GitHub Actions work
-only while at least one owner has one.
+**A confirmed email** is needed to connect a repository, a server or a log service, and to ask for access. Releases from GitHub Actions,
+and sending to a log service, work only while at least one owner has one.
 
 ### Confirming it's you
 
@@ -328,6 +349,7 @@ start.
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
 | In an environment for visitors: deploy, roll back, promote, stop, start, run a timer now, cancel a run, change the size, a setting or a variable, add or remove a domain | The same in one for trying things                                   |
 | Connect a repository, disconnect it, turn on [previews](../02-guides/15-previews.md)                                                                                     | Create or rename an app                                             |
+| Send what an app prints to [a log service](../02-guides/17-log-service.md), or change the address or key, in any environment                                             | Turn it off, or try again                                           |
 | Delete an app, or any environment but a preview                                                                                                                          | Accept new terms                                                    |
 | Connect, create, change, attach, detach or delete a database                                                                                                             | Look at anything                                                    |
 | Ask for access, set a limit of your own                                                                                                                                  |                                                                     |
@@ -337,15 +359,18 @@ Your role is looked at first: nobody is asked for a passkey for something they m
 
 ## Rate limits
 
-| What                                                                                                  | Limit                                  |
-| ----------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Changes in the console                                                                                | 120 in 15 minutes, for each person     |
-| Deploys from GitHub Actions                                                                           | 60 in 15 minutes, for each repository  |
-| Readings of, and searches in, [what apps print](../02-guides/01-web-services.md#what-your-app-prints) | 300 in 15 minutes, for each workspace  |
-| Adding a domain, and looking at one again                                                             | 60 in 15 minutes, for each workspace   |
-| Lists of your repositories at GitHub, and picking one                                                 | 40 in 15 minutes, for each person      |
-| Releases from GitHub Actions, and calls that were refused                                             | 120 in 15 minutes, for each IP address |
-| Reports of an app                                                                                     | 10 an hour, for each IP address        |
+| What                                                                                                     | Limit                                                                                                                                     |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Changes in the console                                                                                   | 120 in 15 minutes, for each person                                                                                                        |
+| Deploys from GitHub Actions                                                                              | 60 in 15 minutes, for each repository                                                                                                     |
+| Readings of, and searches in, [what apps print](../02-guides/01-web-services.md#what-your-app-prints)    | 300 in 15 minutes, for each workspace                                                                                                     |
+| Adding a domain, and looking at one again                                                                | 60 in 15 minutes, for each workspace                                                                                                      |
+| Lists of your repositories at GitHub, and picking one                                                    | 40 in 15 minutes, for each person                                                                                                         |
+| Releases from GitHub Actions, and calls that were refused                                                | 120 in 15 minutes, for each IP address                                                                                                    |
+| Changes of [a password](../02-guides/15-previews.md#a-password): on, off, another one, and trying again  | 5 an hour, for each environment                                                                                                           |
+| Changes of the number of [copies](../02-guides/13-several-copies.md), and trying again                   | 10 an hour, for each environment. For a workspace 30 an hour that [may cut WebSockets](../02-guides/13-several-copies.md#how-to-get-them) |
+| Changes of [a log service](../02-guides/17-log-service.md): on, another address or key, and trying again | 10 an hour, for each environment. Turning it off is never refused                                                                         |
+| Reports of an app                                                                                        | 10 an hour, for each IP address                                                                                                           |
 
 What a workspace and an app can have:
 [Access and limits](../02-guides/08-access-and-limits.md#fixed-limits).

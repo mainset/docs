@@ -105,7 +105,9 @@ An owner does it, and confirms it with a passkey each time, as the app's secrets
 **It runs there or nowhere.** If the server has no room, or isn't connected, a deploy waits, and [its log](./04-deploys-and-rollbacks.md)
 says for what. It never goes to another server by itself.
 
-**All copies of an app** are on one server, here too.
+**All copies of an app** are on one server, here too. They can also [come and go](./13-several-copies.md#more-while-its-busy) with what
+the app has to do, for as long as the server has room. Together they can be as big as [the biggest size](#how-big) of one app there: with 2 GB
+that's two of size XS, and with 8 GB four of size S.
 
 ### Move a live site
 
@@ -199,12 +201,12 @@ If your access gives you more, you have more. Pushed and stored images take
 
 Our agent calls mainset. mainset never connects to your server, and nobody at mainset can sign in there.
 
-| mainset gets                                                                      | mainset doesn't get                         |
-| --------------------------------------------------------------------------------- | ------------------------------------------- |
-| The server's address, processor, memory and free disk                             | Any way to sign in                          |
-| How each deploy and each run went, and its log                                    | Your files, or your visitors' requests      |
-| How much memory, CPU and traffic each app uses, and how many requests it gets     | What is in your databases                   |
-| What an app prints, while somebody looks at its **Logs**. It stays on your server | Anything about what else runs on the server |
+| mainset gets                                                                                                                                              | mainset doesn't get                         |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| The server's address, processor, memory and free disk                                                                                                     | Any way to sign in                          |
+| How each deploy and each run went, and its log                                                                                                            | Your files, or your visitors' requests      |
+| How much memory, CPU and traffic each app uses, and how many requests it gets                                                                             | What is in your databases                   |
+| What an app prints, while somebody looks at its **Logs**. It stays on your server. To [your log service](./17-log-service.md) it goes straight from there | Anything about what else runs on the server |
 
 - **Our software is root there,** as it starts and stops containers, and it updates itself. So you trust mainset with this server. That's one
   more reason to keep nothing else on it.
@@ -233,8 +235,8 @@ apps there.
 The agent asks mainset for work every few seconds. When it hasn't for 2 minutes, the console says **Not connected**, and after 10 the
 owners get an email. They get another one when it's back.
 
-**Your apps go on running as long as the server does,** and visitors reach them. But nothing can be deployed, stopped or changed there, and
-a timer that is due doesn't run.
+**Your apps go on running as long as the server does,** and visitors reach them. But nothing can be deployed, stopped or changed there, no
+copy comes or goes, and a timer that is due doesn't run.
 
 1. Look at your provider if the server is on.
 2. On the server, ask it what is wrong:

@@ -124,7 +124,9 @@ Nobody can call a worker to see whether it works. So it has to show it itself.
   hang, give it a [health command](#a-health-command).
 - **It has to go on when there's nothing to do.** One that ends without an error is started again too.
 
-If one worker isn't enough, run [several copies](./13-several-copies.md) of it.
+If one worker isn't enough, run [several copies](./13-several-copies.md) of it: always, or
+[while it's busy](./13-several-copies.md#more-while-its-busy). Busy means that it uses its CPU. If yours mostly waits for others, such
+as for a slow API, a long queue doesn't bring it another copy: set a fixed number then.
 
 ### A health command
 
@@ -197,8 +199,9 @@ command.
 
 ### How it's told to stop
 
-It gets the signal `SIGTERM`, and some time to end by itself: 30 seconds when a new version is live, 10 when it's
-stopped or deleted. What still runs after that is ended.
+It gets the signal `SIGTERM`, and some time to end by itself: 30 seconds when a new version is live or
+[one of its copies goes](./13-several-copies.md#when-a-copy-goes), 10 when it's stopped or deleted. What still runs after that is
+ended.
 
 - **At `SIGTERM`, take no new job, and finish the one you have.** Both examples do that. A program that doesn't listen
   for the signal is cut off in the middle of its job.
