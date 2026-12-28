@@ -141,7 +141,7 @@ The app → the environment → **Settings** → **Log service** says what the s
 | **The log service takes no lines at this address** | Mostly `/v1/logs` is missing at the end, or it's the address for something else than logs                                                                                                |
 | **Nothing can be sent to this address**            | Its name leads to a private network. Give one that the internet can reach                                                                                                                |
 | **The log service takes no lines right now**       | Nothing at first: we try again by ourselves, at least every 5 minutes. If it stays like this, look at the service                                                                        |
-| **… isn't running**                                | The environment was never deployed, or it's stopped. It begins with the next deploy or start                                                                                             |
+| **… isn't running**                                | It was never deployed, it's stopped, or it's set to run on another server and isn't there yet. It begins with the next deploy, start or run                                              |
 | **The server of … doesn't answer**                 | Choose **Try again** in a few minutes. If it's [your own server](./16-own-server.md#when-it-isnt-connected), see that it's on                                                            |
 
 **The owners get an email** when only they can help: the key or the address is refused, for 5 minutes without a break. It's one for each
