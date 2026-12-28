@@ -58,7 +58,8 @@ emails, and the links they had emailed do nothing.
 
 Open the app in the console. It lists what to check: its redirect URLs and origins, the pages its
 emails link to, its Google client, its sender and its users. Put right what isn't yours, then turn
-the app on. Make a new secret key too: the ones from before are revoked.
+the app on. Make a new secret key too: the ones from before are revoked. Each of these takes your
+passkey.
 
 In your app, treat `app_paused` as "try again later". Once the app is on, its users sign in again:
 the sessions from before have ended, since a page of someone else's may hold one, and refreshing
