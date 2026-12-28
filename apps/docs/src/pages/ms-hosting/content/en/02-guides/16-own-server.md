@@ -106,8 +106,8 @@ An owner does it, and confirms it with a passkey each time, as the app's secrets
 says for what. It never goes to another server by itself.
 
 **All copies of an app** are on one server, here too. They can also [come and go](./13-several-copies.md#more-while-its-busy) with what
-the app has to do, for as long as the server has room. Together they can be as big as [the biggest size](#how-big) of one app there: with 8 GB
-that's four of size S.
+the app has to do, for as long as the server has room. Together they can be as big as [the biggest size](#how-big) of one app there: with 2 GB
+that's two of size XS, and with 8 GB four of size S.
 
 ### Move a live site
 
