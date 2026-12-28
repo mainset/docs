@@ -69,6 +69,8 @@ has when nothing goes on, and **At most** as many as it may ever have.
   happens then: [When it can't have more](#when-it-cant-have-more).
 - **A deploy starts with as many copies as there are,** and the number stays until it's over. After a stop, the app starts
   with the lowest number.
+- **If a new version can't have so many, it starts with fewer,** such as with a bigger size when the app is busy. The others
+  come once they can. With less than the lowest number it only starts if there are fewer than that already.
 
 ### When a copy goes
 
@@ -90,7 +92,7 @@ The app's page says how many copies there are, and why there aren't more. Those 
 | What is in the way                                        | What helps                                                                                                                                                                                          |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Its server is full                                        | It comes once there's room. If that lasts, write to [contact@mainset.io](mailto:contact@mainset.io). On [your own server](./16-own-server.md#run-an-app-there) you need a bigger one, or less on it |
-| A new version would have no room beside so many           | The same. All of your copies run twice for a moment at each deploy, so that much has to stay free                                                                                                   |
+| As many of a new version would have no room beside them   | The same. All of your copies run twice for a moment at each deploy, so that much has to stay free                                                                                                   |
 | The workspace's memory is used up                         | Stop something, or [ask for more](./08-access-and-limits.md#what-you-get)                                                                                                                           |
 | The credit wouldn't last a day with one more              | The same. What runs goes on until [it's used up](./08-access-and-limits.md#when-its-used-up)                                                                                                        |
 | The new copy didn't work                                  | Look at what its server says. Often the database had no connection left for it. It's tried again after 15 minutes, or when an owner presses **Try again**                                           |
@@ -197,7 +199,8 @@ counts for as long as the deploy takes, as always, and that is next to nothing.
 **While they come and go,** it's between the lowest and the highest number, by how busy the app is: with one to five copies of size
 S about €0.80 to €4 a month. **Settings** says it for your numbers before you save them.
 
-- **Each copy counts from its start to its end:** also while it ends its last requests, and also if it never worked.
+- **Each copy counts from its start to its end:** also while it ends its last requests, and also if it never worked. If you
+  take several away at once, they count until the last of them has ended, 10 minutes at most.
 - **Nobody takes a copy away because the credit runs low.** No new one comes then. When it's used up, the whole app stops, as
   always.
 - **On [your own server](./16-own-server.md)** copies cost nothing.
