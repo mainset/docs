@@ -33,9 +33,13 @@ characters are shown.
 
 - **One webhook endpoint,** "msPayments (mainset.io)". Leave it there: without it, payments are noticed later.
 - **A customer** for each `customer_reference` that your app sends.
-- **What belongs to a payment:** its page, its invoice, its refunds. Each has msPayments' id in its metadata.
+- **What belongs to a payment:** its page, its refunds, and its invoice when your app asks for one. The payment has
+  msPayments' id in its metadata, `payment_id`, and a refund has `refund_id`. The invoice of a page has none.
 
 You can use the same account for other things. msPayments only looks at what is its own.
+
+**The owners get an email** each time a gateway is connected, gets another key, takes the new payments or is
+disconnected: whoever changes that decides where your money goes. A workspace has up to 10 gateways.
 
 ## When a key stops working
 
@@ -52,5 +56,11 @@ The console warns you, and you can go on all the same, when:
 
 - **A real payment is younger than 120 days.** A bank can take it back that long, and msPayments wouldn't hear of it.
 - **Something is unfinished:** Stripe hasn't said yet what became of a payment or a refund. An hour later it usually has.
+  If you go on, it stays `unknown` for good, and your app is told so.
+
+With more than 50 open pages you can't go on: let another gateway take the new payments first, and try again in an hour.
+
+**Nothing takes over by itself.** When you disconnect the one that takes the new payments, your app gets
+`409 no_gateway` until you [choose another one](./06-changing-the-gateway.md).
 
 Saved cards belong to the gateway where they were saved: they are gone with it.
