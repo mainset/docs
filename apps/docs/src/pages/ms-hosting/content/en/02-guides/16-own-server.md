@@ -269,6 +269,20 @@ only cut off and still on, its apps go on running until you run the command ther
 
 Afterwards you can connect the same server again, with a new command.
 
+## If somebody broke into it
+
+They can know every secret of the apps that ran there. The order matters: a server gets nothing that you change once its apps are set to
+run elsewhere.
+
+1. **Say where the apps run from now on:** each app → **Settings** → **Where it runs**, in every environment.
+2. **Make new secrets,** all of them: also the passwords of your databases, and the keys you have from other companies.
+3. **Deploy each app.** It starts at its new place, with the new secrets.
+4. **If visitors need [a password](./15-previews.md#a-password),** choose **Get another one** now.
+5. [Remove the server](#remove-it), and delete it at your provider.
+
+Until step 3 the apps go on where they are, with the old secrets. If the server restarts meanwhile, an app with
+[secret files](/en/docs/ms-secrets/guides/ms-hosting#environment-variables-or-files) may stay down: a deploy that failed says why. The next one starts it at its new place.
+
 ## When it can't be connected
 
 | It says                                             | What to do                                                                                                                                 |

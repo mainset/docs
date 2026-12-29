@@ -22,19 +22,23 @@ The console is at `https://my.mainset.io/<workspace>`. Its sidebar has two kinds
 
 Everybody in a workspace is an owner or a member. Both see its people and work with its products.
 
-|                                                         |         Owner          | Member |
-| ------------------------------------------------------- | :--------------------: | :----: |
-| See the workspace, its people, its domains              |           ✓            |   ✓    |
-| Work with a product: what a member may do says its docs |           ✓            |   ✓    |
-| Add, check and remove domains                           |           ✓            |        |
-| Add credit, and see payments and invoices               |           ✓            |        |
-| Invite people, change roles, remove people              |           ✓            |        |
-| Read the workspace's log: who did what, for 400 days    |           ✓            |        |
-| Leave                                                   | ✓, unless the last one |   ✓    |
+|                                                          |         Owner          | Member |
+| -------------------------------------------------------- | :--------------------: | :----: |
+| See the workspace, its people, its domains               |           ✓            |   ✓    |
+| Work with a product: what a member may do says its docs  |           ✓            |   ✓    |
+| Add, check and remove domains                            |           ✓            |        |
+| Add credit, and see payments and invoices                |           ✓            |        |
+| Invite people, change roles, remove people               |           ✓            |        |
+| Read the workspace's History: who did what, for 400 days |           ✓            |        |
+| Leave                                                    | ✓, unless the last one |   ✓    |
 
 **To invite somebody,** open **Members** in the console, and type their email address. They get a link that's good
 for 7 days, for that address alone. Inviting, changing a role and removing somebody take your passkey.
 
 > [!IMPORTANT]
 > When somebody leaves, the workspace's API keys go on working: they belong to the workspace, not to whoever made
-> them. Replace the ones that person may have a copy of.
+> them. Replace the ones that person may have a copy of. After an owner, also look through what they set up: servers
+> connected to msHosting, repositories that deploy, log services, and passwords for visitors.
+
+**History,** on the same page, says who invited, changed or removed whom, who renamed the workspace, and what was done to
+its domains and its msAuth apps. It shows people's addresses beside their names, since everybody writes their own name.

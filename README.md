@@ -70,6 +70,8 @@ The docs' dev server: `apps/docs/.env` (`PORT`, see `.env.example`); `/` redirec
 | `.github/workflows/check-pull-request` | build the packages, lint, test, export every app                                                                             |
 | `.github/workflows/release-docs`       | run by hand, from `main`: exports `apps/docs`, pushes it as an image to `ghcr.io/mainset/docs` and publishes it to msHosting |
 
+`release-docs` is two jobs, on two machines: `build` runs the packages' code and may only read, `release` takes its files, and installs and builds nothing. If only `release` failed, _Re-run failed jobs_ repeats it with the same files for a day.
+
 `release-docs` needs:
 
 - **the repository variables `REMOTE_DOMAIN`** (`mainset.io`) **and `HOSTING_DOCS_APP_ID`:** the app's id (`hap_…`), a static site with a `production` environment;

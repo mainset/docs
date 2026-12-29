@@ -76,6 +76,8 @@ or workspace:
 - changing your own passkeys and recovery codes;
 - [inviting people to a workspace](./07-members-and-invitations.md), changing their role, removing
   them (owners);
+- in msAuth: changing an app's settings or sign-in methods, all but its name, making a secret key, turning
+  a paused app on, deleting an app or one of its users (owners);
 - in msEmail: creating API keys and webhooks, asking for production access or broadcasts, resuming a
   suspended key or paused sending, and sending broadcasts (owners).
 
@@ -87,7 +89,7 @@ So that if it wasn't you, you know at once, your account's email address gets:
 - new recovery codes, and a recovery code used (with how many remain);
 - a confirmation to change your passkeys or recovery codes;
 - a confirmation **to view secret values**: to you, and to the workspace's other owners;
-- a confirmation to change who is in a workspace: to its other owners.
+- a confirmation to change who is in a workspace, or its msAuth apps: to its other owners.
 
 Each says when (in UTC), from which browser and IP.
 

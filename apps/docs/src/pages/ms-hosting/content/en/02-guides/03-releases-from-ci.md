@@ -219,7 +219,10 @@ In the app → **CI**, by hand:
 - **The workflow file.** Any in the repository may deploy, unless you name one there. Without the App you can choose
   **Only this workflow file may deploy** as you connect it.
 
-Both leave the comments on pull requests as they are. If you type in another repository, they stop until you
+**When you disconnect the repository, or connect another one,** the old one's runs can't release any more, not even one
+that is under way. A new production branch or workflow file counts for runs under way too. What is live stays.
+
+The branch and the workflow file leave the comments on pull requests as they are. If you type in another repository, they stop until you
 connect GitHub for that one.
 
 ## Who may deploy
@@ -269,6 +272,8 @@ an image from another registry.
   the month's credit is used up (`not_enough_credit`), or when you pushed enough for a day
   (`push_limit_reached`): three times your storage, or 2,000
   [manifests](./08-access-and-limits.md#fixed-limits). [How much you have](./08-access-and-limits.md#what-you-get).
+- **Without credit, 10 tries in 24 hours have to bring something.** When not one layer of them arrives, the next push is
+  refused until the 24 hours are over (`unfinished_push_limit_reached`). As soon as one does, you have all 10 again.
 
 To keep images small and pushes quick, copy what changes often last in your `Dockerfile`: a layer that hasn't
 changed isn't pushed again.

@@ -26,6 +26,10 @@ In the console (your workspace → msAuth), create an app and copy its secret ke
 URLs must be `https`, except on `localhost`. An app's name can't pass for a well-known brand's: it's
 who its emails are from.
 
+To change any of these, make another secret key, delete a user or delete the app, you confirm it's you
+with [your passkey](/en/docs/ms-secrets/guides/passkeys-and-step-up). The workspace's owners see who
+changed what in **Members**, under **History**.
+
 ## 2. Sign a user up
 
 ```js

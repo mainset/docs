@@ -55,7 +55,8 @@ Requests come in through Cloudflare. What your app sees:
 | `X-Forwarded-Proto` | `https`                                                                      |
 | `X-Forwarded-Host`  | The address the visitor used: your app's, or your own domain                 |
 
-Other headers that name a visitor's address (`X-Real-IP`, `Forwarded`, `CF-…`) are taken out, and so is every
+Other headers that name a visitor's address (`X-Real-IP`, `Client-IP`, `Forwarded`, `CF-…`), or another path or host than
+the one that was asked for (`X-Original-URL`, `X-Rewrite-URL`, `X-Host`), are taken out, and so is every
 header with an underscore in its name.
 
 | Limit                              | How much    |

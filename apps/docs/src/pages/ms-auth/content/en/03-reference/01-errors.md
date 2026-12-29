@@ -58,7 +58,8 @@ emails, and the links they had emailed do nothing.
 
 Open the app in the console. It lists what to check: its redirect URLs and origins, the pages its
 emails link to, its Google client, its sender and its users. Put right what isn't yours, then turn
-the app on. Make a new secret key too: the ones from before are revoked.
+the app on. Make a new secret key too: the ones from before are revoked. Each of these takes your
+passkey.
 
 In your app, treat `app_paused` as "try again later". Once the app is on, its users sign in again:
 the sessions from before have ended, since a page of someone else's may hold one, and refreshing
@@ -66,19 +67,19 @@ answers `400 invalid_grant` as for any session that is over.
 
 ## Rate limits
 
-| What                  | Limit                                                                          |
-| --------------------- | ------------------------------------------------------------------------------ |
-| Sign-up               | 20 per hour per IP; 300 per hour per app                                       |
-| Sign-in               | 50 per 15 min per IP                                                           |
-| Failed sign-ins       | 10 per 15 min per account and IP; 100 per 15 min per account (existing or not) |
-| Password reset emails | 10 per hour per IP; 3 per hour per account                                     |
-| Emails to one address | 3 per hour per app and kind of email                                           |
-| Emails per app        | 1,000 per day                                                                  |
-| Verification emails   | 5 per hour per user                                                            |
-| Confirming a link     | 30 per 15 min per IP, or per user when signed in; 5 passwords per link         |
-| Opening our link page | 120 per 15 min per IP                                                          |
-| Token endpoint        | 300 per 15 min per IP                                                          |
-| Social sign-in        | 60 per 15 min per IP                                                           |
+| What                  | Limit                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| Sign-up               | 20 per hour per IP; 300 per hour per app                                           |
+| Sign-in               | 50 per 15 min per IP                                                               |
+| Failed sign-ins       | 10 per 15 min per account and IP; 100 per 15 min per account (existing or not)     |
+| Password reset emails | 10 per hour per IP; 3 per hour per account, and 1 per hour once it had 10 in a day |
+| Emails to one address | 3 per hour, per app and kind of email, and 1 per hour once it had 10 in a day      |
+| Emails per app        | 1,000 per day                                                                      |
+| Verification emails   | 5 per hour per user                                                                |
+| Confirming a link     | 30 per 15 min per IP, or per user when signed in; 5 passwords per link             |
+| Opening our link page | 120 per 15 min per IP                                                              |
+| Token endpoint        | 300 per 15 min per IP                                                              |
+| Social sign-in        | 60 per 15 min per IP                                                               |
 
 From your backend, [forward the user's IP](../01-getting-started/01-quickstart.md#from-your-backend-forward-the-users-ip),
 or every user counts as your server. A forwarded IP moves only the per-IP limits: the per-app and
