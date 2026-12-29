@@ -219,7 +219,8 @@ In the app → **CI**, by hand:
 - **The workflow file.** Any in the repository may deploy, unless you name one there. Without the App you can choose
   **Only this workflow file may deploy** as you connect it.
 
-**When you disconnect the repository,** its runs can't release any more, not even one that is under way. What is live stays.
+**When you disconnect the repository, or connect another one,** the old one's runs can't release any more, not even one
+that is under way. A new production branch or workflow file counts for runs under way too. What is live stays.
 
 The branch and the workflow file leave the comments on pull requests as they are. If you type in another repository, they stop until you
 connect GitHub for that one.
