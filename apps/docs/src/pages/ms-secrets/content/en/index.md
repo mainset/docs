@@ -29,7 +29,7 @@ msSecrets is free for every workspace, within [limits](./02-guides/05-limits-and
 
 | Kind          | What it is                                                      | Can a person see it?                                                               |
 | ------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Generated** | A random value msSecrets makes, for what only your apps use     | Never. Generate it again to rotate it                                              |
+| **Generated** | A random value msSecrets makes, for what only your apps use     | Never. **Rotate** it to get a new one                                              |
 | **Entered**   | A value you paste: keys other services gave you (Stripe, OAuth) | An owner, after confirming with a passkey: for 30 seconds, audited, owners emailed |
 | **Sealed**    | An entered secret you sealed: one way                           | Never again. Its value can still be replaced, and stays sealed                     |
 
@@ -43,8 +43,8 @@ is about people. See [Secret groups and secrets](./02-guides/01-groups-and-secre
 
 ## Tiers
 
-A group is **prod** or **non-prod**, for life. Each tier's values are encrypted with a key of its
-own, and the tier decides where the group may go:
+A group is **prod** or **non-prod** (**Production** and **Non-production** in the console), for life.
+Each tier's values are encrypted with a key of its own, and the tier decides where the group may go:
 
 - a prod group binds only to msHosting environments
   [for visitors](/en/docs/ms-hosting/guides/deploys-and-rollbacks#environments), a non-prod group only to the
@@ -63,10 +63,10 @@ own, and the tier decides where the group may go:
   session. A stolen password or session cookie isn't enough. See
   [Passkeys and step-up](./02-guides/04-passkeys-and-step-up.md).
 - **Reveals are loud.** Confirming to see values emails you and the workspace's other owners, and
-  the console shows when each value was last revealed, and by whom.
+  the console shows when each value was last revealed, and whether that was you.
 - **An audit log.** Every change, reveal, check and CI fetch, allowed or refused, is in your
   workspace's audit log, which can't be edited and shows if it was tampered with. Never a value.
-  See [Audit log](./02-guides/06-audit-log.md).
+  In the console it's **Activity**. See [Audit log](./02-guides/06-audit-log.md).
 - **Fail closed.** When the key service can't be reached, reveals, changes, checks and CI fetches
   answer `503 secrets_unavailable`, new deploys don't go ahead, and nothing changes. Running apps
   keep running.

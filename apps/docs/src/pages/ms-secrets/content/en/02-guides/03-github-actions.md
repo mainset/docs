@@ -26,25 +26,29 @@ nothing to rotate when someone leaves.
 
 ## Grant access
 
-In the group → CI access, add a grant. It's an owner's, and asks you to
+In the group → **CI access** → **Grant CI access**, add a grant. It's an owner's, and asks you to
 [confirm with your passkey](./04-passkeys-and-step-up.md): a grant hands the group's values to
 whoever controls the repository, so it needs a passkey, like a reveal. It also takes a confirmed
 email (`403 email_not_verified`).
 
-| Field                   | Value                                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------- |
-| Repository              | `owner/name`                                                                                            |
-| Repository id, Owner id | Numeric, from `gh api repos/OWNER/REPO --jq '.id, .owner.id'`                                           |
-| Environment             | The GitHub environment the job runs in (`production`), or any. **Required for a prod group**            |
-| Ref                     | The ref the run is for (`refs/heads/main`), or any. **Required for a prod group**                       |
-| Workflow                | The only workflow file that may fetch, its whole path (`acme/web/.github/workflows/deploy.yml`), or any |
-| Self-hosted runners     | Off: GitHub-hosted runners only. Can be on for a non-prod group, **never for a prod group**             |
+| Field                   | Value                                                                                                                                     |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Repository              | `owner/name`                                                                                                                              |
+| Repository id, Owner id | Numeric, from `gh api repos/OWNER/REPO --jq '.id, .owner.id'`                                                                             |
+| GitHub environment      | The one the job runs in (`production`), or empty for any. Letters, digits, `.`, `_`, `-` and spaces inside. **Required for a prod group** |
+| Ref                     | The branch or tag the run is for (`refs/heads/main`, `refs/tags/v1.2.0`), or empty for any. **Required for a prod group**                 |
+| Workflow file           | The only one that may fetch, its whole path (`acme/web/.github/workflows/deploy.yml`), or empty for any. A file of the same repository    |
+| Self-hosted runners     | Off: GitHub-hosted runners only. Can be on for a non-prod group, **never for a prod group**                                               |
+
+**Each is compared as it is,** upper and lower case too: a pattern such as `refs/heads/*` isn't one. For several
+branches, add a grant for each. A run of a pull request has the ref `refs/pull/12/merge`, which no grant can name: for
+those, leave the ref of a non-prod group's grant empty.
 
 A group holds up to 10 grants. A grant that doesn't fit, or isn't strict enough for a prod group,
 is refused with `400 invalid_ci_access`, and `details.field` names the field.
 
-To revoke access, remove the grant: the next run is refused. A group can't be deleted while it has
-grants.
+To take the access back, choose **Revoke**: the next run is refused. A group can't be deleted while
+it has grants.
 
 **Grants work only while an owner of the workspace has a confirmed email.** Until one has, runs are
 refused. If someone else had signed up with your address, and you took the account over (by
@@ -140,7 +144,7 @@ failed or not:
 ```
 
 Either way, every value is masked in the job's log first: the whole value, and each line of a
-multi-line one.
+multi-line one that has 3 characters or more.
 
 ## What it can't prevent
 

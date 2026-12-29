@@ -14,8 +14,8 @@ containers, every time it deploys. A [timer](/en/docs/ms-hosting/guides/workers-
 
 ## Bind a group
 
-In the group, bind it to an app's environment, and pick how its secrets arrive (below). Binding
-and unbinding are an owner's, and ask you to
+In the group → **Environments** → **Bind to an environment**, pick an app's environment, and how the
+secrets arrive (below). Binding and unbinding are an owner's, and ask you to
 [confirm with your passkey](./04-passkeys-and-step-up.md).
 
 - **Tiers match.** A prod group binds only to environments
@@ -29,6 +29,13 @@ and unbinding are an owner's, and ask you to
 - **At most 200 names per environment**, all of these together (`403 variable_limit_reached`).
 
 One group can be bound to many environments, and an environment can have several groups.
+
+**[Previews of pull requests](/en/docs/ms-hosting/guides/previews)** get the groups of the environment they're copies
+of. A group can't be bound to a preview itself.
+
+> [!IMPORTANT]
+> If the environment runs on [a server of your own](/en/docs/ms-hosting/guides/own-server), whoever is root there can read
+> its secrets, however they arrive.
 
 ## Environment variables or files
 
@@ -66,21 +73,25 @@ of the environment.
 ## A change needs a deploy
 
 Secrets reach a container when it's deployed, never afterwards: a running container keeps what it
-was started with. So binding, unbinding, and changing a bound group's secrets mark the environment
-as **Needs a deploy** in the console. Press **Redeploy** there, and the new container gets the
-current values.
+was started with. So binding, unbinding, changing how the secrets arrive, and changing a bound group's
+secrets mark the environment as **Needs a deploy** in the console. Press **Redeploy** there, and the new
+container gets the current values.
 
 **A timer needs no deploy:** each run is a new container, and gets the values bound when it starts.
 
 Every deploy, a rollback too, gets the values bound at that moment: rolling back doesn't bring back
 an earlier value.
 
-## In the deploy log
+<a id="in-the-deploy-log"></a>
 
-msHosting knows the values it injects, and replaces each one with `[redacted]` in the deploy log
-and in your release command's output, before they leave the server.
+## In the logs
+
+msHosting knows the values it injects, and replaces each one with `[redacted]` in the deploy log, in
+your release command's output, and in [what your app prints](/en/docs/ms-hosting/guides/web-services#what-your-app-prints),
+before they leave the server.
 
 - Values shorter than 8 characters are left as they are: they'd redact ordinary words.
+- With more than about 300 KB of values in one environment, no output is shown at all.
 - A value printed transformed (base64, split, hashed) isn't caught. Don't print secrets.
 
 ## Variables aren't secrets

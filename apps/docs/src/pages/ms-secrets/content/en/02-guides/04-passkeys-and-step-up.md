@@ -36,7 +36,7 @@ With your first passkey you get **10 recovery codes**, shown once, like `7k2m9-x
 with or without the dash). Each works **once**, in place of a passkey: to sign in, or to confirm
 it's you. Keep them offline: printed, or in your password manager.
 
-**New recovery codes** (Security, with a confirmation) replace the whole set: the old ones stop
+**Security** → **Get new codes**, with a confirmation, replaces the whole set: the old ones stop
 working.
 
 ## What asks you to confirm
@@ -50,13 +50,13 @@ for a passkey.
 
 **msSecrets:**
 
-| Action                                                                                   | Who    | Confirm           |
-| ---------------------------------------------------------------------------------------- | ------ | ----------------- |
-| See groups (secrets' names, kinds, checksums, bindings), CI access, usage, the audit log | member | —                 |
-| Check a value                                                                            | owner  | —                 |
-| Reveal a value                                                                           | owner  | to view values    |
-| Create, rename, delete a group; set, generate, seal, delete a secret                     | owner  | to change secrets |
-| Bind a group to an environment, unbind it; grant CI access, remove it                    | owner  | to change secrets |
+| Action                                                                                       | Who    | Confirm           |
+| -------------------------------------------------------------------------------------------- | ------ | ----------------- |
+| See groups (secrets' names, kinds, checksums, bindings), CI access, usage, the audit log     | member | —                 |
+| Check a value                                                                                | owner  | —                 |
+| Reveal a value                                                                               | owner  | to view values    |
+| Create, rename, delete a group; set, generate, seal, delete a secret                         | owner  | to change secrets |
+| Bind a group to an environment, change how it arrives, unbind it; grant CI access, revoke it | owner  | to change secrets |
 
 **msHosting**, for changes to environments
 [for visitors](/en/docs/ms-hosting/guides/deploys-and-rollbacks#environments) (the others stay one click), and for what concerns the whole app
@@ -65,10 +65,13 @@ or workspace:
 | Action                                                                                | Who           |
 | ------------------------------------------------------------------------------------- | ------------- |
 | Deploy, roll back, promote to one; stop or start it; run a timer now, or cancel a run | member, owner |
-| Set or delete its variables, change its settings or size                              | owner         |
+| Set or delete its variables, change its settings or size, add or remove a domain      | owner         |
 | Connect a repository to an app, disconnect it                                         | owner         |
-| Connect, change, attach, detach or delete a database                                  | owner         |
-| Delete an app                                                                         | owner         |
+| Turn on previews of pull requests                                                     | owner         |
+| Send what an app prints to a log service, or change its address or key                | owner         |
+| Connect, create, change, attach, detach or delete a database                          | owner         |
+| Connect or remove a server of your own, choose where an app runs                      | owner         |
+| Delete an app, or any environment but a preview                                       | owner         |
 | Ask for access, set a limit of your own for the month                                 | owner         |
 
 **Elsewhere:**
@@ -76,26 +79,38 @@ or workspace:
 - changing your own passkeys and recovery codes;
 - [inviting people to a workspace](./07-members-and-invitations.md), changing their role, removing
   them (owners);
+- removing a [domain](/en/docs/workspace/domains) that something uses (owners);
+- turning on [automatic top-ups](/en/docs/workspace/billing), or changing them (owners);
 - in msAuth: changing an app's settings or sign-in methods, all but its name, making a secret key, turning
   a paused app on, deleting an app or one of its users (owners);
-- in msEmail: creating API keys and webhooks, asking for production access or broadcasts, resuming a
-  suspended key or paused sending, and sending broadcasts (owners).
+- in msEmail: creating API keys and webhooks, making a webhook's new secret, asking for production access or
+  broadcasts, resuming a suspended key or paused sending, and sending broadcasts (owners);
+- in msPayments: connecting, changing, choosing or disconnecting a gateway, sending money back, forgetting a saved card,
+  making an API key, and making, changing or deleting a webhook (owners).
 
 ## What's emailed
 
-So that if it wasn't you, you know at once, your account's email address gets:
+So that if it wasn't you, you know at once, your account's email address, once it's confirmed, gets:
 
 - a passkey added, a passkey removed;
 - new recovery codes, and a recovery code used (with how many remain);
 - a confirmation to change your passkeys or recovery codes;
 - a confirmation **to view secret values**: to you, and to the workspace's other owners;
-- a confirmation to change who is in a workspace, or its msAuth apps: to its other owners.
+- a confirmation to change who is in a workspace, to change its msAuth apps, or to remove a domain in use: to its other
+  owners.
 
 Each says when (in UTC), from which browser and IP.
 
+Every owner also gets an email when a server of the workspace joins msHosting, when what an app prints goes to a log
+service or to another one, and when a payment gateway or automatic top-ups change.
+
+**When there are too many in one day,** you get one that says so, and the next ones may come only tomorrow, or not at all.
+Everything is written down all the same: look at your security log below, at **Members** → **History**, and at
+[Activity](./06-audit-log.md) in msSecrets.
+
 ## Your security log
 
-Account menu → **Security** also lists what happened to your account, newest first: sign-ins and
+Account menu → **Security** → **Account activity** lists what happened to your account, newest first: sign-ins and
 failed sign-ins, passkeys added and removed, recovery codes made and used, confirmations, password
 resets, sessions ended, MFA resets. Each with when, the IP and the browser.
 
@@ -117,8 +132,8 @@ What happened in a workspace's msSecrets is in its [audit log](./06-audit-log.md
 
 ## Lost every passkey and every recovery code
 
-Ask mainset's support for an **MFA reset**. Nobody can start one from a signed-in session, so
-someone holding a stolen session can't either.
+Write to [contact@mainset.io](mailto:contact@mainset.io), and ask for an **MFA reset**. Nobody can start one
+from a signed-in session, so someone holding a stolen session can't either.
 
 1. Support checks it's you, then asks for the reset. Your email address must be verified, since
    the emails below must reach you: if it isn't, reset your password first (the reset link verifies

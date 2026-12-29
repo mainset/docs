@@ -60,7 +60,7 @@ It's plain Node (the runner's `node24`), with no dependencies: nothing else runs
 ## What it does with values
 
 - **Masks every value first**, before exporting or printing anything: the whole value, and each
-  line of a multi-line one. It prints names, never values.
+  line of a multi-line one that has 3 characters or more. It prints names, never values.
 - **`env`** writes each secret to the job's environment with a random delimiter, so a value can't
   add a variable of its own. It refuses names that change how later steps run (`PATH`,
   `NODE_OPTIONS`, `BASH_ENV`, `LD_*`, `GITHUB_*`, …): fetch those with `files`.
@@ -73,7 +73,8 @@ On every attempt, the action asks GitHub for a new OIDC token for the audience
 `https://api.mainset.io/secrets` (msSecrets takes each token once), and sends it to
 `POST https://api.mainset.io/secrets/v1/ci/github` with the group's id. The answer is never cached.
 
-A `502`, `503` or `504`, or no answer, is tried again, up to 3 attempts. A refusal isn't.
+A `502`, `503` or `504`, or no answer within 30 seconds, is tried again: 3 attempts in all, 2 and 5 seconds apart. A
+refusal isn't, and neither is a `429`.
 
 ## Errors
 
@@ -81,13 +82,14 @@ The step fails, and its log says why; never with a value.
 
 Before it calls msSecrets, the action itself refuses:
 
-| When                                                        | What to do                             |
-| ----------------------------------------------------------- | -------------------------------------- |
-| `group` isn't a group id (`sgr_…`)                          | Copy the id from the console           |
-| `export` isn't `env` or `files`                             | One of the two                         |
-| `api-url` isn't an `https` URL                              | Leave it out: the default is msSecrets |
-| The job has no OIDC token                                   | Add `permissions: id-token: write`     |
-| With `export: env`, a name that changes how later steps run | Use `export: files` for this group     |
+| When                                                              | What to do                             |
+| ----------------------------------------------------------------- | -------------------------------------- |
+| `group` isn't a group id (`sgr_…`)                                | Copy the id from the console           |
+| `export` isn't `env` or `files`                                   | One of the two                         |
+| `api-url` isn't an `https` URL                                    | Leave it out: the default is msSecrets |
+| The job has no OIDC token                                         | Add `permissions: id-token: write`     |
+| GitHub didn't issue an OIDC token (its HTTP status is in the log) | Run the job again                      |
+| With `export: env`, a name that changes how later steps run       | Use `export: files` for this group     |
 
 msSecrets' refusals name the code and the message:
 
@@ -96,7 +98,9 @@ msSecrets' refusals name the code and the message:
 | `invalid_ci_token`    | The OIDC token isn't valid for msSecrets, is expired, or was used before                                                         |
 | `ci_access_denied`    | This run may not fetch this group, or there's no such group. The workspace's audit log says which part of the grant didn't match |
 | `too_many_requests`   | Over a CI fetch limit: 120 per 15 minutes per repository, 2,000 a day per workspace                                              |
+| `too_many_at_once`    | Too many requests are waiting at msSecrets right now. Run the job again in a moment                                              |
 | `secrets_unavailable` | msSecrets' key service is unavailable: nothing was shown. Run the job again shortly                                              |
+| `ci_keys_unavailable` | msSecrets can't reach GitHub's keys, to check the OIDC token. Run the job again shortly                                          |
 | `auth_unavailable`    | msSecrets can't check right now that an owner of the workspace has a confirmed email. Run the job again shortly                  |
 
 Every error code: [Errors](./01-errors.md).

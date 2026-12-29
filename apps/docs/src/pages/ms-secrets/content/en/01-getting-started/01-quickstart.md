@@ -23,24 +23,25 @@ From now on, signing in to mainset asks for your passkey too. See
 
 ## 2. Create a group
 
-In the console (your workspace → Secrets), create a group:
+In the console (your workspace → msSecrets), choose **New group**:
 
 - **Name**: 1–40 lowercase letters, digits and inner hyphens, unique in the workspace:
   `stripe-prod`.
-- **Tier**: **prod** for production's values, **non-prod** for everything else. It never changes:
-  a prod group goes only to environments for visitors.
+- **Tier**: **Production** for production's values, **Non-production** for everything else. It never
+  changes: a production group (**prod** in these docs) goes only to environments for visitors.
 
 The console asks you to confirm with your passkey. The confirmation lasts 5 minutes: changes you
 make within them don't ask again.
 
 ## 3. Add a secret
 
-In the group, add a secret:
+In the group, choose **Add a secret**:
 
 - **Name**: an environment variable name, upper-case letters, digits and underscores:
   `STRIPE_SECRET_KEY`. That's the name your app reads.
 - **Value**: paste the key from the other service's dashboard (up to 32 KiB). Or, for a value only
-  your own apps use, such as a session signing secret, **Generate** one: nobody ever sees it.
+  your own apps use, such as a session signing secret, choose **Generate a random one**: nobody ever
+  sees it.
 
 The secret shows its name, kind and a checksum (`3f9a·c21b`), never its value.
 
@@ -52,8 +53,8 @@ Then use it in an msHosting app (4a), in GitHub Actions (4b), or both.
 > This takes an app in msHosting. Its [quickstart](/en/docs/ms-hosting/getting-started/quickstart) makes
 > one.
 
-In the group, bind it to an app's environment: a prod group to one for visitors, such as
-`production`, a non-prod group to any other, such as `staging`. Keep the default delivery, **environment variables**.
+In the group → **Environments**, choose **Bind to an environment**: a prod group to one for
+visitors, such as `production`, a non-prod group to any other, such as `staging`. Keep the default delivery, **environment variables**.
 
 Your app reads the secret like any other variable:
 
@@ -68,7 +69,8 @@ secrets. If nothing runs there yet, the first deploy brings them. See
 
 ## 4b. Fetch it in GitHub Actions
 
-In the group → CI access, grant access to your repository. The console asks for its numeric ids:
+In the group → **CI access**, choose **Grant CI access**. It takes a confirmed email of yours. The
+console asks for your repository, and its numeric ids:
 
 ```bash
 gh api repos/acme/web --jq '.id, .owner.id'
