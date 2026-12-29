@@ -10,7 +10,9 @@ msEmail is email for your product, in two layers:
 - **Broadcasts:** contacts with their consent, audiences and topics, and newsletters to them, built
   from blocks, with an unsubscribe link in every one.
 
-Every feature is in the API first, with an API key; the console uses the same API.
+Emails, domains, templates, webhooks, contacts, broadcasts and usage are in the API, with an API key,
+and in the console. [In the console only](./03-reference/01-api.md#in-the-console-only): API keys,
+settings, sandbox recipients, the audit log, and asking to send more.
 
 | What     | Where                                     |
 | -------- | ----------------------------------------- |

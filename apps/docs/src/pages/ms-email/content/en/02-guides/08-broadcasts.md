@@ -121,7 +121,7 @@ blocks.
 - **Links and buttons** take `https:`, `http:` or `mailto:` (an address, with `subject` and `body`
   only); **images** `https:` only. A web URL names a domain (never an IP address or a single label),
   has no user name or password, and no spaces, quotes, angle brackets, backslashes or control
-  characters, so a scheme can't hide behind one. Anything else is a `url_not_allowed` or
+  characters, so a scheme can't hide behind one. Up to 2,048 characters. Anything else is a `url_not_allowed` or
   `invalid_url` issue.
 - **Size:** the rendered HTML and text together fit in 512 KiB, or 384 KiB with `track_clicks`
   (tracked links are longer). Checked when you send: a `too_large` issue on `blocks`.
@@ -136,7 +136,7 @@ any block's text (never in a URL), and each contact gets their own.
 
 Give a fallback for contacts without one: `Hi {{ first_name | there }}` is "Hi Ann" for Ann, and
 "Hi there" for a contact whose first name is missing or blank. A fallback is plain text, up to 100
-characters; without one, nothing stands in. Any other `{{ … }}` is an `unknown_variable` issue when
+characters, without `{`, `}` or `|`; without one, nothing stands in. Any other `{{ … }}` is an `unknown_variable` issue when
 you save.
 
 ## Check it, then send it
@@ -179,7 +179,8 @@ most 30 days ahead). In the console (**Send…**), it takes a confirmed email
 4. sending isn't paused (`403 sending_paused`);
 5. `from` is on a verified domain (`422 domain_not_verified`, `403 domain_not_allowed`);
 6. `from`'s domain has a working link domain (`409 link_domain_required`, with `details.domain`);
-7. the rendered size (`too_large`), and no link known to be malicious (`422 unsafe_link`).
+7. the rendered size (`too_large`), and no link known to be malicious (`422 unsafe_link`);
+8. nobody changed the draft meanwhile (`409 conflict`): look at it, and send it again.
 
 ## Statuses
 

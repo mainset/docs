@@ -261,8 +261,8 @@ hours and 10 hours: about 28 hours in all. Then it's `failed`, and its `last_err
 | `address_not_allowed`   | The host resolved to an address that isn't public      |
 | `webhook_disabled`      | The webhook was disabled before this delivery went out |
 
-Or one of the URL's issue codes above, if the URL stopped passing. While a delivery waits, it can
-also be:
+Or one of the URL's issue codes above, if the URL stopped passing. Or `payload_unavailable`: what we
+kept of it can't be read, which is on our side. While a delivery waits, it can also be:
 
 - `owner_email_not_verified`: no owner of the workspace has a confirmed email. Webhooks get nothing
   until one has: confirm yours in the console, and what waits is sent at its next retry.
