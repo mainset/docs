@@ -8,7 +8,7 @@ Your apps can run on a server that you rent, instead of on mainset's. You pay yo
 it deploys, restarts, shows logs and graphs, gets certificates, and keeps its own software there up to date.
 
 > [!NOTE]
-> We open this step by step, so not every workspace has it yet. If you see no **Servers** button in **Hosting**, yours doesn't.
+> We open this step by step, so not every workspace has it yet. If you see no **Servers** button in **msHosting**, yours doesn't.
 > Write to [contact@mainset.io](mailto:contact@mainset.io) if you'd like to be among the first.
 
 |                      | On mainset's servers                                                                                                                                 | On your own                                                         |
@@ -64,7 +64,7 @@ The console shows the exact numbers. [What the sizes are](./07-sizes-and-usage.m
 
 An owner of the workspace does it, with a confirmed email and a passkey.
 
-1. **Hosting** → **Servers** → **Connect a server** → **Make the command**.
+1. **msHosting** → **Servers** → **Connect a server** → **Make the command**.
 2. Sign in to the server, over IPv4 and as a user who may use `sudo`. Paste the command there. It looks like this:
 
    ```sh
@@ -162,7 +162,7 @@ needs a domain, once:
 
 2. Your workspace has to have [proven the domain](../../../../workspace/content/en/01-domains.md). If it hasn't, the next step shows the record for
    that too.
-3. **Hosting** → **Servers** → your server's menu → **Domain for previews**: `previews.example.com`.
+3. **msHosting** → **Servers** → your server's menu → **Domain for previews**: `previews.example.com`.
 
 A preview is then at an address such as `my-shop-pr-12-k4w7n2xb.previews.example.com`. Previews from before that get one with their
 next push. Without a domain they run, and nobody can open them.
@@ -251,7 +251,7 @@ copy comes or goes, and a timer that is due doesn't run.
 ## Remove it
 
 1. Move the apps on it elsewhere, or stop them. That goes for timers too, also between their runs.
-2. **Hosting** → **Servers** → your server's menu → **Remove**. An owner does it, with a passkey. mainset has no way to the server
+2. **msHosting** → **Servers** → your server's menu → **Remove**. An owner does it, with a passkey. mainset has no way to the server
    any more from then on.
 3. On the server, run the command the console shows:
 
@@ -285,13 +285,17 @@ Until step 3 the apps go on where they are, with the old secrets. If the server 
 
 ## When it can't be connected
 
-| It says                                             | What to do                                                                                                                                 |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `This command doesn't work any more`                | It's older than an hour, was used, or was taken back. Make a new one                                                                       |
-| `This server has … MB of memory`, or `of free disk` | It's too small: 2 GB and 20 GB are the least                                                                                               |
-| `There is … on this server already`                 | Something else runs there, such as Docker. Rent a new one, or install Ubuntu again at your provider                                        |
-| `Port 80 is taken`, or `443`                        | A web server runs there. The same                                                                                                          |
-| `This is a container`                               | Rent a virtual machine                                                                                                                     |
-| `You are logged in over IPv6`                       | It turns IPv6 off, which would cut you off. Sign in with `ssh -4`                                                                          |
-| `This server was connected before`                  | Run `sudo remove-hosting-server` first, then the command again                                                                             |
-| `Not everything is as it must be`                   | The lines above it say what. Run the same command again. If it stays, send us those lines: [contact@mainset.io](mailto:contact@mainset.io) |
+| It says                                             | What to do                                                                                                                                                         |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `This command doesn't work any more`                | It's older than an hour, was used, or was taken back. Make a new one                                                                                               |
+| `This server has … MB of memory`, or `of free disk` | It's too small: 2 GB and 20 GB are the least                                                                                                                       |
+| `There is … on this server already`                 | Something else runs there, such as Docker. Rent a new one, or install Ubuntu again at your provider                                                                |
+| `Port 80 is taken`, or `443`                        | A web server runs there. The same                                                                                                                                  |
+| `This server has a firewall of its own`             | `nftables` is set up there, and ours would replace it. The same                                                                                                    |
+| `The addresses 10.200.0.0/16 are in use here`       | A private network of the server has them, and msHosting needs them for your apps. Take the server out of it, or give that network other addresses at your provider |
+| `This is a container`                               | Rent a virtual machine                                                                                                                                             |
+| `This server has no way out over IPv4`              | It needs an [IPv4 address of its own](#what-to-rent)                                                                                                               |
+| `You are logged in over IPv6`                       | It turns IPv6 off, which would cut you off. Sign in with `ssh -4`                                                                                                  |
+| `This server was connected before`                  | Run `sudo remove-hosting-server` first, then the command again                                                                                                     |
+| `msHosting didn't answer`                           | Nothing was changed. Run the same command again in a minute                                                                                                        |
+| `Not everything is as it must be`                   | The lines above it say what. Run the same command again. If it stays, send us those lines: [contact@mainset.io](mailto:contact@mainset.io)                         |

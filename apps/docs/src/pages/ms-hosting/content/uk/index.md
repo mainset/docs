@@ -1,6 +1,6 @@
 ---
 title: Огляд
-description: msHosting запускає ваші вебсервіси, статичні сайти, воркери й таймери на серверах mainset, на Node.js, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go, Rust або в будь-якому контейнері. Розгортання йде з GitHub Actions без жодного ключа.
+description: msHosting запускає ваші вебсервіси, статичні сайти, воркери й таймери на серверах mainset, на Node.js, Bun, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go, Rust або в будь-якому контейнері. Розгортання йде з GitHub Actions без жодного ключа.
 ---
 
 msHosting запускає ваш застосунок на серверах mainset. Застосунок буває чотирьох типів:
@@ -10,7 +10,7 @@ msHosting запускає ваш застосунок на серверах mai
 - **Воркер:** програма, що весь час працює у фоні, наприклад обробник черги або бот.
 - **Таймер:** програма, що запускається в певний час і завершується, наприклад щоночі видаляє застарілі дані.
 
-Програмі на Node.js, Python, Ruby, PHP, Java, .NET, Go або Rust [Dockerfile не потрібен](./02-guides/14-without-a-dockerfile.md).
+Програмі на Node.js, Bun, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go або Rust [Dockerfile не потрібен](./02-guides/14-without-a-dockerfile.md).
 Усе інше, що працює в контейнері, запускається зі своїм Dockerfile.
 
 Кожен пул-реквест може мати [власну копію застосунку](./02-guides/15-previews.md), доки його не закриють.
@@ -79,7 +79,7 @@ msHosting поки працює в режимі раннього доступу.
 
 Зміни в середовищах для відвідувачів треба ще й підтвердити ключем доступу:
 [що саме його потребує](./03-reference/01-errors.md#confirming-its-you). Кожна зміна, хоч би хто її зробив,
-потрапляє в «Журнал».
+потрапляє в **msHosting** → **Журнал**.
 
 Значення змінних бачать усі учасники. Паролі й ключі тримайте в [msSecrets](/uk/docs/ms-secrets): він
 [передає їх застосунку](/uk/docs/ms-secrets/guides/ms-hosting).
@@ -109,7 +109,8 @@ msHosting поки працює в режимі раннього доступу.
 
 Решта: [розгортання й відкат](./02-guides/04-deploys-and-rollbacks.md),
 [прев'ю пул-реквестів](./02-guides/15-previews.md),
-[бази даних](./02-guides/05-databases.md), [адреси й мережа](./02-guides/06-network.md),
+[бази даних](./02-guides/05-databases.md), [ваш власний домен](./02-guides/11-your-own-domain.md),
+[адреси й мережа](./02-guides/06-network.md),
 [розміри й використання](./02-guides/07-sizes-and-usage.md),
 [кілька копій застосунку](./02-guides/13-several-copies.md),
 [безкоштовні застосунки](./02-guides/18-free-apps.md),
