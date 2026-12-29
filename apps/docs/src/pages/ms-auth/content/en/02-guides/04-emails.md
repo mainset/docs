@@ -56,8 +56,8 @@ the last problem:
 | `expired`                                       | The link in it ran out before the email could go                                                |
 | `delivery_failed`                               | Something on our side. If it keeps happening, write to mainset                                  |
 
-What you can fix is tried again until the link in the email runs out. msAuth never falls back to the
-shared address.
+What you can fix is tried again: over a limit, until the link in the email runs out; for the rest,
+for about 7 hours, and never after the link ran out. msAuth never falls back to the shared address.
 
 ## Verify an email
 
@@ -126,8 +126,12 @@ await fetch(`${MS_AUTH}/apps/${APP_ID}/password-reset/confirm`, {
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify({ token, password: newPassword }),
 });
-// 200 { status: "password_updated" }
+// 200 { status: "password_updated", … }: they sign in with it next
 ```
+
+`400 invalid_token` means that the link was used, replaced or has expired: ask for a new one. After
+`400 weak_password` the link still works. To know before you show the form, post the token alone to
+`/password-reset/check`: `200`, or the same `400 invalid_token`. It doesn't use the link up.
 
 ## How the links behave
 

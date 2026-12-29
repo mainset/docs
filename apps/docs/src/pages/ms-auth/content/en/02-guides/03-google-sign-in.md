@@ -19,7 +19,13 @@ your page with a one-time code, and your code trades it for a session.
 ## Each sign-in
 
 ```js
-// 1. A random verifier and its S256 challenge; keep both secret
+const base64url = (bytes) =>
+  btoa(String.fromCharCode(...bytes))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replace(/=+$/, '');
+
+// 1. A random verifier, which stays in this browser, and its S256 challenge, which goes out
 const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
 const challenge = base64url(
   new Uint8Array(
@@ -61,24 +67,33 @@ const response = await fetch(`${MS_AUTH}/apps/${APP_ID}/token`, {
     redirect_uri: 'https://shop.example/auth/callback',
   }),
 });
-// → { user, session }, as from /sign-in
-
-// base64url = (bytes) => btoa(String.fromCharCode(...bytes))
-//   .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+// → { user, session }, as from /sign-in with remember_me: a session of 30 days
 ```
+
+The code works once. Used twice, too old, or with another `code_verifier` or `redirect_uri`, it's
+`400 invalid_grant`: start the sign-in again.
 
 ## When it fails
 
-The redirect carries `error` instead of `code`:
+The redirect carries `error` instead of `code`, and your `state`:
 
-| `error`              | Means                                                 |
-| -------------------- | ----------------------------------------------------- |
-| `access_denied`      | the user cancelled                                    |
-| `invalid_request`    | the sign-in expired, or was opened in another browser |
-| `method_disabled`    | Google sign-in is off for the app                     |
-| `email_not_verified` | Google hasn't verified that address                   |
-| `user_disabled`      | the user is disabled                                  |
-| `provider_error`     | Google failed                                         |
+| `error`              | Means                                                                |
+| -------------------- | -------------------------------------------------------------------- |
+| `access_denied`      | the user cancelled                                                   |
+| `invalid_request`    | the user came back in another browser, or this one blocks our cookie |
+| `method_disabled`    | Google sign-in is off for the app                                    |
+| `email_not_verified` | Google hasn't verified that address                                  |
+| `user_disabled`      | the user is disabled                                                 |
+| `provider_error`     | Google failed                                                        |
+
+Some failures have no page to go back to. The browser then shows our answer, in JSON:
+
+| Answer                       | Means                                                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `400 invalid_redirect_uri`   | `redirect_uri` isn't one of the app's allowed redirect URLs, letter for letter                           |
+| `400 invalid_code_challenge` | `code_challenge` isn't an S256 one (43 characters of base64url), or `code_challenge_method` isn't `S256` |
+| `403 method_disabled`        | Google was off before the sign-in began                                                                  |
+| `400 invalid_state`          | the user took more than 10 minutes, or went back and used the same link twice: start again               |
 
 > [!IMPORTANT]
 > A Google account whose verified email matches an existing user signs in as that user. If that

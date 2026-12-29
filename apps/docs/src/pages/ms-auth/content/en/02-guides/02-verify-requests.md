@@ -28,8 +28,13 @@ const { payload } = await jwtVerify(accessToken, JWKS, {
 // payload.sub → the user (usr_…), payload.sid → the session (ses_…)
 ```
 
-Tokens carry ids only (`sub`, `sid`, `jti`, `iat`, `exp`): no email or other personal data. Fetch
-the user with `GET /me`, or the admin API, when you need more.
+Tokens carry ids only (`iss`, `aud`, `sub`, `sid`, `jti`, `iat`, `exp`): no email or other personal
+data. When you need more, fetch the user: with `GET /me` and their token, or with
+`GET /admin/users/{userId}` and your secret key ([API](../03-reference/02-api.md)).
+
+The keys change from time to time, and a new one is in the list 10 minutes before the first token
+is signed with it. So don't copy a key into your code: keep the list for some minutes, and fetch it
+again when a token's `kid` isn't in it. `createRemoteJWKSet` does both.
 
 ## Online, with introspection
 
