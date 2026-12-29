@@ -52,6 +52,9 @@ metadata (`169.254.0.0/16`), CGNAT (`100.64.0.0/10`), documentation and benchmar
 multicast and reserved ones; in IPv6, anything outside `2000::/3`, and the Teredo, 6to4 and
 documentation ranges. IPv4-mapped and NAT64 addresses count as the IPv4 address in them.
 
+**Over IPv4 only.** A host that has only IPv6 addresses fails as `dns_failed`, and an IPv6 address in the URL as
+`connection_failed`.
+
 To try webhooks on your machine, use a tunnel that gives it a public HTTPS URL.
 
 ### The call
@@ -255,7 +258,7 @@ hours and 10 hours: about 28 hours in all. Then it's `failed`, and its `last_err
 | `http_error`            | Not a `2xx`: `last_status` says which                  |
 | `redirect_not_followed` | A redirect: give the final URL                         |
 | `timeout`               | No answer within 10 seconds                            |
-| `dns_failed`            | The host name didn't resolve                           |
+| `dns_failed`            | The host name didn't resolve, or has no IPv4 address   |
 | `connection_failed`     | The connection failed                                  |
 | `tls_failed`            | The TLS handshake failed: check the certificate        |
 | `address_not_allowed`   | The host resolved to an address that isn't public      |
