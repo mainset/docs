@@ -4,7 +4,7 @@ description: From sign-up to a live URL. Start for free or ask for access, creat
 
 # Quickstart
 
-This takes an app in Node.js, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go or Rust, one with a `Dockerfile`, or a static site from
+This takes an app in Node.js, Bun, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go or Rust, one with a `Dockerfile`, or a static site from
 your GitHub repository to a live URL. You need an owner's role in a workspace, and it's yours if you create one.
 
 ## 1. Sign up
@@ -19,11 +19,11 @@ your GitHub repository to a live URL. You need an owner's role in a workspace, a
 
 ## 2. Start for free, or ask for access
 
-**For free:** your workspace → **Hosting** → **Start for free**. Accept the terms, and sign in to a GitHub account that is at least 90 days
+**For free:** your workspace → **msHosting** → **Start for free**. Accept the terms, and sign in to a GitHub account that is at least 90 days
 old. Your app sleeps while nobody visits it, and what it had in memory is gone then:
 [what you get, and what is lost](../02-guides/18-free-apps.md). You see no **Start for free**? It isn't open yet.
 
-**With access** apps never sleep: **Hosting** → **Settings** → **Ask for access**. Say in a few sentences what you'll run
+**With access** apps never sleep: **msHosting** → **Settings** → **Ask for access**. Say in a few sentences what you'll run
 and who uses it, give a link that shows who you are, and accept the terms. A person at mainset reads every request, and the
 workspace's owners get an email with the answer. We can't promise how long that takes.
 
@@ -31,7 +31,7 @@ You don't have to wait for it: only the deploy itself needs one of the two.
 
 ## 3. Create an app
 
-**Hosting** → **Apps** → **New app**:
+**msHosting** → **Apps** → **New app**:
 
 - **Name:** 1 to 40 lowercase letters and digits, with hyphens between them, such as `my-shop`. It's part
   of the app's address.
@@ -51,7 +51,7 @@ The app opens on **First steps**. It already has its address, which answers 404 
 Without a `Dockerfile`, msHosting builds the app from its `package.json`. Three things have to be there:
 
 1. **A `start` script** that runs the app. A `build` script runs before it, if you have one.
-2. **The lockfile, committed:** `package-lock.json`, `pnpm-lock.yaml` or `yarn.lock`. For pnpm,
+2. **The lockfile, committed:** `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock` or `bun.lock`. For pnpm,
    `package.json` has to name its version too: `"packageManager": "pnpm@10.1.0"`.
 3. **The app listens on the port in `PORT`,** on all interfaces, not on `localhost` only.
 

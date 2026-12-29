@@ -9,18 +9,18 @@ sidebar:
 Is there no `Dockerfile` in the folder that is built? Then its other files say what the app is, and the deploy action
 builds it from them:
 
-| There is                                                                   | It's built as                                             |
-| -------------------------------------------------------------------------- | --------------------------------------------------------- |
-| A `deno.json` with a `start` task                                          | [Deno](#deno), whatever else is there                     |
-| A `package.json` with a `start` script                                     | [Node.js or Bun](#nodejs-and-bun), whatever else is there |
-| `go.mod`                                                                   | [Go](#go)                                                 |
-| `Cargo.toml`                                                               | [Rust](#rust)                                             |
-| `pom.xml`, `build.gradle` or `build.gradle.kts`                            | [Java or Kotlin](#java-and-kotlin)                        |
-| A `.csproj`, `.fsproj`, `.vbproj`, `.sln` or `.slnx`                       | [.NET](#net)                                              |
-| `Gemfile`                                                                  | [Ruby](#ruby)                                             |
-| `mix.exs`                                                                  | [Elixir](#elixir)                                         |
-| `composer.json`, or an `index.php` in `public`, `web` or the folder itself | [PHP](#php)                                               |
-| `uv.lock`, `poetry.lock` or `requirements.txt`                             | [Python](#python)                                         |
+| There is                                                                                                         | It's built as                                             |
+| ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| A `deno.json` or `deno.jsonc` with a `start` task, or a `start` script in `package.json` that begins with `deno` | [Deno](#deno), whatever else is there                     |
+| A `package.json` with a `start` script                                                                           | [Node.js or Bun](#nodejs-and-bun), whatever else is there |
+| `go.mod`                                                                                                         | [Go](#go)                                                 |
+| `Cargo.toml`                                                                                                     | [Rust](#rust)                                             |
+| `pom.xml`, `build.gradle` or `build.gradle.kts`                                                                  | [Java or Kotlin](#java-and-kotlin)                        |
+| A `.csproj`, `.fsproj`, `.vbproj`, `.sln` or `.slnx`                                                             | [.NET](#net)                                              |
+| `Gemfile`                                                                                                        | [Ruby](#ruby)                                             |
+| `mix.exs`                                                                                                        | [Elixir](#elixir)                                         |
+| `composer.json`, or an `index.php` in `public`, `web` or the folder itself                                       | [PHP](#php)                                               |
+| `uv.lock`, `poetry.lock` or `requirements.txt`                                                                   | [Python](#python)                                         |
 
 The first one from the top counts.
 

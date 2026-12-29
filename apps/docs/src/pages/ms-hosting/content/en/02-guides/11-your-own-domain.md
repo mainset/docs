@@ -14,7 +14,7 @@ In [free](./18-free-apps.md#what-isnt-in-it) an app has only its address on `mse
 
 You need access to where the domain's DNS is managed. That's usually where you bought it.
 
-1. In the console, open **Hosting**, your app, then **Settings** → **Domains**. Type the domain, and press
+1. In the console, open **msHosting**, your app, then **Settings** → **Domains**. Type the domain, and press
    **Add domain**.
 2. The console shows two DNS records. Add them at your DNS provider:
 

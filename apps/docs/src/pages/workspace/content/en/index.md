@@ -10,13 +10,14 @@ send. A person can be in several workspaces, and each has its own people.
 
 The console is at `https://my.mainset.io/<workspace>`. Its sidebar has two kinds of things:
 
-- **Products,** such as Hosting, Secrets and Email. Each has docs of its own.
+- **Products:** a page with a card for each, such as msHosting, msSecrets and msEmail. Each has docs of its own.
 - **What serves all products.** That's what this section is about:
 
-| Page                       | What it's for                                                             |
-| -------------------------- | ------------------------------------------------------------------------- |
-| [Domains](./01-domains.md) | Prove once that a domain is yours. Then your apps and email can use it    |
-| [Billing](./02-billing.md) | Add credit, see what each product used and what it cost, and get invoices |
+| Page                       | What it's for                                                               |
+| -------------------------- | --------------------------------------------------------------------------- |
+| [Domains](./01-domains.md) | Prove once that a domain is yours. Then your apps and email can use it      |
+| [Billing](./02-billing.md) | Add credit, see what each product used and what it cost, and get invoices   |
+| [Workspace](#people)       | Invite people, say who is an owner, and change the workspace's name and URL |
 
 ## People
 
@@ -29,11 +30,14 @@ Everybody in a workspace is an owner or a member. Both see its people and work w
 | Add, check and remove domains                            |           ✓            |        |
 | Add credit, and see payments and invoices                |           ✓            |        |
 | Invite people, change roles, remove people               |           ✓            |        |
+| Change its name and URL                                  |           ✓            |        |
 | Read the workspace's History: who did what, for 400 days |           ✓            |        |
 | Leave                                                    | ✓, unless the last one |   ✓    |
 
-**To invite somebody,** open **Members** in the console, and type their email address. They get a link that's good
-for 7 days, for that address alone. Inviting, changing a role and removing somebody take your passkey.
+**To invite somebody,** open **Workspace**, at the bottom of the sidebar, and press **Invite someone**. Type their email address, and
+choose a role. They get a link that's good for 7 days, for that address alone. Your own address has to be confirmed. Inviting,
+changing a role and removing somebody take your passkey. How many people there can be, and what ends an invitation:
+[Members and invitations](../../../ms-secrets/content/en/02-guides/07-members-and-invitations.md).
 
 > [!IMPORTANT]
 > When somebody leaves, the workspace's API keys go on working: they belong to the workspace, not to whoever made
@@ -42,3 +46,7 @@ for 7 days, for that address alone. Inviting, changing a role and removing someb
 
 **History,** on the same page, says who invited, changed or removed whom, who renamed the workspace, and what was done to
 its domains and its msAuth apps. It shows people's addresses beside their names, since everybody writes their own name.
+
+**To change the workspace's name or URL,** press **Edit name and URL**, on the same page too. The URL has 3 to 40 lowercase letters and
+digits, with hyphens between them. Links to the console with the old one stop working. Your apps, domains and keys stay as they
+are.

@@ -23,7 +23,7 @@ You need access to where the domain's DNS is managed. That's usually where you b
 3. Wait until the console says **Verified**. It often takes a few minutes, sometimes a few hours. We look for the
    record by ourselves, for 7 days. **Check now** looks at once.
 
-**You can also start in a product.** Add `shop.acme.com` to an app, or `acme.com` in Email: the domain is then added
+**You can also start in a product.** Add `shop.acme.com` to an app, or `acme.com` in msEmail: the domain is then added
 here too, and its record is shown first, above the product's own.
 
 > [!IMPORTANT]
@@ -40,16 +40,17 @@ here too, and its record is shown first, above the product's own.
 
 ## What the console says
 
-| State                  | What it means, and what to do                                                                                                           |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **Waiting for DNS**    | We don't see the record yet. After a few hours, compare it with the console's, letter by letter                                         |
-| **Record not found**   | We looked for 7 days and stopped. Add the record, then press **Check now**                                                              |
-| **Verified**           | It's yours, and your products can use it                                                                                                |
-| **Record is gone**     | The record isn't there any more. Everything works for 3 days from then. Put it back: the console says until when                        |
-| **No longer verified** | Gone for more than 3 days. No email goes from the domain, and nothing new can use it. Your apps go on. Put it back, and all works again |
-| **Being removed**      | Your products are letting go of it. That takes a minute or two                                                                          |
+| State                  | What it means, and what to do                                                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Waiting for DNS**    | We don't see the record yet. After a few hours, compare it with the console's, letter by letter                                                                                      |
+| **Record not found**   | We looked for 7 days and stopped. Add the record, then press **Check now**                                                                                                           |
+| **Verified**           | It's yours, and your products can use it                                                                                                                                             |
+| **Record is gone**     | The record isn't there any more. Everything works for 3 days from then. Put it back: the console says until when                                                                     |
+| **No longer verified** | Gone for more than 3 days. No email goes from the domain, and nothing new can use it. Your apps go on, until somebody else proves that it's theirs. Put it back, and all works again |
+| **Being removed**      | Your products are letting go of it. That takes a minute or two                                                                                                                       |
 
-The owners get an email when the record goes, and another one after 3 days.
+While it's gone we look for it every hour. The owners get an email when the record goes, another one after 3 days, and one more
+if somebody else then gets the domain.
 
 See what the world sees, in a terminal:
 
@@ -82,8 +83,8 @@ new record.
 
 ## Good to know
 
-- **Who:** only an owner adds, checks and removes domains, and needs a confirmed email address for it. We write there when
-  something is wrong with one.
+- **Who:** only an owner adds, checks and removes domains, and needs a confirmed email address to add one. We write there when
+  something is wrong with it. A `full` API key of [msEmail](../../../ms-email/content/en/02-guides/01-domains.md) can add one too.
 - **How many:** 50 in a workspace. They cost nothing.
 - **Endings that many share,** such as `co.uk` or `github.io`, can't be added: only a whole name below one, such as
   `acme.co.uk`.

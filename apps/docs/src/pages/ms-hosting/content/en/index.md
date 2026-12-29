@@ -1,6 +1,6 @@
 ---
 title: Overview
-description: msHosting runs your web services, static sites, workers and timers on mainset's servers, in Node.js, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go, Rust or any container, deployed from GitHub Actions without a key.
+description: msHosting runs your web services, static sites, workers and timers on mainset's servers, in Node.js, Bun, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go, Rust or any container, deployed from GitHub Actions without a key.
 ---
 
 msHosting runs your app on mainset's servers. An app is one of four kinds:
@@ -10,7 +10,7 @@ msHosting runs your app on mainset's servers. An app is one of four kinds:
 - **Worker:** a program that runs all the time in the background, such as a queue's consumer or a bot.
 - **Timer:** a program that runs at set times and ends, such as a nightly clean-up.
 
-A program in Node.js, Python, Ruby, PHP, Java, .NET, Go or Rust [needs no Dockerfile](./02-guides/14-without-a-dockerfile.md).
+A program in Node.js, Bun, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go or Rust [needs no Dockerfile](./02-guides/14-without-a-dockerfile.md).
 Anything else that runs in a container works with one.
 
 A pull request can have [a copy of the app](./02-guides/15-previews.md) to itself, until it's closed.
@@ -78,7 +78,7 @@ by themselves with the new month. [Access and limits](./02-guides/08-access-and-
 
 A change to an environment for visitors also asks you to confirm it's you, with your passkey:
 [what asks for it](./03-reference/01-errors.md#confirming-its-you). Every change, whoever made it, is in
-Hosting → Activity.
+**msHosting** → **Activity**.
 
 Members see the values of variables. Passwords and keys belong in [msSecrets](/en/docs/ms-secrets),
 which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
