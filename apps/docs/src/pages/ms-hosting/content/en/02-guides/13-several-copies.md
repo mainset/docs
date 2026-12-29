@@ -53,6 +53,10 @@ Each environment has its own number. It's as many as you set until you change it
 
 ## More while it's busy
 
+> [!NOTE]
+> We open this step by step, server by server: more copies need room on the one your app is on. Where there's none, the app
+> keeps the copies it has, and the console [says why](#when-it-cant-have-more).
+
 The app → **Settings** → **Copies** → **Add copies when it's busy**. Then set two numbers: **At least** as many as it
 has when nothing goes on, and **At most** as many as it may ever have.
 

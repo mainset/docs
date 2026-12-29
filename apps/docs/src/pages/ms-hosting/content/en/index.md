@@ -29,8 +29,10 @@ It runs on mainset's servers, or on [a server you rent yourself](./02-guides/16-
 
 ## Early access
 
-msHosting is in early access. Any workspace can set up its apps. To run them on mainset's servers there are two ways,
-and neither needs a card:
+msHosting is in early access, and we let workspaces in step by step. If the console says that it isn't available in yours,
+write to [contact@mainset.io](mailto:contact@mainset.io) and say what you want to run.
+
+To run apps on mainset's servers there are two ways, and neither needs a card:
 
 - **[For free](./02-guides/18-free-apps.md):** a small app or two, that sleep while nobody visits them. The next visitor wakes one,
   and waits a moment. It takes a GitHub account that is at least 90 days old.
@@ -38,7 +40,8 @@ and neither needs a card:
   promise how long that takes.
 
 > [!NOTE]
-> We open free apps step by step. Where they're open, the console offers **Start for free**.
+> We open free apps and [servers of your own](./02-guides/16-own-server.md) step by step, too. Where they're open, the console offers
+> **Start for free** and **Servers**.
 
 A workspace gets this much, for all its apps together:
 

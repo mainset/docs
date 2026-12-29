@@ -32,6 +32,10 @@ connect one yet.
 
 ## Create one at Supabase
 
+> [!NOTE]
+> We open this step by step. If the console has no **Sign in to Supabase**, make the project at Supabase yourself, and
+> [connect it](#connect-one) by its URL.
+
 You need an account at [Supabase](https://supabase.com). What you get is a project of your own there, with a
 Postgres database.
 

@@ -4,7 +4,8 @@ description: The two ways to run apps on msHosting - for free, or with access - 
 
 # Access and limits
 
-msHosting is in early access. Anyone can sign up and set up apps. To run them on mainset's servers there are two ways:
+msHosting is in early access, and we let workspaces in step by step. Where the console has it, there are two ways to run apps on
+mainset's servers:
 
 - **[For free](./18-free-apps.md):** small apps that sleep while nobody visits them. We open this step by step, and the console
   offers it where it's open.
@@ -20,7 +21,8 @@ A new workspace can:
 It can't deploy, push an image or connect a database yet. Those are refused with `access_required`, until it has access or
 [starts for free](./18-free-apps.md#start-for-free).
 
-On [a server you rent yourself](./16-own-server.md) apps run without any of this: nobody has to give you access for it.
+On [a server you rent yourself](./16-own-server.md) apps run without any of this. We open that step by step, too: where it's open,
+the console has a **Servers** button.
 
 ## Ask for access
 

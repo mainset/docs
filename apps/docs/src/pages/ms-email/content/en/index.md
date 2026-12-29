@@ -19,6 +19,10 @@ settings, sandbox recipients, the audit log, and asking to send more.
 | Base URL | `https://api.mainset.io/email/v1`         |
 | Console  | `https://my.mainset.io/<workspace>/email` |
 
+> [!NOTE]
+> msEmail isn't open to everybody yet. If the console says that it isn't available in your workspace, write to
+> [contact@mainset.io](mailto:contact@mainset.io) and say what you want to send.
+
 ## Your reputation is your own
 
 Mailbox providers judge a sender by its record: how often its mail bounces, how often people mark
