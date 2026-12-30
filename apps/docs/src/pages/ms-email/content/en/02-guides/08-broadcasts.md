@@ -299,8 +299,9 @@ What a person sends in the console never waits.
 last characters and the broadcast by its id, and says until when it can be stopped, how many people get it,
 and how many of them are new. Each owner gets up to 10 of these a day, then one that says there are more.
 
-**To stop that one broadcast,** open it in the console and press **Cancel broadcast**. Its page says that an
-API key sent it, and until when you can cancel it.
+**To stop that one broadcast,** open it in the console and press **Cancel broadcast**. Its page says which
+API key sent it, by its name and last characters, and until when you can cancel it. For a member, or once the
+key is revoked, it only says that a key did.
 
 **To stop the key too, revoke it and tick Also cancel them**: the console says
 how many broadcasts the key has scheduled or is sending, and cancels them all in the same step. What has
