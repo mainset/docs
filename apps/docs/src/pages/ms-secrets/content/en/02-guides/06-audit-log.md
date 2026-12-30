@@ -34,10 +34,12 @@ and event, and the request's id, IP and user agent. **Never a value.**
 
 A refused CI run gets one answer for every reason, `403 ci_access_denied`; the audit log is where
 you see which part didn't match, or that no owner has a confirmed email
-(`owner_email_not_verified`). Up to 100 refused runs per group an hour are recorded: a group's
-id is in your workflow files, public ones too, so anyone could send runs that are refused. The
-first one past that says until when the next aren't recorded. Your own runs that fetch are always
-recorded.
+(`owner_email_not_verified`). Only a run that may fetch hears the reason when the workspace is
+[closing](../../../../workspace/content/en/03-close.md#keep-it-after-all): `403 workspace_closing`.
+
+Up to 100 refused runs per group an hour are recorded: a group's id is in your workflow files,
+public ones too, so anyone could send runs that are refused. The first one past that says until
+when the next aren't recorded. Your own runs that fetch are always recorded.
 
 msHosting's own changes (apps, deploys, variables) are in msHosting's Activity, not here.
 
