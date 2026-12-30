@@ -168,4 +168,5 @@ Then say where the list comes from (20–2,000 characters), choose how people ag
 typical broadcast as text (20–5,000). It takes your passkey. mainset reads it, and answers as it does
 for production access. Until then you can write and preview drafts.
 
-Broadcasts count against the same daily limit as your transactional mail.
+Broadcasts count against the same daily limit as your transactional mail. To send them from an app,
+its API key needs [a permission for it](./08-broadcasts.md#send-with-an-api-key).
