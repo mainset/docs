@@ -83,7 +83,8 @@ broadcasts, they wait 1 hour.
 ### Only from your own servers
 
 Does your app run on servers with a fixed address? Give these addresses when you create its key, and the
-key works only from there: a key that leaks is of no use to anybody else.
+key works only from there. It's one more protection for a key that leaks, not instead of the others: keep the
+key secret, and revoke it if anybody else may have it.
 
 - **An address or a range on each line,** 20 at most, IPv4 or IPv6: `203.0.113.7`, `203.0.113.0/24`,
   `2001:db8:12::/48`. A range is at most a `/16`, or a `/32` for IPv6.
