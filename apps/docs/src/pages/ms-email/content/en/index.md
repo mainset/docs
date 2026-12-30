@@ -44,6 +44,8 @@ it as spam. msEmail keeps that record per workspace:
   spammer's links can't get a shared domain blocklisted under your mail: there is none.
 - **A stolen key is stopped.** A key that suddenly sends far more than ever before is suspended, and
   what it queued is [held until you decide](./02-guides/03-sending-levels.md#a-key-that-suddenly-sends-too-much).
+  A key can work [only from your own servers](./03-reference/01-api.md#only-from-your-own-servers), and what it
+  sends to an audience [waits for an hour](./02-guides/08-broadcasts.md#the-wait), so you can stop it.
 
 ## Sending levels
 
@@ -56,18 +58,18 @@ doubling every 7 days up to 50,000 (**grown**). See
 
 ## Concepts
 
-| Thing       | Looks like | Notes                                                                                                                          |
-| ----------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Domain      | `dom_…`    | A domain you send from, once its DNS records are verified.                                                                     |
-| API key     | `ms_ek_…`  | **Server only.** Shown once. `full`, or `sending` only (optionally held to one domain). Sends broadcasts only if you allow it. |
-| Email       | `msg_…`    | One message, to up to 50 recipients, each with a delivery status of its own.                                                   |
-| Suppression | `sup_…`    | An address the workspace stops sending to: all mail, or broadcasts only (an unsubscribe).                                      |
-| Template    | `tpl_…`    | A subject and content with `{{ variables }}`, escaped for you.                                                                 |
-| Webhook     | `whk_…`    | Your HTTPS endpoint, told about deliveries, bounces, clicks… Signed.                                                           |
-| Contact     | `con_…`    | A person you may send broadcasts to, with the proof of their consent.                                                          |
-| Audience    | `aud_…`    | A list of contacts, with double opt-in by default.                                                                             |
-| Topic       | `top_…`    | A kind of broadcast a contact can leave while keeping the others.                                                              |
-| Broadcast   | `bro_…`    | A newsletter to an audience, built from blocks.                                                                                |
+| Thing       | Looks like | Notes                                                                                                                                                                                    |
+| ----------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Domain      | `dom_…`    | A domain you send from, once its DNS records are verified.                                                                                                                               |
+| API key     | `ms_ek_…`  | **Server only.** Shown once. `full`, or `sending` only (optionally held to one domain). Works only from your servers' addresses if you give them. Sends broadcasts only if you allow it. |
+| Email       | `msg_…`    | One message, to up to 50 recipients, each with a delivery status of its own.                                                                                                             |
+| Suppression | `sup_…`    | An address the workspace stops sending to: all mail, or broadcasts only (an unsubscribe).                                                                                                |
+| Template    | `tpl_…`    | A subject and content with `{{ variables }}`, escaped for you.                                                                                                                           |
+| Webhook     | `whk_…`    | Your HTTPS endpoint, told about deliveries, bounces, clicks… Signed.                                                                                                                     |
+| Contact     | `con_…`    | A person you may send broadcasts to, with the proof of their consent.                                                                                                                    |
+| Audience    | `aud_…`    | A list of contacts, with double opt-in by default.                                                                                                                                       |
+| Topic       | `top_…`    | A kind of broadcast a contact can leave while keeping the others.                                                                                                                        |
+| Broadcast   | `bro_…`    | A newsletter to an audience, built from blocks.                                                                                                                                          |
 
 ## Roles
 

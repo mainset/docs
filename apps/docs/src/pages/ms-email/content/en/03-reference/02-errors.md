@@ -46,7 +46,7 @@ items by their index (`to.0`, `blocks.2.url`), and its `code` says what's wrong.
 | `invalid_domain`                        | A domain's `name` that isn't a domain msEmail can add                                                                          |
 | `invalid_format`                        | Not in the expected format, such as a date that isn't ISO 8601                                                                 |
 | `in_the_past`, `too_far_ahead`          | A `scheduled_at` that has passed (an email's: 5 minutes ago or more), or is over 30 days ahead                                 |
-| `in_the_future`                         | A `consent.at` that hasn't come yet                                                                                            |
+| `in_the_future`                         | A `consent.at` or a `counted_at` that hasn't come yet                                                                          |
 | `invalid_ip`                            | A `consent.ip` that isn't an IPv4 or IPv6 address                                                                              |
 | `invalid_variable`                      | A template's `{{` that doesn't start a variable                                                                                |
 | `unknown_variable`                      | A broadcast's `{{ … }}` that isn't `first_name`, `last_name` or `email`                                                        |
@@ -76,6 +76,7 @@ Failed authentications are limited per IP: see [Rate limits](#rate-limits).
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `permission_denied`               | The key, or your role, lacks the permission in `details.permission`. Use a `full` key, or ask an owner                                                                                                                        |
 | `api_key_suspended`               | The key suddenly sent far more than usual, and was suspended. An owner resumes it, or revokes it if it leaked: see [a key that suddenly sends too much](../02-guides/03-sending-levels.md#a-key-that-suddenly-sends-too-much) |
+| `ip_not_allowed`                  | The key works only from the addresses its owner gave, and the call came from another one: `details.ip`. If your server has moved, create a new key: see [Only from your own servers](./01-api.md#only-from-your-own-servers)  |
 | `owner_email_not_verified`        | No owner of the workspace has a confirmed email. Confirm yours in the console: the key works again at once, and domains can be added                                                                                          |
 | `email_not_verified`              | In the console: confirm your email before you add a domain, create an API key or a webhook, schedule an email or send a broadcast                                                                                             |
 | `domain_not_allowed`              | The key is held to another domain than `from`'s; or, when adding a domain, it's one of mainset's own                                                                                                                          |
@@ -204,7 +205,7 @@ A refusal of the batch as a whole has no index: a body that isn't a list of 1–
 | `Idempotency-Key`                        | 256 characters, kept 30 days                                                                      |
 | Domains per workspace                    | 10, failed ones included                                                                          |
 | Link domains                             | One per domain                                                                                    |
-| API keys per workspace                   | 50 active, each named in up to 64 characters                                                      |
+| API keys per workspace                   | 50 active, each named in up to 64 characters, and for up to 20 addresses or ranges                |
 | Webhooks per workspace                   | 10                                                                                                |
 | Templates per workspace                  | 200, each named in up to 64 characters                                                            |
 | Template variables                       | 50 per template and per send, each value up to 2,000 characters                                   |
@@ -225,7 +226,7 @@ What a workspace may send (recipients per day, requests per second) is its sendi
 | What                                        | Limit                                                                                 |
 | ------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Requests                                    | 600 a minute per API key                                                              |
-| Failed authentications                      | 60 per 15 minutes per IP                                                              |
+| Failed authentications                      | 60 per 15 minutes per IP, `ip_not_allowed` included                                   |
 | Changes in the console                      | 120 per 15 minutes per person                                                         |
 | Adding a domain                             | 60 in 15 minutes per workspace                                                        |
 | Checking a domain                           | once per 10 s per domain                                                              |
