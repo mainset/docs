@@ -377,4 +377,8 @@ first), and `html` and `text` while they're kept (72 hours; never for a sensitiv
 and for a broadcast's message `clicked` and `unsubscribed`. An event's `detail` holds codes, the
 bounce type or a clicked link, and never an address.
 
+**Links that are the recipient's own** (unsubscribe, preferences, confirmation) have their token masked
+wherever msEmail shows you an email's content. Only the person who got the email has the link that works, so
+these choices stay theirs.
+
 Emails are kept for 30 days: [Usage and retention](./09-usage-and-retention.md).

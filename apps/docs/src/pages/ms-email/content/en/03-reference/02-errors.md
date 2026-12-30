@@ -46,7 +46,7 @@ items by their index (`to.0`, `blocks.2.url`), and its `code` says what's wrong.
 | `invalid_domain`                        | A domain's `name` that isn't a domain msEmail can add                                                                          |
 | `invalid_format`                        | Not in the expected format, such as a date that isn't ISO 8601                                                                 |
 | `in_the_past`, `too_far_ahead`          | A `scheduled_at` that has passed (an email's: 5 minutes ago or more), or is over 30 days ahead                                 |
-| `in_the_future`                         | A `consent.at` that hasn't come yet                                                                                            |
+| `in_the_future`                         | A `consent.at` or a `counted_at` that hasn't come yet                                                                          |
 | `invalid_ip`                            | A `consent.ip` that isn't an IPv4 or IPv6 address                                                                              |
 | `invalid_variable`                      | A template's `{{` that doesn't start a variable                                                                                |
 | `unknown_variable`                      | A broadcast's `{{ … }}` that isn't `first_name`, `last_name` or `email`                                                        |

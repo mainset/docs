@@ -80,8 +80,8 @@ clears a field). Only a draft can be changed or deleted (`409 broadcast_not_draf
 | `blocks`       | The content: up to 100 [blocks](#blocks)                                                                    |
 | `track_clicks` | Count clicks on its links (off by default): see [Stats](#stats)                                             |
 
-A broadcast also has `id`, `status`, `scheduled_at`, `confirmed_at` ([when it was sent](#once-its-confirmed),
-by a person or a key), `api_key_id` (the key that sent it, or `null` for a person), `started_at`,
+A broadcast also has `id`, `status`, `scheduled_at`, `confirmed_at` (when it was
+[confirmed](#once-its-confirmed)), `api_key_id` (the key that sent it, or `null` for a person), `started_at`,
 `finished_at`, `recipient_count` (messages enqueued so far, one per contact), `paused_reason` (what it
 [waits for](#when-it-waits)), `failure_reason`, `topic_deleted`, `created_at` and `updated_at`.
 
@@ -178,23 +178,30 @@ A test sends the broadcast as it will go, one email to each of 1–5 addresses:
     "count": 1240,
     "added_since_last": 310,
     "last_sent_at": "2026-12-03T09:00:00.000Z",
-    "added_after": 0
+    "added_after": 0,
+    "counted_at": "2027-01-20T08:31:00.000Z"
   }
 }
 ```
 
-| Field              | Is                                                                                                                                            |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `count`            | Who gets it                                                                                                                                   |
-| `added_since_last` | How many of them came since the last broadcast to them: one to the whole audience, or to the same topic of it. All of them, if there was none |
-| `last_sent_at`     | When that last one started, or `null` if there was none                                                                                       |
-| `added_after`      | Who was added [after this one was confirmed](#once-its-confirmed), and gets the next one. `0` for a draft                                     |
+| Field              | Is                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
+| `count`            | Who gets it                                                                                            |
+| `added_since_last` | How many of them are new since the last broadcast to them. All of them, if there was none              |
+| `last_sent_at`     | When that last one started, or `null` if there was none                                                |
+| `added_after`      | Who joined [after this one was confirmed](#once-its-confirmed), and gets the next one. `0` for a draft |
+| `counted_at`       | When this was counted. [Send it along](#send), and whoever joins after that moment gets the next one   |
 
 A draft without an audience, or whose topic was deleted, has zeros. Once a broadcast is `sending`, its
 [stats](#stats) say who got it.
 
 The console shows these numbers before you confirm. When more than half of the people are new, it says
-so: if you didn't add them, look at your contacts first.
+so: if you didn't expect so many, look at your contacts first. For a first broadcast it says when the
+audience was made, and the topic if it has one. While a broadcast waits, its page shows how many people get
+it, and for one that a key sent also how many are new.
+
+**Who counts as new:** everybody who [joined or came back](#once-its-confirmed), however that happened, since
+the last broadcast to the whole audience or to the same topic of it.
 
 ### Send
 
@@ -218,6 +225,12 @@ most 30 days ahead). In the console (**Send…**), it takes a confirmed email
 Send the draft's `updated_at` along, as you read it: `{ "updated_at": "2027-01-20T08:30:00.000Z" }`. If
 the draft was changed since then, it isn't sent, and the answer is `409 conflict`. With an API key it's
 required (`400 validation_failed`, a `required` issue); the console does it for you.
+
+Send `counted_at` along too, exactly as you got it with [the numbers](#how-many-people-get-it), so that the
+broadcast goes to the people you saw counted: whoever joins after that moment gets the next one. It's
+optional: without it, the moment you send counts. If the draft was changed after the count, the moment of
+that change does. A time that isn't ISO 8601 is an `invalid_format` issue, one that hasn't come yet an
+`in_the_future` issue (`400 validation_failed`).
 
 ### Send with an API key
 
@@ -342,18 +355,24 @@ msEmail cancels it, as they may have sent it.
 
 ## Once it's confirmed
 
-A broadcast is confirmed when a person sends it in the console, or when a key sends it: that's its
-`confirmed_at`. From then on it stays what it was, also if it goes only next week:
+A broadcast is confirmed when a person sends it in the console, or when a key sends it. What you confirmed is
+what is sent, also if it goes only next week, and to nobody new:
 
-| What changes after that                                          | This broadcast                | The next one      |
-| ---------------------------------------------------------------- | ----------------------------- | ----------------- |
-| Its content, subject, audience or topic                          | Can't be changed              | —                 |
-| You add somebody to its audience or its topic                    | They don't get it             | They get it       |
-| Somebody joins with the link of a double opt-in email            | They get it                   | They get it       |
-| Somebody chooses the topic on their preferences page             | They get it                   | They get it       |
-| Somebody unsubscribes, leaves the topic, is taken off or deleted | They don't get it             | They don't get it |
-| You change somebody's name                                       | Has the fallback in its place | Has the new name  |
+| What changes after that                                                      | This broadcast                | The next one                  |
+| ---------------------------------------------------------------------------- | ----------------------------- | ----------------------------- |
+| Its content, subject, audience or topic                                      | Can't be changed              | —                             |
+| Somebody joins or comes back, however that happens                           | They don't get it             | They get it, and count as new |
+| Somebody unsubscribes, leaves the topic, is taken off, suppressed or deleted | They don't get it             | They don't get it             |
+| You change somebody's name                                                   | Has the fallback in its place | Has the new name              |
 
+- **Joining or coming back** is all of these: you add somebody to the audience or the topic, they confirm with
+  the link of a double opt-in email, they choose the topic on their preferences page, or you remove their
+  `manual` [suppression](./04-suppressions.md#removing-one).
+- **Leaving works at once,** until the moment it's their turn.
+- **`confirmed_at` is the moment that counts:** when it was sent, or the [`counted_at`](#send) that was sent
+  along.
+- **A newsletter you schedule days ahead** doesn't go to the people who subscribe in between. They get the next
+  one. If you want them in it, schedule it later, closer to its time.
 - **Only a real change counts.** If your app writes the same audiences, topics and names again every night,
   nothing changes for anybody.
 - **`added_after`** in [the numbers](#how-many-people-get-it) says how many people wait for the next one, and
@@ -368,8 +387,8 @@ opt-out topic: unless they left it; an opt-in one: if they joined it), whose add
 [suppression](./04-suppressions.md) of either scope.
 
 Contacts are read batch by batch: one who unsubscribes before their turn is skipped, and one
-[added after it was confirmed](#once-its-confirmed) gets the next one. `pending`, `unsubscribed`, `bounced` and `complained` contacts get
-nothing.
+who [joined after it was confirmed](#once-its-confirmed) gets the next one. `pending`, `unsubscribed`,
+`bounced` and `complained` contacts get nothing.
 
 ## The footer, and why it stays
 
@@ -477,16 +496,16 @@ only ever leads where your broadcast pointed.
 
 ## Routes
 
-| Route                            | Permission | Answers                                                                      |
-| -------------------------------- | ---------- | ---------------------------------------------------------------------------- |
-| `GET /broadcasts`                | `read`     | `{ broadcasts, next_cursor }`, newest first                                  |
-| `POST /broadcasts`               | `manage`   | `201 { broadcast }`, a draft                                                 |
-| `GET /broadcasts/:id`            | `read`     | `{ broadcast }`                                                              |
-| `PATCH /broadcasts/:id`          | `manage`   | `{ broadcast }`. A draft only (`409 broadcast_not_draft`)                    |
-| `DELETE /broadcasts/:id`         | `manage`   | `204`. A draft only                                                          |
-| `POST /broadcasts/:id/preview`   | `read`     | `{ contact_id? }`. `{ subject, html, text }`                                 |
-| `GET /broadcasts/:id/recipients` | `read`     | `{ recipients }`: [how many people get it](#how-many-people-get-it)          |
-| `POST /broadcasts/:id/test`      | `manage`   | `{ to }`: 1–5 confirmed sandbox recipients. `202 { data: [{ id, status }] }` |
-| `POST /broadcasts/:id/send`      | `manage`   | `{ scheduled_at?, updated_at? }`. `202 { broadcast }`, now `scheduled`       |
-| `POST /broadcasts/:id/cancel`    | `manage`   | `{ broadcast }`, now `cancelled`. Else `409 not_cancellable`                 |
-| `GET /broadcasts/:id/stats`      | `read`     | `{ stats }`                                                                  |
+| Route                            | Permission | Answers                                                                             |
+| -------------------------------- | ---------- | ----------------------------------------------------------------------------------- |
+| `GET /broadcasts`                | `read`     | `{ broadcasts, next_cursor }`, newest first                                         |
+| `POST /broadcasts`               | `manage`   | `201 { broadcast }`, a draft                                                        |
+| `GET /broadcasts/:id`            | `read`     | `{ broadcast }`                                                                     |
+| `PATCH /broadcasts/:id`          | `manage`   | `{ broadcast }`. A draft only (`409 broadcast_not_draft`)                           |
+| `DELETE /broadcasts/:id`         | `manage`   | `204`. A draft only                                                                 |
+| `POST /broadcasts/:id/preview`   | `read`     | `{ contact_id? }`. `{ subject, html, text }`                                        |
+| `GET /broadcasts/:id/recipients` | `read`     | `{ recipients }`: [how many people get it](#how-many-people-get-it)                 |
+| `POST /broadcasts/:id/test`      | `manage`   | `{ to }`: 1–5 confirmed sandbox recipients. `202 { data: [{ id, status }] }`        |
+| `POST /broadcasts/:id/send`      | `manage`   | `{ scheduled_at?, updated_at?, counted_at? }`. `202 { broadcast }`, now `scheduled` |
+| `POST /broadcasts/:id/cancel`    | `manage`   | `{ broadcast }`, now `cancelled`. Else `409 not_cancellable`                        |
+| `GET /broadcasts/:id/stats`      | `read`     | `{ stats }`                                                                         |

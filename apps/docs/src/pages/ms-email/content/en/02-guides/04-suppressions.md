@@ -94,6 +94,9 @@ typo in their account. Sending to an address that bounces again counts against y
 msEmail lifts it at Amazon SES too; if SES doesn't answer, nothing changes and you get
 `503 relay_unavailable`: try again.
 
+A contact whose `manual` suppression you remove gets your next broadcast, and counts as new in it. One that was
+[confirmed before](./08-broadcasts.md#once-its-confirmed) stays as it was, so they don't get that one.
+
 A `complaint` or an `unsubscribe` can't be removed through the API or the console: it's the
 person's own choice.
 
