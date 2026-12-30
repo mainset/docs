@@ -80,8 +80,9 @@ clears a field). Only a draft can be changed or deleted (`409 broadcast_not_draf
 | `blocks`       | The content: up to 100 [blocks](#blocks)                                                                    |
 | `track_clicks` | Count clicks on its links (off by default): see [Stats](#stats)                                             |
 
-A broadcast also has `id`, `status`, `scheduled_at`, `started_at`, `finished_at`,
-`recipient_count` (messages enqueued so far, one per contact), `paused_reason` (what it
+A broadcast also has `id`, `status`, `scheduled_at`, `confirmed_at` ([when it was sent](#once-its-confirmed),
+by a person or a key), `api_key_id` (the key that sent it, or `null` for a person), `started_at`,
+`finished_at`, `recipient_count` (messages enqueued so far, one per contact), `paused_reason` (what it
 [waits for](#when-it-waits)), `failure_reason`, `topic_deleted`, `created_at` and `updated_at`.
 
 ### When its topic was deleted
@@ -147,7 +148,8 @@ you save.
    them: a sample person (Jane Doe), or the contact you name with `{ "contact_id": "con_…" }`.
    Links aren't tracked in a preview, and its footer's links are a test's.
 2. **Test:** `POST /broadcasts/:id/test` `{ "to": ["you@acme.com"] }`, below.
-3. **Send:** `POST /broadcasts/:id/send`, below.
+3. **See how many people get it:** `GET /broadcasts/:id/recipients`, below.
+4. **Send:** `POST /broadcasts/:id/send`, below.
 
 ### Tests
 
@@ -165,6 +167,34 @@ A test sends the broadcast as it will go, one email to each of 1–5 addresses:
 - It goes out like any email: your pause, limits, suppressions (both scopes) and log. It counts
   against your daily limit and as usage.
 - Its footer links say it's a test, and change nothing. Tests aren't in the stats.
+
+### How many people get it
+
+`GET /broadcasts/:id/recipients` counts them, as of now:
+
+```json
+{
+  "recipients": {
+    "count": 1240,
+    "added_since_last": 310,
+    "last_sent_at": "2026-12-03T09:00:00.000Z",
+    "added_after": 0
+  }
+}
+```
+
+| Field              | Is                                                                                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `count`            | Who gets it                                                                                                                                   |
+| `added_since_last` | How many of them came since the last broadcast to them: one to the whole audience, or to the same topic of it. All of them, if there was none |
+| `last_sent_at`     | When that last one started, or `null` if there was none                                                                                       |
+| `added_after`      | Who was added [after this one was confirmed](#once-its-confirmed), and gets the next one. `0` for a draft                                     |
+
+A draft without an audience, or whose topic was deleted, has zeros. Once a broadcast is `sending`, its
+[stats](#stats) say who got it.
+
+The console shows these numbers before you confirm. When more than half of the people are new, it says
+so: if you didn't add them, look at your contacts first.
 
 ### Send
 
@@ -195,8 +225,11 @@ In the console a person confirms each broadcast. An app can't, so an API key sen
 if an owner allowed it when they created the key:
 
 1. Email → API keys → **Create API key**.
-2. Choose **Full access**, tick **Can send broadcasts**, and confirm it's you.
-3. Give the key to the one app that needs it, as a secret on its server.
+2. Choose **Full access**, and tick **Can send broadcasts**.
+3. Choose [how long its broadcasts wait](#the-wait), so that you can stop one you didn't expect.
+4. If your app has a fixed address, [write it in](../03-reference/01-api.md#only-from-your-own-servers):
+   the key then works only from there.
+5. Confirm it's you, and give the key to the one app that needs it, as a secret on its server.
 
 Your app reads the draft, then sends it:
 
@@ -216,13 +249,60 @@ isn't sent before your app has seen it again.
 - **Any other key** gets `403 broadcast_key_required`, to send now or later. A `full` key can still
   write, preview, test and cancel broadcasts: your app prepares one, and an owner sends it in the
   console.
-- **The permission can't be added to a key, or taken away.** Create a new key, and revoke the old one.
-  A key from before this permission existed (December 2026) has to be replaced too, to send broadcasts.
-- **The owners get an email** each time a key sends or schedules a broadcast. It names the key by its
-  last characters and the broadcast by its id, and says when it goes. Each owner gets up to 10 of
-  these a day, then one that says there are more.
+- **The permission can't be added to a key, or taken away,** and neither can the wait be changed. Create a
+  new key, and revoke the old one. A key from before this permission existed (December 2026) has to be
+  replaced too, to send broadcasts.
 
-If you get that email and didn't expect it, **revoke the key and tick Also cancel them**: the console says
+### The wait
+
+What a key sends waits before it goes. The owners get an email the moment the key asks, and until the wait
+is over, they can stop it and nobody gets it. You choose how long when you create the key:
+
+| Wait           | It goes                                                                        |
+| -------------- | ------------------------------------------------------------------------------ |
+| **1 hour**     | One hour after the key asked, at the earliest. The default                     |
+| **15 minutes** | 15 minutes after, at the earliest                                              |
+| **No wait**    | At once, or at the time it asked for. By the time you read the email, it's out |
+
+The wait is the earliest moment, and isn't added to a later one. With a wait of 1 hour, at 10:00:
+
+| Your app asks for | It goes          |
+| ----------------- | ---------------- |
+| No `scheduled_at` | At 11:00         |
+| Today at 10:20    | At 11:00         |
+| Tomorrow at 9:00  | Tomorrow at 9:00 |
+
+Nothing is refused for being too early. **The answer's `scheduled_at` is when it goes,** so read it there:
+
+```json
+{
+  "broadcast": {
+    "id": "bro_…",
+    "status": "scheduled",
+    "scheduled_at": "2027-01-20T11:00:00.000Z",
+    "confirmed_at": "2027-01-20T10:00:00.000Z",
+    "api_key_id": "ekey_…"
+  }
+}
+```
+
+(The answer has all of the broadcast's fields; these are the ones to look at.)
+
+**To send at an exact time,** ask earlier than the wait: for a newsletter at 9:00, with a wait of 1 hour,
+your app asks before 8:00, with `"scheduled_at"` at 9:00. The day before is fine too, up to 30 days.
+
+What a person sends in the console never waits.
+
+### If a key sent one you didn't expect
+
+**The email to the owners** comes each time a key sends or schedules a broadcast. It names the key by its
+last characters and the broadcast by its id, and says until when it can be stopped, how many people get it,
+and how many of them are new. Each owner gets up to 10 of these a day, then one that says there are more.
+
+**To stop that one broadcast,** open it in the console and press **Cancel broadcast**. Its page says that an
+API key sent it, and until when you can cancel it.
+
+**To stop the key too, revoke it and tick Also cancel them**: the console says
 how many broadcasts the key has scheduled or is sending, and cancels them all in the same step. What has
 already left can't be taken back. Without the tick they still go out, so that replacing a key doesn't stop
 next week's newsletter.
@@ -238,7 +318,7 @@ draft ──send──► scheduled ──due──► sending ──► sent
 | Status      | Means                                                                                                                                           |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `draft`     | Being written: the only status that can be changed or deleted                                                                                   |
-| `scheduled` | Waiting for `scheduled_at`, or for the job to start it within seconds                                                                           |
+| `scheduled` | Waiting for `scheduled_at` ([a key's wait](#the-wait) included), or for the job to start it within seconds                                      |
 | `sending`   | Its messages are being enqueued, batch by batch (`started_at`)                                                                                  |
 | `sent`      | Every recipient has a message (`finished_at`). How they fare is in the stats                                                                    |
 | `cancelled` | You cancelled it, on its own or [with its key](#send-with-an-api-key) (`failure_reason` is `api_key_revoked`), or msEmail did (`owner_changed`) |
@@ -259,6 +339,26 @@ key.
 [took the account over](./02-sending.md#scheduling) from someone who had signed up with your address:
 msEmail cancels it, as they may have sent it.
 
+## Once it's confirmed
+
+A broadcast is confirmed when a person sends it in the console, or when a key sends it: that's its
+`confirmed_at`. From then on it stays what it was, also if it goes only next week:
+
+| What changes after that                                          | This broadcast                | The next one      |
+| ---------------------------------------------------------------- | ----------------------------- | ----------------- |
+| Its content, subject, audience or topic                          | Can't be changed              | —                 |
+| You add somebody to its audience or its topic                    | They don't get it             | They get it       |
+| Somebody joins with the link of a double opt-in email            | They get it                   | They get it       |
+| Somebody chooses the topic on their preferences page             | They get it                   | They get it       |
+| Somebody unsubscribes, leaves the topic, is taken off or deleted | They don't get it             | They don't get it |
+| You change somebody's name                                       | Has the fallback in its place | Has the new name  |
+
+- **Only a real change counts.** If your app writes the same audiences, topics and names again every night,
+  nothing changes for anybody.
+- **`added_after`** in [the numbers](#how-many-people-get-it) says how many people wait for the next one, and
+  so does the broadcast's page in the console.
+- **Forgot somebody?** Cancel the broadcast, and send a new one.
+
 ## Who gets it
 
 When it starts, msEmail checks the send's conditions again, and a broadcast that fails them now is
@@ -266,8 +366,8 @@ When it starts, msEmail checks the send's conditions again, and a broadcast that
 opt-out topic: unless they left it; an opt-in one: if they joined it), whose address has no
 [suppression](./04-suppressions.md) of either scope.
 
-Contacts are read batch by batch: one who unsubscribes before their turn is skipped, and one added
-meanwhile may still get it. `pending`, `unsubscribed`, `bounced` and `complained` contacts get
+Contacts are read batch by batch: one who unsubscribes before their turn is skipped, and one
+[added after it was confirmed](#once-its-confirmed) gets the next one. `pending`, `unsubscribed`, `bounced` and `complained` contacts get
 nothing.
 
 ## The footer, and why it stays
@@ -376,15 +476,16 @@ only ever leads where your broadcast pointed.
 
 ## Routes
 
-| Route                          | Permission | Answers                                                                      |
-| ------------------------------ | ---------- | ---------------------------------------------------------------------------- |
-| `GET /broadcasts`              | `read`     | `{ broadcasts, next_cursor }`, newest first                                  |
-| `POST /broadcasts`             | `manage`   | `201 { broadcast }`, a draft                                                 |
-| `GET /broadcasts/:id`          | `read`     | `{ broadcast }`                                                              |
-| `PATCH /broadcasts/:id`        | `manage`   | `{ broadcast }`. A draft only (`409 broadcast_not_draft`)                    |
-| `DELETE /broadcasts/:id`       | `manage`   | `204`. A draft only                                                          |
-| `POST /broadcasts/:id/preview` | `read`     | `{ contact_id? }`. `{ subject, html, text }`                                 |
-| `POST /broadcasts/:id/test`    | `manage`   | `{ to }`: 1–5 confirmed sandbox recipients. `202 { data: [{ id, status }] }` |
-| `POST /broadcasts/:id/send`    | `manage`   | `{ scheduled_at?, updated_at? }`. `202 { broadcast }`, now `scheduled`       |
-| `POST /broadcasts/:id/cancel`  | `manage`   | `{ broadcast }`, now `cancelled`. Else `409 not_cancellable`                 |
-| `GET /broadcasts/:id/stats`    | `read`     | `{ stats }`                                                                  |
+| Route                            | Permission | Answers                                                                      |
+| -------------------------------- | ---------- | ---------------------------------------------------------------------------- |
+| `GET /broadcasts`                | `read`     | `{ broadcasts, next_cursor }`, newest first                                  |
+| `POST /broadcasts`               | `manage`   | `201 { broadcast }`, a draft                                                 |
+| `GET /broadcasts/:id`            | `read`     | `{ broadcast }`                                                              |
+| `PATCH /broadcasts/:id`          | `manage`   | `{ broadcast }`. A draft only (`409 broadcast_not_draft`)                    |
+| `DELETE /broadcasts/:id`         | `manage`   | `204`. A draft only                                                          |
+| `POST /broadcasts/:id/preview`   | `read`     | `{ contact_id? }`. `{ subject, html, text }`                                 |
+| `GET /broadcasts/:id/recipients` | `read`     | `{ recipients }`: [how many people get it](#how-many-people-get-it)          |
+| `POST /broadcasts/:id/test`      | `manage`   | `{ to }`: 1–5 confirmed sandbox recipients. `202 { data: [{ id, status }] }` |
+| `POST /broadcasts/:id/send`      | `manage`   | `{ scheduled_at?, updated_at? }`. `202 { broadcast }`, now `scheduled`       |
+| `POST /broadcasts/:id/cancel`    | `manage`   | `{ broadcast }`, now `cancelled`. Else `409 not_cancellable`                 |
+| `GET /broadcasts/:id/stats`      | `read`     | `{ stats }`                                                                  |

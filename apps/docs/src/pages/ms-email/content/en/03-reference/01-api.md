@@ -24,6 +24,7 @@ Authorization: Bearer ms_ek_…
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | `401 api_key_required`         | No key                                                                                                                    |
 | `401 invalid_api_key`          | A malformed, unknown or revoked key: all answer the same                                                                  |
+| `403 ip_not_allowed`           | The key works only from [your servers' addresses](#only-from-your-own-servers), and the call came from another one        |
 | `403 api_key_suspended`        | The key [suddenly sent too much](../02-guides/03-sending-levels.md#a-key-that-suddenly-sends-too-much), and was suspended |
 | `403 owner_email_not_verified` | No owner of the key's workspace has a confirmed email: confirm yours in the console                                       |
 | `404 product_not_available`    | The key's workspace can't use msEmail                                                                                     |
@@ -55,7 +56,7 @@ Each key has a permission, and so does each role in the workspace:
 - **A `sending` key can be held to one domain:** its `from` must then be on that domain
   (`403 domain_not_allowed`). Deleting the domain deletes the keys held to it.
 - **A `full` key sends broadcasts only if an owner allowed it** when they created it
-  (`403 broadcast_key_required`). It's off unless ticked, and can't be changed later: see
+  (`403 broadcast_key_required`): see
   [Send with an API key](../02-guides/08-broadcasts.md#send-with-an-api-key).
 - **Missing the permission:** `403 permission_denied`, with `details.permission`.
 - **Console only**, whatever the key: API keys and the audit log, settings and production access,
@@ -65,6 +66,48 @@ Each key has a permission, and so does each role in the workspace:
 > Give each app the least it needs. An app that sends gets a `sending` key, held to its domain. A
 > `full` key also reads and changes your contacts, domains and webhooks: keep it for tools that
 > manage those, and out of your app. Let a key send broadcasts only if its app does.
+
+### What you choose for a key
+
+| Option                       | For                   | You can choose                                                                | If you leave it          |
+| ---------------------------- | --------------------- | ----------------------------------------------------------------------------- | ------------------------ |
+| Domain                       | `sending`             | One domain it sends from                                                      | Any verified domain      |
+| Can send broadcasts          | `full`                | Yes or no                                                                     | No                       |
+| How long its broadcasts wait | A key that sends them | [1 hour, 15 minutes, no wait](../02-guides/08-broadcasts.md#the-wait)         | 1 hour                   |
+| Only from these addresses    | Every key             | Up to 20 addresses or ranges: [your own servers](#only-from-your-own-servers) | It works from everywhere |
+
+**None of them can be changed later.** To change one, create a new key, switch your app to it, and revoke
+the old one. A key from before the last two options existed works from everywhere, and if it may send
+broadcasts, they wait 1 hour.
+
+### Only from your own servers
+
+Does your app run on servers with a fixed address? Give these addresses when you create its key, and the
+key works only from there: a key that leaks is of no use to anybody else.
+
+- **An address or a range on each line,** 20 at most, IPv4 or IPv6: `203.0.113.7`, `203.0.113.0/24`,
+  `2001:db8:12::/48`. A range is at most a `/16`, or a `/32` for IPv6.
+- **The public address your server calls from,** not the one it has in its own network (`10.…`,
+  `192.168.…`): those are refused.
+- **IPv4 and IPv6:** a server with both may call from either. Give both.
+
+From any other address, every call answers `403 ip_not_allowed`, whatever it asks for, and nothing is read,
+sent or changed. `details.ip` is the address the call came from:
+
+```json
+{
+  "error": {
+    "code": "ip_not_allowed",
+    "message": "This API key works only from the addresses its owner gave it, and this call came from 198.51.100.24. If your server has moved, make a new key in the console",
+    "details": { "ip": "198.51.100.24" }
+  }
+}
+```
+
+**When your server moves,** create a key for the new address first, then switch, then revoke the old one.
+
+**Leave it empty** where nothing has a fixed address of its own: on most serverless platforms, and in GitHub
+Actions on GitHub's own runners.
 
 ### Confirming it's you
 
@@ -242,20 +285,25 @@ See [Contacts, audiences and topics](../02-guides/07-contacts.md).
 
 ## Broadcasts
 
-| Route                          | Permission | Answers                                                                                                                                                                         |
-| ------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /broadcasts`              | `read`     | `{ broadcasts, next_cursor }`                                                                                                                                                   |
-| `POST /broadcasts`             | `manage`   | `201 { broadcast }`, a draft                                                                                                                                                    |
-| `GET /broadcasts/:id`          | `read`     | `{ broadcast }`                                                                                                                                                                 |
-| `PATCH /broadcasts/:id`        | `manage`   | `{ broadcast }`. A draft only: `409 broadcast_not_draft`                                                                                                                        |
-| `DELETE /broadcasts/:id`       | `manage`   | `204`. A draft only                                                                                                                                                             |
-| `POST /broadcasts/:id/preview` | `read`     | `{ contact_id? }`. `{ subject, html, text }`                                                                                                                                    |
-| `POST /broadcasts/:id/test`    | `manage`   | `{ to }`: 1–5 confirmed sandbox recipients. `202 { data: [{ id, status }] }`                                                                                                    |
-| `POST /broadcasts/:id/send`    | `manage`   | `{ scheduled_at?, updated_at? }`. `202 { broadcast }`, now `scheduled`. A key needs [a permission for it](../02-guides/08-broadcasts.md#send-with-an-api-key), and `updated_at` |
-| `POST /broadcasts/:id/cancel`  | `manage`   | `{ broadcast }`, now `cancelled`. Not `scheduled` or `sending`: `409 not_cancellable`                                                                                           |
-| `GET /broadcasts/:id/stats`    | `read`     | `{ stats }`: `recipients`, `sent`, `delivered`, `bounced`, `complained`, `unsubscribed`, `clicked`                                                                              |
+| Route                            | Permission | Answers                                                                                                                                                                                                                                                                            |
+| -------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /broadcasts`                | `read`     | `{ broadcasts, next_cursor }`                                                                                                                                                                                                                                                      |
+| `POST /broadcasts`               | `manage`   | `201 { broadcast }`, a draft                                                                                                                                                                                                                                                       |
+| `GET /broadcasts/:id`            | `read`     | `{ broadcast }`                                                                                                                                                                                                                                                                    |
+| `PATCH /broadcasts/:id`          | `manage`   | `{ broadcast }`. A draft only: `409 broadcast_not_draft`                                                                                                                                                                                                                           |
+| `DELETE /broadcasts/:id`         | `manage`   | `204`. A draft only                                                                                                                                                                                                                                                                |
+| `POST /broadcasts/:id/preview`   | `read`     | `{ contact_id? }`. `{ subject, html, text }`                                                                                                                                                                                                                                       |
+| `GET /broadcasts/:id/recipients` | `read`     | `{ recipients }`: `count`, `added_since_last`, `last_sent_at`, `added_after`. [What they mean](../02-guides/08-broadcasts.md#how-many-people-get-it)                                                                                                                               |
+| `POST /broadcasts/:id/test`      | `manage`   | `{ to }`: 1–5 confirmed sandbox recipients. `202 { data: [{ id, status }] }`                                                                                                                                                                                                       |
+| `POST /broadcasts/:id/send`      | `manage`   | `{ scheduled_at?, updated_at? }`. `202 { broadcast }`, now `scheduled`. A key needs [a permission for it](../02-guides/08-broadcasts.md#send-with-an-api-key), and `updated_at`; what it sends [waits](../02-guides/08-broadcasts.md#the-wait), and `scheduled_at` says until when |
+| `POST /broadcasts/:id/cancel`    | `manage`   | `{ broadcast }`, now `cancelled`. Not `scheduled` or `sending`: `409 not_cancellable`                                                                                                                                                                                              |
+| `GET /broadcasts/:id/stats`      | `read`     | `{ stats }`: `recipients`, `sent`, `delivered`, `bounced`, `complained`, `unsubscribed`, `clicked`                                                                                                                                                                                 |
 
-See [Broadcasts](../02-guides/08-broadcasts.md).
+A broadcast: `id`, `name`, `audience_id`, `topic_id`, `topic_deleted`, `from`, `reply_to`, `subject`,
+`preview_text`, `blocks`, `track_clicks`, `status`, `scheduled_at`, `confirmed_at` (when a person or a key
+sent it; `null` for a draft), `api_key_id` (the key that sent it; `null` when a person did), `started_at`,
+`finished_at`, `recipient_count`, `paused_reason`, `failure_reason`, `created_at`, `updated_at`. See
+[Broadcasts](../02-guides/08-broadcasts.md).
 
 ## Usage
 
