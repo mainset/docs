@@ -168,7 +168,8 @@ A test sends the broadcast as it will go, one email to each of 1–5 addresses:
 
 `POST /broadcasts/:id/send` sends a draft now, or at `{ "scheduled_at": "…" }` (in the future, at
 most 30 days ahead). In the console (**Send…**), it takes a confirmed email
-(`403 email_not_verified`) and asks you to confirm it's you. It answers `202 { broadcast }`, now
+(`403 email_not_verified`) and asks you to confirm it's you. An API key needs
+[a permission for it](#send-with-an-api-key). It answers `202 { broadcast }`, now
 `scheduled`. The first check that fails answers:
 
 1. the draft is complete: `audience_id`, `from`, `subject` and at least one block
@@ -181,6 +182,38 @@ most 30 days ahead). In the console (**Send…**), it takes a confirmed email
 6. `from`'s domain has a working link domain (`409 link_domain_required`, with `details.domain`);
 7. the rendered size (`too_large`), and no link known to be malicious (`422 unsafe_link`);
 8. nobody changed the draft meanwhile (`409 conflict`): look at it, and send it again.
+
+To be sure that the draft you read is the one that goes, send its `updated_at` along:
+`{ "updated_at": "2027-01-20T08:30:00.000Z" }`. If the draft was changed since then, it isn't sent, and
+the answer is `409 conflict`. The console always does this.
+
+### Send with an API key
+
+In the console a person confirms each broadcast. An app can't, so an API key sends broadcasts only
+if an owner allowed it when they created the key:
+
+1. Email → API keys → **Create API key**.
+2. Choose **Full access**, tick **Can send broadcasts**, and confirm it's you.
+3. Give the key to the one app that needs it, as a secret on its server.
+
+```bash
+curl https://api.mainset.io/email/v1/broadcasts/bro_…/send \
+  -H "Authorization: Bearer $MS_EMAIL_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{ "scheduled_at": "2027-01-24T09:00:00Z" }'
+```
+
+- **Any other key** gets `403 broadcast_key_required`, to send now or later. A `full` key can still
+  write, preview, test and cancel broadcasts: your app prepares one, and an owner sends it in the
+  console.
+- **The permission can't be added to a key, or taken away.** Create a new key, and revoke the old one.
+- **The owners get an email** each time a key sends or schedules a broadcast. It names the key by its
+  last characters and the broadcast by its id, and says when it goes. Each owner gets up to 10 of
+  these a day, then one that says there are more.
+
+If you get that email and didn't expect it, **cancel the broadcast first**, then revoke the key.
+Revoking a key doesn't stop a broadcast that it has already sent or scheduled, unless the key was
+[suspended](#when-it-waits).
 
 ## Statuses
 

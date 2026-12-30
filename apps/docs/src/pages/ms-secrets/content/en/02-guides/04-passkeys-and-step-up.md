@@ -102,7 +102,8 @@ So that if it wasn't you, you know at once, your account's email address, once i
 Each says when (in UTC), from which browser and IP.
 
 Every owner also gets an email when a server of the workspace joins msHosting, when what an app prints goes to a log
-service or to another one, and when a payment gateway or automatic top-ups change.
+service or to another one, when a payment gateway or automatic top-ups change, and when an API key sends or schedules
+a broadcast in msEmail.
 
 **When there are too many in one day,** you get one that says so, and the next ones may come only tomorrow, or not at all.
 Everything is written down all the same: look at your security log below, at **Members** → **History**, and at

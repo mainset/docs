@@ -54,14 +54,17 @@ Each key has a permission, and so does each role in the workspace:
 
 - **A `sending` key can be held to one domain:** its `from` must then be on that domain
   (`403 domain_not_allowed`). Deleting the domain deletes the keys held to it.
+- **A `full` key sends broadcasts only if an owner allowed it** when they created it
+  (`403 broadcast_key_required`). It's off unless ticked, and can't be changed later: see
+  [Send with an API key](../02-guides/08-broadcasts.md#send-with-an-api-key).
 - **Missing the permission:** `403 permission_denied`, with `details.permission`.
 - **Console only**, whatever the key: API keys and the audit log, settings and production access,
   sandbox recipients. A leaked key can't make more keys or lift its own limits.
 
 > [!IMPORTANT]
 > Give each app the least it needs. An app that sends gets a `sending` key, held to its domain. A
-> `full` key also reads your contacts and can send a broadcast to all of them: keep it for tools that
-> manage those, and out of your app.
+> `full` key also reads and changes your contacts, domains and webhooks: keep it for tools that
+> manage those, and out of your app. Let a key send broadcasts only if its app does.
 
 ### Confirming it's you
 
@@ -239,18 +242,18 @@ See [Contacts, audiences and topics](../02-guides/07-contacts.md).
 
 ## Broadcasts
 
-| Route                          | Permission | Answers                                                                                            |
-| ------------------------------ | ---------- | -------------------------------------------------------------------------------------------------- |
-| `GET /broadcasts`              | `read`     | `{ broadcasts, next_cursor }`                                                                      |
-| `POST /broadcasts`             | `manage`   | `201 { broadcast }`, a draft                                                                       |
-| `GET /broadcasts/:id`          | `read`     | `{ broadcast }`                                                                                    |
-| `PATCH /broadcasts/:id`        | `manage`   | `{ broadcast }`. A draft only: `409 broadcast_not_draft`                                           |
-| `DELETE /broadcasts/:id`       | `manage`   | `204`. A draft only                                                                                |
-| `POST /broadcasts/:id/preview` | `read`     | `{ contact_id? }`. `{ subject, html, text }`                                                       |
-| `POST /broadcasts/:id/test`    | `manage`   | `{ to }`: 1–5 confirmed sandbox recipients. `202 { data: [{ id, status }] }`                       |
-| `POST /broadcasts/:id/send`    | `manage`   | `{ scheduled_at? }`. `202 { broadcast }`, now `scheduled`                                          |
-| `POST /broadcasts/:id/cancel`  | `manage`   | `{ broadcast }`, now `cancelled`. Not `scheduled` or `sending`: `409 not_cancellable`              |
-| `GET /broadcasts/:id/stats`    | `read`     | `{ stats }`: `recipients`, `sent`, `delivered`, `bounced`, `complained`, `unsubscribed`, `clicked` |
+| Route                          | Permission | Answers                                                                                                                                                       |
+| ------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /broadcasts`              | `read`     | `{ broadcasts, next_cursor }`                                                                                                                                 |
+| `POST /broadcasts`             | `manage`   | `201 { broadcast }`, a draft                                                                                                                                  |
+| `GET /broadcasts/:id`          | `read`     | `{ broadcast }`                                                                                                                                               |
+| `PATCH /broadcasts/:id`        | `manage`   | `{ broadcast }`. A draft only: `409 broadcast_not_draft`                                                                                                      |
+| `DELETE /broadcasts/:id`       | `manage`   | `204`. A draft only                                                                                                                                           |
+| `POST /broadcasts/:id/preview` | `read`     | `{ contact_id? }`. `{ subject, html, text }`                                                                                                                  |
+| `POST /broadcasts/:id/test`    | `manage`   | `{ to }`: 1–5 confirmed sandbox recipients. `202 { data: [{ id, status }] }`                                                                                  |
+| `POST /broadcasts/:id/send`    | `manage`   | `{ scheduled_at?, updated_at? }`. `202 { broadcast }`, now `scheduled`. A key needs [a permission for it](../02-guides/08-broadcasts.md#send-with-an-api-key) |
+| `POST /broadcasts/:id/cancel`  | `manage`   | `{ broadcast }`, now `cancelled`. Not `scheduled` or `sending`: `409 not_cancellable`                                                                         |
+| `GET /broadcasts/:id/stats`    | `read`     | `{ stats }`: `recipients`, `sent`, `delivered`, `bounced`, `complained`, `unsubscribed`, `clicked`                                                            |
 
 See [Broadcasts](../02-guides/08-broadcasts.md).
 
