@@ -334,7 +334,7 @@ held: it goes out once the key is resumed. A recipient suppressed meanwhile is l
 | `domain_removed`                        | Its domain was deleted before it went out                                                      |
 | `domain_not_verified`                   | Its domain wasn't your workspace's any more: see [Domains](./01-domains.md)                    |
 | `api_key_suspended`                     | Its key was still suspended after 24 hours                                                     |
-| `api_key_revoked`                       | Its key was suspended, then revoked                                                            |
+| `api_key_revoked`                       | Its key was revoked while it was suspended, or together with its broadcasts                    |
 | `content_unavailable`, `internal_error` | Something on our side. Send it again; report the email's id if it lasts                        |
 | any other                               | The relay's own code: what it refused, or why it couldn't take it 8 times                      |
 

@@ -136,7 +136,9 @@ any block's text (never in a URL), and each contact gets their own.
 
 Give a fallback for contacts without one: `Hi {{ first_name | there }}` is "Hi Ann" for Ann, and
 "Hi there" for a contact whose first name is missing or blank. A fallback is plain text, up to 100
-characters, without `{`, `}` or `|`; without one, nothing stands in. Any other `{{ … }}` is an `unknown_variable` issue when
+characters, without `{`, `}` or `|`; without one, nothing stands in. A name with a link or an address
+in it (`acme.com`, `www.…`, `ann@acme.com`) counts as missing too, so leave a space after an initial:
+`J. Smith`, not `J.Smith`. Any other `{{ … }}` is an `unknown_variable` issue when
 you save.
 
 ## Check it, then send it
@@ -183,9 +185,9 @@ most 30 days ahead). In the console (**Send…**), it takes a confirmed email
 7. the rendered size (`too_large`), and no link known to be malicious (`422 unsafe_link`);
 8. nobody changed the draft meanwhile (`409 conflict`): look at it, and send it again.
 
-To be sure that the draft you read is the one that goes, send its `updated_at` along:
-`{ "updated_at": "2027-01-20T08:30:00.000Z" }`. If the draft was changed since then, it isn't sent, and
-the answer is `409 conflict`. The console always does this.
+Send the draft's `updated_at` along, as you read it: `{ "updated_at": "2027-01-20T08:30:00.000Z" }`. If
+the draft was changed since then, it isn't sent, and the answer is `409 conflict`. With an API key it's
+required (`400 validation_failed`, a `required` issue); the console does it for you.
 
 ### Send with an API key
 
@@ -196,24 +198,34 @@ if an owner allowed it when they created the key:
 2. Choose **Full access**, tick **Can send broadcasts**, and confirm it's you.
 3. Give the key to the one app that needs it, as a secret on its server.
 
+Your app reads the draft, then sends it:
+
 ```bash
+curl https://api.mainset.io/email/v1/broadcasts/bro_… \
+  -H "Authorization: Bearer $MS_EMAIL_API_KEY"
+
 curl https://api.mainset.io/email/v1/broadcasts/bro_…/send \
   -H "Authorization: Bearer $MS_EMAIL_API_KEY" \
   -H 'Content-Type: application/json' \
-  -d '{ "scheduled_at": "2027-01-24T09:00:00Z" }'
+  -d '{ "updated_at": "2027-01-20T08:30:00.000Z", "scheduled_at": "2027-01-24T09:00:00Z" }'
 ```
+
+`updated_at` is the one your app read with the draft: this way, a draft that somebody edits in between
+isn't sent before your app has seen it again.
 
 - **Any other key** gets `403 broadcast_key_required`, to send now or later. A `full` key can still
   write, preview, test and cancel broadcasts: your app prepares one, and an owner sends it in the
   console.
 - **The permission can't be added to a key, or taken away.** Create a new key, and revoke the old one.
+  A key from before this permission existed (December 2026) has to be replaced too, to send broadcasts.
 - **The owners get an email** each time a key sends or schedules a broadcast. It names the key by its
   last characters and the broadcast by its id, and says when it goes. Each owner gets up to 10 of
   these a day, then one that says there are more.
 
-If you get that email and didn't expect it, **cancel the broadcast first**, then revoke the key.
-Revoking a key doesn't stop a broadcast that it has already sent or scheduled, unless the key was
-[suspended](#when-it-waits).
+If you get that email and didn't expect it, **revoke the key and tick Also cancel them**: the console says
+how many broadcasts the key has scheduled or is sending, and cancels them all in the same step. What has
+already left can't be taken back. Without the tick they still go out, so that replacing a key doesn't stop
+next week's newsletter.
 
 ## Statuses
 
@@ -223,24 +235,25 @@ draft ──send──► scheduled ──due──► sending ──► sent
                     └──► cancelled    └──► failed (failure_reason)
 ```
 
-| Status      | Means                                                                        |
-| ----------- | ---------------------------------------------------------------------------- |
-| `draft`     | Being written: the only status that can be changed or deleted                |
-| `scheduled` | Waiting for `scheduled_at`, or for the job to start it within seconds        |
-| `sending`   | Its messages are being enqueued, batch by batch (`started_at`)               |
-| `sent`      | Every recipient has a message (`finished_at`). How they fare is in the stats |
-| `cancelled` | You cancelled it, or msEmail did: `failure_reason` is `owner_changed`        |
-| `failed`    | Stopped: `failure_reason` says why                                           |
+| Status      | Means                                                                                                                                           |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `draft`     | Being written: the only status that can be changed or deleted                                                                                   |
+| `scheduled` | Waiting for `scheduled_at`, or for the job to start it within seconds                                                                           |
+| `sending`   | Its messages are being enqueued, batch by batch (`started_at`)                                                                                  |
+| `sent`      | Every recipient has a message (`finished_at`). How they fare is in the stats                                                                    |
+| `cancelled` | You cancelled it, on its own or [with its key](#send-with-an-api-key) (`failure_reason` is `api_key_revoked`), or msEmail did (`owner_changed`) |
+| `failed`    | Stopped: `failure_reason` says why                                                                                                              |
 
 `failure_reason` is the code of what stopped it: `broadcasts_not_enabled`,
 `sender_profile_required`, `sending_paused`, `domain_not_verified`, `domain_not_allowed`,
 `unsafe_link`, `validation_failed` (its content can't be sent as it is), `audience_deleted`,
 `bounce_rate` (the [early stop](#the-early-stop)), `link_domain_required` or `api_key_suspended` (it
-[waited](#when-it-waits) 24 hours), or `api_key_revoked`.
+[waited](#when-it-waits) 24 hours), or `api_key_revoked` (its key was suspended, then revoked).
 
 **Cancel** a `scheduled` or `sending` broadcast with `POST /broadcasts/:id/cancel`: it answers
 `{ broadcast }`, now `cancelled`; any other answers `409 not_cancellable`. A sending broadcast stops
-enqueuing; the batch already enqueued (at most 5 seconds' worth) still goes.
+enqueuing; the batch already enqueued (at most 5 seconds' worth) still goes, unless you cancel it with its
+key.
 
 **`owner_changed`** is a broadcast from before you
 [took the account over](./02-sending.md#scheduling) from someone who had signed up with your address:
@@ -371,6 +384,6 @@ only ever leads where your broadcast pointed.
 | `DELETE /broadcasts/:id`       | `manage`   | `204`. A draft only                                                          |
 | `POST /broadcasts/:id/preview` | `read`     | `{ contact_id? }`. `{ subject, html, text }`                                 |
 | `POST /broadcasts/:id/test`    | `manage`   | `{ to }`: 1–5 confirmed sandbox recipients. `202 { data: [{ id, status }] }` |
-| `POST /broadcasts/:id/send`    | `manage`   | `{ scheduled_at? }`. `202 { broadcast }`, now `scheduled`                    |
+| `POST /broadcasts/:id/send`    | `manage`   | `{ scheduled_at?, updated_at? }`. `202 { broadcast }`, now `scheduled`       |
 | `POST /broadcasts/:id/cancel`  | `manage`   | `{ broadcast }`, now `cancelled`. Else `409 not_cancellable`                 |
 | `GET /broadcasts/:id/stats`    | `read`     | `{ stats }`                                                                  |

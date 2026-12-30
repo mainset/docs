@@ -242,18 +242,18 @@ See [Contacts, audiences and topics](../02-guides/07-contacts.md).
 
 ## Broadcasts
 
-| Route                          | Permission | Answers                                                                                                                                                       |
-| ------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /broadcasts`              | `read`     | `{ broadcasts, next_cursor }`                                                                                                                                 |
-| `POST /broadcasts`             | `manage`   | `201 { broadcast }`, a draft                                                                                                                                  |
-| `GET /broadcasts/:id`          | `read`     | `{ broadcast }`                                                                                                                                               |
-| `PATCH /broadcasts/:id`        | `manage`   | `{ broadcast }`. A draft only: `409 broadcast_not_draft`                                                                                                      |
-| `DELETE /broadcasts/:id`       | `manage`   | `204`. A draft only                                                                                                                                           |
-| `POST /broadcasts/:id/preview` | `read`     | `{ contact_id? }`. `{ subject, html, text }`                                                                                                                  |
-| `POST /broadcasts/:id/test`    | `manage`   | `{ to }`: 1–5 confirmed sandbox recipients. `202 { data: [{ id, status }] }`                                                                                  |
-| `POST /broadcasts/:id/send`    | `manage`   | `{ scheduled_at?, updated_at? }`. `202 { broadcast }`, now `scheduled`. A key needs [a permission for it](../02-guides/08-broadcasts.md#send-with-an-api-key) |
-| `POST /broadcasts/:id/cancel`  | `manage`   | `{ broadcast }`, now `cancelled`. Not `scheduled` or `sending`: `409 not_cancellable`                                                                         |
-| `GET /broadcasts/:id/stats`    | `read`     | `{ stats }`: `recipients`, `sent`, `delivered`, `bounced`, `complained`, `unsubscribed`, `clicked`                                                            |
+| Route                          | Permission | Answers                                                                                                                                                                         |
+| ------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /broadcasts`              | `read`     | `{ broadcasts, next_cursor }`                                                                                                                                                   |
+| `POST /broadcasts`             | `manage`   | `201 { broadcast }`, a draft                                                                                                                                                    |
+| `GET /broadcasts/:id`          | `read`     | `{ broadcast }`                                                                                                                                                                 |
+| `PATCH /broadcasts/:id`        | `manage`   | `{ broadcast }`. A draft only: `409 broadcast_not_draft`                                                                                                                        |
+| `DELETE /broadcasts/:id`       | `manage`   | `204`. A draft only                                                                                                                                                             |
+| `POST /broadcasts/:id/preview` | `read`     | `{ contact_id? }`. `{ subject, html, text }`                                                                                                                                    |
+| `POST /broadcasts/:id/test`    | `manage`   | `{ to }`: 1–5 confirmed sandbox recipients. `202 { data: [{ id, status }] }`                                                                                                    |
+| `POST /broadcasts/:id/send`    | `manage`   | `{ scheduled_at?, updated_at? }`. `202 { broadcast }`, now `scheduled`. A key needs [a permission for it](../02-guides/08-broadcasts.md#send-with-an-api-key), and `updated_at` |
+| `POST /broadcasts/:id/cancel`  | `manage`   | `{ broadcast }`, now `cancelled`. Not `scheduled` or `sending`: `409 not_cancellable`                                                                                           |
+| `GET /broadcasts/:id/stats`    | `read`     | `{ stats }`: `recipients`, `sent`, `delivered`, `bounced`, `complained`, `unsubscribed`, `clicked`                                                                              |
 
 See [Broadcasts](../02-guides/08-broadcasts.md).
 
