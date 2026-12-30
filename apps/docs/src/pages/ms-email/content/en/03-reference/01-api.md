@@ -320,7 +320,7 @@ A `sending` key can't read it. See [Usage and retention](../02-guides/09-usage-a
 
 ## In the console only
 
-These are the console's, at `my.mainset.io/<workspace>/email`, and no API key can reach them:
+These are the console's, at `my.mainset.io/w/<workspace>/email`, and no API key can reach them:
 
 | What                                                       | Owner | Member |
 | ---------------------------------------------------------- | :---: | :----: |

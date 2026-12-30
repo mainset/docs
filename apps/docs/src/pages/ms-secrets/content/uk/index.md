@@ -15,10 +15,10 @@ msSecrets зберігає секрети вашого робочого прос
 
 msSecrets безкоштовний для кожного робочого простору, у межах [лімітів](./02-guides/05-limits-and-usage.md).
 
-| Що             | Де                                          |
-| -------------- | ------------------------------------------- |
-| Консоль        | `https://my.mainset.io/<workspace>/secrets` |
-| GitHub Actions | `mainset/gh-actions/secrets@v1`             |
+| Що             | Де                                            |
+| -------------- | --------------------------------------------- |
+| Консоль        | `https://my.mainset.io/w/<workspace>/secrets` |
+| GitHub Actions | `mainset/gh-actions/secrets@v1`               |
 
 > [!NOTE]
 > Поки що група потрапляє до застосунків у msHosting (сам msHosting працює в режимі

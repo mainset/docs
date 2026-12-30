@@ -11,10 +11,10 @@ today, others later. Your app talks to one API, whichever gateway is behind it.
 - **Change the gateway without changing your app.** The next payment goes through the other one.
 - **It's paid when the gateway says so.** msPayments asks it every time, and never believes a message or a browser.
 
-| What     | Where                                        |
-| -------- | -------------------------------------------- |
-| Base URL | `https://api.mainset.io/payments/v1`         |
-| Console  | `https://my.mainset.io/<workspace>/payments` |
+| What     | Where                                          |
+| -------- | ---------------------------------------------- |
+| Base URL | `https://api.mainset.io/payments/v1`           |
+| Console  | `https://my.mainset.io/w/<workspace>/payments` |
 
 > [!NOTE]
 > msPayments isn't open to everybody yet. If the console says that it isn't available in your workspace, write to

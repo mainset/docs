@@ -8,7 +8,7 @@ description: A workspace is where your team, your domains and your products are.
 A workspace is one team's place at mainset. Everything you make is in one: your apps, your secrets, the email you
 send. A person can be in several workspaces, and each has its own people.
 
-The console is at `https://my.mainset.io/<workspace>`. Its sidebar has two kinds of things:
+The console is at `https://my.mainset.io/w/<workspace>`. Its sidebar has two kinds of things:
 
 - **Products:** a page with a card for each, such as msHosting, msSecrets and msEmail. Each has docs of its own.
 - **What serves all products.** That's what this section is about:
