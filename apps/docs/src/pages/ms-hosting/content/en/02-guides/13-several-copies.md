@@ -16,6 +16,8 @@ requests goes to one of the copies.
   XL. Three copies do three things at the same time.
 - **The app goes on when one copy ends.** An error that ends the program takes one copy with it. The others answer,
   and that one is started again.
+- **More visitors at once,** if each stays for long, as with WebSockets: every copy has
+  [its own number of open requests](./06-network.md#requests-open-at-once).
 - **More jobs at once,** if it's a [worker](./12-workers-and-timers.md#a-worker).
 
 > [!IMPORTANT]
