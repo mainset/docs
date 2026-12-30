@@ -26,6 +26,8 @@ Each environment of a web service or a static site gets one, as soon as the app 
 - **Without a running app it answers 404:** before the first deploy, and while it's stopped.
 - **While a [free app](./18-free-apps.md#while-it-sleeps) sleeps,** the first request waits until it's awake.
 - **When the app runs and doesn't answer,** visitors get a page with status 502, "This app isn't answering".
+- **When it has [as many requests open as it may](#requests-open-at-once),** the next visitor gets a 503, "This app has
+  too many visitors right now".
 
 HTTPS is there from the start, and there's nothing to set up. `http://` goes to `https://`.
 
@@ -62,13 +64,32 @@ header with an underscore in its name.
 | Limit                              | How much    |
 | ---------------------------------- | ----------- |
 | A request's body                   | 100 MB      |
-| A request's headers                | 64 KB       |
+| A request's headers                | 32 KB       |
 | Until your app begins its answer   | 125 seconds |
 | The upload and the answer together | 10 minutes  |
 
 - **Caching:** Cloudflare keeps what your `Cache-Control` allows it to. Without that header it keeps nothing.
 - **Status codes:** a code that no standard or common server uses is answered as the first of its kind: 299
   as 200, 477 as 400.
+
+### Requests open at once
+
+A request is open from when it comes in until your app's whole answer has gone out. Each [copy](./13-several-copies.md) of
+an app may have so many at a time, by its [size](./07-sizes-and-usage.md#sizes):
+
+| Size       | Open at once |
+| ---------- | ------------ |
+| XS, S      | 500          |
+| M          | 1,000        |
+| L, XL, 2XL | 2,000        |
+
+Whoever comes on top gets a 503 with `Retry-After: 30`.
+
+- **An app that answers fast is far from it.** At 50 ms for each answer, 500 at once are 10,000 requests a second.
+- **It fills up when answers take long:** a database or another service that keeps all requests waiting. Give such calls
+  a time limit, so that your app answers with an error and doesn't keep the visitor.
+- **A WebSocket or a stream is open for as long as the visitor is there.** So a chat on one copy of size S has room for 500
+  people, less the pages they load. More copies or a larger size have room for more.
 
 ### During an attack
 
