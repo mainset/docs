@@ -53,7 +53,7 @@ customer of yours. When all of it is gone, the owners get a last email. The peop
 | It's deleted                                                          | It stays                                                                                                      |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Apps with their images, and databases made here                       | How much each product was used, in numbers                                                                    |
-| Secrets                                                               | Who did what, for 400 days                                                                                    |
+| Secrets                                                               | Who did what, for 400 days. In msHosting and msSecrets it has no end yet                                      |
 | Your apps in msAuth, with all their users                             | Amounts and dates of payments, yours to us and your customers' to you: the law wants them                     |
 | Domains, contacts, templates, broadcasts and emails                   | Your addresses on `mset.to`: nobody else ever gets them                                                       |
 | API keys, webhooks, saved cards, and the keys to your payment gateway | What is in your own accounts, such as at Stripe, GitHub, Supabase or your DNS provider: you delete that there |
