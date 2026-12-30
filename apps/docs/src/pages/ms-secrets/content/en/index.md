@@ -15,10 +15,10 @@ and never a value msSecrets generated.
 
 msSecrets is free for every workspace, within [limits](./02-guides/05-limits-and-usage.md).
 
-| What           | Where                                       |
-| -------------- | ------------------------------------------- |
-| Console        | `https://my.mainset.io/<workspace>/secrets` |
-| GitHub Actions | `mainset/gh-actions/secrets@v1`             |
+| What           | Where                                         |
+| -------------- | --------------------------------------------- |
+| Console        | `https://my.mainset.io/w/<workspace>/secrets` |
+| GitHub Actions | `mainset/gh-actions/secrets@v1`               |
 
 > [!NOTE]
 > Today a group reaches msHosting apps (msHosting itself is in

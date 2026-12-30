@@ -13,7 +13,7 @@ description: msAuth — реєстрація та вхід для будь-як�
 | Що         | Де                                                     |
 | ---------- | ------------------------------------------------------ |
 | Базова URL | `https://api.mainset.io/auth/v1`                       |
-| Консоль    | `https://my.mainset.io/<workspace>/auth`               |
+| Консоль    | `https://my.mainset.io/w/<workspace>/auth`             |
 | JWKS       | `https://api.mainset.io/auth/v1/.well-known/jwks.json` |
 
 ## Поняття

@@ -14,10 +14,10 @@ Emails, domains, templates, webhooks, contacts, broadcasts and usage are in the 
 and in the console. [In the console only](./03-reference/01-api.md#in-the-console-only): API keys,
 settings, sandbox recipients, the audit log, and asking to send more.
 
-| What     | Where                                     |
-| -------- | ----------------------------------------- |
-| Base URL | `https://api.mainset.io/email/v1`         |
-| Console  | `https://my.mainset.io/<workspace>/email` |
+| What     | Where                                       |
+| -------- | ------------------------------------------- |
+| Base URL | `https://api.mainset.io/email/v1`           |
+| Console  | `https://my.mainset.io/w/<workspace>/email` |
 
 > [!NOTE]
 > msEmail isn't open to everybody yet. If the console says that it isn't available in your workspace, write to

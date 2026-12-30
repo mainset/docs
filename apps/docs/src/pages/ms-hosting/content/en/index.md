@@ -21,7 +21,7 @@ old one, and takes over only once it answers. If it doesn't, the old one goes on
 
 | What          | Where                                                                                                                            |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Console       | `https://my.mainset.io/<workspace>/hosting`                                                                                      |
+| Console       | `https://my.mainset.io/w/<workspace>/hosting`                                                                                    |
 | Your app      | `https://<app>-<random>.mset.to`, and [your own domain](./02-guides/11-your-own-domain.md). A worker and a timer have no address |
 | Deploy action | `mainset/gh-actions/deploy@v1`                                                                                                   |
 

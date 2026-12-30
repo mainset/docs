@@ -13,7 +13,7 @@ with the public keys.
 | What     | Where                                                  |
 | -------- | ------------------------------------------------------ |
 | Base URL | `https://api.mainset.io/auth/v1`                       |
-| Console  | `https://my.mainset.io/<workspace>/auth`               |
+| Console  | `https://my.mainset.io/w/<workspace>/auth`             |
 | JWKS     | `https://api.mainset.io/auth/v1/.well-known/jwks.json` |
 
 ## Concepts
