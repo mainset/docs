@@ -81,8 +81,10 @@ share, such as `co.uk` (`400 public_suffix`).
 A workspace can have up to 10 domains, failed and expired ones included
 (`403 domain_limit_reached`): delete the ones you no longer use.
 
-**The domain is added to your workspace too,** if it isn't there yet: your apps can use it as well. That takes an owner
-with a confirmed email address (`403 owner_email_not_verified`), because we write there when something is wrong with it.
+**The domain is added to your workspace too,** if it isn't there yet: your apps can use it as well. That takes an
+owner with a confirmed email address (`403 owner_email_not_verified`), because we write there when
+something is wrong with it. In the console, whoever adds it needs a confirmed one too
+(`403 email_not_verified`).
 
 ## The records
 

@@ -232,7 +232,7 @@ See [Webhooks](../02-guides/06-webhooks.md).
 | `DELETE /audiences/:id`                      | `manage`         | `204`. Not while a broadcast goes to it: `409 audience_in_use`                                                                                            |
 | `GET /topics`                                | `read`           | `{ topics }`, all of them                                                                                                                                 |
 | `POST /topics`                               | `manage`         | `{ name, description?, default_subscribed }`. `201 { topic }`                                                                                             |
-| `GET /topics/:id`, `PATCH /topics/:id`       | `read`, `manage` | `{ topic }`, with `draft_broadcasts` for GET. PATCH takes `name` and `description` only                                                                   |
+| `GET /topics/:id`, `PATCH /topics/:id`       | `read`, `manage` | `{ topic }`; GET: `{ topic, draft_broadcasts }`. PATCH takes `name` and `description` only                                                                |
 | `DELETE /topics/:id`                         | `manage`         | `204`. Not while a broadcast goes to it: `409 topic_in_use`. Its drafts [ask for a topic again](../02-guides/08-broadcasts.md#when-its-topic-was-deleted) |
 
 See [Contacts, audiences and topics](../02-guides/07-contacts.md).

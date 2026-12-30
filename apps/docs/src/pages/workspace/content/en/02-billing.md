@@ -4,7 +4,7 @@ description: Add credit to your workspace, see what each product used and what i
 
 # Billing
 
-**Workspace** → **Billing** is where a workspace pays mainset. You add credit first, and what your products use is taken
+**Billing**, in the sidebar of your workspace, is where it pays mainset. You add credit first, and what your products use is taken
 from it. When it's used up, what costs something stops. **You can never owe us anything.**
 
 > [!NOTE]
@@ -24,9 +24,9 @@ used of them, at €0.
 
 ## Add credit
 
-1. **Workspace** → **Billing** → **Add credit**. An owner with a confirmed email address does it.
+1. Your workspace → **Billing** → **Add credit**. An owner with a confirmed email address does it.
 2. Choose €10, €25, €50 or €100, as far as [your limit](#how-much-you-can-add) goes.
-3. You pay on the page of Stripe, our payment company. VAT comes on top there, by your address. We never see your card's
+3. You pay on the page of Stripe, our payment company. It's open for an hour. VAT comes on top there, by your address. We never see your card's
    number.
 4. Your bank asks you to confirm the payment.
 5. Back in the console, the credit is there within a minute. Apps that had stopped for want of it start again by
@@ -46,8 +46,8 @@ workspace is. Credit that mainset gave you is used first, and ends with its mont
 | In 30 days, all of it |         €20         |    €100    |
 
 The seven days begin with your first payment. The limits are there because of stolen cards: a bank says weeks later that a
-payment wasn't its customer's. Do you need more? Write to [contact@mainset.io](mailto:contact@mainset.io): it
-can be up to €100 at once and €500 in 30 days.
+payment wasn't its customer's. Do you need more? From 90 days after your first payment on it can be up to €100 at once and €500 in 30
+days: write to [contact@mainset.io](mailto:contact@mainset.io).
 
 ### If it doesn't work
 
@@ -65,15 +65,16 @@ can be up to €100 at once and €500 in 30 days.
 They keep your apps running while you're away: when little credit is left, your card is charged for more. They are off
 until you turn them on.
 
-1. **Billing** → **Automatic top-ups** → **Set up**. Choose how much is added at a time, and the most in a month. It takes
-   your passkey. Nothing is charged yet.
+1. **Billing** → **Automatic top-ups** → **Set up**. Choose how much is added at a time, and the most in a month: whole euros,
+   €500 at most. It takes your passkey. Nothing is charged yet.
 2. Add credit once yourself, and tick **Keep this card for automatic top-ups**.
 
 From then on:
 
 - **When less than a fifth of the amount is left,** it's added: with €10, when less than €2 is left.
-- **Never more in a month than you set,** and never past [what you can add anyway](#how-much-you-can-add). Without VAT.
-- **All owners get an email** each time, and when it didn't work.
+- **Never more in a month than you set,** and never past [what you can add anyway](#how-much-you-can-add). Without VAT. A
+  month begins on the 1st at midnight UTC, and what you add yourself doesn't count in it.
+- **All owners get an email** each time, when it didn't work, and when one of these limits is in the way.
 - **One no of the bank is enough.** Nobody tries again: the card is forgotten, and you add credit once yourself to set
   another one up.
 - **After money back, it stops too.** When we send you a payment back, or your bank takes one back, the card is forgotten:

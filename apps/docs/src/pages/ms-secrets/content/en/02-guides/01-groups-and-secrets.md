@@ -14,13 +14,13 @@ Every change on this page is an owner's, and asks you to
 
 ## Secret groups
 
-Secrets → create a group:
+**Secret groups** → **New group**:
 
 | Field       | Notes                                                                     |
 | ----------- | ------------------------------------------------------------------------- |
 | Name        | 1–40 lowercase letters, digits and inner hyphens, unique in the workspace |
-| Description | Optional                                                                  |
-| Tier        | `prod` or `non_prod`, for life                                            |
+| Description | Optional, up to 200 characters                                            |
+| Tier        | **Production** (`prod`) or **Non-production** (`non_prod`), for life      |
 
 **The tier** decides which key encrypts the group's values, and where they may go:
 
@@ -48,14 +48,14 @@ A group can be renamed, and deleted once nothing uses it: unbind it and remove i
 
 ## Two kinds, and sealing
 
-| Kind          | How it's made                                                  | Can a person see it?                                                      |
-| ------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| **Entered**   | You paste it: keys other services gave you                     | An owner, after confirming with a passkey (see [Reveal](#reveal-a-value)) |
-| **Generated** | **Generate** makes a random value, for what only your apps use | Never. **Generate** again to rotate it                                    |
+| Kind          | How it's made                                                                           | Can a person see it?                                                      |
+| ------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **Entered**   | You paste it: keys other services gave you                                              | An owner, after confirming with a passkey (see [Reveal](#reveal-a-value)) |
+| **Generated** | msSecrets makes 32 random bytes (43 characters, base64url), for what only your apps use | Never. **Rotate** makes a new one                                         |
 
 Generated secrets suit anything only your own apps need, such as a session or webhook signing
 secret: nobody has to see them, so nobody can leak them by screenshot or copy-paste. A generated
-secret can't be overwritten with a typed value (`409 secret_is_generated`): generate a new one.
+secret can't be overwritten with a typed value (`409 secret_is_generated`): **Rotate** it instead.
 
 **Seal** an entered secret to make it like a generated one for people: it can never be shown
 again. Sealing can't be undone (`400 cannot_unseal`). A sealed secret's value can still be
@@ -65,8 +65,9 @@ Apps and CI runs get every secret of a group they may have, generated and sealed
 
 ## Versions
 
-Every new value, set or generated, is the secret's next **version** (1, 2, …), with who set it and
-when. msSecrets keeps the current value only: there is no earlier value to go back to.
+Every new value, set or generated, is the secret's next **version** (1, 2, …). The console shows
+when it was set, and whether by you or by another member. msSecrets keeps the current value only: there
+is no earlier value to go back to.
 
 A secret in a group bound to msHosting environments reaches them on their next deploy, a timer with its next run: see
 [Secrets in msHosting](./02-ms-hosting.md#a-change-needs-a-deploy).
@@ -93,12 +94,13 @@ An owner can reveal an **entered**, unsealed secret:
 3. The console shows the value for **30 seconds**, then hides it. The answer is never cached by
    the browser or a proxy.
 
-Confirming to see values emails you, and the workspace's other owners: "Ana confirmed it's them in
-Acme on mainset, to view secret values". A reveal is never silent: not to a co-owner, and
-not to someone with a stolen session. The confirmation lasts 5 minutes, so a few reveals in a row
-ask once, and email once.
+Confirming to see values emails you, and the workspace's other owners, at confirmed addresses:
+"ana@acme.com confirmed it's them with a passkey in the workspace "acme" on mainset, to view secret
+values". A reveal is never silent: not to a co-owner, and not to someone with a stolen session. The
+confirmation lasts 5 minutes, so a few reveals in a row ask once, and email once.
 
-The secret then shows when it was last revealed, and by whom.
+The secret then shows when it was last revealed, and whether by you or by another member. The email
+says who.
 
 Reveals are limited to 30 per 15 minutes per person and 200 a day per workspace. A generated or
 sealed secret answers `409 secret_not_revealable`.
@@ -106,7 +108,7 @@ sealed secret answers `409 secret_not_revealable`.
 ## When a value leaked
 
 Changing it here isn't enough: a leaked value must be changed **where it was issued** (in Stripe's
-dashboard, say). Then set the new value here, and deploy what uses it. For a generated secret,
-**Generate** again.
+dashboard, say). Then set the new value here (**Replace the value**), and deploy what uses it. For a
+generated secret, **Rotate** is enough.
 
-The audit log says who revealed each value, and when.
+**Activity** says when each value was revealed, and which CI runs fetched it.

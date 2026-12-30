@@ -23,20 +23,20 @@ an hour.
 }
 ```
 
-| Field                | Required | What it is                                                                                                                                                                                                 |
-| -------------------- | :------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `amount`             |    ✓     | In hundredths of the currency: `1900` is €19.00. A gateway has a lowest amount, [Stripe's](https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts) is €0.50: less is `422 amount_too_small` |
-| `currency`           |    ✓     | EUR, USD, GBP, CHF, PLN, CZK, RON, SEK, NOK, DKK, CAD, AUD, NZD or SGD                                                                                                                                     |
-| `description`        |    ✓     | What the buyer reads on the page and the invoice. Up to 250 characters                                                                                                                                     |
-| `success_url`        |    ✓     | Where they go after paying                                                                                                                                                                                 |
-| `cancel_url`         |    ✓     | Where they go when they don't pay                                                                                                                                                                          |
-| `reference`          |          | Your own id of the order. Never a name or an address                                                                                                                                                       |
-| `customer_reference` |          | Your own id of the buyer. The same one is the same customer at the gateway                                                                                                                                 |
-| `tax`                |          | `added`: the gateway works out the VAT and adds it on top. `none` by default. Turn on [Stripe Tax](https://docs.stripe.com/tax/set-up) in your account first                                               |
-| `tax_code`           |          | What the gateway calls the kind of thing you sell, for its VAT                                                                                                                                             |
-| `invoice`            |          | `true`: the gateway writes an invoice for the buyer                                                                                                                                                        |
-| `save_card`          |          | `true`: the card is kept, to [charge it later](./03-saved-cards.md)                                                                                                                                        |
-| `three_d_secure`     |          | `always`: the bank asks the card's owner each time. [When to use it](#when-a-card-is-stolen)                                                                                                               |
+| Field                | Required | What it is                                                                                                                                                                                                                     |
+| -------------------- | :------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `amount`             |    ✓     | In hundredths of the currency: `1900` is €19.00. A gateway has a lowest amount, [Stripe's](https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts) is €0.50: less is `422 amount_too_small`. At most `99999999` |
+| `currency`           |    ✓     | EUR, USD, GBP, CHF, PLN, CZK, RON, SEK, NOK, DKK, CAD, AUD, NZD or SGD                                                                                                                                                         |
+| `description`        |    ✓     | What the buyer reads on the page and the invoice. Up to 250 characters                                                                                                                                                         |
+| `success_url`        |    ✓     | Where they go after paying. Up to 2,000 characters                                                                                                                                                                             |
+| `cancel_url`         |    ✓     | Where they go when they don't pay                                                                                                                                                                                              |
+| `reference`          |          | Your own id of the order, up to 200 characters. Never a name or an address                                                                                                                                                     |
+| `customer_reference` |          | Your own id of the buyer, up to 200 characters. The same one is the same customer at the gateway                                                                                                                               |
+| `tax`                |          | `added`: the gateway works out the VAT and adds it on top. `none` by default. Turn on [Stripe Tax](https://docs.stripe.com/tax/set-up) in your account first                                                                   |
+| `tax_code`           |          | What the gateway calls the kind of thing you sell, for its VAT                                                                                                                                                                 |
+| `invoice`            |          | `true`: the gateway writes an invoice for the buyer                                                                                                                                                                            |
+| `save_card`          |          | `true`: the card is kept, to [charge it later](./03-saved-cards.md)                                                                                                                                                            |
+| `three_d_secure`     |          | `always`: the bank asks the card's owner each time. [When to use it](#when-a-card-is-stolen)                                                                                                                                   |
 
 A field that isn't one of these is refused, so a typing mistake never costs anybody money.
 
@@ -47,7 +47,8 @@ A field that isn't one of these is refused, so a typing mistake never costs anyb
 - the same request answers with the payment there is, and `200` instead of `201`;
 - another request with that key is `409 idempotency_key_reused`.
 
-A payment that nobody paid within the hour frees its key: the order gets a new page with the same one.
+A page that is over without being paid, after the hour or because you [closed it](#close-a-page), frees its key: the
+order gets a new page with the same one.
 
 ## What became of it
 

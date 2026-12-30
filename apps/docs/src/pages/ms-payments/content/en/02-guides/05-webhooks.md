@@ -38,12 +38,12 @@ POST /webhooks/ms-payments HTTP/1.1
 Host: shop.example
 Content-Type: application/json
 webhook-id: whd_…
-webhook-timestamp: 1767225600
+webhook-timestamp: 1798761600
 webhook-signature: v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=
 
 {
   "type": "payment.paid",
-  "created_at": "2027-01-01T00:00:00Z",
+  "created_at": "2027-01-01T00:00:00.000Z",
   "data": {
     "payment": { "id": "pmt_…", "status": "paid", "reference": "order-42", "total": 1900 }
   }
@@ -122,11 +122,12 @@ signature doesn't match. In Express: `express.raw({ type: 'application/json' })`
 
 ## When your app doesn't answer
 
-Anything but `2xx` is tried again after 5 seconds, 5 minutes, 30 minutes, 2 hours, 5 hours, 10 hours and 10 hours: eight
-times in 28 hours. Redirects aren't followed.
+Anything but `2xx` is tried again, with the same `webhook-id`, after 5 seconds, 5 minutes, 30 minutes, 2 hours, 5 hours,
+10 hours and 10 hours: eight times in 28 hours. Redirects aren't followed.
 
 The webhook's page shows each message with what your app answered, for 30 days, and can send one again. A webhook that
-only failed for five days is turned off. Turn it on again there once your app works.
+only failed for five days is turned off. Turn it on again there once your app works. What happened while it was
+off isn't sent.
 
 **You missed some?** Ask for all payments that changed since: `GET /payments?updated_since=…`
 ([the list](../03-reference/01-api.md#lists)).

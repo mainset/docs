@@ -321,12 +321,22 @@ scheduled ─► queued ─► sent ─► per recipient: delivered │ delayed 
 | `cancelled`  | Cancelled while it was [scheduled](#scheduling)          |
 | `suppressed` | Every recipient was suppressed. Nothing was sent         |
 
-A queued email the relay can't take yet is retried for about 2 hours, then fails. It fails too if
-the workspace's sending is paused or its domain is deleted before it goes out, or once it has
-waited 24 hours. While its API key is
-[suspended](./03-sending-levels.md#a-key-that-suddenly-sends-too-much) it's held: it goes out once
-the key is resumed. A recipient suppressed meanwhile is left out. `last_error` is a sentence ending
-in a code: `The relay refused it (message_rejected)`.
+A queued email the relay can't take yet is retried for about 2 hours, 8 times in all, then fails.
+While its API key is [suspended](./03-sending-levels.md#a-key-that-suddenly-sends-too-much) it's
+held: it goes out once the key is resumed. A recipient suppressed meanwhile is left out.
+
+`last_error` is a sentence ending in a code, such as `The relay refused it (message_rejected)`:
+
+| Code                                    | Means                                                                                          |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `expired`                               | It waited 24 hours                                                                             |
+| `sending_paused`                        | The workspace's [sending was paused](./03-sending-levels.md#paused-sending) before it went out |
+| `domain_removed`                        | Its domain was deleted before it went out                                                      |
+| `domain_not_verified`                   | Its domain wasn't your workspace's any more: see [Domains](./01-domains.md)                    |
+| `api_key_suspended`                     | Its key was still suspended after 24 hours                                                     |
+| `api_key_revoked`                       | Its key was suspended, then revoked                                                            |
+| `content_unavailable`, `internal_error` | Something on our side. Send it again; report the email's id if it lasts                        |
+| any other                               | The relay's own code: what it refused, or why it couldn't take it 8 times                      |
 
 Delivery is at least once: in rare failures an email can go out twice. It's counted once.
 
@@ -357,11 +367,11 @@ Each item: `id`, `from`, `subject` (`null` for a sensitive email), `status`, `re
 ([pagination](../03-reference/01-api.md#pagination)).
 
 An email msAuth sent from your app's
-[own address](/en/docs/ms-auth/guides/emails) is in the log too, with `"sent_by": "mainset"`.
+[own address](/en/docs/ms-auth/guides/emails) is in the log too.
 
-`GET /emails/:id` adds `sensitive`, `last_error`, `to`, `cc`, `bcc`, `reply_to`, the
-`recipients` with their status, the `events` (oldest first), and `html` and `text` while they're
-kept (72 hours; never for a sensitive email). Event types: `queued`, `scheduled`, `sent`, `failed`,
+`GET /emails/:id` adds `sent_by` (`"mainset"`, only for one that msAuth sent), `sensitive`,
+`last_error`, `to`, `cc`, `bcc`, `reply_to`, the `recipients` with their status, the `events` (oldest
+first), and `html` and `text` while they're kept (72 hours; never for a sensitive email). Event types: `queued`, `scheduled`, `sent`, `failed`,
 `cancelled`, `suppressed`, `delivered`, `delivery_delayed`, `bounced`, `complained`, `rejected`,
 and for a broadcast's message `clicked` and `unsubscribed`. An event's `detail` holds codes, the
 bounce type or a clicked link, and never an address.

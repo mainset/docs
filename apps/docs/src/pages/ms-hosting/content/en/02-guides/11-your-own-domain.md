@@ -10,11 +10,15 @@ Every environment of a web service or a static site has an address on `mset.to`.
 This page is for apps on mainset's servers. On [a server of your own](./16-own-server.md#a-domain) a domain needs another record.
 In [free](./18-free-apps.md#what-isnt-in-it) an app has only its address on `mset.to`.
 
+> [!NOTE]
+> We open this step by step. If the console says that domains of your own can't be added, it isn't open yet. The address on
+> `mset.to` works all the same.
+
 ## Add a domain
 
 You need access to where the domain's DNS is managed. That's usually where you bought it.
 
-1. In the console, open **Hosting**, your app, then **Settings** → **Domains**. Type the domain, and press
+1. In the console, open **msHosting**, your app, then **Settings** → **Domains**. Type the domain, and press
    **Add domain**.
 2. The console shows two DNS records. Add them at your DNS provider:
 

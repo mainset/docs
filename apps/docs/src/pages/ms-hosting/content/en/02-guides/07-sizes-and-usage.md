@@ -87,7 +87,7 @@ it should let go.
 
 ## This month's usage
 
-**Hosting** → **Usage** shows what the workspace used this month, app by app, and what's left. Two things run
+**msHosting** → **Usage** shows what the workspace used this month, app by app, and what's left. Two things run
 out, each on its own:
 
 - **Traffic:** everything your apps send, to visitors and to other services.
@@ -137,5 +137,5 @@ graphs are the same. Only pushing and keeping its images takes credit.
 
 ## A limit of your own
 
-**Hosting** → **Usage** → **A limit of your own**. An owner can set less than the month's credit. At that
+**msHosting** → **Usage** → **A limit of your own**. An owner can set less than the month's credit. At that
 amount all apps stop until the next month, or until you raise it. With 0, everything stops now.

@@ -38,3 +38,5 @@ with the public keys.
 2. [Sessions](./02-guides/01-sessions.md): keep the user signed in, and sign them out.
 3. [Verify requests](./02-guides/02-verify-requests.md): check the access token on your backend.
 4. [Emails](./02-guides/04-emails.md): send them from your own address, before you launch.
+
+Every call, with its fields and answers, is in the [API reference](./03-reference/02-api.md).

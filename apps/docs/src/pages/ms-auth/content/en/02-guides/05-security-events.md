@@ -31,8 +31,8 @@ const response = await fetch(
 );
 ```
 
-For the next page, pass `next_cursor` as `cursor`. Nobody reads another user's log, or another
-app's.
+`limit` is from 1 to 100, 20 by default. For the next page, pass `next_cursor` as `cursor`; on the
+last one it's `null`. Nobody reads another user's log, or another app's.
 
 ## An event
 
@@ -43,6 +43,7 @@ app's.
   "created_at": "2026-12-22T09:14:03.000Z",
   "ip": "203.0.113.7",
   "browser": "Chrome on macOS",
+  "client": { "browser": "Chrome", "os": "macOS" },
   "data": { "session_id": "ses_…", "method": "password", "second_factor": null }
 }
 ```
@@ -52,6 +53,8 @@ app's.
 - **`browser`** is named from a fixed list, never the User-Agent as it was sent: a failed sign-in's
   User-Agent is whoever tried's own words, and the log is shown to their target. `null` without
   one.
+- **`client`** is the same in two parts, for a text in your user's language. A part we don't know is
+  `null`.
 - **`data`** holds ids, names and counts. Never a password, a code, a token or a secret.
 
 ## The events
@@ -60,8 +63,8 @@ app's.
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `sign_in`          | A new session: a sign-in of any kind, or a sign-up that signs in                                                                    | `session_id`, `method` (`password`, `google`), `second_factor`                                                           |
 | `sign_in_failed`   | An existing account's wrong password. **Never for an email with no account**                                                        | `method`, `failed`                                                                                                       |
-| `password_reset`   | A reset link, or a verification link, set a new password and ended every session                                                    | `sessions_revoked`                                                                                                       |
-| `password_removed` | A never-verified account was signed in to by the address's verified owner, through [Google](./03-google-sign-in.md)                 | `reason` (`unverified_account_claimed`), `provider`, `sessions_revoked`                                                  |
+| `password_reset`   | A reset link, or a verification link, set a new password and ended every session                                                    | `sessions_revoked`, `passkeys_removed`, `recovery_codes_removed`                                                         |
+| `password_removed` | A never-verified account was signed in to by the address's verified owner, through [Google](./03-google-sign-in.md)                 | `reason` (`unverified_account_claimed`), `provider`, `sessions_revoked`, `passkeys_removed`, `recovery_codes_removed`    |
 | `sessions_revoked` | Sessions ended as an act of their own: by the user (one, or all), by your app, by disabling the user, or by a refresh token's reuse | `reason` (`revoked_by_user`, `revoked_by_app`, `user_disabled`, `refresh_token_reuse`), `count`, `session_id` (when one) |
 
 One event per act: a password reset counts the sessions it ended in its own event, not in a
@@ -81,7 +84,8 @@ event, and neither is a refresh.
 ## Passkeys and MFA reset
 
 Passkeys, a second factor at sign-in, and MFA reset are on the mainset console only, for now: an
-app's passkey routes answer `403 passkeys_unavailable`. So in your app, `second_factor` is `null`.
+app's passkey routes answer `403 passkeys_unavailable`. So in your app, `second_factor` is `null`,
+and `passkeys_removed` and `recovery_codes_removed` are `0`.
 
 The console's accounts also log their passkeys (`passkey_added`, `passkey_removed`), recovery codes
 (`recovery_codes_generated`, `recovery_code_used`), confirmations (`step_up`), a refused second

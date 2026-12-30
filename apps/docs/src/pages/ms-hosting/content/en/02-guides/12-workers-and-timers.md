@@ -107,7 +107,7 @@ print("stopped, with nothing left half done", flush=True)
 
 ### Make one
 
-1. **Hosting** → **Apps** → **New app**, and choose the kind **Worker**.
+1. **msHosting** → **Apps** → **New app**, and choose the kind **Worker**.
 2. Pick a [size](./07-sizes-and-usage.md#sizes). XS is enough for a small one.
 3. Add the [workflow file](./03-releases-from-ci.md#the-workflow-file), and connect the repository. That's the same as
    for a web service.
@@ -278,7 +278,7 @@ and then end as if nothing happened.
 
 ### Make one
 
-1. **Hosting** → **Apps** → **New app**, and choose the kind **Timer**.
+1. **msHosting** → **Apps** → **New app**, and choose the kind **Timer**.
 2. Give it a [schedule](#the-schedule) and a [time zone](#time-zones). Without a schedule it runs only when somebody
    asks.
 3. Add the [workflow file](./03-releases-from-ci.md#the-workflow-file), and connect the repository.
@@ -356,6 +356,9 @@ work twice without harm, let msHosting try again: in the app → **Settings** �
 - **It uses the version deployed last and the current settings.** So if you deploy a fix in between, the next try has it.
 - **The schedule comes first.** If the next set time is sooner than the next try, that run takes its place. The same goes
   for **Run now**.
+- **If it goes on like that, msHosting waits longer.** When all tries have failed, and the next time that comes within 12 hours
+  fails as well, it waits twice as long before each try, then four times, an hour at most. Once a run works, or you change
+  something in the app's settings, it waits as you set it.
 - **A run that took longer than 6 hours isn't tried again,** and neither is one that you started yourself.
 - **The owners get an email only when the last try has failed.**
 

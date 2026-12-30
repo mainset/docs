@@ -10,7 +10,7 @@ Put a small app online and show it to people. It costs nothing, needs no card, a
 service **falls asleep** while nobody visits it. The next visitor wakes it, and waits a moment.
 
 > [!NOTE]
-> We open this step by step. If you see no **Start for free** in **Hosting**, it isn't open yet:
+> We open this step by step. If you see no **Start for free** in **msHosting**, it isn't open yet:
 > [ask for access](./08-access-and-limits.md#ask-for-access) instead.
 
 ## What you get
@@ -46,7 +46,7 @@ An owner of the workspace does it. It takes:
 - a **GitHub account that is at least 90 days old.** You sign in to it, so that each person gets this once. We keep the
   account's number, and see none of your repositories.
 
-1. **Hosting** → **Start for free**.
+1. **msHosting** → **Start for free**.
 2. Accept the terms, and choose **Sign in to GitHub**. Say yes there, and you come back by yourself.
 3. The console checks that you're a person. Then your workspace is free, and what you deploy runs.
 4. [Create an app and connect its repository](../01-getting-started/01-quickstart.md#3-create-an-app).
@@ -74,6 +74,8 @@ lost: a form or a call to your API arrives whole.
   only what it needs, and do database migrations in the [release command](./01-web-services.md#the-release-command).
 - **If it takes longer than 30 seconds,** they get a page, "This app is waking up", which tries again by itself. A program gets it with the
   status 503, and `Retry-After` says when to ask again.
+- **If its server is full of apps that somebody uses,** they get another page after half a minute, "This app has to wait". It tries again by
+  itself too, with the same status 503.
 - **If it doesn't start,** they get a page that says so. What the app printed is in its [**Logs**](./01-web-services.md#what-your-app-prints).
 
 ### What is lost
@@ -119,7 +121,7 @@ an hour.
 
 300 hours are about ten a day for one app. **Traffic** is everything your apps send, static sites too.
 
-**Hosting** → **Usage** has both, and what each app took. The owners get an email at 75 % and at 90 %, and when it's used up:
+**msHosting** → **Usage** has both, and what each app took. The owners get an email at 75 % and at 90 %, and when it's used up:
 
 | What is used up | What stops                            | Its visitors see                |
 | --------------- | ------------------------------------- | ------------------------------- |
@@ -158,7 +160,7 @@ runs already can always get a new version.**
 
 ## When you add credit
 
-You add it in **Workspace** → [**Billing**](../../../../workspace/content/en/02-billing.md). We open that step by step, too: until it's open to you,
+You add it in your workspace → [**Billing**](../../../../workspace/content/en/02-billing.md). We open that step by step, too: until it's open to you,
 [ask for access](./08-access-and-limits.md#ask-for-access), which does the same for your apps.
 
 - **Your apps never sleep again.** Each moves to a server where nothing sleeps, usually within a few minutes. It stays online meanwhile,

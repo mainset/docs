@@ -61,7 +61,7 @@ A buyer who comes back to your page has proven nothing: they may have typed the 
 
 | Can                                                        | Owner | Member |
 | ---------------------------------------------------------- | :---: | :----: |
-| See payments, refunds, saved cards and gateways            |   ✓   |   ✓    |
+| See payments, refunds, saved cards, gateways and webhooks  |   ✓   |   ✓    |
 | Send money back, close a page, forget a saved card         |   ✓   |        |
 | Connect gateways, make API keys and webhooks, read the log |   ✓   |        |
 

@@ -33,6 +33,8 @@ or one of two rules:
 | Nearly all of its CPU used for many hours, with hardly a visitor in that time              | It looks like mining                                    |
 | The app's address, or a page of it that was reported, on Google's lists of dangerous sites | Browsers warn about it, and soon about the whole domain |
 
+With [free apps](./18-free-apps.md), a page on those lists stops everything in the workspace.
+
 A person at mainset is told each time a rule stops something, and can start it again. That rule then leaves the app
 alone for a week.
 
