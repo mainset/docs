@@ -13,7 +13,7 @@ Either way msHosting keeps the URL as a secret, and hands it to the app as a var
 
 ## Connect one
 
-1. **Hosting** → **Databases** → **Connect a database**. Give it a name, and paste its URL.
+1. **msHosting** → **Databases** → **Connect a database**. Give it a name, and paste its URL.
 2. **Attach…**, and pick the app and the environment.
 3. Deploy the app. It has the variable from its next deploy on. A [timer](./12-workers-and-timers.md#a-timer) needs no
    deploy: its next run has it.
@@ -32,10 +32,14 @@ connect one yet.
 
 ## Create one at Supabase
 
+> [!NOTE]
+> We open this step by step. If the console has no **Sign in to Supabase**, make the project at Supabase yourself, and
+> [connect it](#connect-one) by its URL.
+
 You need an account at [Supabase](https://supabase.com). What you get is a project of your own there, with a
 Postgres database.
 
-1. **Hosting** → **Databases** → **Sign in to Supabase**. There, pick your organization, and let mainset in.
+1. **msHosting** → **Databases** → **Sign in to Supabase**. There, pick your organization, and let mainset in.
 2. Back in the console, choose a name, a region, and the [library your app connects with](#which-library). The
    region nearest to your apps is marked.
 3. **Create database**. It takes Supabase one to three minutes, and you can close the page meanwhile.
@@ -124,7 +128,7 @@ over IPv4. These are refused:
 
 ## Let your app in
 
-Many databases let in only the addresses on a list. **Hosting** → **Databases** → **Addresses your apps call
+Many databases let in only the addresses on a list. **msHosting** → **Databases** → **Addresses your apps call
 from** has msHosting's. Add **all** of them: your app may run on another server after its next deploy, and a timer at
 each run.
 

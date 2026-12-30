@@ -20,8 +20,8 @@ In the console (your workspace → msAuth), create an app and copy its secret ke
   [Send from your own address](../02-guides/04-emails.md#send-from-your-own-address)).
 - **Allowed redirect URLs**: where social sign-in may return to, matched exactly (see
   [Sign in with Google](../02-guides/03-google-sign-in.md)).
-- **Sign-in methods**: email + password (the password's length, whether the email must be
-  verified first) and Google.
+- **Sign-in methods**: email + password and Google. For a password, its minimum length (10
+  characters by default, from 8 to 128; 256 at most), and whether the email must be verified first.
 
 URLs must be `https`, except on `localhost`. An app's name can't pass for a well-known brand's: it's
 who its emails are from.
@@ -44,7 +44,8 @@ const response = await fetch(`${MS_AUTH}/apps/${APP_ID}/sign-up`, {
 ```
 
 It answers `201 { user, session }`, or `202 { "status": "verification_required" }`, without a
-session, when the app requires a verified email.
+session, when the app requires a verified email. With `remember_me` the session lasts 30 days;
+without it, 1 day.
 
 ## 3. Sign them in
 

@@ -34,7 +34,8 @@ curl https://api.mainset.io/payments/v1/payments \
   }'
 ```
 
-`saved_card` takes the place of the two addresses and of `customer_reference`. The answer is a payment like any other,
+`saved_card` takes the place of the two addresses, of `customer_reference`, `save_card` and `three_d_secure`. `tax`,
+`tax_code` and `invoice` are as for a page. The answer is `201`, whatever the bank said, with a payment like any other,
 without a `url`:
 
 | `status`  | `failure`      | What happened, and what to do                                                                    |
@@ -66,7 +67,8 @@ before the card is charged. When it would be another amount than you asked for, 
 
 ## Show it, and forget it
 
-`GET /saved-cards?customer_reference=user-7` has `brand`, `last4` and `expires`, so that buyers know which card it is.
+`GET /saved-cards?customer_reference=user-7` has `brand`, `last4` and `expires` (`2029-04`), so that buyers know which card
+it is. Each can be null: a gateway doesn't always say.
 
 `DELETE /saved-cards/crd_…` forgets it, here and at the gateway. Do it when the buyer asks, and when they leave. In the console,
 an owner does it with their passkey: only the buyer can bring the card back.

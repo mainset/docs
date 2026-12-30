@@ -32,6 +32,7 @@ Fix the request; sending it again as it is fails the same way.
 | `invalid_request`   | The request can't be done as asked; `message` says why                                                 |
 | `invalid_cursor`    | Not a cursor msEmail gave: pass `next_cursor` as it came                                               |
 | `invalid_period`    | A usage period that isn't days (`YYYY-MM-DD`), runs backwards, or is over 366 days                     |
+| `public_suffix`     | A domain's `name` that many people share, such as `co.uk`: add your own below it                       |
 
 A `validation_failed` lists every problem at once. Each issue's `path` names the field, with list
 items by their index (`to.0`, `blocks.2.url`), and its `code` says what's wrong. Some you'll meet:
@@ -45,6 +46,8 @@ items by their index (`to.0`, `blocks.2.url`), and its `code` says what's wrong.
 | `invalid_domain`                        | A domain's `name` that isn't a domain msEmail can add                                                                          |
 | `invalid_format`                        | Not in the expected format, such as a date that isn't ISO 8601                                                                 |
 | `in_the_past`, `too_far_ahead`          | A `scheduled_at` that has passed (an email's: 5 minutes ago or more), or is over 30 days ahead                                 |
+| `in_the_future`                         | A `consent.at` that hasn't come yet                                                                                            |
+| `invalid_ip`                            | A `consent.ip` that isn't an IPv4 or IPv6 address                                                                              |
 | `invalid_variable`                      | A template's `{{` that doesn't start a variable                                                                                |
 | `unknown_variable`                      | A broadcast's `{{ … }}` that isn't `first_name`, `last_name` or `email`                                                        |
 | `url_not_allowed`, `invalid_url`        | A broadcast link with a scheme it can't have, or that isn't a URL                                                              |
@@ -76,6 +79,7 @@ Failed authentications are limited per IP: see [Rate limits](#rate-limits).
 | `owner_email_not_verified`        | No owner of the workspace has a confirmed email. Confirm yours in the console: the key works again at once, and domains can be added                                                                                          |
 | `email_not_verified`              | In the console: confirm your email before you add a domain, create an API key or a webhook, schedule an email or send a broadcast                                                                                             |
 | `domain_not_allowed`              | The key is held to another domain than `from`'s; or, when adding a domain, it's one of mainset's own                                                                                                                          |
+| `domain_reserved`                 | The domain you're adding is one of mainset's own                                                                                                                                                                              |
 | `sending_paused`                  | The workspace's sending is paused: Email → Settings says why. See [paused sending](../02-guides/03-sending-levels.md#paused-sending)                                                                                          |
 | `resume_not_allowed`              | In the console: only mainset can lift this pause                                                                                                                                                                              |
 | `recipient_not_allowed`           | A recipient isn't a confirmed sandbox recipient: in the sandbox, or for a broadcast's test. `details.fields` says which: `["to.1"]`                                                                                           |
@@ -120,7 +124,7 @@ Failed authentications are limited per IP: see [Rate limits](#rate-limits).
 | `contact_exists`                                                 | The address is a contact already: `details.contact_id` says which                                                                                                      |
 | `contact_not_confirmable`                                        | The contact `complained` or `bounced`: it can't be asked to subscribe again                                                                                            |
 | `broadcast_not_draft`                                            | Only a draft can be changed, deleted or sent                                                                                                                           |
-| `conflict`                                                       | The state doesn't allow it, such as asking for production access twice                                                                                                 |
+| `conflict`                                                       | The state doesn't allow it, such as asking for production access twice, or a draft that changed while it was being sent: `message` says which                          |
 
 ### 413 Payload Too Large
 
@@ -184,47 +188,49 @@ A refusal of the batch as a whole has no index: a body that isn't a list of 1–
 
 ## Limits
 
-| What                                     | Limit                                                                           |
-| ---------------------------------------- | ------------------------------------------------------------------------------- |
-| Recipients per email (`to`, `cc`, `bcc`) | 50                                                                              |
-| `reply_to`                               | 10 addresses                                                                    |
-| `html` and `text` together               | 512 KiB                                                                         |
-| `subject`                                | 998 characters                                                                  |
-| Headers, tags                            | 10 each                                                                         |
-| `scheduled_at`                           | 30 days ahead                                                                   |
-| A request body                           | 1 MB                                                                            |
-| A batch                                  | 100 emails, 5 MB                                                                |
-| `Idempotency-Key`                        | 256 characters, kept 30 days                                                    |
-| Domains per workspace                    | 10, failed ones included                                                        |
-| Link domains                             | One per domain                                                                  |
-| API keys per workspace                   | 50 active                                                                       |
-| Webhooks per workspace                   | 10                                                                              |
-| Templates per workspace                  | 200, each named in up to 64 characters                                          |
-| Template variables                       | 50 per template and per send, each value up to 2,000 characters                 |
-| Sandbox recipients per workspace         | 10                                                                              |
-| Audiences per workspace                  | 100                                                                             |
-| Contacts per workspace                   | 10,000, whatever their status                                                   |
-| Topics per workspace                     | 50                                                                              |
-| A broadcast                              | A name of up to 100 characters, a `preview_text` of up to 300, up to 100 blocks |
-| A broadcast's test                       | 1–5 confirmed sandbox recipients                                                |
+| What                                     | Limit                                                                                             |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Recipients per email (`to`, `cc`, `bcc`) | 50                                                                                                |
+| `reply_to`                               | 10 addresses                                                                                      |
+| `html` and `text` together               | 512 KiB                                                                                           |
+| `subject`                                | 998 characters                                                                                    |
+| Headers, tags                            | 10 each                                                                                           |
+| `scheduled_at`                           | 30 days ahead                                                                                     |
+| A request body                           | 1 MB                                                                                              |
+| A batch                                  | 100 emails, 5 MB                                                                                  |
+| `Idempotency-Key`                        | 256 characters, kept 30 days                                                                      |
+| Domains per workspace                    | 10, failed ones included                                                                          |
+| Link domains                             | One per domain                                                                                    |
+| API keys per workspace                   | 50 active, each named in up to 64 characters                                                      |
+| Webhooks per workspace                   | 10                                                                                                |
+| Templates per workspace                  | 200, each named in up to 64 characters                                                            |
+| Template variables                       | 50 per template and per send, each value up to 2,000 characters                                   |
+| Sandbox recipients per workspace         | 10                                                                                                |
+| Audiences per workspace                  | 100, each named in up to 64 characters                                                            |
+| Contacts per workspace                   | 10,000, whatever their status                                                                     |
+| A contact                                | First and last name of up to 100 characters, up to 100 audiences, a `consent.text` of up to 2,000 |
+| Topics per workspace                     | 50, each named in up to 64 characters, with a `description` of up to 300                          |
+| The sender profile                       | A company name of up to 200 characters, a postal address of up to 500                             |
+| A broadcast                              | A name of up to 100 characters, a `preview_text` of up to 300, up to 100 blocks                   |
+| A broadcast's test                       | 1–5 confirmed sandbox recipients                                                                  |
 
 What a workspace may send (recipients per day, requests per second) is its sending level's: see
 [Sending levels and limits](../02-guides/03-sending-levels.md).
 
 ## Rate limits
 
-| What                                        | Limit                                                            |
-| ------------------------------------------- | ---------------------------------------------------------------- |
-| Requests                                    | 600 a minute per API key                                         |
-| Failed authentications                      | 60 per 15 minutes per IP                                         |
-| Changes in the console                      | 120 per 15 minutes per person                                    |
-| Adding a domain                             | 60 in 15 minutes per workspace                                   |
-| Checking a domain                           | once per 10 s per domain                                         |
-| Sandbox confirmation emails                 | 10 a day per workspace; 3 in 7 days to one address, whoever asks |
-| Changing or checking a link domain          | 20 an hour per workspace                                         |
-| Resuming a suspended key, or paused sending | once in 24 hours each                                            |
-| Asking for access again once declined       | 24 hours later                                                   |
-| Confirmation emails to a contact            | 3 a day per contact                                              |
-| Asking a contact to subscribe again         | 2 in 30 days per contact, within the 3 a day                     |
+| What                                        | Limit                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Requests                                    | 600 a minute per API key                                                              |
+| Failed authentications                      | 60 per 15 minutes per IP                                                              |
+| Changes in the console                      | 120 per 15 minutes per person                                                         |
+| Adding a domain                             | 60 in 15 minutes per workspace                                                        |
+| Checking a domain                           | once per 10 s per domain                                                              |
+| Sandbox confirmation emails                 | 10 a day per workspace; 50 a day per person; 3 in 7 days to one address, whoever asks |
+| Changing or checking a link domain          | 20 an hour per workspace                                                              |
+| Resuming a suspended key, or paused sending | once in 24 hours each                                                                 |
+| Asking for access again once declined       | 24 hours later                                                                        |
+| Confirmation emails to a contact            | 3 a day per contact                                                                   |
+| Asking a contact to subscribe again         | 2 in 30 days per contact, within the 3 a day                                          |
 
 Past one: `429 too_many_requests`, with `Retry-After`.

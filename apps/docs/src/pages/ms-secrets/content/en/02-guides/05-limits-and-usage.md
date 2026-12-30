@@ -8,14 +8,14 @@ msSecrets is free for every workspace, within these limits.
 
 ## Limits
 
-| What                   | Free   | Past it                                                   |
-| ---------------------- | ------ | --------------------------------------------------------- |
-| Secret groups          | 20     | `409 limit_reached`, `details.limit: secret_groups`       |
-| Secrets, in all groups | 300    | `409 limit_reached`, `details.limit: secrets`             |
-| Secrets in one group   | 100    | `409 limit_reached`, `details.limit: secrets_per_group`   |
-| A value                | 32 KiB | `400 value_too_long` (32,768 bytes of UTF-8)              |
-| CI grants per group    | 10     | `409 limit_reached`, `details.limit: ci_access_per_group` |
-| CI fetches per day     | 2,000  | `429 too_many_requests`                                   |
+| What                   | Free   | Past it                                                                             |
+| ---------------------- | ------ | ----------------------------------------------------------------------------------- |
+| Secret groups          | 20     | `409 limit_reached`, `details.limit: secret_groups`                                 |
+| Secrets, in all groups | 300    | `409 limit_reached`, `details.limit: secrets`                                       |
+| Secrets in one group   | 100    | `409 limit_reached`, `details.limit: secrets_per_group`                             |
+| A value                | 32 KiB | `400 value_too_long` (32,768 bytes of UTF-8), or `413 payload_too_large` over 64 KB |
+| CI grants per group    | 10     | `409 limit_reached`, `details.limit: ci_access_per_group`                           |
+| CI fetches per day     | 2,000  | `429 too_many_requests`                                                             |
 
 `limit_reached` says which limit in `details.limit`, and its size in `details.max`.
 
@@ -39,7 +39,8 @@ Past a rate limit, the answer is `429 too_many_requests`, with a `Retry-After` h
 
 ## Usage
 
-msSecrets counts what your workspace uses. The console's workspace home shows it.
+msSecrets counts what your workspace uses. **Usage** shows it by day, for a period of up to 366 days, and
+the workspace's home for this month.
 
 | Meter                | Unit          | Counts                                     |
 | -------------------- | ------------- | ------------------------------------------ |

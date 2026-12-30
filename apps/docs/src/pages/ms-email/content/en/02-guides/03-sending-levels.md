@@ -29,7 +29,7 @@ Once its owner presses **Confirm**, you can send to it.
 - A link is valid for 7 days; an address still unconfirmed after 7 days is removed. Adding it again
   sends a new link, if the last went out over a minute ago.
 - Confirmation emails go to people who may not know you, so they're capped: 10 a day per workspace,
-  and 3 in 7 days to one address, whoever asks (`429 too_many_requests`).
+  50 a day per person, and 3 in 7 days to one address, whoever asks (`429 too_many_requests`).
 - They can stop your test mail at any time, from the link in that confirmation. The address is then
   gone from your list.
 
@@ -164,7 +164,8 @@ msEmail checks that:
 - the sender profile has your company's name and postal address;
 - a [link domain](./01-domains.md#link-domains) works: unsubscribe links are on it.
 
-Then say where the list comes from, how people agreed, and paste a typical broadcast. mainset reads
-it, and answers as it does for production access. Until then you can write and preview drafts.
+Then say where the list comes from (20–2,000 characters), choose how people agreed, and paste a
+typical broadcast as text (20–5,000). It takes your passkey. mainset reads it, and answers as it does
+for production access. Until then you can write and preview drafts.
 
 Broadcasts count against the same daily limit as your transactional mail.

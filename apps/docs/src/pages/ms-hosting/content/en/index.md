@@ -1,6 +1,6 @@
 ---
 title: Overview
-description: msHosting runs your web services, static sites, workers and timers on mainset's servers, in Node.js, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go, Rust or any container, deployed from GitHub Actions without a key.
+description: msHosting runs your web services, static sites, workers and timers on mainset's servers, in Node.js, Bun, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go, Rust or any container, deployed from GitHub Actions without a key.
 ---
 
 msHosting runs your app on mainset's servers. An app is one of four kinds:
@@ -10,7 +10,7 @@ msHosting runs your app on mainset's servers. An app is one of four kinds:
 - **Worker:** a program that runs all the time in the background, such as a queue's consumer or a bot.
 - **Timer:** a program that runs at set times and ends, such as a nightly clean-up.
 
-A program in Node.js, Python, Ruby, PHP, Java, .NET, Go or Rust [needs no Dockerfile](./02-guides/14-without-a-dockerfile.md).
+A program in Node.js, Bun, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go or Rust [needs no Dockerfile](./02-guides/14-without-a-dockerfile.md).
 Anything else that runs in a container works with one.
 
 A pull request can have [a copy of the app](./02-guides/15-previews.md) to itself, until it's closed.
@@ -29,8 +29,10 @@ It runs on mainset's servers, or on [a server you rent yourself](./02-guides/16-
 
 ## Early access
 
-msHosting is in early access. Any workspace can set up its apps. To run them on mainset's servers there are two ways,
-and neither needs a card:
+msHosting is in early access, and we let workspaces in step by step. If the console says that it isn't available in yours,
+write to [contact@mainset.io](mailto:contact@mainset.io) and say what you want to run.
+
+To run apps on mainset's servers there are two ways, and neither needs a card:
 
 - **[For free](./02-guides/18-free-apps.md):** a small app or two, that sleep while nobody visits them. The next visitor wakes one,
   and waits a moment. It takes a GitHub account that is at least 90 days old.
@@ -38,7 +40,8 @@ and neither needs a card:
   promise how long that takes.
 
 > [!NOTE]
-> We open free apps step by step. Where they're open, the console offers **Start for free**.
+> We open free apps and [servers of your own](./02-guides/16-own-server.md) step by step, too. Where they're open, the console offers
+> **Start for free** and **Servers**.
 
 A workspace gets this much, for all its apps together:
 
@@ -78,7 +81,7 @@ by themselves with the new month. [Access and limits](./02-guides/08-access-and-
 
 A change to an environment for visitors also asks you to confirm it's you, with your passkey:
 [what asks for it](./03-reference/01-errors.md#confirming-its-you). Every change, whoever made it, is in
-Hosting → Activity.
+**msHosting** → **Activity**.
 
 Members see the values of variables. Passwords and keys belong in [msSecrets](/en/docs/ms-secrets),
 which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).

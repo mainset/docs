@@ -38,7 +38,7 @@ address, variables and history are gone for good. Its databases stay in the work
 least one.
 
 **Your workspace has one list of names** for all its apps, and for msSecrets: `staging` is for the same thing in
-each of them. It's in **Hosting** → **Settings** → **Environments**, with 20 names at most. A name that no app
+each of them. It's in **msHosting** → **Settings** → **Environments**, with 20 names at most. A name that no app
 uses can be removed there.
 
 ## Deploying

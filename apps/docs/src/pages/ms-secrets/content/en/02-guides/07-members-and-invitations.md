@@ -31,13 +31,14 @@ to [confirm it's you](./04-passkeys-and-step-up.md), then emails them a link.
 
 Your own address has to be confirmed too: the person you invite sees it.
 
-| Limit                      |                                                |
-| -------------------------- | ---------------------------------------------- |
-| Members per workspace      | 50                                             |
-| Pending invitations        | 50 per workspace                               |
-| Workspaces you can be in   | 10                                             |
-| Invitations sent           | 20 a day per workspace, 50 a day per person    |
-| Invitations to one address | 3 a week from one workspace, 5 a week from all |
+| Limit                             |                                                |
+| --------------------------------- | ---------------------------------------------- |
+| Members per workspace             | 50                                             |
+| Pending invitations               | 50 per workspace                               |
+| Workspaces you can be in          | 10                                             |
+| Invitations sent                  | 20 a day per workspace, 50 a day per person    |
+| Invitations to one address        | 3 a week from one workspace, 5 a week from all |
+| Roles changed, and people removed | 50 a day per person                            |
 
 ## Change a role, remove someone, leave
 
@@ -49,8 +50,11 @@ Your own address has to be confirmed too: the person you invite sees it.
 
 > [!WARNING]
 > API keys belong to the workspace, not to the person who made them. They keep working when that
-> person goes, so replace any they may have a copy of: msAuth's secret keys, msEmail's API keys, and
-> what your CI uses.
+> person goes, so replace any they may have a copy of: msAuth's secret keys, the API keys of msEmail and
+> msPayments, and what your CI uses.
+>
+> After an owner, also look through what they set up: GitHub repositories that deploy or fetch secrets,
+> servers connected to msHosting, log services, webhooks, payment gateways, and passwords for visitors.
 
 ## Who hears of it
 
@@ -66,5 +70,5 @@ who did what, and when.
 
 ## Close a workspace, or your account
 
-The console has no button for it: write to mainset, from the address of an owner of the workspace,
-or of the account. Neither can be undone.
+The console has no button for it: write to [contact@mainset.io](mailto:contact@mainset.io), from the address of
+an owner of the workspace, or of the account. Neither can be undone.

@@ -26,11 +26,12 @@ curl https://api.mainset.io/email/v1/audiences \
 
 It answers `201 { audience }`, with its `contact_count` and `subscribed_count`.
 
-- `name` is unique in the workspace (`409 audience_name_taken`). Up to 100 audiences
-  (`403 audience_limit_reached`).
-- `double_opt_in` is on unless you turn it off; `from` is required while it's on (see below).
+- `name` is up to 64 characters, and unique in the workspace (`409 audience_name_taken`). Up to 100
+  audiences (`403 audience_limit_reached`).
+- `double_opt_in` is on unless you turn it off; `from` is required while it's on (see below). It has
+  to be on a verified domain of yours (`422 domain_not_verified`).
 - An audience a broadcast is `scheduled` or `sending` to can't be deleted (`409 audience_in_use`,
-  with `details.broadcast_id`).
+  with `details.broadcast_id`). Deleting one keeps its contacts.
 
 ### Double opt-in
 
@@ -79,16 +80,16 @@ It answers `201 { contact }`. An address that's a contact already answers `409 c
 with `details.contact_id`. A workspace can have up to 10,000 contacts, whatever their status
 (`403 contact_limit_reached`).
 
-| Field                     | Notes                                                               |
-| ------------------------- | ------------------------------------------------------------------- |
-| `email`                   | Required                                                            |
-| `first_name`, `last_name` | Optional, for [personalisation](./08-broadcasts.md#personalisation) |
-| `audience_ids`            | The audiences to add it to                                          |
-| `topics`                  | `{ "<topic id>": true \| false }`: in or out of each topic          |
-| `consent`                 | Required: see below                                                 |
+| Field                     | Notes                                                                                                    |
+| ------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `email`                   | Required                                                                                                 |
+| `first_name`, `last_name` | Optional, for [personalisation](./08-broadcasts.md#personalisation): one line, up to 100 characters each |
+| `audience_ids`            | The audiences to add it to, up to 100                                                                    |
+| `topics`                  | `{ "<topic id>": true \| false }`: in or out of each topic                                               |
+| `consent`                 | Required: see below                                                                                      |
 
 A contact: `id`, `email`, `first_name`, `last_name`, `status`, `audience_ids`, `topics` (its own
-choices; a topic not there is at its default), `consent` (in `GET /contacts/:id` only),
+choices; a topic not there is at its default), `consent` (not in the list of `GET /contacts`),
 `confirmed_at`, `unsubscribed_at`, `created_at`, `updated_at`.
 
 **A new contact for a suppressed address** starts as the suppression says (`complained`,
@@ -101,12 +102,12 @@ Every contact carries the proof of its consent: where it came from, when, from w
 wording the person agreed to. Data protection law (the GDPR among others) asks you to be able to
 show it; msEmail keeps it with the contact, encrypted.
 
-| Field    | Is                                                                           |
-| -------- | ---------------------------------------------------------------------------- |
-| `source` | Required: `form` (your sign-up form), `import`, `api` or `existing_customer` |
-| `text`   | The wording next to the checkbox or button the person used                   |
-| `ip`     | The IP address they agreed from                                              |
-| `at`     | When they agreed: now if left out, and never in the future                   |
+| Field    | Is                                                                                 |
+| -------- | ---------------------------------------------------------------------------------- |
+| `source` | Required: `form` (your sign-up form), `import`, `api` or `existing_customer`       |
+| `text`   | The wording next to the checkbox or button the person used, up to 2,000 characters |
+| `ip`     | The IP address they agreed from, IPv4 or IPv6                                      |
+| `at`     | When they agreed, in ISO 8601: now if left out, and never in the future            |
 
 Confirming through a double opt-in link adds when and from which IP they confirmed.
 
@@ -182,12 +183,13 @@ curl https://api.mainset.io/email/v1/topics \
   contact or on the preferences page.
 
 `default_subscribed` is required, and set once: `PATCH` changes only `name` and `description`.
-Names are unique (`409 topic_name_taken`), up to 50 topics (`403 topic_limit_reached`).
+A name is up to 64 characters and unique (`409 topic_name_taken`), a description up to 300. Up to 50
+topics (`403 topic_limit_reached`).
 
 **Deleting a topic** isn't possible while a broadcast is `scheduled` or `sending` to it
 (`409 topic_in_use`). Drafts for it stay, but can't be sent until you
 [choose again](./08-broadcasts.md#when-its-topic-was-deleted): they never go to the whole audience by
-themselves. `GET /topics/:id` says how many there are, in `draft_broadcasts`.
+themselves. `GET /topics/:id` says how many there are: `{ topic, draft_broadcasts }`.
 
 ## Deleting a contact
 
@@ -214,7 +216,7 @@ those suppressions.
 | `GET`, `PATCH`, `DELETE /audiences/:id` | `read` / `manage` | `{ audience }`; `DELETE`: `204`                                                                                      |
 | `GET /topics`                           | `read`            | `{ topics }`: all of them                                                                                            |
 | `POST /topics`                          | `manage`          | `{ name, description?, default_subscribed }`. `201 { topic }`                                                        |
-| `GET`, `PATCH`, `DELETE /topics/:id`    | `read` / `manage` | `{ topic }`, with `draft_broadcasts` for `GET`; `PATCH` takes `name`, `description`; `DELETE`: `204`                 |
+| `GET`, `PATCH`, `DELETE /topics/:id`    | `read` / `manage` | `{ topic }`; `GET`: `{ topic, draft_broadcasts }`; `PATCH` takes `name`, `description`; `DELETE`: `204`              |
 
 Contacts count as usage while subscribed: see [Usage](./09-usage-and-retention.md).
 [Webhooks](./06-webhooks.md) tell you as contacts subscribe and unsubscribe.
