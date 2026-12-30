@@ -13,7 +13,8 @@ In the console: **msPayments** → **Webhooks** → **Add a webhook**. Choose te
 hears. It takes a confirmed email address and your passkey. The signing secret, `whsec_…`, is shown **once**: keep it
 with your app's secrets, as `MS_PAYMENTS_WEBHOOK_SECRET`.
 
-- The address is public and begins with `https://`. An address inside of a private network is refused.
+- The address is public, begins with `https://` and can be reached over IPv4. An address inside of a private network is
+  refused.
 - A workspace has up to 10 webhooks. One for test payments never hears of a real one.
 - **Send a test message** on the webhook's page sends one with the type `test`, without a payment.
 
