@@ -202,7 +202,7 @@ draft ──send──► scheduled ──due──► sending ──► sent
 `failure_reason` is the code of what stopped it: `broadcasts_not_enabled`,
 `sender_profile_required`, `sending_paused`, `domain_not_verified`, `domain_not_allowed`,
 `unsafe_link`, `validation_failed` (its content can't be sent as it is), `audience_deleted`,
-`bounce_rate` (the [early stop](#the-early-stop)), `link_domain_required` or `api_key_suspended` (it
+`bounce_rate` (the [early stop](#the-early-stop)), `link_domain_required`, `api_key_suspended` or `workspace_closing` (it
 [waited](#when-it-waits) 24 hours), or `api_key_revoked`.
 
 **Cancel** a `scheduled` or `sending` broadcast with `POST /broadcasts/:id/cancel`: it answers
@@ -280,12 +280,13 @@ on as [any email](./02-sending.md#statuses) (a pause fails them).
 
 ### When it waits
 
-Two things hold a broadcast instead of failing it. `paused_reason` says which, and the console too:
+Three things hold a broadcast instead of failing it. `paused_reason` says which, and the console too:
 
-| `paused_reason`        | It goes on once                                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `link_domain_required` | `from`'s domain has a working link domain again                                                              |
-| `api_key_suspended`    | the API key that sent it, [suspended](./03-sending-levels.md#a-key-that-suddenly-sends-too-much), is resumed |
+| `paused_reason`        | It goes on once                                                                                                |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `link_domain_required` | `from`'s domain has a working link domain again                                                                |
+| `api_key_suspended`    | the API key that sent it, [suspended](./03-sending-levels.md#a-key-that-suddenly-sends-too-much), is resumed   |
+| `workspace_closing`    | an owner [keeps the workspace](../../../../workspace/content/en/03-close.md#keep-it-after-all) that is closing |
 
 After 24 hours it's `failed`: a newsletter nobody expects days later is worse. Revoking a suspended
 key fails its broadcasts at once (`api_key_revoked`).

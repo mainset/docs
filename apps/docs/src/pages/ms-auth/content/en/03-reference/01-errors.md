@@ -57,7 +57,10 @@ people: with a sign-in's code, or with a link that sets a new password. So when 
 over, the apps from before are paused: every call to them answers `403 app_paused`, they send no
 emails, and the links they had emailed do nothing.
 
-Open the app in the console. It lists what to check: its redirect URLs and origins, the pages its
+**While its workspace is being closed,** an app is paused too. Its users can still sign out. It works again when an owner
+[keeps the workspace](../../../../workspace/content/en/03-close.md#keep-it-after-all).
+
+Otherwise open the app in the console. It lists what to check: its redirect URLs and origins, the pages its
 emails link to, its Google client, its sender and its users. Put right what isn't yours, then turn
 the app on. Make a new secret key too: the ones from before are revoked. Each of these takes your
 passkey.

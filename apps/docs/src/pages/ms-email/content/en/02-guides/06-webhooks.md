@@ -270,8 +270,10 @@ kept of it can't be read, which is on our side. While a delivery waits, it can a
 - `owner_email_not_verified`: no owner of the workspace has a confirmed email. Webhooks get nothing
   until one has: confirm yours in the console, and what waits is sent at its next retry.
 - `auth_unavailable`: msEmail couldn't check that just now, and tries again.
+- `workspace_closing`: an owner is [closing the workspace](../../../../workspace/content/en/03-close.md#keep-it-after-all). What waits is sent at its next retry once an owner
+  keeps it.
 
-Neither counts toward disabling the webhook.
+None of them counts toward disabling the webhook.
 
 **A webhook whose attempts have all failed for 5 days is disabled** (`disabled_reason: "failing"`),
 and the console says so. Any success ends the run of failures. A disabled webhook gets no new

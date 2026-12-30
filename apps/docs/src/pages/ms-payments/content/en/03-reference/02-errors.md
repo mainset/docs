@@ -40,14 +40,16 @@ after `429`, `503`, and `409 payment_in_progress`. The others stay as they are u
 
 ## The key
 
-| Status | Code                       | What it means, and what to do                                         |
-| :----: | -------------------------- | --------------------------------------------------------------------- |
-|  401   | `api_key_required`         | No key was sent                                                       |
-|  401   | `invalid_api_key`          | Unknown, or revoked                                                   |
-|  403   | `permission_denied`        | The key can't do this. `details.permission` says what it would need   |
-|  403   | `owner_email_not_verified` | An owner of the workspace confirms their email address in the console |
-|  404   | `product_not_available`    | msPayments isn't open to this workspace yet                           |
-|  503   | `auth_unavailable`         | We can't check your workspace right now. Again in a moment            |
+| Status | Code                       | What it means, and what to do                                                                                                               |
+| :----: | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+|  401   | `api_key_required`         | No key was sent                                                                                                                             |
+|  401   | `invalid_api_key`          | Unknown, or revoked                                                                                                                         |
+|  403   | `permission_denied`        | The key can't do this. `details.permission` says what it would need                                                                         |
+|  403   | `owner_email_not_verified` | An owner of the workspace confirms their email address in the console                                                                       |
+|  403   | `workspace_closing`        | An owner is [closing the workspace](../../../../workspace/content/en/03-close.md#keep-it-after-all). Keys work again once an owner keeps it |
+|  403   | `account_closing`          | In the console: your account is [being deleted](../../../../workspace/content/en/03-close.md#delete-your-account). Keep it first            |
+|  404   | `product_not_available`    | msPayments isn't open to this workspace yet                                                                                                 |
+|  503   | `auth_unavailable`         | We can't check your workspace right now. Again in a moment                                                                                  |
 
 ## The gateway
 

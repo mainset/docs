@@ -130,5 +130,5 @@ They are the same for every workspace:
 
 ## Closing a workspace
 
-To have everything of your workspace deleted, write to [contact@mainset.io](mailto:contact@mainset.io) from an
-owner's address. To leave msHosting alone, delete the apps in the console.
+An owner closes it in its **Settings**, and can undo that for 7 days:
+[Close a workspace](../../../../workspace/content/en/03-close.md). To leave msHosting alone, delete the apps in the console.
