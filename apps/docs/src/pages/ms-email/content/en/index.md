@@ -56,18 +56,18 @@ doubling every 7 days up to 50,000 (**grown**). See
 
 ## Concepts
 
-| Thing       | Looks like | Notes                                                                                     |
-| ----------- | ---------- | ----------------------------------------------------------------------------------------- |
-| Domain      | `dom_…`    | A domain you send from, once its DNS records are verified.                                |
-| API key     | `ms_ek_…`  | **Server only.** Shown once. `full`, or `sending` only (optionally held to one domain).   |
-| Email       | `msg_…`    | One message, to up to 50 recipients, each with a delivery status of its own.              |
-| Suppression | `sup_…`    | An address the workspace stops sending to: all mail, or broadcasts only (an unsubscribe). |
-| Template    | `tpl_…`    | A subject and content with `{{ variables }}`, escaped for you.                            |
-| Webhook     | `whk_…`    | Your HTTPS endpoint, told about deliveries, bounces, clicks… Signed.                      |
-| Contact     | `con_…`    | A person you may send broadcasts to, with the proof of their consent.                     |
-| Audience    | `aud_…`    | A list of contacts, with double opt-in by default.                                        |
-| Topic       | `top_…`    | A kind of broadcast a contact can leave while keeping the others.                         |
-| Broadcast   | `bro_…`    | A newsletter to an audience, built from blocks.                                           |
+| Thing       | Looks like | Notes                                                                                                                          |
+| ----------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Domain      | `dom_…`    | A domain you send from, once its DNS records are verified.                                                                     |
+| API key     | `ms_ek_…`  | **Server only.** Shown once. `full`, or `sending` only (optionally held to one domain). Sends broadcasts only if you allow it. |
+| Email       | `msg_…`    | One message, to up to 50 recipients, each with a delivery status of its own.                                                   |
+| Suppression | `sup_…`    | An address the workspace stops sending to: all mail, or broadcasts only (an unsubscribe).                                      |
+| Template    | `tpl_…`    | A subject and content with `{{ variables }}`, escaped for you.                                                                 |
+| Webhook     | `whk_…`    | Your HTTPS endpoint, told about deliveries, bounces, clicks… Signed.                                                           |
+| Contact     | `con_…`    | A person you may send broadcasts to, with the proof of their consent.                                                          |
+| Audience    | `aud_…`    | A list of contacts, with double opt-in by default.                                                                             |
+| Topic       | `top_…`    | A kind of broadcast a contact can leave while keeping the others.                                                              |
+| Broadcast   | `bro_…`    | A newsletter to an audience, built from blocks.                                                                                |
 
 ## Roles
 
