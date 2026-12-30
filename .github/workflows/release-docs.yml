@@ -1,15 +1,13 @@
 name: Release docs
 
 # Manual only: Actions → Release docs → Run workflow, from main. Builds the
-# static docs, packs them into an image (files only, nothing runs) and publishes
-# it as a release of the docs' app on msHosting, deployed straight to `production`.
-# The app is one of mainset's own, on mainset.io's server, with these routes:
+# static docs and deploys them to `production` of the docs' app on msHosting, as
+# any customer deploys theirs: with the published action. The app has an address
+# of its own under mset.to, and mainset.io fetches these from it (the website
+# repository's deploy/README.md → The docs):
 #   mainset.io/{lang}/docs/…    the pages
 #   mainset.io/docs-assets/…    their scripts, styles and fonts
 # Rolling back is the console's: an earlier release, no rebuild.
-# NOTE: not with `mainset/gh-actions/deploy`, as customers do: it pushes to
-# msHosting's own registry, and mainset.io's server runs only images from
-# ghcr.io/mainset (the api repository's services/ms-hosting/docs/images-and-deploys.md).
 on:
   workflow_dispatch:
 
@@ -23,7 +21,7 @@ permissions:
   contents: read
 
 # !IMPORTANT: two jobs, on two machines. A build runs the code of hundreds of npm
-# packages, and `release` may push images and publish on mainset.io. So `build` has
+# packages, and `release` may publish what readers get on mainset.io. So `build` has
 # no right but to read, and `release` installs and builds nothing: it takes files.
 jobs:
   build:
@@ -46,8 +44,8 @@ jobs:
       # The docs apps import @mainset/docs-kit from its dist/ output
       - uses: ./.github/actions/build-packages
 
-      # NOTE: the app's routes are `/{lang}/docs` and `/docs-assets`, and nothing
-      # else is served: whatever a page loads has to be under one of them.
+      # NOTE: mainset.io asks the app for `/{lang}/docs` and `/docs-assets`, and for
+      # nothing else: whatever a page loads has to be under one of them.
       - name: Build static docs
         run: pnpm run build:static
         working-directory: apps/docs
@@ -69,12 +67,10 @@ jobs:
 
   release:
     needs: build
-    # NOTE: files only, for any CPU: nothing is built for msHosting's Arm servers
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     permissions:
-      packages: write # Required to push the image to GitHub Container Registry
       id-token: write # Required to prove to msHosting which repository and workflow this is
 
     # !IMPORTANT: no step here may install a package, or run anything out of the build.
@@ -83,62 +79,11 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ needs.build.outputs.artifact }}
-          path: ${{ runner.temp }}/pages
+          path: pages
 
-      # NOTE: BuildKit by version and digest. Without a word it's the newest of the day, a
-      # privileged container in the job that may push the image
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Deploy
+        uses: mainset/gh-actions/deploy@33bc24e83d83ed7db6d611522e48ee82744021c5 # v1.1.1
         with:
-          cache-binary: false
-          driver-opts: image=moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      # NOTE: msHosting serves an image's /site as it is, each file at its URL's path.
-      - name: Write the image's Dockerfile
-        run: printf 'FROM scratch\nCOPY . /site\n' > "$RUNNER_TEMP/Dockerfile"
-
-      # NOTE: msHosting deploys it by its digest, the tag is for people.
-      - name: Build and push image
-        id: push
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: ${{ runner.temp }}/pages
-          file: ${{ runner.temp }}/Dockerfile
-          push: true
-          provenance: false
-          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
-
-      # NOTE: msHosting checks the token GitHub signs for this run: the repository
-      # and its owner by id, the workflow and the branch (the app's CI settings in
-      # the console). The body only says which app, which image and where to.
-      - name: Publish the release
-        run: |
-          IMAGE="ghcr.io/${REPOSITORY,,}@$DIGEST"
-          TOKEN="$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.$REMOTE_DOMAIN/hosting" | jq -r .value)"
-          echo "::add-mask::$TOKEN"
-          ANSWER="$(jq -n --arg app "$APP_ID" --arg image "$IMAGE" \
-            '{app_id: $app, image: $image, deploy_to: "production"}' \
-            | curl -sS --fail-with-body -X POST "https://api.$REMOTE_DOMAIN/hosting/v1/releases" \
-              -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' --data-binary @-)" \
-            || { echo "$ANSWER" >&2; exit 1; }
-          RELEASE="$(jq -r .release.id <<< "$ANSWER")"
-          DEPLOY="$(jq -r '.deploy_id // empty' <<< "$ANSWER")"
-          # NOTE: the environment follows CI only while the app says so (its settings →
-          # Deploy what CI publishes). Otherwise the release waits in the console.
-          if [ -z "$DEPLOY" ]; then
-            echo "::warning::Released $RELEASE but not deployed ($(jq -r .deploy_skipped <<< "$ANSWER")): deploy it in the console, or turn on 'Deploy what CI publishes' for production"
-          fi
-          echo "Released $RELEASE ($IMAGE), deploy ${DEPLOY:-none}: my.$REMOTE_DOMAIN → Hosting → docs" >> "$GITHUB_STEP_SUMMARY"
-        env:
-          REMOTE_DOMAIN: ${{ vars.REMOTE_DOMAIN }}
-          APP_ID: ${{ vars.HOSTING_DOCS_APP_ID }}
-          REPOSITORY: ${{ github.repository }}
-          DIGEST: ${{ steps.push.outputs.digest }}
+          app-id: ${{ vars.HOSTING_DOCS_APP_ID }}
+          site-dir: pages
+          deploy-to: production
