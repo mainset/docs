@@ -50,12 +50,14 @@ confirm: `audience` (`ms-secrets`), `scope` (`secrets:reveal` or `secrets:manage
 
 ## 403 Forbidden
 
-| Code                     | Means, and what to do                                                                                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `permission_denied`      | Your role can't do this: it's an owner's. Ask an owner                                                                                                           |
-| `email_not_verified`     | Confirm your email before you give a repository CI access                                                                                                        |
-| `variable_limit_reached` | An msHosting environment would get more than 200 names: variables, secrets and databases together                                                                |
-| `ci_access_denied`       | GitHub Actions: this run may not fetch this group. One answer for every reason, a group that doesn't exist included: your audit log says which part didn't match |
+| Code                     | Means, and what to do                                                                                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `permission_denied`      | Your role can't do this: it's an owner's. Ask an owner                                                                                                               |
+| `email_not_verified`     | Confirm your email before you give a repository CI access                                                                                                            |
+| `workspace_closing`      | An owner is [closing the workspace](../../../../workspace/content/en/03-close.md#keep-it-after-all). No change, and no value for a workflow, until an owner keeps it |
+| `account_closing`        | Your account is [being deleted](../../../../workspace/content/en/03-close.md#delete-your-account). Keep it first                                                     |
+| `variable_limit_reached` | An msHosting environment would get more than 200 names: variables, secrets and databases together                                                                    |
+| `ci_access_denied`       | GitHub Actions: this run may not fetch this group. One answer for every reason, a group that doesn't exist included: your audit log says which part didn't match     |
 
 ## 404 Not Found
 

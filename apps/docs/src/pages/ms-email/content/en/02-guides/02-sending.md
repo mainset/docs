@@ -327,16 +327,17 @@ held: it goes out once the key is resumed. A recipient suppressed meanwhile is l
 
 `last_error` is a sentence ending in a code, such as `The relay refused it (message_rejected)`:
 
-| Code                                    | Means                                                                                          |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `expired`                               | It waited 24 hours                                                                             |
-| `sending_paused`                        | The workspace's [sending was paused](./03-sending-levels.md#paused-sending) before it went out |
-| `domain_removed`                        | Its domain was deleted before it went out                                                      |
-| `domain_not_verified`                   | Its domain wasn't your workspace's any more: see [Domains](./01-domains.md)                    |
-| `api_key_suspended`                     | Its key was still suspended after 24 hours                                                     |
-| `api_key_revoked`                       | Its key was revoked while it was suspended, or together with its broadcasts                    |
-| `content_unavailable`, `internal_error` | Something on our side. Send it again; report the email's id if it lasts                        |
-| any other                               | The relay's own code: what it refused, or why it couldn't take it 8 times                      |
+| Code                                    | Means                                                                                                                                      |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `expired`                               | It waited 24 hours                                                                                                                         |
+| `sending_paused`                        | The workspace's [sending was paused](./03-sending-levels.md#paused-sending) before it went out                                             |
+| `workspace_closing`                     | The workspace was [closing](../../../../workspace/content/en/03-close.md#keep-it-after-all) for more than 24 hours after the email was due |
+| `domain_removed`                        | Its domain was deleted before it went out                                                                                                  |
+| `domain_not_verified`                   | Its domain wasn't your workspace's any more: see [Domains](./01-domains.md)                                                                |
+| `api_key_suspended`                     | Its key was still suspended after 24 hours                                                                                                 |
+| `api_key_revoked`                       | Its key was revoked while it was suspended, or together with its broadcasts                                                                |
+| `content_unavailable`, `internal_error` | Something on our side. Send it again; report the email's id if it lasts                                                                    |
+| any other                               | The relay's own code: what it refused, or why it couldn't take it 8 times                                                                  |
 
 Delivery is at least once: in rare failures an email can go out twice. It's counted once.
 

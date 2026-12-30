@@ -70,5 +70,5 @@ who did what, and when.
 
 ## Close a workspace, or your account
 
-The console has no button for it: write to [contact@mainset.io](mailto:contact@mainset.io), from the address of
-an owner of the workspace, or of the account. Neither can be undone.
+An owner closes the workspace in its **Settings**, and everybody deletes their own account under **Account** → **Security**. Both
+can be undone for 7 days: [Close a workspace or your account](../../../../workspace/content/en/03-close.md).

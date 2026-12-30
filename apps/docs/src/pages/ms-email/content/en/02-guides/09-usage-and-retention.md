@@ -93,5 +93,6 @@ To delete a person's data, delete their contact: see
 [Deleting a contact](./07-contacts.md#deleting-a-contact). Their emails leave the log after 30 days.
 Their address's suppressions stay, so a person who said no is never mailed again by mistake.
 
-**To close a workspace,** write to mainset as one of its owners. Everything above goes, but usage
-and, for its 400 days, the audit log.
+**To close a workspace,** an owner opens its **Settings**:
+[Close a workspace](../../../../workspace/content/en/03-close.md). Everything above goes 7 days later, but usage and, for its 400
+days, the audit log.
