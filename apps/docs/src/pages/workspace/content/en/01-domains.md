@@ -43,7 +43,7 @@ as `shop` for `shop.acme.com`.
 
 **Used by** says what uses the domain now. Each is a link into its product:
 
-- **Working:** email goes from there, or visitors can open the app there.
+- **Working:** the domain is set up. Email can go from there, links in your email lead there, or it leads to the app.
 - **Not working,** next to email: its DNS records aren't all there. The domain's page in msEmail says which.
 - **Nothing, next to an app:** the domain is still being set up, or it stopped working. The app's settings say why.
 

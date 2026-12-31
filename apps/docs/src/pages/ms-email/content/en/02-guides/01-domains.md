@@ -264,9 +264,10 @@ rather than go out with dead links.
 
 Email → Sending domains → the domain → **Stop sending**, or `DELETE /domains/:id` (`204`). It stops at
 once: emails still waiting to go out from it fail, its link domain stops answering, and **API keys
-held to it are deleted**.
+held to it are deleted**. If an msAuth app [sends from it](/en/docs/ms-auth/guides/emails#send-from-your-own-address),
+choose another address there first: its emails wait, and are dropped once their links expire.
 
-The domain stays in your workspace, and your apps on it go on. To give it up everywhere,
+The domain stays in your workspace, and the apps you host on it go on. To give it up everywhere,
 [remove it there](../../../../workspace/content/en/01-domains.md#remove-a-domain).
 
 When msEmail can't reach the relay to add, check or delete a domain, the answer is
