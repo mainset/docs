@@ -83,8 +83,8 @@ or workspace:
 - turning on [automatic top-ups](/en/docs/workspace/billing), or changing them (owners);
 - in msAuth: changing an app's settings or sign-in methods, all but its name, making a secret key, turning
   a paused app on, deleting an app or one of its users (owners);
-- in msEmail: creating API keys and webhooks, making a webhook's new secret, asking for production access or
-  broadcasts, resuming a suspended key or paused sending, and sending broadcasts (owners);
+- in msEmail: creating API keys, adding, changing or deleting a webhook, making its new secret, asking for
+  production access or broadcasts, resuming a suspended key or paused sending, and sending broadcasts (owners);
 - in msPayments: connecting, changing, choosing or disconnecting a gateway, sending money back, forgetting a saved card,
   making an API key, and making, changing or deleting a webhook (owners).
 

@@ -315,4 +315,5 @@ away.
 A webhook: `{ id, url, events, enabled, disabled_reason, created_at, updated_at }`.
 `disabled_reason` is `failing` or `owner_changed` when msEmail disabled it, else `null`.
 
-In the console, adding a webhook and rotating its secret ask you to confirm it's you.
+In the console, adding, changing or deleting a webhook and rotating its secret ask you to confirm it's
+you. An API key with `full` permission does all of it without asking.

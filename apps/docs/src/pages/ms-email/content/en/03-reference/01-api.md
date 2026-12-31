@@ -116,11 +116,11 @@ Actions on GitHub's own runners.
 ### Confirming it's you
 
 In the console, a few actions ask for your passkey first: creating an API key or resuming a
-suspended one, adding a webhook or rotating its secret, asking for production access or broadcasts,
-resuming paused sending, and sending a broadcast. Without a fresh
-confirmation, the answer is `401 step_up_required`, and the console asks you to confirm, then
-sends the request again. A confirmation counts only in the workspace you made it in. Someone whose
-role can't do the action at all gets the `403` first.
+suspended one, adding, changing or deleting a webhook or rotating its secret, asking for production
+access or broadcasts, resuming paused sending, and sending a broadcast. Without a fresh confirmation,
+the answer is `401 step_up_required`, and the console asks you to confirm, then sends the request
+again. A confirmation counts only in the workspace you made it in. Someone whose role can't do the
+action at all gets the `403` first.
 
 Add a passkey before you need one: the account menu → **Security**
 ([Passkeys and step-up](/en/docs/ms-secrets/guides/passkeys-and-step-up)).
