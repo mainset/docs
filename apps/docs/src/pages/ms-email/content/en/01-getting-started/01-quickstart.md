@@ -6,9 +6,10 @@ description: Verify a domain, confirm a sandbox recipient, create an API key and
 
 ## 1. Add your domain
 
-msEmail sends only from domains you've verified. In the console (your workspace → Email →
-Domains), **Add domain**: the domain you send from, such as `acme.com`. Once it's verified, mail
-can go from any address on it or on a subdomain of it: `hello@acme.com`, `billing@eu.acme.com`.
+msEmail sends only from domains you've verified. In the console: your workspace → Email → Sending
+domains → **Set up a domain**. Choose one your workspace has, or type a new one, such as `acme.com`.
+Once it's verified, mail can go from any address on it or on a subdomain of it: `hello@acme.com`,
+`billing@eu.acme.com`.
 
 The console lists the DNS records to publish at your DNS provider:
 
