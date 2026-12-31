@@ -23,11 +23,29 @@ You need access to where the domain's DNS is managed. That's usually where you b
 3. Wait until the console says **Verified**. It often takes a few minutes, sometimes a few hours. We look for the
    record by ourselves, for 7 days. **Check now** looks at once.
 
-**You can also start in a product.** Add `shop.acme.com` to an app, or `acme.com` in msEmail: the domain is then added
-here too, and its record is shown first, above the product's own.
+**You can also start in a product.** Type a new domain where it asks for one ("Another domain…", if your workspace has some
+already). It's then added here too, and its record is shown first, above the product's own.
 
 > [!IMPORTANT]
 > Keep the record. We look for it every day: it says that the domain is still yours.
+
+## Use it
+
+A verified domain has two buttons, for owners. Each opens the product with the domain chosen, and nothing changes until you
+confirm it there:
+
+- **Use for email** sets it up in [msEmail](../../../ms-email/content/en/02-guides/01-domains.md), so that you can send from
+  it. The button is gone once you do.
+- **Use for an app** asks which app it's for, and opens the domains of [that app](../../../ms-hosting/content/en/02-guides/11-your-own-domain.md).
+
+Or start there: both products list the domains of your workspace. You choose one and type what goes in front of it, such
+as `shop` for `shop.acme.com`.
+
+**Used by** says what uses the domain now. Each is a link into its product:
+
+- **Working:** the domain is set up. Email can go from there, links in your email lead there, or it leads to the app.
+- **Not working,** next to email: its DNS records aren't all there. The domain's page in msEmail says which.
+- **Nothing, next to an app:** the domain is still being set up, or it stopped working. The app's settings say why.
 
 ## What it covers
 
@@ -73,7 +91,11 @@ delete it. 3 days later the domain is yours.
 
 ## Remove a domain
 
-Open **Domains**, the domain, **Remove**. If something uses it, the console shows what stops and asks for your passkey:
+**Only its email, or only one app?** Then don't remove it here: stop it in msEmail, or in the app's settings. The domain
+stays in your workspace.
+
+To give up all of it, open **Domains**, the domain, **Remove**. If something uses it, the console shows what stops and asks
+for your passkey:
 
 - **Email:** nothing is sent from there any more, and links in emails that lead there stop working.
 - **Apps:** nobody can open them there. Their other addresses go on.
