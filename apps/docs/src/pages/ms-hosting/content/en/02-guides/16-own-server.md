@@ -125,7 +125,8 @@ The app's `mset.to` address ends once it has moved. The way back to mainset's se
 
 On your own server an app has no address on `mset.to`. **Without a domain of yours nobody can open it.**
 
-The app → **Settings** → **Domains** → **Add domain**. The console shows two records to add at your DNS provider:
+The app → **Settings** → **Domains**: choose one of your workspace's domains or type a new one, and press
+**Add domain**. The console shows two records to add at your DNS provider:
 
 | Type | Name                          | Value                          | What it does                                                                                             |
 | ---- | ----------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------- |

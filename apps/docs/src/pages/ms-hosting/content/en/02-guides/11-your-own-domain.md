@@ -18,8 +18,9 @@ In [free](./18-free-apps.md#what-isnt-in-it) an app has only its address on `mse
 
 You need access to where the domain's DNS is managed. That's usually where you bought it.
 
-1. In the console, open **msHosting**, your app, then **Settings** → **Domains**. Type the domain, and press
-   **Add domain**.
+1. In the console, open **msHosting**, your app, then **Settings** → **Domains**. Choose one of your
+   [workspace's domains](../../../../workspace/content/en/01-domains.md), type what goes in front of it, such as `shop`, and press
+   **Add domain**. "Another domain…" takes a new one, which is then added to the workspace too.
 2. The console shows two DNS records. Add them at your DNS provider:
 
    | Type  | Name                          | Value                      | What it does                    |

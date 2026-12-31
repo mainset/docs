@@ -20,7 +20,12 @@ Once `acme.com` is verified, mail can go from any address on it or on any subdom
 
 ## Add a domain
 
-In the console (Email → Domains → **Add domain**), or with the API:
+In the console: Email → Sending domains → **Set up a domain**. Choose one of your
+[workspace's domains](../../../../workspace/content/en/01-domains.md), or "Another domain…" to type a
+new one, which is then added to the workspace too. To send from `hello@mail.acme.com` only, type
+`mail` in front of it.
+
+With the API:
 
 ```bash
 curl https://api.mainset.io/email/v1/domains \
@@ -194,7 +199,7 @@ Nobody else's links are there, so nobody else can get it blocklisted.
 `409 link_domain_required`. Every other email goes without.
 
 A workspace [out of the sandbox](./03-sending-levels.md#leaving-the-sandbox) can add one to a
-verified domain. In the console: Email → Domains → the domain → **Add link domain**. With the API:
+verified domain. In the console: Email → Sending domains → the domain → **Add link domain**. With the API:
 
 ```bash
 curl -X PUT https://api.mainset.io/email/v1/domains/dom_…/link-domain \
@@ -255,11 +260,14 @@ it that has one. With one on `acme.com`, mail from `news.acme.com` uses it too.
 When a link domain stops working, a broadcast that needs it [waits](./08-broadcasts.md#when-it-waits)
 rather than go out with dead links.
 
-## Delete a domain
+## Stop sending from a domain
 
-Email → Domains → the domain → Delete, or `DELETE /domains/:id` (`204`). Sending from it stops at
+Email → Sending domains → the domain → **Stop sending**, or `DELETE /domains/:id` (`204`). It stops at
 once: emails still waiting to go out from it fail, its link domain stops answering, and **API keys
 held to it are deleted**.
+
+The domain stays in your workspace, and your apps on it go on. To give it up everywhere,
+[remove it there](../../../../workspace/content/en/01-domains.md#remove-a-domain).
 
 When msEmail can't reach the relay to add, check or delete a domain, the answer is
 `503 relay_unavailable`: try again shortly.
