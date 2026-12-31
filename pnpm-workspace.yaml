@@ -4,6 +4,11 @@ packages:
 allowBuilds:
   '@parcel/watcher': true
 
+# How many minutes a version has to be out before it's installed: 7 days. Nearly every package
+# that was taken over is noticed and removed within that time.
+# NOTE: an urgent fix gets a line below, `<package>@<version>`, with its reason in the commit.
+# So does each release of our own packages: by version, so that one we didn't make waits too.
+minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - '@mainset/builder-rslib@0.5.0'
   - '@mainset/bundler-webpack@0.7.0'
