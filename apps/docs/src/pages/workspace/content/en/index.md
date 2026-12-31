@@ -49,6 +49,24 @@ changing a role and removing somebody take your passkey. How many people there c
 **History,** on the same page, says who invited, changed or removed whom, who renamed the workspace, and what was done to
 its domains and its msAuth apps. It shows people's addresses beside their names, since everybody writes their own name.
 
+## What mainset's people can see
+
+A few of us look after workspaces: they answer your requests, and stop what [isn't allowed](../../../ms-hosting/content/en/02-guides/09-what-isnt-allowed.md).
+They do it in a console of their own, with accounts of their own that belong to no workspace.
+
+| They see                                                                                                | They don't see                                                                                   |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| The workspace's name, its owners, its apps, domains and addresses, its limits, and how much it uses     | The value of a variable, a secret or a key, and what your apps print                             |
+| How many emails it sent, bounced or were marked as spam                                                 | The subject and content of an email, who it went to, and your contacts                           |
+| What you asked us for, what somebody reported, and what was done in the workspace                       | Your apps' users                                                                                 |
+| Of a person: their address, their workspaces and roles, when they last signed in, and how many passkeys | Their password, what their passkeys are called, and the IP address and browser of their sign-ins |
+
+- **Each time one of us opens a workspace or a person's page, it's logged** before the page is shown.
+- **Each decision takes their passkey,** and is logged with the reason. The workspace's owners get an email about an
+  answer to a request, a stop, and more or less access. The product's activity shows it as done by `mainset`.
+
+Something was decided that you don't understand, or think is wrong? Write to [contact@mainset.io](mailto:contact@mainset.io).
+
 ## Name and URL
 
 An owner changes them in **Settings**, the last page in the sidebar. The URL has 3 to 40 lowercase letters and digits, with hyphens
