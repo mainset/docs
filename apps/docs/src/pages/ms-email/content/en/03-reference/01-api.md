@@ -236,7 +236,8 @@ be reached, the answer is `503 relay_unavailable`: try again.
 | `POST /suppressions`       | `manage`   | `{ email }`: reason `manual`, scope `all`. `201 { suppression }`, or `200` if it's suppressed in `all` already                      |
 | `DELETE /suppressions/:id` | `manage`   | `204`. A `complaint` or an `unsubscribe`: `409 suppression_locked`. SES not answering: `503 relay_unavailable`, and nothing changes |
 
-A suppression: `id`, `email`, `scope` (`all` or `broadcast`), `reason`, `message_id`, `created_at`.
+A suppression: `id`, `email`, `scope` (`all` or `broadcast`), `reason`, `message_id`, `is_removable` (whether it can be
+deleted), `created_at`.
 One address can have two, one per scope. See [Suppressions](../02-guides/04-suppressions.md).
 
 ## Templates
