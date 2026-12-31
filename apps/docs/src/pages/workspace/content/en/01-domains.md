@@ -41,7 +41,11 @@ confirm it there:
 Or start there: both products list the domains of your workspace. You choose one and type what goes in front of it, such
 as `shop` for `shop.acme.com`.
 
-**Used by** says what uses the domain now, and whether that works. Each is a link to where it's set up.
+**Used by** says what uses the domain now. Each is a link into its product:
+
+- **Working:** email goes from there, or visitors can open the app there.
+- **Not working,** next to email: its DNS records aren't all there. The domain's page in msEmail says which.
+- **Nothing, next to an app:** the domain is still being set up, or it stopped working. The app's settings say why.
 
 ## What it covers
 
