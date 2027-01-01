@@ -662,6 +662,15 @@ describe('the things an API answers', () => {
 
     schemas.Note!.properties!.color = { $ref: '#/components/schemas/Color' };
     schemas.Color = { type: 'string', enum: ['red'], description: 'A color' };
+    schemas.NoteWithComments = {
+      oneOf: [
+        {
+          type: 'object',
+          properties: { comment: { $ref: '#/components/schemas/Comment' } },
+        },
+        { type: 'null' },
+      ],
+    };
     schemas.Comment = {
       description: 'Text or a picture',
       oneOf: [
@@ -687,6 +696,9 @@ describe('the things an API answers', () => {
         '',
         '[Color](#color).',
       ].join('\n'),
+    );
+    expect(partOf(page, '### Note with comments')).toMatch(
+      /^One of these:\n\nobject\.\n/,
     );
   });
 });

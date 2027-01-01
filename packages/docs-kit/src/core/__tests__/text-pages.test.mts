@@ -184,4 +184,54 @@ describe('renderDocsTextPage', () => {
       expect(await read(pathname)).toBeNull();
     },
   );
+
+  it('names the npm package of a section, and the folders above its pages', async () => {
+    const site = defineDocsSite({
+      title: 'Docs',
+      defaultLocale: 'en',
+      locales: { en: { label: 'English' } },
+      sections: [
+        defineDocsSection({
+          id: 'cli',
+          label: 'CLI',
+          content: fakeContext({
+            './_package.json': { name: '@mainset/cli', version: '1.2.3' },
+            './en/guides/start/install.md': page('Install', '', 'Run it.'),
+          }),
+        }),
+      ],
+    });
+
+    expect(
+      (await renderDocsTextPage(site, { pathname: '/cli/llms.txt' }))?.text,
+    ).toBe(
+      [
+        '# CLI',
+        'npm: [@mainset/cli](https://www.npmjs.com/package/@mainset/cli) 1.2.3',
+        'All pages in one file: /cli/llms-full.txt',
+        '## Guides › Start',
+        '- [Install](/cli/guides/start/install.md)\n',
+      ].join('\n\n'),
+    );
+  });
+
+  it('says so where the texts of the pages aren’t: in the browser', async () => {
+    const { meta, loadContent } = page('Box', '', '');
+    const site = defineDocsSite({
+      title: 'Docs',
+      defaultLocale: 'en',
+      locales: { en: { label: 'English' } },
+      sections: [
+        defineDocsSection({
+          id: 'ui',
+          label: 'UI',
+          content: fakeContext({ './en/box.md': { meta, loadContent } }),
+        }),
+      ],
+    });
+
+    await expect(
+      renderDocsTextPage(site, { pathname: '/ui/box.md' }),
+    ).rejects.toThrow('the text of a page is in the server bundle only');
+  });
 });

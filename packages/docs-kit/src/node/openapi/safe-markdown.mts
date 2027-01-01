@@ -17,6 +17,9 @@ const WHOLE_ADDRESS__REGEX = /^(?:https?:\/\/|mailto:|xmpp:)/i;
 const PAGE_LINK__REGEX =
   /^(?:\.\/[\p{L}\p{M}\p{N}\p{Pc}-]+\.md)?(?:#[\p{L}\p{M}\p{N}\p{Pc}-]+)?$/u;
 const CODE_LANGUAGE__REGEX = /^[\w+#.-]+$/;
+// NOTE: these two are in every text, if only with nothing in it
+const CODE_FENCE__REGEX = /^(?:`+|~+|)/;
+const REST_OF_LINE__REGEX = /^[^\r\n]*/;
 // NOTE: an escaped sign is found first, and left as it is
 const TAG_LIKE__REGEX = /\\.|<(?=[a-z/!?])/gisu;
 // NOTE: a tag as text may uncover another one, which its end or its backtick hid
@@ -60,6 +63,9 @@ function applyChanges(source: string, changes: SourceChanges): string {
       source,
     );
 }
+
+const fenceOf = (source: string, code: Code): string =>
+  CODE_FENCE__REGEX.exec(source.slice(startOf(code)))![0];
 
 const languageOf = ({ lang }: Code) =>
   lang && CODE_LANGUAGE__REGEX.test(lang) ? lang : '';
@@ -105,9 +111,8 @@ function findHarm(source: string, tree: MdastRoot): SourceChanges {
   const addCodeFence = (node: Code) => {
     if (!node.meta && languageOf(node) === (node.lang ?? '')) return;
 
-    const [fence = ''] = /^(?:`+|~+)/.exec(source.slice(startOf(node))) ?? [];
-    const start = startOf(node) + fence.length;
-    const [info = ''] = /^[^\r\n]*/.exec(source.slice(start)) ?? [];
+    const start = startOf(node) + fenceOf(source, node).length;
+    const [info] = REST_OF_LINE__REGEX.exec(source.slice(start))!;
 
     changes.set(start, { end: start + info.length, text: languageOf(node) });
   };
@@ -188,9 +193,7 @@ function closeCode(source: string): string {
     return source;
   }
 
-  const [fence] = /^(?:`+|~+)/.exec(source.slice(startOf(last))) ?? [];
-
-  return `${source}\n${fence}`;
+  return `${source}\n${fenceOf(source, last)}`;
 }
 
 /** A whole page, whoever wrote the texts in it */
