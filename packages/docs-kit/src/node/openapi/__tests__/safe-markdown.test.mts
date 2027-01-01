@@ -4,6 +4,7 @@ import { Blob } from 'node:buffer';
 
 import { compileMarkdown } from '../../compile-markdown.mjs';
 import { toSafePage, toSafeText } from '../safe-markdown.mjs';
+import { computingTime } from './computing-time.mjs';
 import { findTags } from './find-tags.mjs';
 
 // NOTE: jsdom is here for its HTML parser. Its `Blob` has no `stream()`, which the highlighter of
@@ -98,11 +99,11 @@ describe.each([
   });
 
   it('takes no time for many tags that never end', () => {
-    const start = performance.now();
+    const start = computingTime();
 
     toSafe('<!--\n'.repeat(5_000));
 
-    expect(performance.now() - start).toBeLessThan(5_000);
+    expect(computingTime(start)).toBeLessThan(5_000);
   });
 
   it('refuses a text that can’t be made safe in a few steps', () => {

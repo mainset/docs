@@ -1173,6 +1173,49 @@ describe('an API that is written in another way', () => {
   });
 });
 
+describe('an API whose only key is a token', () => {
+  const description = createNotesApi();
+  description.components.securitySchemes = {
+    accessToken: {
+      type: 'http',
+      scheme: 'bearer',
+      description: 'Yours, made in the console.',
+      'x-permissions': { read: 'An access token that may read' },
+    },
+  };
+  for (const { get, post, patch, delete: remove } of Object.values(
+    description.paths,
+  )) {
+    [get, post, patch, remove].forEach((route) => {
+      if (route) route.security = [{ accessToken: ['read'] }];
+    });
+  }
+
+  description.paths['/notes']!.post!.security = [{ accessToken: ['write'] }];
+  description.paths['/notes/{note_id}']!.get!.security = [{ accessToken: [] }];
+  const { 'api.md': page, 'notes.md': notes } = pagesOf(description);
+
+  it('calls it a token, also in the examples', () => {
+    expect(page).not.toContain('## The key');
+    expect(partOf(page, '## The access token')).toContain(
+      '```http\nAuthorization: Bearer <access token>\n```',
+    );
+    expect(partOf(notes, '## List notes')).toContain(
+      '"Authorization: Bearer $MS_NOTES_ACCESS_TOKEN"',
+    );
+  });
+
+  it('and in who may call a route', () => {
+    expect(partOf(page, '### Notes')).toContain(
+      '| An access token that may read |',
+    );
+    expect(partOf(page, '### Notes')).toContain(
+      '| Every access token with the permission `write` |',
+    );
+    expect(partOf(page, '### Notes')).toContain('| Every access token |');
+  });
+});
+
 describe('an API with several kinds of keys', () => {
   const description = createNotesApi();
 

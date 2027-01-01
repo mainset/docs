@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@mainset/cli/test';
 
 import { readOpenApi } from '../read-openapi.mjs';
+import { computingTime } from './computing-time.mjs';
 import { NOTES_API__SOURCE } from './notes-api.mjs';
 
 // NOTE: a file before it's read, which a test breaks anywhere
@@ -125,7 +126,7 @@ describe('an OpenAPI file', () => {
   });
 
   it('takes no time for a text that many routes share', () => {
-    const start = performance.now();
+    const start = computingTime();
     const description = readChanged((api) => {
       api.components.responses.Hard = {
         description: '*a_ '.repeat(1_000),
@@ -139,7 +140,7 @@ describe('an OpenAPI file', () => {
 
     expect(Object.keys(description.paths)).toHaveLength(204);
     // NOTE: once for each route, it would be a minute
-    expect(performance.now() - start).toBeLessThan(5_000);
+    expect(computingTime(start)).toBeLessThan(5_000);
   });
 
   // NOTE: half of a sign, which no file can hold

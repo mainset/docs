@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 
 import { curlExample } from '../curl-example.mjs';
 import type { Parameter } from '../openapi.types.mjs';
+import { computingTime } from './computing-time.mjs';
 
 const SERVER = 'https://api.example.com/v1';
 
@@ -283,7 +284,7 @@ describe('an example with curl', () => {
   });
 
   it('takes no time for many backslashes', () => {
-    const start = performance.now();
+    const start = computingTime();
 
     curlExample({
       method: 'get',
@@ -291,7 +292,7 @@ describe('an example with curl', () => {
       operation: {},
     });
 
-    expect(performance.now() - start).toBeLessThan(2_000);
+    expect(computingTime(start)).toBeLessThan(2_000);
   });
 
   it('has no sign that a terminal would act on', () => {
