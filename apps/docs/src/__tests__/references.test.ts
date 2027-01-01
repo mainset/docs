@@ -87,8 +87,12 @@ const readBlocks = (text: string) =>
     }),
   );
 
+/** As a reader sees it: in a table `\|` is how a `|` is written, in code too */
 const findRow = (block: string | undefined, name: string) =>
-  block?.split('\n').find((line) => line.startsWith(`| \`${name}\` |`));
+  block
+    ?.split('\n')
+    .find((line) => line.startsWith(`| \`${name}\` |`))
+    ?.replaceAll('\\|', '|');
 
 /** {row} is in one of {blocks}: a thing may say only what it has more than another */
 function expectRow(blocks: (string | undefined)[], { name, description }: Row) {

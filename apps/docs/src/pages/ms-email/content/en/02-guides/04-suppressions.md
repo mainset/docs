@@ -54,7 +54,7 @@ A complaint about an address you suppressed already (`manual`, or a `hard_bounce
 suppression's place, and locks it.
 
 **Bounces and complaints come back to you** as the recipient's status (`bounced`, `complained`), as
-events in `GET /emails/:id`, and as [webhooks](./06-webhooks.md) (`email.bounced`, with `bounce`,
+events in `GET /emails/msg_…`, and as [webhooks](./06-webhooks.md) (`email.bounced`, with `bounce`,
 and `email.complained`). A [contact's](./07-contacts.md#statuses) status follows too: a complaint
 makes it `complained`, a hard bounce `bounced`.
 
@@ -78,14 +78,15 @@ curl -X DELETE https://api.mainset.io/email/v1/suppressions/sup_… \
   -H "Authorization: Bearer $MS_EMAIL_API_KEY"
 ```
 
-| Route                      | Permission | Answers                                                                                        |
-| -------------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
-| `GET /suppressions`        | `read`     | `{ suppressions, next_cursor }`; `?email=` looks one address up (up to one per scope)          |
-| `POST /suppressions`       | `manage`   | `201 { suppression }`, reason `manual`, scope `all`; `200` if it's suppressed in `all` already |
-| `DELETE /suppressions/:id` | `manage`   | `204`. A `complaint` or an `unsubscribe` answers `409 suppression_locked`                      |
+- **Looking one up** answers [a list](../../../../api/content/en/index.md#lists) with none, one or two: an
+  address has at most one for each scope. Without `?email=` it's the whole list.
+- **Adding one** answers `201` and the suppression, with the reason `manual` and the scope `all`. It's `200`
+  if the address is suppressed in `all` already.
+- **Removing one** answers `204`. A `complaint` or an `unsubscribe` is `409 suppression_locked`: its
+  `is_removable` is `false`.
 
-A suppression: `id`, `email`, `scope`, `reason`, `message_id` (the email that caused it, if any),
-`is_removable`, `created_at`. When `is_removable` is `false`, deleting it answers `409`.
+A suppression's `email_id` is the email that caused it, if there was one. Every field:
+[Suppressions](../reference/suppressions.md).
 
 ## Removing one
 
