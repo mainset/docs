@@ -18,6 +18,8 @@ Server-rendered while you write, exported as static HTML for any static host (Gi
   `llms.txt` that lists them. No setup.
 - **Docs of npm packages.** `ms-docs import` makes a section of the docs a package ships, for the
   version the site has installed.
+- **References of APIs.** `ms-docs openapi` makes the pages of an OpenAPI 3.1 file: every route,
+  field, error and event, as Markdown, with no script of somebody else's.
 - **Fast.** Each page's HTML is a chunk of its own, the code is highlighted at build time, the
   pages hydrate (no duplicated payload).
 
@@ -278,6 +280,79 @@ README lists them in another order.
 
 HTML in the Markdown reaches the page as it is: import only packages you trust. It never replaces
 pages it didn't write: a section with your own pages in that locale is an error.
+
+### The reference of an API
+
+An API that describes itself as [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.1.html) doesn't
+need its routes written again for the site. Put the file into the docs project, named after the
+section it belongs to, and make the pages before each build:
+
+```json
+{
+  "scripts": {
+    "docs:reference": "ms-docs openapi openapi/*.json",
+    "dev": "pnpm run docs:reference && cross-env NODE_ENV=development ms-cli web-app --exec serve",
+    "build:static": "pnpm run docs:reference && ms-cli web-app --exec build && ms-docs export"
+  }
+}
+```
+
+`openapi/ms-notes.json` becomes a folder of the section `ms-notes`, beside the pages you write
+there:
+
+```
+src/pages/ms-notes/content/en/reference/
+  api.md          what the API is, its address, the key, every route in a table
+  notes.md        a page for each group of routes (`tags`), a route for each `##`
+  events.md       what the API sends by itself (`webhooks`)
+  errors.md       every error code
+```
+
+- **A route** has its address, who may call it, its parameters and its body, an example with
+  `curl`, each answer with its fields, and what it refuses.
+- **A thing with a name** (`components.schemas`) is explained once, on the first page that shows it,
+  and linked from everywhere else. One that has all the fields of another, and more, says only what
+  is more.
+- **The pages are Markdown,** like yours: in the search, in `llms.txt`, and checked for broken links.
+
+What it writes is generated, and replaced by the next run. Keep it out of Git, and give the folder
+its place in the sidebar (`content/_categories.json`):
+
+```gitignore
+src/pages/*/content/en/reference/
+```
+
+```json
+{ "reference": { "order": 3 } }
+```
+
+It reads what OpenAPI has: `info`, the first of `servers`, `tags`, `summary`, `description`,
+`parameters`, `requestBody`, `responses` with their `headers`, `example` and `examples`, `webhooks`,
+and schemas with `oneOf` and `anyOf`. Descriptions are Markdown. Two more things are ours, and can be
+left out:
+
+| Where                          | What                                                                                                                                                                             |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `x-error-codes`, in the root   | `{ "note_not_found": { "statuses": [404], "description": "…", "common": false } }`: the page of the errors. A `common` one can come from every route, and isn't repeated at each |
+| `x-error-codes`, in a response | `["note_not_found"]`: the codes that this route may answer with this status                                                                                                      |
+| `x-permissions`, in a scheme   | `{ "write": "A key that may write" }`: what each word in a route's `security` means, as "Who may call it" says it. Without it: "A key with the permission `write`"               |
+
+| Option              | Default | Meaning                                    |
+| ------------------- | ------- | ------------------------------------------ |
+| `--locale <locale>` | `en`    | the locale the descriptions are written in |
+
+The example of a key is an environment variable named after the section: `$MS_NOTES_API_KEY`.
+
+**The file may be somebody else's.** Nothing in it reaches a page as HTML, as a picture or as a link
+that runs something: it's shown as the text it is.
+
+**It stops, and writes nothing,** when a file isn't right, and says which and why:
+
+- it isn't JSON, or isn't OpenAPI 3.1. YAML and the versions before have to be converted first;
+- it uses what the pages couldn't show truthfully: `allOf`, `not`, `if`, `prefixItems`,
+  `patternProperties`, a `$ref` into another file, or a way in that isn't a `bearer` key;
+- two groups would be the same page, or two files are for the same section;
+- the section has pages at `reference/` that you wrote: move them first.
 
 ### `ms-docs eject`
 
