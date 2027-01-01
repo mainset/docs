@@ -87,6 +87,10 @@ describe.each([
     );
   });
 
+  it('has no footnote, which is at the end of the page, with a heading', () => {
+    expect(toSafe('a[^1]\n\n[^1]: b')).toBe('a&#91;^1]\n\n&#91;^1]: b');
+  });
+
   it('has no link to an address that isn’t whole: nobody knows what it’s relative to', () => {
     expect(toSafe('[a](/b) [c](../d.md) [e](//f.example)')).toBe(
       '&#91;a](/b) &#91;c](../d.md) &#91;e](//f.example)',

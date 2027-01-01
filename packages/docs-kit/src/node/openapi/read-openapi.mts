@@ -1,6 +1,11 @@
 import { isDeepStrictEqual } from 'node:util';
 
-import { jsonSchemaOf, listRoutes, refusalsOf } from './api-model.mjs';
+import {
+  answersOf,
+  jsonSchemaOf,
+  listRoutes,
+  refusalsOf,
+} from './api-model.mjs';
 import type {
   ApiResponse,
   JsonSchema,
@@ -17,6 +22,7 @@ import type {
 import type { JsonObject, Read } from './read-json.mjs';
 import {
   createError,
+  inside,
   isObject,
   listOf,
   mapOf,
@@ -40,10 +46,16 @@ import { toSafeText } from './safe-markdown.mjs';
 
 const SCHEMA_REF__REGEX = /^#\/components\/schemas\/[\w.-]+$/;
 const COMPONENT_REF__REGEX = /^#\/components\/([a-zA-Z]+)\/([\w.-]+)$/;
-const SERVER_URL__REGEX = /^https?:\/\/[^\s{}?#]+$/;
+// !SECURITY: the request in the examples goes there, with the key: nobody's name before an `@`, and
+// no sign that somebody reads otherwise. In a path: those of RFC 3986, and names to fill in
+const SERVER_URL__REGEX =
+  /^https?:\/\/(?:\[[\da-f:.]+\]|[\p{L}\p{M}\p{N}_.-]+)(?::\d+)?(?:\/[\w.~!$&'()*+,;=:@%-]*)*$/iu;
+const PATH__REGEX = /^(?:\/(?:[\w.~!$&'()*+,;=:@%-]|\{[^{}/]+\})*)+$/;
 const STATUS__REGEX = /^(?:[1-5](?:\d\d|XX)|default)$/;
 /** What may be said of a thing where it's named, or of one that is one of several */
 const NOTES_KEYWORDS = ['description', 'default', 'examples'];
+/** A parser of Markdown may need the square of a text's length: of that much, a second or two */
+const DESCRIPTION__MAX_LENGTH = 10_000;
 
 const ownOf = (value: unknown, key: string): unknown =>
   isObject(value) && Object.hasOwn(value, key) ? value[key] : undefined;
@@ -83,9 +95,23 @@ function referable<Result>(read: Read<Result>): Read<Result> {
 
 const readDescription: Read<string> = (value, context) => {
   const text = readText(value, context);
+  const known = context.readTexts.get(text);
+
+  if (known !== undefined) return known;
+
+  if (text.length > DESCRIPTION__MAX_LENGTH) {
+    throw createError(
+      context,
+      `it has more than ${DESCRIPTION__MAX_LENGTH} characters`,
+    );
+  }
 
   try {
-    return toSafeText(text);
+    const safeText = toSafeText(text);
+
+    context.readTexts.set(text, safeText);
+
+    return safeText;
   } catch (error) {
     throw createError(context, (error as Error).message);
   }
@@ -97,7 +123,7 @@ const readServerUrl: Read<string> = (value, context) => {
   if (!SERVER_URL__REGEX.test(url)) {
     throw createError(
       context,
-      `${quoted(url)} has to begin with https:// or http://, and have nothing to fill in`,
+      `${quoted(url)} has to begin with https:// or http:// and a host, and have nothing to fill in`,
     );
   }
 
@@ -146,6 +172,16 @@ const readSchema: Read<JsonSchema> = (value, context) => {
     throw createError(
       context,
       `${quoted(beside)} beside ${quoted(whole)} can’t be shown`,
+    );
+  }
+
+  const { required = [], properties = {} } = schema;
+  const unknown = required.find((name) => !Object.hasOwn(properties, name));
+
+  if (unknown !== undefined) {
+    throw createError(
+      context,
+      `${quoted(unknown)} is required, and isn’t one of its “properties”`,
     );
   }
 
@@ -253,6 +289,24 @@ const readResponse: Read<ApiResponse> = referable(
   }),
 );
 
+/** The answers of a route, by their status */
+const readResponses: Read<Record<string, ApiResponse>> = (value, context) => {
+  const responses = mapOf(readResponse, checkStatus)(value, context);
+  const answer = answersOf({ responses }).find(
+    ([, { 'x-error-codes': codes }]) => codes,
+  );
+
+  // NOTE: the page has them beside what a route refuses
+  if (answer) {
+    throw createError(
+      inside(context, answer[0]),
+      '“x-error-codes” can’t be shown for what isn’t an error',
+    );
+  }
+
+  return responses;
+};
+
 const checkStatus = (status: string) =>
   STATUS__REGEX.test(status) ? undefined : `${quoted(status)} isn’t a status`;
 
@@ -272,7 +326,7 @@ const readOperation: Read<Operation> = partOf({
     security: readSecurity,
     parameters: listOf(readParameter),
     requestBody: bodyOf(readMediaWithExample),
-    responses: mapOf(readResponse, checkStatus),
+    responses: readResponses,
   },
   leftOut: ['operationId'],
 });
@@ -288,8 +342,13 @@ const readPathItem: Read<PathItem> = partOf({
   },
 });
 
+const checkPath = (path: string) =>
+  PATH__REGEX.test(path)
+    ? undefined
+    : `${quoted(path)} isn’t the path of an address: it begins with /, and other signs than those of a path are percent-encoded`;
+
 const readPaths: Read<Record<string, PathItem>> = (value, context) => {
-  const paths = mapOf(readPathItem)(value, context);
+  const paths = mapOf(readPathItem, checkPath)(value, context);
 
   if (Object.keys(paths).length === 0) {
     throw createError(context, 'it has no routes');
@@ -470,7 +529,12 @@ function readOpenApi(source: string): OpenApiDescription {
 
   const description: OpenApiDescription = {
     components: {},
-    ...readDescriptionParts(root, { root, place: [], refs: [] }),
+    ...readDescriptionParts(root, {
+      root,
+      place: [],
+      refs: [],
+      readTexts: new Map(),
+    }),
   };
 
   checkErrorShape(description);

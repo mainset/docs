@@ -15,7 +15,8 @@ import { readOpenApi } from './read-openapi.mjs';
 
 const PAGES__PATH = path.join('src', 'pages');
 const REFERENCE__FOLDER = 'reference';
-const SECTION_ID__REGEX = /^[a-z][\w-]*$/i;
+/** Of a section and of a locale: each is a folder */
+const FOLDER_NAME__REGEX = /^[a-z][\w-]*$/i;
 
 interface ImportOpenApiOptions {
   /** OpenAPI 3.1 as JSON, each named after its section: `openapi/ms-notes.json` */
@@ -39,7 +40,7 @@ function readReference(file: string, root: string, files: string[]) {
     const sectionId = sectionIdOf(file);
     const firstFile = files.find((other) => sectionIdOf(other) === sectionId);
 
-    if (!SECTION_ID__REGEX.test(sectionId)) {
+    if (!FOLDER_NAME__REGEX.test(sectionId)) {
       throw new Error('it has to have the name of a section');
     }
 
@@ -101,6 +102,11 @@ function importOpenApi({
 }: ImportOpenApiOptions): ImportedReference[] {
   if (files.length === 0) {
     throw new Error('[docs-kit] which files? ms-docs openapi openapi/*.json');
+  }
+
+  // NOTE: what is in the folder of the reference is replaced: it has to be one of the section
+  if (!FOLDER_NAME__REGEX.test(locale)) {
+    throw new Error(`[docs-kit] “${locale}” isn’t a locale, such as en`);
   }
 
   const references = files.map((file) => {

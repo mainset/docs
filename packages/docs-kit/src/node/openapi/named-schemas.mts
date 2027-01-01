@@ -81,14 +81,45 @@ function createNamedSchemas(schemas: Record<string, JsonSchema>) {
     return { name, schema: { ...get(name), ...schema } };
   }
 
+  // NOTE: found once, as each page asks for them: all are compared with each other
+  const neededByName = new Map<string, string[]>();
+
   /** The largest thing that {name} is an extension of: a reader learns only what is more */
   const findBase = (name: string): string | undefined =>
     Object.keys(schemas)
       .filter((other) => isExtension(get(name), get(other)))
       .toSorted((a, b) => countFields(get(b)) - countFields(get(a)))[0];
 
-  return { get, resolve, findBase };
+  /** What a reader has to know to understand {name} */
+  function listNeeded(name: string): string[] {
+    const known = neededByName.get(name);
+
+    if (known) return known;
+
+    const needed = [...[findBase(name) ?? []].flat(), ...namesIn(get(name))];
+
+    neededByName.set(name, needed);
+
+    return needed;
+  }
+
+  /** The names of all that {schemas} lead to, in their order */
+  function listReached(schemas: JsonSchema[]): string[] {
+    const reached = new Set<string>();
+
+    const reach = (name: string) => {
+      if (reached.has(name)) return;
+      reached.add(name);
+      listNeeded(name).forEach(reach);
+    };
+
+    schemas.flatMap(namesIn).forEach(reach);
+
+    return Array.from(reached);
+  }
+
+  return { get, resolve, findBase, listReached };
 }
 
-export { createNamedSchemas, namesIn, objectTitle, withoutFieldsOf };
+export { createNamedSchemas, objectTitle, withoutFieldsOf };
 export type { NamedSchemas, SchemaVariant };

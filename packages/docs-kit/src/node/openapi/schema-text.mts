@@ -9,6 +9,11 @@ type LinkTo = (schemaName: string) => string;
 /** What an answer doesn't promise */
 const NOT_ALWAYS__TEXT = 'Not always there';
 
+interface SchemaUse {
+  /** What has to be sent is marked, and each limit is said. Of an answer, what may be missing is */
+  isRequest: boolean;
+}
+
 interface Field {
   name: string;
   schema: JsonSchema;
@@ -41,6 +46,9 @@ function valuesOf(schema: JsonSchema): unknown[] {
 const typeOfValue = (value: unknown) =>
   value === null ? 'null' : typeof value;
 
+const formatText = ({ format }: JsonSchema) =>
+  format ? ` (${plain(format)})` : '';
+
 function listTypes(schema: JsonSchema, linkTo: LinkTo): string[] {
   if (schema.$ref) return [linkTo(schemaNameOf(schema.$ref))];
 
@@ -57,9 +65,6 @@ function listTypes(schema: JsonSchema, linkTo: LinkTo): string[] {
         return `array of ${items.includes(' or ') ? `(${items})` : items}`;
       }
 
-      if (type === 'string' && schema.format)
-        return `string (${plain(schema.format)})`;
-
       const values = valueSchemaOf(schema);
 
       if (type === 'object' && values) {
@@ -68,13 +73,14 @@ function listTypes(schema: JsonSchema, linkTo: LinkTo): string[] {
         return text === 'anything' ? type : `object of ${text}`;
       }
 
-      return type;
+      return type === 'null' ? type : `${type}${formatText(schema)}`;
     });
 }
 
 /** `string or null`, `array of [Note](#note)` */
 const typeText = (schema: JsonSchema, linkTo: LinkTo): string =>
-  Array.from(new Set(listTypes(schema, linkTo))).join(' or ') || 'anything';
+  Array.from(new Set(listTypes(schema, linkTo))).join(' or ') ||
+  `anything${formatText(schema)}`;
 
 const rangeText = (min: number | undefined, max: number | undefined) => {
   if (min === undefined) return max === undefined ? '' : `At most ${max}`;
@@ -110,14 +116,27 @@ function valuesText(schema: JsonSchema): string {
     : `Always ${values[0]}`;
 }
 
-const innerText = (title: string, schema: JsonSchema | undefined) => {
-  const text = schema && fieldText(schema);
+/** What something has to look like, written so that a table's cell can have it */
+const patternText = (pattern: string) =>
+  // NOTE: in a cell `\|` is `|`, which is another rule. This is the same sign by its number
+  code(
+    pattern.replace(/\\(.)/gs, (pair, sign) =>
+      sign === '|' ? String.raw`\x7C` : pair,
+    ),
+  );
+
+const innerText = (
+  title: string,
+  schema: JsonSchema | undefined,
+  use: SchemaUse,
+) => {
+  const text = schema && fieldText(schema, use);
 
   return text && `${title}: ${text}`;
 };
 
 /** What a field is, and its limits, with those of what is in it */
-const fieldText = (schema: JsonSchema): string =>
+const fieldText = (schema: JsonSchema, use: SchemaUse): string =>
   sentences([
     schema.description,
     valuesText(schema),
@@ -128,16 +147,19 @@ const fieldText = (schema: JsonSchema): string =>
       ? undefined
       : `At most ${schema.maxProperties} fields`,
     schema.uniqueItems ? 'No item twice' : undefined,
-    // NOTE: a format with a name says the same, and is easier to read
-    schema.pattern !== undefined && schema.format === undefined
-      ? `Matches ${code(schema.pattern)}`
+    // NOTE: who sends it has to follow both. Of an answer, the format is easier to read
+    schema.pattern !== undefined && (use.isRequest || !schema.format)
+      ? `Matches ${patternText(schema.pattern)}`
+      : undefined,
+    use.isRequest && schema.additionalProperties === false
+      ? 'No other fields'
       : undefined,
     ...(valuesOf(schema).length > 0
       ? []
-      : (choicesOf(schema) ?? []).map(fieldText)),
-    innerText('Each item', schema.items),
-    innerText('Each name', schema.propertyNames),
-    innerText('Each value', valueSchemaOf(schema)),
+      : (choicesOf(schema) ?? []).map((choice) => fieldText(choice, use))),
+    innerText('Each item', schema.items, use),
+    innerText('Each name', schema.propertyNames, use),
+    innerText('Each value', valueSchemaOf(schema), use),
     schema.default === undefined
       ? undefined
       : `${code(schema.default)} if it’s left out`,
@@ -167,10 +189,8 @@ function listFields(schema: JsonSchema, place = ''): Field[] {
   ];
 }
 
-interface FieldTableOptions {
+interface FieldTableOptions extends SchemaUse {
   linkTo: LinkTo;
-  /** What has to be sent is marked. Of an answer, what may be missing is */
-  isRequest: boolean;
 }
 
 /** `''` for a thing without fields */
@@ -182,7 +202,7 @@ function fieldTable(
     code(name),
     `${typeText(field, linkTo)}${isRequest && isRequired ? ', **required**' : ''}`,
     sentences([
-      fieldText(field),
+      fieldText(field, { isRequest }),
       isRequest || isRequired ? undefined : NOT_ALWAYS__TEXT,
     ]),
   ]);

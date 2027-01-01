@@ -346,9 +346,10 @@ nothing of your API is ever missing from its reference without a word:
 
 - **Left out without a refusal,** because it isn't about what the API does: `operationId`, the API's `version`, `contact`,
   `license` and `termsOfService`, a schema's `title`, the second tag of a route, and everything that begins with `x-`,
-  except what is below.
-- **Descriptions are Markdown,** made safe: a file may be somebody else's. HTML and pictures are shown as the text they
-  are. A heading becomes bold. A link leads to a whole address (`https://…`, `mailto:…`), or to another page of the
+  except what is below. Of what the API answers, also `additionalProperties: false` and a `pattern` beside a `format`:
+  nobody who calls it has to follow them. Of what it takes, both are said.
+- **Descriptions are Markdown,** made safe: a file may be somebody else's. HTML, pictures and footnotes are shown as the
+  text they are. A heading becomes bold. A link leads to a whole address (`https://…`, `mailto:…`), or to another page of the
   reference (`./errors.md#on-every-route`).
 
 Two more things are ours, and can be left out:
@@ -356,7 +357,7 @@ Two more things are ours, and can be left out:
 | Where                          | What                                                                                                                                                                             |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `x-error-codes`, in the root   | `{ "note_not_found": { "statuses": [404], "description": "…", "common": false } }`: the page of the errors. A `common` one can come from every route, and isn't repeated at each |
-| `x-error-codes`, in a response | `["note_not_found"]`: the codes that this route may answer with this status                                                                                                      |
+| `x-error-codes`, in a response | `["note_not_found"]`: the codes that this route may answer with this status. What its `description` says besides what they mean is shown too                                     |
 | `x-permissions`, in a scheme   | `{ "write": "A key that may write" }`: what each word in a route's `security` means, as "Who may call it" says it. Without it: "A key with the permission `write`"               |
 
 | Option              | Default | Meaning                                    |
@@ -373,6 +374,10 @@ that runs something: it's shown as the text it is.
 - it isn't JSON, or isn't OpenAPI 3.1. YAML and the versions before have to be converted first;
 - it uses what the pages couldn't show truthfully: `allOf`, `not`, `if`, `prefixItems`,
   `patternProperties`, a `$ref` into another file, or a way in that isn't a `bearer` key;
+- a field is `required` and isn't one of the `properties` beside it;
+- a path doesn't begin with `/`, or has a sign that has to be percent-encoded there (`[`, `?`, a space), or the
+  server's address has somebody's name before an `@`: the example sends the reader's key there;
+- a description has more than 10,000 characters;
 - two groups would be the same page, or two files are for the same section;
 - the section has pages at `reference/` that you wrote: move them first.
 

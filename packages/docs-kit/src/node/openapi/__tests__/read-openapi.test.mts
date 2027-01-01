@@ -122,6 +122,24 @@ describe('an OpenAPI file', () => {
     ).toBe('https://api.example.com/notes/v1');
   });
 
+  it('takes no time for a text that many routes share', () => {
+    const start = performance.now();
+    const description = readChanged((api) => {
+      api.components.responses.Hard = {
+        description: '*a_ '.repeat(1_000),
+      };
+      Array.from({ length: 200 }).forEach((_, index) => {
+        api.paths[`/many/${index}`] = {
+          get: { responses: { 200: { $ref: '#/components/responses/Hard' } } },
+        };
+      });
+    });
+
+    expect(Object.keys(description.paths)).toHaveLength(204);
+    // NOTE: once for each route, it would be a minute
+    expect(performance.now() - start).toBeLessThan(5_000);
+  });
+
   // NOTE: half of a sign, which no file can hold
   it('has no broken signs in its texts', () => {
     expect(
@@ -139,6 +157,22 @@ describe('an OpenAPI file', () => {
     expect(info.description).toBe(
       '**Keys**\n\n&lt;b>Hello&lt;/b>\n\n```\nls\n```',
     );
+  });
+});
+
+describe('the address of an API', () => {
+  it.each([
+    'http://localhost:4400/notes/v1',
+    'http://[::1]:4400',
+    'https://нотатки.example/v1',
+    "https://api.example.com/~a/b.c-d_e/%20(f)'g",
+  ])('can be %s', (url) => {
+    expect(
+      readChanged((api) => {
+        api.servers[0].url = url;
+        api.paths["/~a/b.c-d_e/%20(f)'g:h/{note id}"] = { get: {} };
+      }).servers[0]?.url,
+    ).toBe(url);
   });
 });
 
@@ -279,6 +313,29 @@ describe('a file with something the pages can’t show', () => {
       (api) => api.servers.push({ url: 'https://test.example.com' }),
       'servers: one address is needed',
     ],
+    [
+      'a field that is needed, and that nobody describes',
+      (api) => {
+        api.components.schemas.NewNote.required = ['text', 'secret_needed'];
+      },
+      'components > schemas > NewNote: “secret_needed” is required, and isn’t one of its “properties”',
+    ],
+    [
+      'choices that only say which fields are needed',
+      (api) => {
+        newNote(api).schema = {
+          anyOf: [{ required: ['text'] }, { required: ['template_id'] }],
+        };
+      },
+      'schema > anyOf > 0: “text” is required, and isn’t one of its “properties”',
+    ],
+    [
+      'the code of an error for what is no error',
+      (api) => {
+        listNotes(api).responses[200]['x-error-codes'] = ['note_not_found'];
+      },
+      'paths > /notes > get > responses > 200: “x-error-codes” can’t be shown',
+    ],
   ])('is refused: %s', (_what, change, reason) => {
     expect(() => readChanged(change)).toThrow(reason);
   });
@@ -300,6 +357,37 @@ describe('a file that isn’t right', () => {
         api.servers[0].url = 'https://{region}.example.com';
       },
       '“https://{region}.example.com”',
+    ],
+    // !SECURITY: the request in the example goes there, with the key
+    [
+      'an address with somebody’s name in it',
+      (api) => {
+        api.servers[0].url = 'https://api.example.com@evil.example';
+      },
+      '“https://api.example.com@evil.example”',
+    ],
+    [
+      'an address with a sign that no address has',
+      (api) => {
+        api.servers[0].url = 'https://api.example.com\\@evil.example';
+      },
+      'servers > 0 > url',
+    ],
+    ...['@evil.example/a', 'notes', '/a b', '/a?b=1', '/a#b', '/a/[1-9]'].map(
+      (path): [string, (api: Json) => void, string] => [
+        `a route at ${path}`,
+        (api) => {
+          api.paths[path] = { get: {} };
+        },
+        `paths: “${path}” isn’t the path of an address`,
+      ],
+    ),
+    [
+      'a text that is longer than any page',
+      (api) => {
+        listNotes(api).description = 'a'.repeat(10_001);
+      },
+      'paths > /notes > get > description: it has more than 10000 characters',
     ],
     ['no title', (api) => delete api.info.title, 'info: “title” is missing'],
     [

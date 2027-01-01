@@ -45,6 +45,12 @@ describe('the type of a field', () => {
       { type: 'string', format: '*a*<b>' },
       'string (\\*a\\*\\<b\\>)',
     ],
+    [
+      'a format of another type',
+      { type: ['integer', 'null'], format: 'int32' },
+      'integer (int32) or null',
+    ],
+    ['a format without a type', { format: 'date' }, 'anything (date)'],
     ['a value without a type', { const: 'note' }, 'string'],
     [
       'values without a type',
@@ -93,10 +99,13 @@ describe('what a field says', () => {
     ['exactly one length', { minLength: 6, maxLength: 6 }, '6 characters'],
     ['how many it holds', { type: 'array', maxItems: 20 }, 'Up to 20 items'],
     ['its pattern', { pattern: '^[a-z]+$' }, 'Matches `^[a-z]+$`'],
+    // NOTE: nobody has to follow it, and the format is easier to read
+    ['no pattern beside a format', { format: 'date-time', pattern: '^x$' }, ''],
+    // NOTE: a cell can't have `\|`: there it's a `|`, which is another rule
     [
-      'no pattern beside a format, which says the same',
-      { format: 'date-time', pattern: '^x$' },
-      '',
+      'a pattern that means the same in a cell',
+      { pattern: String.raw`^a\|b\\|[c\|]$` },
+      'Matches `^a\\x7Cb\\\\|[c\\x7C]$`',
     ],
     [
       'the values in a list',
@@ -159,7 +168,30 @@ describe('what a field says', () => {
       'How many. Always `all`. At least 1',
     ],
   ])('is %s', (_what, schema, text) => {
-    expect(fieldText(schema)).toBe(text);
+    expect(fieldText(schema, { isRequest: false })).toBe(text);
+  });
+
+  it.each<[string, JsonSchema, string]>([
+    [
+      'the pattern of a format',
+      { type: 'string', format: 'uri', pattern: '^https:' },
+      'Matches `^https:`',
+    ],
+    [
+      'that it takes no other fields',
+      { type: 'object', additionalProperties: false, properties: {} },
+      'No other fields',
+    ],
+    [
+      'the same of what is in a list',
+      {
+        type: 'array',
+        items: { type: 'object', additionalProperties: false },
+      },
+      'Each item: No other fields',
+    ],
+  ])('is, of what somebody sends, %s', (_what, schema, text) => {
+    expect(fieldText(schema, { isRequest: true })).toBe(text);
   });
 });
 

@@ -247,6 +247,20 @@ describe('what it writes', () => {
 
     expect(list()).toContain('src/pages/ms-notes/content/de/reference/api.md');
   });
+
+  it('stays in the section, whatever language it’s asked for', () => {
+    const { root, list } = createSite({
+      'openapi/ms-notes.json': createNotesApi(),
+      'out/reference/own.md': '# By hand',
+    });
+
+    ['../../../../out', '/out', '..', ''].forEach((locale) => {
+      expect(() =>
+        importOpenApi({ root, files: ['openapi/ms-notes.json'], locale }),
+      ).toThrow(`“${locale}” isn’t a locale`);
+    });
+    expect(list()).toEqual(['out/reference/own.md']);
+  });
 });
 
 describe('a file that can’t be read', () => {
@@ -322,6 +336,22 @@ describe('a file that can’t be read', () => {
         api.paths['/shared/{note_id}']!.get!.tags = ['01-notes'];
       }),
       '01-notes.md',
+    ],
+    // NOTE: on a Mac these are two names of one file
+    [
+      'has two groups with one name, written in two ways',
+      broken((api) => {
+        api.paths['/shared/{note_id}']!.get!.tags = ['Cafe\u0301'];
+        api.paths['/notes']!.get!.tags = ['Caf\u00e9'];
+      }),
+      'rename a group',
+    ],
+    [
+      'has two groups with one name, in an old spelling',
+      broken((api) => {
+        api.paths['/shared/{note_id}']!.get!.tags = ['Note\u017f'];
+      }),
+      'rename a group',
     ],
     [
       'has a group named as the page of its folder',
@@ -404,7 +434,11 @@ describe('a file by somebody who means harm', () => {
   function poison(value: unknown, payload: string, key = ''): unknown {
     if (TEXT_FIELDS.has(key) && typeof value !== 'object') return payload;
     if (key === 'example') return poisonValues(value, payload);
-    if (Array.isArray(value) && ['apiKey', 'x-error-codes'].includes(key)) {
+    // NOTE: these name what is somewhere else in the file, and has the payload there too
+    if (
+      Array.isArray(value) &&
+      ['apiKey', 'x-error-codes', 'required'].includes(key)
+    ) {
       return value.map((name) => `${name}${payload}`);
     }
 
@@ -481,4 +515,70 @@ describe('a file by somebody who means harm', () => {
       expect(findTags(markdown)).toEqual([]);
     });
   });
+
+  /** {value} where everything that can have a description has {text} as one */
+  function describeAll(value: unknown, text: string, key = ''): unknown {
+    if (key === 'example' || typeof value !== 'object' || value === null) {
+      return value;
+    }
+
+    if (Array.isArray(value)) {
+      return value.map((item) => describeAll(item, text));
+    }
+
+    const { type } = value as { type?: unknown };
+    // NOTE: a field may have the name `type` too, and is a thing then
+    const canHaveOne =
+      typeof type === 'string' ||
+      Array.isArray(type) ||
+      ['anyOf', 'content', 'description', 'in', 'summary'].some(
+        (name) => name in value,
+      );
+
+    return {
+      ...Object.fromEntries(
+        Object.entries(value).map(([name, child]) => [
+          name,
+          key === 'x-permissions' ? text : describeAll(child, text, name),
+        ]),
+      ),
+      ...(canHaveOne && { description: text }),
+    };
+  }
+
+  /** The headings of the whole reference, when its pages are read as one: `llms-full.txt` */
+  async function headingsWith(text: string) {
+    const pages = await referenceOf(
+      describeAll(createNotesApi(), text) as OpenApiDescription,
+    );
+    const { meta } = await compileMarkdown(
+      Object.values(pages)
+        .map(({ markdown }) => markdown)
+        .join('\n\n'),
+      { filePath: '/site/src/pages/ms-notes/content/en/reference/all.md' },
+    );
+
+    return meta.headings;
+  }
+
+  it.each([
+    ['code', '```\nid,name\n```'],
+    ['code between tildes', '~~~\nid\n~~~'],
+    ['code that never ends', '```\nid'],
+    ['code that never ends in a list', '- ```\n  id'],
+    ['a list with a line under it', '- one\n==='],
+    ['another list with a line under it', '- Get a note\n---'],
+    ['a quote with a line under it', '> one\n> ==='],
+    ['a heading', '## Get a note\n\nSee below.'],
+    ['words with a line under them', 'Get a note\n---'],
+    ['a line', '---'],
+    ['a footnote', 'one[^1]\n\n[^1]: two'],
+    ['a table', '| a |\n| --- |\n| b |'],
+    ['a comment that never ends', '<!-- one'],
+  ])(
+    'hides no route and adds no heading with %s as its words',
+    async (_what, text) => {
+      expect(await headingsWith(text)).toEqual(await headingsWith('Words.'));
+    },
+  );
 });

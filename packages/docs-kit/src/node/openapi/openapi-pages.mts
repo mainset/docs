@@ -41,7 +41,7 @@ import {
 } from './route-text.mjs';
 import { toSafePage } from './safe-markdown.mjs';
 import { fieldTable } from './schema-text.mjs';
-import { shapeText } from './shape-text.mjs';
+import { shapeOf, shapeText } from './shape-text.mjs';
 
 // An OpenAPI description as the pages of a reference: the API, a page for each group of routes,
 // its events, its errors. Pure: the files are import-openapi.mts's.
@@ -80,6 +80,8 @@ interface ApiReference {
   /** One of the refusals: they all look alike */
   errorAnswer: ApiResponse | undefined;
   namedSchemas: NamedSchemas;
+  /** Those of them that somebody sends. Some are answered too */
+  sentNames: string[];
   routeTexts: ReturnType<typeof createRouteTexts>;
   places: ReturnType<typeof placeObjects>;
 }
@@ -149,6 +151,11 @@ function createReference(
     sharedFields,
     errorAnswer,
     namedSchemas,
+    sentNames: namedSchemas.listReached(
+      groups
+        .flatMap(({ routes }) => routes)
+        .flatMap(routeTexts.requestSchemasOf),
+    ),
     routeTexts,
     places: placeObjects(
       [
@@ -186,12 +193,12 @@ function createReference(
 function objectText(
   name: string,
   fileName: string,
-  { namedSchemas, places }: ApiReference,
+  { namedSchemas, places, sentNames }: ApiReference,
 ): string {
   const schema = namedSchemas.get(name);
   const base = namedSchemas.findBase(name);
   const linkTo = places.createLinkTo(fileName);
-  const options = { linkTo, isRequest: false };
+  const options = { linkTo, isRequest: sentNames.includes(name) };
 
   return base === undefined
     ? shapeText(schema, options)
@@ -292,7 +299,9 @@ function eventsPage(reference: ApiReference): PageDraft {
   const anchors = places.placeOf(fileName).anchors.slice(-events.length);
   const answers = new Set(
     events.flatMap((event) =>
-      event.answers.map(([status, text]) => `- ${code(status)}: ${text}`),
+      event.answers.map(
+        ([status, text]) => `- ${code(status)}: ${oneLine(text)}`,
+      ),
     ),
   );
 
@@ -315,7 +324,7 @@ function eventsPage(reference: ApiReference): PageDraft {
       fieldTable(sharedFields, options),
       ...events.flatMap(({ name, summary, texts, schema, example }) => [
         `## ${code(name)}`,
-        ...[summary, ...texts].map(toSentence),
+        ...[summary, ...texts, shapeOf(schema, options).text].map(toSentence),
         fieldTable(withoutFieldsOf(sharedFields, schema), options),
         example !== undefined && jsonBlock(example),
       ]),
@@ -365,7 +374,10 @@ function errorsPage(reference: ApiReference): PageDraft {
 
 /** Each page needs an address of its own, and a file that can be written */
 function checkFileNames(pages: PageDraft[]) {
-  const keys = pages.map(({ fileName }) => contentPathToPageKey(fileName));
+  // NOTE: a Mac has one file for `é` and `é`, and for `s` and `ſ`
+  const keys = pages.map(({ fileName }) =>
+    contentPathToPageKey(fileName).normalize('NFKC').toUpperCase(),
+  );
 
   pages.forEach(({ fileName, title }, index) => {
     const name = oneLine(title);

@@ -13,6 +13,7 @@ import {
   plain,
   sentences,
   table,
+  titled,
   toSentence,
 } from './markdown-text.mjs';
 import type { NamedSchemas } from './named-schemas.mjs';
@@ -49,6 +50,8 @@ const ERRORS__FILE_NAME = 'errors.md';
 const COMMON_ERRORS__HEADING = 'On every route';
 const ERROR__COLUMNS = ['Status', 'Code', 'What it means, and what to do'];
 const ANY_OTHER__STATUS = 'default';
+const REQUEST = { isRequest: true };
+const ANSWER = { isRequest: false };
 
 const PARAMETER_TITLE__BY_PLACE: Record<ParameterPlace, string> = {
   path: 'In the path',
@@ -92,7 +95,7 @@ function parameterTable(
         code(name),
         `${typeText(schema, linkTo)}${required ? ', **required**' : ''}`,
         sentences([
-          fieldText(describedBy(description, schema)),
+          fieldText(describedBy(description, schema), REQUEST),
           value === undefined ? '' : `Such as ${code(value)}`,
         ]),
       ];
@@ -127,7 +130,7 @@ const headerText = (
   [name, { description, schema = {} }]: [string, ResponseHeader],
   linkTo: LinkTo,
 ) => {
-  const text = fieldText(describedBy(description, schema));
+  const text = fieldText(describedBy(description, schema), ANSWER);
 
   return `${code(name)} (${typeText(schema, linkTo)})${text && `: ${text}`}`;
 };
@@ -143,7 +146,7 @@ const headerTable = (
         code(name),
         typeText(schema, linkTo),
         sentences([
-          fieldText(describedBy(description, schema)),
+          fieldText(describedBy(description, schema), ANSWER),
           required ? '' : NOT_ALWAYS__TEXT,
         ]),
       ],
@@ -157,7 +160,7 @@ function answerText(
   const { description = '', headers = {} } = response;
   const schema = jsonSchemaOf(response);
   const example = response.content?.[JSON__TYPE].example;
-  const options = { linkTo, isRequest: false };
+  const options = { linkTo, ...ANSWER };
   const variants = schema && listVariants(schema);
   const { text, fields } =
     schema && !variants
@@ -169,7 +172,7 @@ function answerText(
       : `Answer ${code(status)}`;
 
   return paragraphs([
-    text ? `**${title}:** ${text}` : `**${title}**`,
+    text ? titled(`**${title}:**`, text) : `**${title}**`,
     // NOTE: "OK" says no more than its number
     description !== STATUS_CODES[status] && toSentence(description),
     Object.keys(headers).length > 0 && headerTable(headers, linkTo),
@@ -193,6 +196,10 @@ function createRouteTexts({
 }: RouteTextOptions) {
   const [server] = description.servers;
   const [scheme] = Object.values(description.components.securitySchemes ?? {});
+  // NOTE: a map, as a permission may have any name: `constructor` too
+  const permissionTexts = new Map(
+    Object.entries(scheme?.['x-permissions'] ?? {}),
+  );
   const errorCodes = listErrorCodes(description);
   const hasErrorCodes = errorCodes.length > 0;
   const hasCommonErrors = errorCodes.some(({ common }) => common);
@@ -205,8 +212,10 @@ function createRouteTexts({
   }
 
   const permissionText = (permission: string) =>
-    scheme?.['x-permissions']?.[permission] ??
-    `A key with the permission ${code(permission)}`;
+    oneLine(
+      permissionTexts.get(permission) ??
+        `A key with the permission ${code(permission)}`,
+    );
 
   function accessText(operation: Operation): string {
     const needs = needsOf(operation);
@@ -235,11 +244,11 @@ function createRouteTexts({
       toSentence(about),
       hasChoices && toSentence(whole.description ?? ''),
       ...(hasChoices
-        ? [variantsText(variants, { linkTo, isRequest: true })]
+        ? [variantsText(variants, { linkTo, ...REQUEST })]
         : variants.flatMap((variant) => {
             const { text, fields } = shapeOf(variant.schema, {
               linkTo,
-              isRequest: true,
+              ...REQUEST,
             });
 
             return [toSentence(text), fields];
@@ -247,21 +256,58 @@ function createRouteTexts({
     ]);
   }
 
-  const meaningOf = (name: string | undefined, response: ApiResponse) =>
-    errorCodes.find((error) => error.name === name)?.description ??
-    response.description;
+  // NOTE: read-openapi.mts checks that each code has one
+  const meaningOf = (name: string) =>
+    errorCodes.find((error) => error.name === name)!.description;
+
+  /**
+   * What {response} says besides what its codes mean: many files list them there again, for
+   * whoever reads the file itself
+   */
+  function ownWordsOf(
+    status: string,
+    { description: text = '', 'x-error-codes': names = [] }: ApiResponse,
+  ): string {
+    const rest = names
+      .reduce(
+        (words, name) =>
+          words.replace(`${code(name)}: ${meaningOf(name)}`, () => ''),
+        text,
+      )
+      .trim();
+
+    return rest === STATUS_CODES[status] || names.map(meaningOf).includes(rest)
+      ? ''
+      : rest;
+  }
+
+  /** The codes of a refusal, and before them what isn't about one of them */
+  function listMeanings(
+    status: string,
+    response: ApiResponse,
+  ): { name?: string; text: string | undefined }[] {
+    const names = response['x-error-codes'] ?? [];
+    const ownWords = ownWordsOf(status, response);
+
+    if (names.length === 0) return [{ text: response.description }];
+
+    return [
+      ...(ownWords ? [{ text: ownWords }] : []),
+      ...names.map((name) => ({ name, text: meaningOf(name) })),
+    ];
+  }
 
   function refusalTable(operation: Operation, linkTo: LinkTo): string {
     const rows = refusalsOf(operation)
       // NOTE: "any other error" is the link to the errors of every route
       .filter(([status]) => status !== ANY_OTHER__STATUS || !hasCommonErrors)
       .flatMap(([status, response]) =>
-        (response['x-error-codes'] ?? [undefined]).map((name) =>
+        listMeanings(status, response).map(({ name, text }) =>
           toErrorRow(
             status === ANY_OTHER__STATUS ? 'Any other' : status,
             name,
             sentences([
-              meaningOf(name, response),
+              text,
               ...Object.entries(response.headers ?? {}).map((header) =>
                 headerText(header, linkTo),
               ),
@@ -284,21 +330,29 @@ function createRouteTexts({
       ? [refusalTable(operation, linkTo)]
       : refusalsOf(operation).map((refusal) => answerText(refusal, linkTo));
 
+  /** What a route takes */
+  const requestSchemasOf = ({
+    operation: { parameters, requestBody },
+  }: Route): JsonSchema[] => [
+    ...parameters.flatMap(({ schema }) => schema ?? []),
+    ...(requestBody
+      ? listBodyVariants(
+          requestBody.content[JSON__TYPE].schema,
+          namedSchemas,
+        ).map(({ schema }) => schema)
+      : []),
+  ];
+
   /** What a route shows: the things in it are explained on its page, or a page before */
-  function schemasOf({ operation }: Route): JsonSchema[] {
-    const { parameters, requestBody, responses = {} } = operation;
+  function schemasOf(route: Route): JsonSchema[] {
+    const { operation } = route;
+    const { responses = {} } = operation;
     const shown = hasErrorCodes
       ? answersOf(operation)
       : Object.entries(responses);
 
     return [
-      ...parameters.map(({ schema }) => schema),
-      ...(requestBody
-        ? listBodyVariants(
-            requestBody.content[JSON__TYPE].schema,
-            namedSchemas,
-          ).map(({ schema }) => schema)
-        : []),
+      ...requestSchemasOf(route),
       ...shown.map(([, response]) => jsonSchemaOf(response)),
       ...Object.values(responses).flatMap(({ headers = {} }) =>
         Object.values(headers).map(({ schema }) => schema),
@@ -333,7 +387,7 @@ function createRouteTexts({
     ]);
   }
 
-  return { accessText, routeText, schemasOf };
+  return { accessText, requestSchemasOf, routeText, schemasOf };
 }
 
 export {

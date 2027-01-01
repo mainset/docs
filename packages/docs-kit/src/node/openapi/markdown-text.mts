@@ -58,6 +58,13 @@ const paragraphs = (parts: (string | false | undefined)[]) =>
     .filter(Boolean)
     .join('\n\n');
 
+/**
+ * {title} with what is said of it: behind it, or below it when that has several lines. Code, a list
+ * or a line under some words would be something else with a word before it
+ */
+const titled = (title: string, text: string) =>
+  [title, text].filter(Boolean).join(text.includes('\n') ? '\n\n' : ' ');
+
 /** {text} with the full stop that a description of one line often leaves out */
 const toSentence = (text: string) =>
   text === '' || text.includes('\n') || /[.!?:…]$/.test(text)
@@ -83,5 +90,6 @@ export {
   plain,
   sentences,
   table,
+  titled,
   toSentence,
 };

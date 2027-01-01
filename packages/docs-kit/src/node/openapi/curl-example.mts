@@ -1,3 +1,4 @@
+import { oneLine } from './markdown-text.mjs';
 import type { Method, Operation, Parameter } from './openapi.types.mjs';
 
 // A request that runs as it is, once the key is in the environment.
@@ -15,17 +16,22 @@ interface CurlExampleOptions {
 
 const JSON__TYPE = 'application/json';
 
-const QUOTE_WITH_BACKSLASHES__REGEX = /\\*'|\\+$/g;
-// NOTE: but for the end of a line, which a body has many of
-const CONTROL_CHARACTER__REGEX = /[^\P{Cc}\n]/gu;
+// NOTE: each row of backslashes is looked at once, from its first one
+const QUOTE_WITH_BACKSLASHES__REGEX = /(?<!\\)(?:\\*'|\\+$)/g;
+/** What a terminal acts on, and what turns the text around it. The end of a line is in a body */
+const HIDDEN_CHARACTER__REGEX = /[^\P{Cc}\n]|\p{Bidi_Control}/gu;
+/** curl would send a request for each of `{a,b}` */
+const BRACE__REGEX = /[{}]/g;
 
 // NOTE: backslashes before a quote, or at the end, are outside of the quotes: inside, fish would
-// read the last one together with the quote
+// read the last one together with the quote. So nothing may be dropped between them after that
 const quote = (text: string) =>
-  `'${text.replace(
-    QUOTE_WITH_BACKSLASHES__REGEX,
-    (signs) => `'${signs.replace(/./g, String.raw`\$&`)}'`,
-  )}'`;
+  `'${text
+    .replace(HIDDEN_CHARACTER__REGEX, '')
+    .replace(
+      QUOTE_WITH_BACKSLASHES__REGEX,
+      (signs) => `'${signs.replace(/./g, String.raw`\$&`)}'`,
+    )}'`;
 
 /** Its example, each one of a list, or its own name in capitals, which nobody takes for real */
 function examplesOf({ name, example, schema = {} }: Parameter): string[] {
@@ -59,7 +65,9 @@ function toUrl(url: string, parameters: Parameter[]): string {
           encodeURIComponent(exampleOf(parameter)),
         ),
       url,
-    );
+    )
+    // NOTE: of a name that no parameter has
+    .replace(BRACE__REGEX, encodeURIComponent);
 
   return query.length ? `${path}?${query.join('&')}` : path;
 }
@@ -70,8 +78,9 @@ function curlExample({
   operation,
   keyVariable,
 }: CurlExampleOptions): string {
+  // NOTE: there is no address without what is in its path, whether the file says so or not
   const parameters = (operation.parameters ?? []).filter(
-    ({ required }) => required,
+    ({ required, in: place }) => required || place === 'path',
   );
   const body = operation.requestBody?.content[JSON__TYPE].example;
   // NOTE: what curl does by itself
@@ -86,7 +95,7 @@ function curlExample({
       .filter((parameter) => parameter.in === 'header')
       .map(
         (parameter) =>
-          `-H ${quote(`${parameter.name}: ${exampleOf(parameter)}`)}`,
+          `-H ${quote(oneLine(`${parameter.name}: ${exampleOf(parameter)}`))}`,
       ),
     ...(body === undefined
       ? []
@@ -94,9 +103,7 @@ function curlExample({
           `-H ${quote(`Content-Type: ${JSON__TYPE}`)}`,
           `-d ${quote(JSON.stringify(body, null, 2))}`,
         ]),
-  ]
-    .join(' \\\n  ')
-    .replace(CONTROL_CHARACTER__REGEX, '');
+  ].join(' \\\n  ');
 }
 
 export { JSON__TYPE, curlExample };

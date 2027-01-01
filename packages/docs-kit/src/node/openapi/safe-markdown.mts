@@ -6,7 +6,8 @@ import { unified } from 'unified';
 import { visit } from '../syntax-tree.mjs';
 
 // Markdown by somebody else, without what could do harm on a page: a tag, a picture, a link that
-// isn't to a whole address, a live example. Each of them is shown as the text it was written with.
+// isn't to a whole address, a live example, a footnote (they add a heading to the page). Each of
+// them is shown as the text it was written with.
 //
 // !SECURITY: what is harmful is decided by the parsers, never by a look at the source: the one the
 // site uses, and one without tables, for whoever shows a page's Markdown elsewhere.
@@ -123,6 +124,8 @@ function findHarm(source: string, tree: MdastRoot): SourceChanges {
   visit(tree, 'imageReference', (node) => addEntities(node, '!'));
   visit(tree, 'link', addUnsafeLink);
   visit(tree, 'definition', addUnsafeLink);
+  visit(tree, 'footnoteReference', (node) => addEntity(startOf(node)));
+  visit(tree, 'footnoteDefinition', (node) => addEntity(startOf(node)));
   visit(tree, 'code', addCodeFence);
 
   return changes;

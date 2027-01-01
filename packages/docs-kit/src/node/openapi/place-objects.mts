@@ -1,7 +1,7 @@
 import { createSlugger } from '../slugger.mjs';
 import { oneLine, plain } from './markdown-text.mjs';
 import type { NamedSchemas } from './named-schemas.mjs';
-import { namesIn, objectTitle } from './named-schemas.mjs';
+import { objectTitle } from './named-schemas.mjs';
 import type { JsonSchema } from './openapi.types.mjs';
 import type { LinkTo } from './schema-text.mjs';
 
@@ -27,23 +27,6 @@ const OBJECTS__HEADING = 'Objects';
 
 function placeObjects(pages: PageContent[], namedSchemas: NamedSchemas) {
   const placeByName = new Map<string, { fileName: string; anchor: string }>();
-  const collected = new Set<string>();
-
-  /** {name}, and what is needed to understand it, unless a page before has it */
-  const collect = (name: string): string[] => {
-    if (collected.has(name)) return [];
-    collected.add(name);
-
-    const base = namedSchemas.findBase(name);
-
-    return [
-      name,
-      ...[
-        ...(base === undefined ? [] : [base]),
-        ...namesIn(namedSchemas.get(name)),
-      ].flatMap(collect),
-    ];
-  };
 
   const placePage = ({
     fileName,
@@ -53,7 +36,10 @@ function placeObjects(pages: PageContent[], namedSchemas: NamedSchemas) {
     // NOTE: a page's ids depend on the order of its headings: a second `note` is `note-1`
     const toAnchor = createSlugger();
     const anchors = headings.map((heading) => toAnchor(oneLine(heading)));
-    const objects = schemas.flatMap(namesIn).flatMap(collect);
+    const objects = namedSchemas
+      .listReached(schemas)
+      // NOTE: a page before has it
+      .filter((name) => !placeByName.has(name));
 
     if (objects.length > 0) toAnchor(OBJECTS__HEADING);
 

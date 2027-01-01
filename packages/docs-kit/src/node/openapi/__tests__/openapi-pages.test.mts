@@ -106,7 +106,7 @@ describe('a route', () => {
       [
         '**Body,** as JSON: one of these',
         '',
-        '**New note.** A text of your own.',
+        '**New note.** A text of your own. No other fields.',
         '',
         '| Field | Type | What it is |',
         '| --- | --- | --- |',
@@ -115,7 +115,7 @@ describe('a route', () => {
         '| `tags[].name` | string, **required** | One word. Matches `^[a-z\\|]+$` |',
         '| `color` | string | Its paper. One of `red`, `green`. `green` if it’s left out |',
         '',
-        '**Note from template.** A text you wrote before.',
+        '**Note from template.** A text you wrote before. No other fields.',
       ].join('\n'),
     );
   });
@@ -222,7 +222,7 @@ describe('what a route takes', () => {
         '',
         'Empty: a note without words.',
         '',
-        'A text you wrote before.',
+        'A text you wrote before. No other fields.',
         '',
         '| Field | Type | What it is |',
         '| --- | --- | --- |',
@@ -281,7 +281,7 @@ describe('what a route takes', () => {
         '',
         'With words, or without.',
         '',
-        '**Note from template.** A text you wrote before.',
+        '**Note from template.** A text you wrote before. No other fields.',
         '',
         '| Field | Type | What it is |',
         '| --- | --- | --- |',
@@ -316,6 +316,74 @@ describe('what a route takes', () => {
     expect(partOf(pagesOf(description)['notes.md'], '## List notes')).toContain(
       '| `color` | array of string | Only these. Up to 5 items. Each item: Up to 20 characters. Such as `["red","green"]` |',
     );
+  });
+
+  it('has both of two parameters with one name', () => {
+    const description = createNotesApi();
+
+    listNotesOf(description).parameters = [
+      { name: 'color', in: 'query', required: true, description: 'One' },
+      { name: 'color', in: 'query', description: 'Another' },
+    ];
+
+    const route = partOf(pagesOf(description)['notes.md'], '## List notes');
+
+    expect(route.match(/^\| `color` .*$/gm)).toEqual([
+      '| `color` | anything, **required** | One |',
+      '| `color` | anything | Another |',
+    ]);
+  });
+
+  it('has its words of several lines below its name', () => {
+    expect(
+      bodyOf(({ components }) => {
+        components.schemas!.NewNote!.description = 'One:\n\n- word';
+      }),
+    ).toContain('**New note.**\n\nOne:\n\n- word\n\nNo other fields.\n\n|');
+  });
+
+  it('says what has to be there also of a thing with a name in the body', () => {
+    const description = createNotesApi();
+    const schemas = description.components.schemas!;
+
+    schemas.Place = {
+      type: 'object',
+      required: ['wall'],
+      additionalProperties: false,
+      properties: {
+        wall: { type: 'string', format: 'uri', pattern: '^https:' },
+        frame: { $ref: '#/components/schemas/Frame' },
+      },
+    };
+    schemas.Frame = {
+      type: 'object',
+      required: ['width'],
+      properties: {
+        width: { type: 'integer' },
+        // NOTE: one that leads back to where it was
+        place: { $ref: '#/components/schemas/Place' },
+      },
+    };
+    schemas.NewNote!.properties!.place = { $ref: '#/components/schemas/Place' };
+    // NOTE: also when somebody answers it
+    schemas.Comment!.properties!.place = { $ref: '#/components/schemas/Place' };
+
+    const { 'notes.md': page } = pagesOf(description);
+
+    expect(partOf(page, '### Place')).toBe(
+      [
+        'No other fields.',
+        '',
+        '| Field | Type | What it is |',
+        '| --- | --- | --- |',
+        '| `wall` | string (uri), **required** | Matches `^https:` |',
+        '| `frame` | [Frame](#frame) |  |',
+      ].join('\n'),
+    );
+    expect(partOf(page, '### Frame')).toContain(
+      '| `width` | integer, **required** |  |',
+    );
+    expect(partOf(page, '### Comment')).toContain('| `text` | string |');
   });
 
   it('has the parameter of the route, where its address has one with the same name', () => {
@@ -482,6 +550,33 @@ describe('what a route refuses', () => {
     expect(partOf(pagesOf(description)['notes.md'], '## Get a note')).toContain(
       '| 404 | `note_not_found` | There is none with this id. `Retry-After` (integer): Seconds to wait. `X-Seen` (anything) |',
     );
+  });
+
+  it('has what only this route says of it, beside what its code means', () => {
+    const description = createNotesApi();
+    const { responses } = description.paths['/notes/{note_id}']!.get!;
+    const refusalWith = (text: string) => {
+      responses!['404']!.description = text;
+
+      return partOf(pagesOf(description)['notes.md'], '## Get a note').match(
+        /^\| 404 .*$/gm,
+      );
+    };
+
+    const meaning = '| 404 | `note_not_found` | There is none with this id |';
+
+    expect(refusalWith('Also one of another team')).toEqual([
+      '| 404 |  | Also one of another team |',
+      meaning,
+    ]);
+    expect(
+      refusalWith(
+        '`note_not_found`: There is none with this id\n\nAlso one of another team',
+      ),
+    ).toEqual(['| 404 |  | Also one of another team |', meaning]);
+    expect(refusalWith('There is none with this id')).toEqual([meaning]);
+    expect(refusalWith('Not Found')).toEqual([meaning]);
+    expect(refusalWith('')).toEqual([meaning]);
   });
 
   it('is shown like an answer in an API that doesn’t list its codes', () => {
@@ -770,6 +865,72 @@ describe('the page of the events', () => {
     );
   });
 
+  it('has the limits of a message as a whole', () => {
+    const description = createNotesApi();
+    const { schema } =
+      description.webhooks!['note.created']!.post.requestBody.content[
+        'application/json'
+      ];
+
+    schema.maxProperties = 9;
+
+    expect(
+      partOf(pagesOf(description)['events.md'], '## `note.created`'),
+    ).toContain('Somebody left a note: `note_id`.\n\nAt most 9 fields.\n\n|');
+  });
+
+  it('says of all only what is true of each', () => {
+    const description = createNotesApi();
+    const [created, deleted] = ['note.created', 'note.deleted'].map(
+      (name) =>
+        description.webhooks![name]!.post.requestBody.content[
+          'application/json'
+        ].schema,
+    );
+
+    created!.properties = {
+      ...created!.properties,
+      // NOTE: only here
+      seen: { const: true },
+      constructor: {},
+      // NOTE: another value in each, and the name of neither
+      gone: { const: false },
+      // NOTE: always here, and there not always
+      at: { type: 'string' },
+    };
+    deleted!.properties = {
+      ...deleted!.properties,
+      gone: { const: true },
+      at: { type: 'string' },
+    };
+    created!.required!.push('gone', 'at');
+    deleted!.required!.push('gone');
+
+    const { 'events.md': events } = pagesOf(description);
+
+    expect(
+      partOf(events, '## What every message has').match(/^\| `.*$/gm),
+    ).toEqual([
+      '| `id` | string | The same each time it’s sent |',
+      '| `object` | string | Always `event` |',
+      '| `type` | string | What happened |',
+    ]);
+    expect(partOf(events, '## `note.created`').match(/^\| `.*$/gm)).toEqual([
+      '| `data` | object | What it’s about |',
+      '| `data.note` | [Note](./notes.md#note) | As it was then |',
+      '| `seen` | boolean | Always `true`. Not always there |',
+      '| `constructor` | anything | Not always there |',
+      '| `gone` | boolean | Always `false` |',
+      '| `at` | string |  |',
+    ]);
+    expect(partOf(events, '## `note.deleted`').match(/^\| `.*$/gm)).toEqual([
+      '| `data` | object | What it’s about |',
+      '| `data.note_id` | string | Its id |',
+      '| `gone` | boolean | Always `true` |',
+      '| `at` | string | Not always there |',
+    ]);
+  });
+
   it('isn’t there without events', () => {
     const description = createNotesApi();
 
@@ -846,6 +1007,32 @@ describe('an API that is written in another way', () => {
 
     expect(partOf(page, '## Leave a note')).toContain(
       '**Who may call it:** A key with the permission `write`\n',
+    );
+  });
+
+  it.each(['constructor', 'toString', '__proto__'])(
+    'may need a permission with the name %s',
+    (permission) => {
+      const description = createNotesApi();
+
+      listNotesOf(description).security = [{ apiKey: [permission] }];
+
+      expect(
+        partOf(pagesOf(description)['notes.md'], '## List notes'),
+      ).toContain(
+        `**Who may call it:** A key with the permission \`${permission}\`\n`,
+      );
+    },
+  );
+
+  it('may say in several lines what a permission is', () => {
+    const description = createNotesApi();
+    const [scheme] = Object.values(description.components.securitySchemes!);
+
+    scheme!['x-permissions'] = { read: 'A key:\n\n- any\n- of yours' };
+
+    expect(partOf(pagesOf(description)['notes.md'], '## List notes')).toContain(
+      '**Who may call it:** A key: - any - of yours\n',
     );
   });
 

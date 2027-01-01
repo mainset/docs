@@ -1,4 +1,10 @@
-import { paragraphs, plain, sentences, toSentence } from './markdown-text.mjs';
+import {
+  paragraphs,
+  plain,
+  sentences,
+  titled,
+  toSentence,
+} from './markdown-text.mjs';
 import type { SchemaVariant } from './named-schemas.mjs';
 import { objectTitle } from './named-schemas.mjs';
 import type { JsonSchema } from './openapi.types.mjs';
@@ -35,12 +41,16 @@ function shapeOf(schema: JsonSchema, options: ShapeOptions): Shape {
     ['object', 'anything'].includes(type);
 
   if (!isPlainObject) {
-    return { text: sentences([type, fieldText(schema)]), fields };
+    return { text: sentences([type, fieldText(schema, options)]), fields };
   }
 
+  const limitsText = fieldText(limits, options);
+
   return {
-    // NOTE: the description as it is: it may have several lines
-    text: paragraphs([toSentence(description), toSentence(fieldText(limits))]),
+    // NOTE: a description of several lines stays as it is
+    text: description.includes('\n')
+      ? paragraphs([description, toSentence(limitsText)])
+      : toSentence(sentences([description, limitsText])),
     fields,
   };
 }
@@ -53,9 +63,10 @@ const variantsText = (variants: SchemaVariant[], options: FieldTableOptions) =>
         ...options,
         isOneOfSeveral: name === undefined,
       });
-      const title = name !== undefined && `**${plain(objectTitle(name))}.**`;
+      const title =
+        name === undefined ? '' : `**${plain(objectTitle(name))}.**`;
 
-      return [[title, toSentence(text)].filter(Boolean).join(' '), fields];
+      return [titled(title, toSentence(text)), fields];
     }),
   );
 

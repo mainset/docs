@@ -62,15 +62,16 @@ const refusalsOf = ({ responses = {} }: Operation) =>
 const mergeParameters = (
   shared: Parameter[],
   own: Parameter[] = [],
-): Parameter[] =>
-  Array.from(
-    new Map(
-      [...shared, ...own].map((parameter) => [
-        `${parameter.in} ${parameter.name}`,
-        parameter,
-      ]),
-    ).values(),
-  );
+): Parameter[] => [
+  ...shared.filter(
+    (parameter) =>
+      !own.some(
+        ({ name, in: place }) =>
+          name === parameter.name && place === parameter.in,
+      ),
+  ),
+  ...own,
+];
 
 const listRoutes = ({ paths }: OpenApiDescription): Route[] =>
   Object.entries(paths).flatMap(([path, { parameters = [], ...item }]) =>
@@ -121,11 +122,7 @@ const listEvents = ({ webhooks = {} }: OpenApiDescription): ApiEvent[] =>
     return {
       name,
       summary,
-      texts: [
-        description,
-        requestBody.description ?? '',
-        schema.description ?? '',
-      ],
+      texts: [description, requestBody.description ?? ''],
       schema,
       example,
       answers: Object.entries(responses ?? {}).map(([status, answer]) => [
@@ -140,34 +137,34 @@ const listEvents = ({ webhooks = {} }: OpenApiDescription): ApiEvent[] =>
  * event's name is among them, without its value
  */
 function sharedFieldsOf(events: ApiEvent[]): JsonSchema {
-  const [first = {}, ...others] = events.map(({ schema }) => schema);
-  const withoutValue = (schema: JsonSchema) => ({
-    ...schema,
-    const: undefined,
-  });
-  const isShared = (
-    name: string,
-    schema: JsonSchema,
-    toCompared: (schema: JsonSchema) => JsonSchema,
-  ) =>
-    others.every(({ properties }) =>
-      isDeepStrictEqual(
-        toCompared(properties?.[name] ?? {}),
-        toCompared(schema),
-      ),
+  const fieldsByEvent = events.map(({ name: event, schema }) => {
+    const { properties = {}, required = [] } = schema;
+
+    return new Map(
+      Object.entries(properties).map(([name, { const: value, ...field }]) => [
+        name,
+        {
+          isRequired: required.includes(name),
+          field:
+            value === undefined || value === event
+              ? field
+              : { ...field, const: value },
+        },
+      ]),
     );
+  });
+  const [first = new Map<never, never>(), ...others] = fieldsByEvent;
+  const shared = Array.from(first).filter(([name, field]) =>
+    others.every((fields) => isDeepStrictEqual(fields.get(name), field)),
+  );
 
   return {
-    ...first,
     properties: Object.fromEntries(
-      Object.entries(first.properties ?? {}).flatMap(([name, schema]) => {
-        if (isShared(name, schema, (whole) => whole)) return [[name, schema]];
-
-        return isShared(name, schema, withoutValue)
-          ? [[name, withoutValue(schema)]]
-          : [];
-      }),
+      shared.map(([name, { field }]) => [name, field]),
     ),
+    required: shared
+      .filter(([, { isRequired }]) => isRequired)
+      .map(([name]) => name),
   };
 }
 

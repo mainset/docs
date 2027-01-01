@@ -11,6 +11,8 @@ interface ReadContext {
   place: string[];
   /** The `$ref`s on that way: one that comes twice leads to itself */
   refs: string[];
+  /** What was made of each text already: many routes name the same answer */
+  readTexts: Map<string, string>;
 }
 
 type Read<Result> = (value: unknown, context: ReadContext) => Result;

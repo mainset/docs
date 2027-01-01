@@ -198,6 +198,102 @@ describe('an example with curl', () => {
     expect(pasted(example)).toEqual([String.raw`${SERVER}/a\'b\\`]);
   });
 
+  // NOTE: a sign that is dropped after the quoting would bring the two together again
+  it.each(['\u0007', '\u202e'])(
+    'is the same with and without a sign that it drops: %j',
+    (sign) => {
+      const exampleOf = (text: string) =>
+        curlExample({
+          method: 'get',
+          url: `${SERVER}/notes/${text}`,
+          operation: {},
+        });
+
+      expect(exampleOf(`v\\${sign}'; echo harm #`)).toBe(
+        exampleOf("v\\'; echo harm #"),
+      );
+    },
+  );
+
+  it('has one header for a parameter, whatever is in its name and its value', () => {
+    const example = curlExample({
+      method: 'get',
+      url: `${SERVER}/notes`,
+      operation: {
+        parameters: [
+          {
+            name: 'X-A\nX-Role',
+            in: 'header',
+            required: true,
+            example: 'admin\r\nX-B: 2',
+          },
+        ],
+      },
+    });
+
+    expect(pasted(example)).toEqual([
+      `${SERVER}/notes`,
+      '-H',
+      'X-A X-Role: admin X-B: 2',
+    ]);
+  });
+
+  // NOTE: curl sends a request for each of `{a,b}`
+  it('is one request, also when nobody says what to fill in', () => {
+    expect(
+      pasted(
+        curlExample({
+          method: 'get',
+          url: `${SERVER}/notes/{a,b}`,
+          operation: {},
+        }),
+      ),
+    ).toEqual([`${SERVER}/notes/%7Ba,b%7D`]);
+  });
+
+  it('fills in an address that only says what it needs', () => {
+    expect(
+      pasted(
+        curlExample({
+          method: 'get',
+          url: `${SERVER}/notes/{id}`,
+          operation: { parameters: [{ name: 'id', in: 'path' }] },
+        }),
+      ),
+    ).toEqual([`${SERVER}/notes/ID`]);
+  });
+
+  it('has no sign that turns the text around it', () => {
+    const example = curlExample({
+      method: 'get',
+      url: `${SERVER}/notes`,
+      operation: {
+        parameters: [
+          {
+            name: 'X-A',
+            in: 'header',
+            required: true,
+            example: 'a\u202e\u2066b',
+          },
+        ],
+      },
+    });
+
+    expect(pasted(example)).toContain('X-A: ab');
+  });
+
+  it('takes no time for many backslashes', () => {
+    const start = performance.now();
+
+    curlExample({
+      method: 'get',
+      url: `${SERVER}/${'\\'.repeat(200_000)}x`,
+      operation: {},
+    });
+
+    expect(performance.now() - start).toBeLessThan(2_000);
+  });
+
   it('has no sign that a terminal would act on', () => {
     expect(
       pasted(
