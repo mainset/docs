@@ -36,6 +36,7 @@ Be a senior product engineer and a critical partner, not an assistant who agrees
 - **What is true today.** Check it in the product's code or its API, not in a plan. What isn't there yet isn't in the docs.
 - **Every language of a section** (`content/en`, `content/uk`) changes in the same commit, with the same headings.
 - **The "Dev stack" sections are imported** from [dev-stack-fe](https://github.com/mainset/dev-stack-fe) before each build. Change them there: here they are overwritten.
+- **The `reference` of an API is made of its OpenAPI file** (`apps/docs/openapi`), a copy of what the service says of itself. Change the text in the service, then `pnpm run docs:api`.
 - **Why a product is built the way it is** isn't here, it is next to the product's code. Here is how to use it.
 - **A renamed page or heading breaks links** from outside. Keep the old id above a heading that moved: `<a id="old-name"></a>`.
 - **AI agents read these pages too,** as Markdown and `llms.txt`. A page has to make sense without its picture and without the page before it.

@@ -302,6 +302,10 @@ async function exportStaticSite({
   const toFilePath = (href: string, fileName = 'index.html') =>
     path.join(outDir, href.slice(basePath.length), fileName);
 
+  // !SECURITY: a link may be somebody else's, and lead up and out: `/../../x`
+  const isOutside = (href: string) =>
+    path.relative(outDir, toFilePath(href, '')).split(path.sep)[0] === '..';
+
   const renderHref = async (href: string) => {
     try {
       return await render({
@@ -350,6 +354,14 @@ async function exportStaticSite({
 
     if (visited.has(href)) continue;
     visited.add(href);
+
+    if (isOutside(href)) {
+      result.brokenLinks.push({
+        href: `${href} (not a URL of the site)`,
+        linkedFrom: Array.from(linkedFrom.get(href) ?? []),
+      });
+      continue;
+    }
 
     // NOTE: one page at a time, so the crawl order (and the report) is the same on every run
     // eslint-disable-next-line no-await-in-loop

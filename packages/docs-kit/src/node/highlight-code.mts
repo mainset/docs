@@ -25,7 +25,7 @@ const getHighlighter = () => {
 async function highlightCode(code: string, language?: string | null) {
   const highlighter = await getHighlighter();
   const lang =
-    language && language in bundledLanguages
+    language && Object.hasOwn(bundledLanguages, language)
       ? (language as BundledLanguage)
       : PLAIN_TEXT__LANGUAGE;
 

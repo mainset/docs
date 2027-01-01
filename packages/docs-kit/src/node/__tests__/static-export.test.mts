@@ -57,6 +57,16 @@ describe('extractInternalLinks', () => {
       extractInternalLinks(html, '/ui-stack/', '/ui-stack/').sort(),
     ).toEqual(['/ui-stack', '/ui-stack/uk']);
   });
+
+  it('follows no absolute link of a page that names another one as its own', () => {
+    const html = `
+      <link rel="canonical" href="https://mainset.github.io/ui-stack/grid" />
+      <a href="https://mainset.github.io/ui-stack/box">Box</a>
+      <a href="/box">Box</a>
+    `;
+
+    expect(extractInternalLinks(html, '/', '/old-grid')).toEqual(['/box']);
+  });
 });
 
 describe('exportStaticSite', () => {
@@ -67,14 +77,13 @@ describe('exportStaticSite', () => {
     roots.splice(0).forEach((root) => fs.rmSync(root, { recursive: true }));
   });
 
-  /** A project with an SSR build that answers {responses}, by path; anything else is a 404 */
-  function createBuild(
-    responses: Record<
-      string,
-      string | { html: string; headers?: Record<string, string> }
-    >,
-    publicFiles: string[] = [],
-  ) {
+  type Answer =
+    | string
+    | { html: string; headers?: Record<string, string> }
+    /** What a router throws: a redirect, a status, an error of its own */
+    | { thrown: { status: number; location?: string } | string };
+
+  function createProject() {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-kit-export-'));
     const write = (filePath: string, content: string) => {
       const target = path.join(root, 'dist', filePath);
@@ -84,6 +93,17 @@ describe('exportStaticSite', () => {
     };
 
     roots.push(root);
+
+    return { root, write };
+  }
+
+  /** A project with an SSR build that answers {responses}, by path; anything else is a 404 */
+  function createBuild(
+    responses: Record<string, Answer>,
+    publicFiles: string[] = [],
+  ) {
+    const { root, write } = createProject();
+
     write('public/server.html', '');
     publicFiles.forEach((filePath) => write(`public/${filePath}`, 'asset'));
     write(
@@ -92,6 +112,11 @@ describe('exportStaticSite', () => {
       export default { renderSSRContentByPath: { '/{*any}': async ({ reqUrl }) => {
         const response = responses[reqUrl];
         if (response === undefined) return { html: 'Not found', status: 404 };
+        if (typeof response.thrown === 'string') throw new Error(response.thrown);
+        if (response.thrown) throw new Response(null, {
+          status: response.thrown.status,
+          headers: response.thrown.location ? { Location: response.thrown.location } : {},
+        });
         return typeof response === 'string' ? { html: response } : response;
       } } };`,
     );
@@ -134,6 +159,18 @@ describe('exportStaticSite', () => {
     expect(read('docs-assets/css/main.css')).toBe('asset');
   });
 
+  it('writes nothing outside of its folder, and says which link leads there', async () => {
+    const { root } = createBuild({
+      '/': '<a href="/../../../outside">Up</a>',
+      '/../../../outside': 'Outside',
+    });
+
+    await expect(exportStaticSite({ root, basePath: '/' })).rejects.toThrow(
+      '/../../../outside',
+    );
+    expect(fs.existsSync(path.join(root, '../outside'))).toBe(false);
+  });
+
   it("writes a page's text versions at their own URLs", async () => {
     const { root, read } = createBuild({
       '/': '<link rel="alternate" type="text/markdown" href="/box.md" />',
@@ -172,5 +209,81 @@ describe('exportStaticSite', () => {
     ).resolves.toMatchObject({
       brokenLinks: [{ href: report, linkedFrom: ['/'] }],
     });
+  });
+
+  it('writes a redirect as a page that leads there, and goes on from it', async () => {
+    const { root, read } = createBuild({
+      '/': { thrown: { status: 302, location: '/en/' } },
+      '/en': '<a href="/old">Old</a>',
+      '/old': { thrown: { status: 301, location: 'https://x.dev/?q="a"' } },
+    });
+
+    expect(await exportStaticSite({ root, basePath: '/' })).toMatchObject({
+      pages: ['/en'],
+      redirects: ['/ → /en/', '/old → https://x.dev/?q="a"'],
+      brokenLinks: [],
+    });
+    expect(read('index.html')).toContain('content="0; url=/en/"');
+    expect(read('old/index.html')).toContain(
+      '<a href="https://x.dev/?q=&quot;a&quot;">',
+    );
+  });
+
+  it('says which link leads to a page that refuses', async () => {
+    const { root } = createBuild({
+      '/': '<a href="/closed">Closed</a>',
+      '/closed': { thrown: { status: 403 } },
+    });
+
+    await expect(exportStaticSite({ root })).rejects.toThrow(
+      '/closed (403)\n    linked from: /',
+    );
+  });
+
+  it('looks for a heading as it’s written, when that isn’t an encoded text', async () => {
+    const { root } = createBuild({ '/': '<a href="#%E0%A4%A">Half</a>' });
+
+    await expect(exportStaticSite({ root })).rejects.toThrow(
+      '/#%E0%A4%A (no such heading)',
+    );
+  });
+
+  it('writes a page once, however often it’s asked for', async () => {
+    const { root } = createBuild({ '/': 'Home' });
+
+    expect(
+      (await exportStaticSite({ root, entries: ['/', '/'] })).pages,
+    ).toEqual(['/']);
+  });
+
+  it('has no page for unknown addresses where the site leads them elsewhere', async () => {
+    const { root } = createBuild({
+      '/': 'Home',
+      '/404': { thrown: { status: 302, location: '/' } },
+    });
+
+    await exportStaticSite({ root });
+
+    expect(fs.existsSync(path.join(root, 'dist/static/404.html'))).toBe(false);
+  });
+
+  it('stops with the error of a page that breaks', async () => {
+    const { root } = createBuild({ '/': { thrown: 'no such icon' } });
+
+    await expect(exportStaticSite({ root })).rejects.toThrow('no such icon');
+  });
+
+  it('says what to do when there is nothing to export', async () => {
+    const { root, write } = createProject();
+
+    await expect(exportStaticSite({ root })).rejects.toThrow(
+      'run `ms-cli web-app --exec build` first',
+    );
+
+    write('private/ssr-server.config.mjs', 'export default {};');
+
+    await expect(exportStaticSite({ root })).rejects.toThrow(
+      'has no renderSSRContentByPath',
+    );
   });
 });

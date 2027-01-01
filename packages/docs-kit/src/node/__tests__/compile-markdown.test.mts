@@ -162,6 +162,27 @@ describe('compileMarkdown', () => {
     );
   });
 
+  // NOTE: JavaScript ends a line at U+2028, and Markdown doesn't: a language may have anything in it
+  it.each(['x"><img/src=x/onerror=alert(1)>', '\u2028"><img/src=x>'])(
+    'shows a language that is a tag as text: %j',
+    async (language) => {
+      const { html } = await compile(`\`\`\`${language}\ncode\n\`\`\``);
+
+      expect(html).not.toContain('<img');
+      expect(html).toContain('data-lang="');
+    },
+  );
+
+  it.each(['constructor', '__proto__', 'nolanguage'])(
+    'shows code in a language nobody knows as plain text: %s',
+    async (language) => {
+      const { html } = await compile(`\`\`\`${language}\ncode\n\`\`\``);
+
+      expect(html).toContain(`data-lang="${language}"`);
+      expect(html).toContain('<span>code</span>');
+    },
+  );
+
   it("leaves a preview's own headings and tables to the preview", async () => {
     const { meta, html } = await compile(
       [
@@ -195,5 +216,69 @@ describe('compileMarkdown', () => {
     await expect(
       compile('---\ntitle: Box\ntags: [a, b]\n---\n\n# Box\n'),
     ).rejects.toThrow(`${FILE_PATH}:3: frontmatter: "[a, b]"`);
+  });
+
+  it('names only the file when a field as a whole is wrong', async () => {
+    await expect(compile('---\nsidebar: 1\n---\n\n# Box\n')).rejects.toThrow(
+      `${FILE_PATH}: frontmatter: "sidebar"`,
+    );
+  });
+
+  it('cuts a long description at a word, and says that it goes on', async () => {
+    const { meta } = await compile(`# Box\n\n${'word '.repeat(60)}\n`);
+
+    expect(meta.description).toMatch(/^(?:word )+word…$/);
+    expect(meta.description.length).toBeLessThanOrEqual(200);
+  });
+
+  it('leaves a quote as a quote', async () => {
+    const { html } = await compile('> Mind the gap.\n\n> **Bold** words.\n');
+
+    expect(html.match(/<blockquote>/g)).toHaveLength(2);
+    expect(html).not.toContain('ms-alert');
+  });
+
+  it('titles an alert in English where it doesn’t know the language', async () => {
+    const { html } = await compile(
+      '> [!TIP]\n> Passt.\n',
+      '/repo/content/de/x.md',
+    );
+
+    expect(html).toContain('<p class="ms-alert__title">Tip</p>');
+  });
+
+  it('loads a picture when it comes into view', async () => {
+    const { html } = await compile('![A box](https://x.dev/box.png)\n');
+
+    expect(html).toContain(
+      '<img src="https://x.dev/box.png" alt="A box" loading="lazy">',
+    );
+  });
+
+  it('leads from a footnote to its text, under a heading with the id it has', async () => {
+    const { meta, html } = await compile('Box[^1]\n\n[^1]: A square.\n');
+
+    expect(meta.headings).toEqual([
+      { depth: 2, id: 'footnote-label', text: 'Footnotes' },
+    ]);
+    expect(html).toContain('href="#user-content-fn-1"');
+  });
+
+  it('leaves a link to a file that isn’t a page', async () => {
+    const { html, warnings } = await compile('[the file](./box.pdf)\n');
+
+    expect(html).toContain('href="./box.pdf"');
+    expect(warnings).toEqual([]);
+  });
+
+  it('reads a file that is in no section, and leaves its links', async () => {
+    const { meta, html, warnings } = await compile(
+      '# Readme\n\n[box](./box.md)\n',
+      '/repo/README.md',
+    );
+
+    expect(meta.title).toBe('Readme');
+    expect(html).toContain('href="./box.md"');
+    expect(warnings).toEqual([]);
   });
 });

@@ -7,6 +7,11 @@ export type {
   ImportPackagesOptions,
   ImportedSection,
 } from './import-packages.mjs';
+export { importOpenApi } from './openapi/import-openapi.mjs';
+export type {
+  ImportOpenApiOptions,
+  ImportedReference,
+} from './openapi/import-openapi.mjs';
 export { initDocsApp } from './init.mjs';
 export type { InitResult } from './init.mjs';
 export { compileMarkdown } from './compile-markdown.mjs';

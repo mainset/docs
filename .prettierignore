@@ -17,6 +17,8 @@ pnpm-lock.yaml
 .husky
 
 # files
+# copied from the api repository as they are (`pnpm run docs:api`)
+apps/docs/openapi/*.json
 *.sh
 *.toml
 *.env*

@@ -132,6 +132,38 @@ describe('renderDocsTextPage', () => {
     );
   });
 
+  // NOTE: a title and a description are texts. Whoever shows the Markdown gets no tag of them
+  it('has the titles and descriptions of its pages as text', async () => {
+    const harm = '<img src=x> [a](b) \\ `c';
+    const text = '\\<img src=x> \\[a\\](b) \\\\ \\`c';
+    const site = defineDocsSite({
+      title: 'Docs',
+      defaultLocale: 'en',
+      locales: { en: { label: 'English' } },
+      sections: [
+        defineDocsSection({
+          id: 'ui',
+          label: 'UI',
+          content: fakeContext({
+            './en/box.md': page(harm, harm, 'A box.', { description: harm }),
+          }),
+        }),
+      ],
+    });
+    const readText = async (pathname: string) =>
+      (await renderDocsTextPage(site, { pathname }))?.text;
+
+    expect(await readText('/ui/box.md')).toBe(
+      `# ${text}\n\n> ${text}\n\nA box.\n`,
+    );
+    expect(await readText('/ui/llms.txt')).toContain(
+      `- [${text}](/ui/box.md): ${text}\n`,
+    );
+    expect(await readText('/ui/llms-full.txt')).toContain(
+      `# ${text}\n\nSource: /ui/box\n\n> ${text}\n`,
+    );
+  });
+
   it('speaks the language of the URL', async () => {
     expect((await read('/uk/docs/ui.md'))?.text).toBe(
       '# Вступ\n\nЧитайте [box](https://x.dev/uk/docs/ui/components/box.md).\n',
@@ -152,4 +184,54 @@ describe('renderDocsTextPage', () => {
       expect(await read(pathname)).toBeNull();
     },
   );
+
+  it('names the npm package of a section, and the folders above its pages', async () => {
+    const site = defineDocsSite({
+      title: 'Docs',
+      defaultLocale: 'en',
+      locales: { en: { label: 'English' } },
+      sections: [
+        defineDocsSection({
+          id: 'cli',
+          label: 'CLI',
+          content: fakeContext({
+            './_package.json': { name: '@mainset/cli', version: '1.2.3' },
+            './en/guides/start/install.md': page('Install', '', 'Run it.'),
+          }),
+        }),
+      ],
+    });
+
+    expect(
+      (await renderDocsTextPage(site, { pathname: '/cli/llms.txt' }))?.text,
+    ).toBe(
+      [
+        '# CLI',
+        'npm: [@mainset/cli](https://www.npmjs.com/package/@mainset/cli) 1.2.3',
+        'All pages in one file: /cli/llms-full.txt',
+        '## Guides › Start',
+        '- [Install](/cli/guides/start/install.md)\n',
+      ].join('\n\n'),
+    );
+  });
+
+  it('says so where the texts of the pages aren’t: in the browser', async () => {
+    const { meta, loadContent } = page('Box', '', '');
+    const site = defineDocsSite({
+      title: 'Docs',
+      defaultLocale: 'en',
+      locales: { en: { label: 'English' } },
+      sections: [
+        defineDocsSection({
+          id: 'ui',
+          label: 'UI',
+          content: fakeContext({ './en/box.md': { meta, loadContent } }),
+        }),
+      ],
+    });
+
+    await expect(
+      renderDocsTextPage(site, { pathname: '/ui/box.md' }),
+    ).rejects.toThrow('the text of a page is in the server bundle only');
+  });
 });

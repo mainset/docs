@@ -1,0 +1,735 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "msNotes",
+    "version": "1",
+    "description": "Notes that your team leaves each other."
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com/notes/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Notes",
+      "description": "What somebody wrote down."
+    },
+    {
+      "name": "Shared notes",
+      "description": "Notes that anybody can read."
+    }
+  ],
+  "paths": {
+    "/notes": {
+      "get": {
+        "operationId": "listNotes",
+        "summary": "List notes",
+        "description": "The newest first.",
+        "tags": ["Notes"],
+        "security": [
+          {
+            "apiKey": ["read"]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many at most",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "author_id",
+            "in": "query",
+            "required": false,
+            "description": "Only those of this person",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "examples": ["user-7"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "list"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Note"
+                      },
+                      "maxItems": 100,
+                      "description": "This page’s"
+                    }
+                  },
+                  "required": ["object", "data"]
+                },
+                "example": {
+                  "object": "list",
+                  "data": [
+                    {
+                      "id": "note_7k2m",
+                      "object": "note",
+                      "text": "Anna's birthday",
+                      "color": "red",
+                      "author_id": "user-7",
+                      "created_at": "2027-01-01T09:30:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_cursor`: Begin again without one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": ["invalid_cursor"]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createNote",
+        "summary": "Leave a note",
+        "description": "With its text, or from a template.",
+        "tags": ["Notes"],
+        "security": [
+          {
+            "apiKey": ["write"]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "The same for each try of the same request",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "examples": ["note-1042"]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/NewNote"
+                  },
+                  {
+                    "$ref": "#/components/schemas/NoteFromTemplate"
+                  }
+                ]
+              },
+              "example": {
+                "text": "Anna's birthday",
+                "tags": [
+                  {
+                    "name": "team"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "`true`: this was done before",
+                "schema": {
+                  "type": "string",
+                  "const": "true"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                },
+                "example": {
+                  "id": "note_7k2m",
+                  "object": "note",
+                  "text": "Anna's birthday",
+                  "color": "red",
+                  "author_id": "user-7",
+                  "created_at": "2027-01-01T09:30:00.000Z"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`text_too_long`: Say it shorter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": ["text_too_long"]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/notes/{note_id}": {
+      "get": {
+        "operationId": "getNote",
+        "summary": "Get a note",
+        "tags": ["Notes"],
+        "security": [
+          {
+            "apiKey": ["read"]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "description": "The note",
+            "schema": {
+              "type": "string",
+              "examples": ["note_7k2m"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteWithComments"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`note_not_found`: There is none with this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": ["note_not_found"]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteNote",
+        "summary": "Delete a note",
+        "tags": ["Notes"],
+        "security": [
+          {
+            "apiKey": ["write"]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "description": "The note",
+            "schema": {
+              "type": "string",
+              "examples": ["note_7k2m"]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "`note_not_found`: There is none with this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": ["note_not_found"]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/notes/{note_id}/archive": {
+      "post": {
+        "operationId": "archiveNote",
+        "summary": "Archive a note",
+        "tags": ["Notes"],
+        "security": [
+          {
+            "apiKey": ["write"]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "description": "The note",
+            "schema": {
+              "type": "string",
+              "examples": ["note_7k2m"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                },
+                "example": {
+                  "id": "note_7k2m",
+                  "object": "note",
+                  "text": "Anna's birthday",
+                  "color": "red",
+                  "author_id": "user-7",
+                  "created_at": "2027-01-01T09:30:00.000Z"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/shared/{note_id}": {
+      "get": {
+        "operationId": "getSharedNote",
+        "summary": "Read a shared note",
+        "tags": ["Shared notes"],
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "description": "The note",
+            "schema": {
+              "type": "string",
+              "examples": ["note_7k2m"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                },
+                "example": {
+                  "id": "note_7k2m",
+                  "object": "note",
+                  "text": "Anna's birthday",
+                  "color": "red",
+                  "author_id": "user-7",
+                  "created_at": "2027-01-01T09:30:00.000Z"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "It isn’t shared any more"
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "note.created": {
+      "post": {
+        "operationId": "note.created",
+        "summary": "Somebody left a note: `note_id`",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The same each time it’s sent"
+                  },
+                  "object": {
+                    "type": "string",
+                    "const": "event"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "note.created",
+                    "description": "What happened"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "note": {
+                        "$ref": "#/components/schemas/Note",
+                        "description": "As it was then"
+                      }
+                    },
+                    "required": ["note"],
+                    "description": "What it’s about"
+                  }
+                },
+                "required": ["id", "object", "type", "data"]
+              },
+              "example": {
+                "id": "msg_1",
+                "type": "note.created",
+                "data": {
+                  "note": {
+                    "id": "note_7k2m",
+                    "object": "note",
+                    "text": "Anna's birthday",
+                    "color": "red",
+                    "author_id": "user-7",
+                    "created_at": "2027-01-01T09:30:00.000Z"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "It’s taken"
+          }
+        }
+      }
+    },
+    "note.deleted": {
+      "post": {
+        "operationId": "note.deleted",
+        "summary": "A note is gone",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The same each time it’s sent"
+                  },
+                  "object": {
+                    "type": "string",
+                    "const": "event"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "note.deleted",
+                    "description": "What happened"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "note_id": {
+                        "type": "string",
+                        "description": "Its id"
+                      }
+                    },
+                    "required": ["note_id"],
+                    "description": "What it’s about"
+                  }
+                },
+                "required": ["id", "object", "type", "data"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "It’s taken"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Note": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id",
+            "examples": ["note_7k2m"]
+          },
+          "object": {
+            "type": "string",
+            "const": "note"
+          },
+          "text": {
+            "type": "string",
+            "description": "What it says"
+          },
+          "color": {
+            "type": ["string", "null"],
+            "enum": ["red", "green", null],
+            "description": "Its paper. `red`: read it first"
+          },
+          "author_id": {
+            "type": "string",
+            "description": "Who wrote it"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-",
+            "description": "When it was written"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "text",
+          "color",
+          "author_id",
+          "created_at"
+        ],
+        "description": "What somebody wrote"
+      },
+      "NoteWithComments": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id",
+            "examples": ["note_7k2m"]
+          },
+          "object": {
+            "type": "string",
+            "const": "note"
+          },
+          "text": {
+            "type": "string",
+            "description": "What it says"
+          },
+          "color": {
+            "type": ["string", "null"],
+            "enum": ["red", "green", null],
+            "description": "Its paper. `red`: read it first"
+          },
+          "author_id": {
+            "type": "string",
+            "description": "Who wrote it"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-",
+            "description": "When it was written"
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Comment"
+            },
+            "maxItems": 20,
+            "description": "What others said of it"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "text",
+          "color",
+          "author_id",
+          "created_at",
+          "comments"
+        ],
+        "description": "A note, with its comments"
+      },
+      "Comment": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "What it says"
+          },
+          "edited_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was changed"
+          }
+        },
+        "required": ["text"],
+        "description": "What somebody said of a note"
+      },
+      "NewNote": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "What it says"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z|]+$",
+                  "description": "One word"
+                }
+              },
+              "required": ["name"]
+            },
+            "description": "To find it by"
+          },
+          "color": {
+            "type": "string",
+            "enum": ["red", "green"],
+            "default": "green",
+            "description": "Its paper"
+          }
+        },
+        "required": ["text"],
+        "additionalProperties": false,
+        "description": "A text of your own"
+      },
+      "NoteFromTemplate": {
+        "type": "object",
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "description": "The template"
+          }
+        },
+        "required": ["template_id"],
+        "additionalProperties": false,
+        "description": "A text you wrote before"
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "What went wrong",
+                "examples": ["validation_failed"]
+              },
+              "details": {
+                "type": "object",
+                "additionalProperties": {},
+                "description": "What else there is to say"
+              }
+            },
+            "required": ["code"]
+          }
+        },
+        "required": ["error"],
+        "description": "What every error looks like"
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Any other error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "validation_failed"
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "An API key, made in the console",
+        "x-permissions": {
+          "read": "Every key",
+          "write": "A key with the permission `full`"
+        }
+      }
+    }
+  },
+  "x-error-codes": {
+    "invalid_cursor": {
+      "statuses": [400],
+      "description": "Begin again without one"
+    },
+    "note_not_found": {
+      "statuses": [404],
+      "description": "There is none with this id"
+    },
+    "text_too_long": {
+      "statuses": [422],
+      "description": "Say it shorter"
+    },
+    "too_many_requests": {
+      "statuses": [429],
+      "description": "Wait for `Retry-After`",
+      "common": true
+    },
+    "validation_failed": {
+      "statuses": [400],
+      "description": "A field isn’t valid",
+      "common": true
+    }
+  }
+}

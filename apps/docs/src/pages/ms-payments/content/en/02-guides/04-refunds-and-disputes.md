@@ -21,6 +21,9 @@ curl https://api.mainset.io/payments/v1/payments/pmt_…/refunds \
 Without an `amount`, all that is left goes back. Never more than was paid: `409 refund_too_large`, with what is left in
 `details.left`.
 
+The `Idempotency-Key` is the same each time you try this refund, and another one for the next refund, also of the same
+payment. [For what a key counts](./07-keys-and-limits.md#is-it-safe-to-send-it-again).
+
 | `status`    | What it means                                                                                            |
 | ----------- | -------------------------------------------------------------------------------------------------------- |
 | `pending`   | On its way                                                                                               |

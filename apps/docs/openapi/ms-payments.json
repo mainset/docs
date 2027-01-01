@@ -1,0 +1,3761 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "msPayments",
+    "version": "1",
+    "description": "Your app takes payments through the account you have at a payment company. The money goes from the buyer straight there: mainset never has it.\n\n[API basics](https://mainset.io/en/docs/api) has what all our APIs share: keys, lists, errors, and sending a request again. For programs, all of this is in [one file](https://api.mainset.io/payments/v1/openapi.json)."
+  },
+  "servers": [
+    {
+      "url": "https://api.mainset.io/payments/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Payments",
+      "description": "What a buyer pays once: on a page, or with a card they saved. And what goes back to them."
+    },
+    {
+      "name": "Saved cards",
+      "description": "Cards that buyers paid with and agreed to being charged later. One gets here with a payment that has `save_card`."
+    }
+  ],
+  "paths": {
+    "/payments": {
+      "get": {
+        "operationId": "listPayments",
+        "summary": "List payments",
+        "description": "The newest first, or with `updated_since` by when they changed.",
+        "tags": [
+          "Payments"
+        ],
+        "security": [
+          {
+            "apiKey": [
+              "read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "`next_cursor` of the page before. Left out: the first page",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many at most",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only those with this status",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "paid",
+                "expired",
+                "unknown"
+              ]
+            }
+          },
+          {
+            "name": "reference",
+            "in": "query",
+            "required": false,
+            "description": "Only those with this `reference`",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "examples": [
+                "order-1042"
+              ]
+            }
+          },
+          {
+            "name": "updated_since",
+            "in": "query",
+            "required": false,
+            "description": "Those that changed since then, in UTC, the oldest change first: to keep a list of your own. Send it again with each `cursor`. Next time, ask from the last `updated_at` you got. One that changes meanwhile comes twice, and none is missed. A change is here ten seconds after it was made",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+              "examples": [
+                "2027-01-01T00:00:00Z"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "list"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Payment"
+                      },
+                      "maxItems": 100,
+                      "description": "This page’s"
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "Whether another page follows"
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The `cursor` of the next page. `null` on the last one"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data",
+                    "has_more",
+                    "next_cursor"
+                  ]
+                },
+                "example": {
+                  "object": "list",
+                  "data": [
+                    {
+                      "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                      "object": "payment",
+                      "mode": "live",
+                      "status": "paid",
+                      "currency": "EUR",
+                      "amount": 1900,
+                      "tax_mode": "added",
+                      "net": 1900,
+                      "tax": 361,
+                      "total": 2261,
+                      "refunded": 0,
+                      "disputed": 0,
+                      "declined_count": 0,
+                      "description": "Two tickets",
+                      "reference": "order-1042",
+                      "customer_reference": "user-7",
+                      "card_fingerprint": "5f0c2b9e7d4a41c8",
+                      "saved_card_id": null,
+                      "charged_card_id": null,
+                      "failure": null,
+                      "url": null,
+                      "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                      "gateway_kind": "stripe",
+                      "has_invoice": true,
+                      "created_at": "2027-01-01T09:30:00.000Z",
+                      "updated_at": "2027-01-01T09:31:12.000Z",
+                      "expires_at": "2027-01-01T10:30:00.000Z",
+                      "paid_at": "2027-01-01T09:31:12.000Z"
+                    }
+                  ],
+                  "has_more": false,
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_cursor`: The `cursor` isn’t a `next_cursor` of this list. Begin again without one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_cursor"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPayment",
+        "summary": "Make a payment",
+        "description": "On a page: send the buyer to its `url`. Or with a card they saved: it’s charged at once, without them, and there is no `url`.\n\nAn order that nobody paid within the hour gets a new page with the same `Idempotency-Key`. A charge to a saved card keeps its key: for another try, take a new one.",
+        "tags": [
+          "Payments"
+        ],
+        "security": [
+          {
+            "apiKey": [
+              "pay"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "The same for each try of the same request, such as the id of an order. It’s done once",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7E]+$",
+              "examples": [
+                "order-1042"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PaymentOnPage"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PaymentWithSavedCard"
+                  }
+                ]
+              },
+              "example": {
+                "amount": 1900,
+                "currency": "EUR",
+                "description": "Two tickets",
+                "reference": "order-1042",
+                "tax_mode": "added",
+                "invoice": true,
+                "customer_reference": "user-7",
+                "success_url": "https://shop.example.com/thanks?order=1042",
+                "cancel_url": "https://shop.example.com/cart"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "`true`: this was done before with the same `Idempotency-Key`, and wasn’t done again",
+                "schema": {
+                  "type": "string",
+                  "const": "true"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                },
+                "example": {
+                  "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                  "object": "payment",
+                  "mode": "live",
+                  "status": "open",
+                  "currency": "EUR",
+                  "amount": 1900,
+                  "tax_mode": "added",
+                  "net": null,
+                  "tax": null,
+                  "total": null,
+                  "refunded": 0,
+                  "disputed": 0,
+                  "declined_count": 0,
+                  "description": "Two tickets",
+                  "reference": "order-1042",
+                  "customer_reference": "user-7",
+                  "card_fingerprint": null,
+                  "saved_card_id": null,
+                  "charged_card_id": null,
+                  "failure": null,
+                  "url": "https://pay.example.com/p/4k7m2x9q8r1t",
+                  "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                  "gateway_kind": "stripe",
+                  "has_invoice": false,
+                  "created_at": "2027-01-01T09:30:00.000Z",
+                  "updated_at": "2027-01-01T09:30:00.000Z",
+                  "expires_at": "2027-01-01T10:30:00.000Z",
+                  "paid_at": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`idempotency_key_required`: Money moves here, so there has to be an `Idempotency-Key`\n\n`invalid_idempotency_key`: The `Idempotency-Key` has 1 to 256 characters, without spaces\n\n`customer_reference_required`: `save_card` needs to know whose card it is",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "idempotency_key_required",
+              "invalid_idempotency_key",
+              "customer_reference_required"
+            ]
+          },
+          "404": {
+            "description": "`saved_card_not_found`: The workspace has no saved card with this id, it’s of the other mode (test or real), or it was forgotten",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "saved_card_not_found"
+            ]
+          },
+          "409": {
+            "description": "`idempotency_key_reused`: The `Idempotency-Key` was used for another request\n\n`payment_in_progress`: The same request is being worked on. Try again after `Retry-After` seconds\n\n`no_gateway`: No gateway takes payments of this mode, test or real. Connect one in the console\n\n`gateway_failing`: The gateway doesn’t take its key any more. An owner gives it a new one in the console\n\n`gateway_disconnected`: The gateway of this payment or card is disconnected: what it needs has to be done there",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "idempotency_key_reused",
+              "payment_in_progress",
+              "no_gateway",
+              "gateway_failing",
+              "gateway_disconnected"
+            ]
+          },
+          "422": {
+            "description": "`not_supported_by_gateway`: The gateway can’t do what you asked for. `details.missing` says what: `tax`, `invoices`, `saved_cards`, `three_d_secure`, `currency`, and `refunds` for a refund\n\n`amount_too_small`: Less than the gateway takes, before the VAT. `details.minimum` and `details.currency` say the least\n\n`gateway_refused`: The gateway said no. `details.reason` is its own code: look it up in its docs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "not_supported_by_gateway",
+              "amount_too_small",
+              "gateway_refused"
+            ]
+          },
+          "503": {
+            "description": "`gateway_unavailable`: The gateway doesn’t answer. This request charged nobody. Try again, with the same `Idempotency-Key` if you sent one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "gateway_unavailable"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/payments/{payment_id}": {
+      "get": {
+        "operationId": "getPayment",
+        "summary": "Get a payment",
+        "description": "With what went back of it.",
+        "tags": [
+          "Payments"
+        ],
+        "security": [
+          {
+            "apiKey": [
+              "read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "description": "The payment’s id",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentWithRefunds"
+                },
+                "example": {
+                  "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                  "object": "payment",
+                  "mode": "live",
+                  "status": "paid",
+                  "currency": "EUR",
+                  "amount": 1900,
+                  "tax_mode": "added",
+                  "net": 1900,
+                  "tax": 361,
+                  "total": 2261,
+                  "refunded": 500,
+                  "disputed": 0,
+                  "declined_count": 0,
+                  "description": "Two tickets",
+                  "reference": "order-1042",
+                  "customer_reference": "user-7",
+                  "card_fingerprint": "5f0c2b9e7d4a41c8",
+                  "saved_card_id": null,
+                  "charged_card_id": null,
+                  "failure": null,
+                  "url": null,
+                  "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                  "gateway_kind": "stripe",
+                  "has_invoice": true,
+                  "created_at": "2027-01-01T09:30:00.000Z",
+                  "updated_at": "2027-01-02T14:05:03.000Z",
+                  "expires_at": "2027-01-01T10:30:00.000Z",
+                  "paid_at": "2027-01-01T09:31:12.000Z",
+                  "refunds": [
+                    {
+                      "id": "rfd_7t2v9w4x1y6z3a8b5c0d2f4g6h",
+                      "object": "refund",
+                      "payment_id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                      "amount": 500,
+                      "status": "succeeded",
+                      "failure": null,
+                      "created_at": "2027-01-02T14:05:00.000Z",
+                      "updated_at": "2027-01-02T14:05:03.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`payment_not_found`: The workspace has no payment with this id, or it’s of the other mode: test or real",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "payment_not_found"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/payments/{payment_id}/cancel": {
+      "post": {
+        "operationId": "cancelPayment",
+        "summary": "Cancel a payment",
+        "description": "Closes its page. One that was just paid stays `paid`: look at the `status` that comes back. After an error it may still be open, and somebody can pay there: cancel it again.",
+        "tags": [
+          "Payments"
+        ],
+        "security": [
+          {
+            "apiKey": [
+              "pay"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "description": "The payment’s id",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                },
+                "example": {
+                  "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                  "object": "payment",
+                  "mode": "live",
+                  "status": "expired",
+                  "currency": "EUR",
+                  "amount": 1900,
+                  "tax_mode": "added",
+                  "net": null,
+                  "tax": null,
+                  "total": null,
+                  "refunded": 0,
+                  "disputed": 0,
+                  "declined_count": 0,
+                  "description": "Two tickets",
+                  "reference": "order-1042",
+                  "customer_reference": "user-7",
+                  "card_fingerprint": null,
+                  "saved_card_id": null,
+                  "charged_card_id": null,
+                  "failure": null,
+                  "url": null,
+                  "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                  "gateway_kind": "stripe",
+                  "has_invoice": false,
+                  "created_at": "2027-01-01T09:30:00.000Z",
+                  "updated_at": "2027-01-01T09:42:05.000Z",
+                  "expires_at": "2027-01-01T10:30:00.000Z",
+                  "paid_at": null
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`payment_not_found`: The workspace has no payment with this id, or it’s of the other mode: test or real",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "payment_not_found"
+            ]
+          },
+          "409": {
+            "description": "`gateway_failing`: The gateway doesn’t take its key any more. An owner gives it a new one in the console\n\n`gateway_disconnected`: The gateway of this payment or card is disconnected: what it needs has to be done there",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "gateway_failing",
+              "gateway_disconnected"
+            ]
+          },
+          "422": {
+            "description": "`gateway_refused`: The gateway said no. `details.reason` is its own code: look it up in its docs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "gateway_refused"
+            ]
+          },
+          "503": {
+            "description": "`gateway_unavailable`: The gateway doesn’t answer. This request charged nobody. Try again, with the same `Idempotency-Key` if you sent one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "gateway_unavailable"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/payments/{payment_id}/refunds": {
+      "post": {
+        "operationId": "refundPayment",
+        "summary": "Send money back",
+        "description": "It goes back at the gateway that took the payment, whichever one takes the new ones now.\n\nThe `Idempotency-Key` counts for this payment: with the same key, another payment’s money goes back too.",
+        "tags": [
+          "Payments"
+        ],
+        "security": [
+          {
+            "apiKey": [
+              "refund"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "description": "The payment’s id",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "The same for each try of the same request, such as the id of an order. It’s done once",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7E]+$",
+              "examples": [
+                "order-1042"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 999999999,
+                    "description": "In hundredths, with the VAT. Left out: all that is left",
+                    "examples": [
+                      500
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "amount": 500
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "`true`: this was done before with the same `Idempotency-Key`, and wasn’t done again",
+                "schema": {
+                  "type": "string",
+                  "const": "true"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                },
+                "example": {
+                  "id": "rfd_7t2v9w4x1y6z3a8b5c0d2f4g6h",
+                  "object": "refund",
+                  "payment_id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                  "amount": 500,
+                  "status": "pending",
+                  "failure": null,
+                  "created_at": "2027-01-02T14:05:00.000Z",
+                  "updated_at": "2027-01-02T14:05:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`idempotency_key_required`: Money moves here, so there has to be an `Idempotency-Key`\n\n`invalid_idempotency_key`: The `Idempotency-Key` has 1 to 256 characters, without spaces",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "idempotency_key_required",
+              "invalid_idempotency_key"
+            ]
+          },
+          "404": {
+            "description": "`payment_not_found`: The workspace has no payment with this id, or it’s of the other mode: test or real",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "payment_not_found"
+            ]
+          },
+          "409": {
+            "description": "`idempotency_key_reused`: The `Idempotency-Key` was used for another request\n\n`not_paid`: Nothing was paid, so nothing can go back\n\n`refund_too_large`: More than is left of the payment. `details.left` says how much is\n\n`gateway_failing`: The gateway doesn’t take its key any more. An owner gives it a new one in the console\n\n`gateway_disconnected`: The gateway of this payment or card is disconnected: what it needs has to be done there",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "idempotency_key_reused",
+              "not_paid",
+              "refund_too_large",
+              "gateway_failing",
+              "gateway_disconnected"
+            ]
+          },
+          "422": {
+            "description": "`not_supported_by_gateway`: The gateway can’t do what you asked for. `details.missing` says what: `tax`, `invoices`, `saved_cards`, `three_d_secure`, `currency`, and `refunds` for a refund\n\n`gateway_refused`: The gateway said no. `details.reason` is its own code: look it up in its docs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "not_supported_by_gateway",
+              "gateway_refused"
+            ]
+          },
+          "503": {
+            "description": "`gateway_unavailable`: The gateway doesn’t answer. This request charged nobody. Try again, with the same `Idempotency-Key` if you sent one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "gateway_unavailable"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/payments/{payment_id}/invoice": {
+      "get": {
+        "operationId": "getInvoice",
+        "summary": "Get the buyer’s invoice",
+        "tags": [
+          "Payments"
+        ],
+        "security": [
+          {
+            "apiKey": [
+              "read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "description": "The payment’s id",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                },
+                "example": {
+                  "object": "invoice",
+                  "payment_id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                  "url": "https://invoices.example.com/in_1042"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`payment_not_found`: The workspace has no payment with this id, or it’s of the other mode: test or real\n\n`invoice_not_found`: This payment has no invoice",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "payment_not_found",
+              "invoice_not_found"
+            ]
+          },
+          "409": {
+            "description": "`gateway_failing`: The gateway doesn’t take its key any more. An owner gives it a new one in the console\n\n`gateway_disconnected`: The gateway of this payment or card is disconnected: what it needs has to be done there",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "gateway_failing",
+              "gateway_disconnected"
+            ]
+          },
+          "422": {
+            "description": "`gateway_refused`: The gateway said no. `details.reason` is its own code: look it up in its docs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "gateway_refused"
+            ]
+          },
+          "503": {
+            "description": "`gateway_unavailable`: The gateway doesn’t answer. This request charged nobody. Try again, with the same `Idempotency-Key` if you sent one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "gateway_unavailable"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/saved-cards": {
+      "get": {
+        "operationId": "listSavedCards",
+        "summary": "List saved cards",
+        "description": "The newest first.",
+        "tags": [
+          "Saved cards"
+        ],
+        "security": [
+          {
+            "apiKey": [
+              "read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "`next_cursor` of the page before. Left out: the first page",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many at most",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "customer_reference",
+            "in": "query",
+            "required": false,
+            "description": "Only the cards of this buyer",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "examples": [
+                "user-7"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "list"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SavedCard"
+                      },
+                      "maxItems": 100,
+                      "description": "This page’s"
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "Whether another page follows"
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The `cursor` of the next page. `null` on the last one"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data",
+                    "has_more",
+                    "next_cursor"
+                  ]
+                },
+                "example": {
+                  "object": "list",
+                  "data": [
+                    {
+                      "id": "crd_9p3r6s1t8v5w2x7y4z0a3b6c9d",
+                      "object": "saved_card",
+                      "mode": "live",
+                      "customer_reference": "user-7",
+                      "brand": "visa",
+                      "last4": "4242",
+                      "expires": "2029-04",
+                      "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                      "payment_id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                      "created_at": "2027-01-01T09:31:12.000Z"
+                    }
+                  ],
+                  "has_more": false,
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_cursor`: The `cursor` isn’t a `next_cursor` of this list. Begin again without one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_cursor"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/saved-cards/{card_id}": {
+      "get": {
+        "operationId": "getSavedCard",
+        "summary": "Get a saved card",
+        "tags": [
+          "Saved cards"
+        ],
+        "security": [
+          {
+            "apiKey": [
+              "read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "description": "The card’s id",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "crd_9p3r6s1t8v5w2x7y4z0a3b6c9d"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedCard"
+                },
+                "example": {
+                  "id": "crd_9p3r6s1t8v5w2x7y4z0a3b6c9d",
+                  "object": "saved_card",
+                  "mode": "live",
+                  "customer_reference": "user-7",
+                  "brand": "visa",
+                  "last4": "4242",
+                  "expires": "2029-04",
+                  "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                  "payment_id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                  "created_at": "2027-01-01T09:31:12.000Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`saved_card_not_found`: The workspace has no saved card with this id, it’s of the other mode (test or real), or it was forgotten",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "saved_card_not_found"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "forgetSavedCard",
+        "summary": "Forget a saved card",
+        "description": "Here and at the gateway. It can’t be charged any more, and only its buyer can bring it back.",
+        "tags": [
+          "Saved cards"
+        ],
+        "security": [
+          {
+            "apiKey": [
+              "pay"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "description": "The card’s id",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "crd_9p3r6s1t8v5w2x7y4z0a3b6c9d"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "`saved_card_not_found`: The workspace has no saved card with this id, it’s of the other mode (test or real), or it was forgotten",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "saved_card_not_found"
+            ]
+          },
+          "409": {
+            "description": "`gateway_failing`: The gateway doesn’t take its key any more. An owner gives it a new one in the console\n\n`gateway_disconnected`: The gateway of this payment or card is disconnected: what it needs has to be done there",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "gateway_failing",
+              "gateway_disconnected"
+            ]
+          },
+          "422": {
+            "description": "`gateway_refused`: The gateway said no. `details.reason` is its own code: look it up in its docs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "gateway_refused"
+            ]
+          },
+          "503": {
+            "description": "`gateway_unavailable`: The gateway doesn’t answer. This request charged nobody. Try again, with the same `Idempotency-Key` if you sent one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "gateway_unavailable"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "payment.paid": {
+      "post": {
+        "operationId": "payment.paid",
+        "summary": "The buyer paid",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The same each time it’s sent, and in the `webhook-id` header: one that you had already can be dropped",
+                    "examples": [
+                      "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r"
+                    ]
+                  },
+                  "object": {
+                    "type": "string",
+                    "const": "event"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "payment.paid",
+                    "description": "What happened"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+                    "description": "When it happened",
+                    "examples": [
+                      "2027-01-01T09:30:00.000Z"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "payment": {
+                        "$ref": "#/components/schemas/Payment",
+                        "description": "The payment, as it was then"
+                      }
+                    },
+                    "required": [
+                      "payment"
+                    ],
+                    "description": "What it’s about, as it was then",
+                    "examples": [
+                      {
+                        "payment": {
+                          "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                          "object": "payment",
+                          "mode": "live",
+                          "status": "paid",
+                          "currency": "EUR",
+                          "amount": 1900,
+                          "tax_mode": "added",
+                          "net": 1900,
+                          "tax": 361,
+                          "total": 2261,
+                          "refunded": 0,
+                          "disputed": 0,
+                          "declined_count": 0,
+                          "description": "Two tickets",
+                          "reference": "order-1042",
+                          "customer_reference": "user-7",
+                          "card_fingerprint": "5f0c2b9e7d4a41c8",
+                          "saved_card_id": null,
+                          "charged_card_id": null,
+                          "failure": null,
+                          "url": null,
+                          "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                          "gateway_kind": "stripe",
+                          "has_invoice": true,
+                          "created_at": "2027-01-01T09:30:00.000Z",
+                          "updated_at": "2027-01-01T09:31:12.000Z",
+                          "expires_at": "2027-01-01T10:30:00.000Z",
+                          "paid_at": "2027-01-01T09:31:12.000Z"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "object",
+                  "type",
+                  "created_at",
+                  "data"
+                ]
+              },
+              "example": {
+                "id": "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r",
+                "object": "event",
+                "type": "payment.paid",
+                "created_at": "2027-01-01T09:30:00.000Z",
+                "data": {
+                  "payment": {
+                    "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                    "object": "payment",
+                    "mode": "live",
+                    "status": "paid",
+                    "currency": "EUR",
+                    "amount": 1900,
+                    "tax_mode": "added",
+                    "net": 1900,
+                    "tax": 361,
+                    "total": 2261,
+                    "refunded": 0,
+                    "disputed": 0,
+                    "declined_count": 0,
+                    "description": "Two tickets",
+                    "reference": "order-1042",
+                    "customer_reference": "user-7",
+                    "card_fingerprint": "5f0c2b9e7d4a41c8",
+                    "saved_card_id": null,
+                    "charged_card_id": null,
+                    "failure": null,
+                    "url": null,
+                    "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                    "gateway_kind": "stripe",
+                    "has_invoice": true,
+                    "created_at": "2027-01-01T09:30:00.000Z",
+                    "updated_at": "2027-01-01T09:31:12.000Z",
+                    "expires_at": "2027-01-01T10:30:00.000Z",
+                    "paid_at": "2027-01-01T09:31:12.000Z"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any of them: it’s taken, and not sent again"
+          }
+        }
+      }
+    },
+    "payment.declined": {
+      "post": {
+        "operationId": "payment.declined",
+        "summary": "The bank said no to a card. The buyer may try another one: `declined_count` says how often",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The same each time it’s sent, and in the `webhook-id` header: one that you had already can be dropped",
+                    "examples": [
+                      "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r"
+                    ]
+                  },
+                  "object": {
+                    "type": "string",
+                    "const": "event"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "payment.declined",
+                    "description": "What happened"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+                    "description": "When it happened",
+                    "examples": [
+                      "2027-01-01T09:30:00.000Z"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "payment": {
+                        "$ref": "#/components/schemas/Payment",
+                        "description": "The payment, as it was then"
+                      }
+                    },
+                    "required": [
+                      "payment"
+                    ],
+                    "description": "What it’s about, as it was then",
+                    "examples": [
+                      {
+                        "payment": {
+                          "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                          "object": "payment",
+                          "mode": "live",
+                          "status": "open",
+                          "currency": "EUR",
+                          "amount": 1900,
+                          "tax_mode": "added",
+                          "net": null,
+                          "tax": null,
+                          "total": null,
+                          "refunded": 0,
+                          "disputed": 0,
+                          "declined_count": 1,
+                          "description": "Two tickets",
+                          "reference": "order-1042",
+                          "customer_reference": "user-7",
+                          "card_fingerprint": null,
+                          "saved_card_id": null,
+                          "charged_card_id": null,
+                          "failure": null,
+                          "url": "https://pay.example.com/p/4k7m2x9q8r1t",
+                          "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                          "gateway_kind": "stripe",
+                          "has_invoice": false,
+                          "created_at": "2027-01-01T09:30:00.000Z",
+                          "updated_at": "2027-01-01T09:30:00.000Z",
+                          "expires_at": "2027-01-01T10:30:00.000Z",
+                          "paid_at": null
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "object",
+                  "type",
+                  "created_at",
+                  "data"
+                ]
+              },
+              "example": {
+                "id": "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r",
+                "object": "event",
+                "type": "payment.declined",
+                "created_at": "2027-01-01T09:30:00.000Z",
+                "data": {
+                  "payment": {
+                    "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                    "object": "payment",
+                    "mode": "live",
+                    "status": "open",
+                    "currency": "EUR",
+                    "amount": 1900,
+                    "tax_mode": "added",
+                    "net": null,
+                    "tax": null,
+                    "total": null,
+                    "refunded": 0,
+                    "disputed": 0,
+                    "declined_count": 1,
+                    "description": "Two tickets",
+                    "reference": "order-1042",
+                    "customer_reference": "user-7",
+                    "card_fingerprint": null,
+                    "saved_card_id": null,
+                    "charged_card_id": null,
+                    "failure": null,
+                    "url": "https://pay.example.com/p/4k7m2x9q8r1t",
+                    "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                    "gateway_kind": "stripe",
+                    "has_invoice": false,
+                    "created_at": "2027-01-01T09:30:00.000Z",
+                    "updated_at": "2027-01-01T09:30:00.000Z",
+                    "expires_at": "2027-01-01T10:30:00.000Z",
+                    "paid_at": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any of them: it’s taken, and not sent again"
+          }
+        }
+      }
+    },
+    "payment.expired": {
+      "post": {
+        "operationId": "payment.expired",
+        "summary": "Nothing was paid, and nothing can be any more",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The same each time it’s sent, and in the `webhook-id` header: one that you had already can be dropped",
+                    "examples": [
+                      "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r"
+                    ]
+                  },
+                  "object": {
+                    "type": "string",
+                    "const": "event"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "payment.expired",
+                    "description": "What happened"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+                    "description": "When it happened",
+                    "examples": [
+                      "2027-01-01T09:30:00.000Z"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "payment": {
+                        "$ref": "#/components/schemas/Payment",
+                        "description": "The payment, as it was then"
+                      }
+                    },
+                    "required": [
+                      "payment"
+                    ],
+                    "description": "What it’s about, as it was then",
+                    "examples": [
+                      {
+                        "payment": {
+                          "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                          "object": "payment",
+                          "mode": "live",
+                          "status": "expired",
+                          "currency": "EUR",
+                          "amount": 1900,
+                          "tax_mode": "added",
+                          "net": null,
+                          "tax": null,
+                          "total": null,
+                          "refunded": 0,
+                          "disputed": 0,
+                          "declined_count": 0,
+                          "description": "Two tickets",
+                          "reference": "order-1042",
+                          "customer_reference": "user-7",
+                          "card_fingerprint": null,
+                          "saved_card_id": null,
+                          "charged_card_id": null,
+                          "failure": null,
+                          "url": null,
+                          "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                          "gateway_kind": "stripe",
+                          "has_invoice": false,
+                          "created_at": "2027-01-01T09:30:00.000Z",
+                          "updated_at": "2027-01-01T09:42:05.000Z",
+                          "expires_at": "2027-01-01T10:30:00.000Z",
+                          "paid_at": null
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "object",
+                  "type",
+                  "created_at",
+                  "data"
+                ]
+              },
+              "example": {
+                "id": "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r",
+                "object": "event",
+                "type": "payment.expired",
+                "created_at": "2027-01-01T09:30:00.000Z",
+                "data": {
+                  "payment": {
+                    "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                    "object": "payment",
+                    "mode": "live",
+                    "status": "expired",
+                    "currency": "EUR",
+                    "amount": 1900,
+                    "tax_mode": "added",
+                    "net": null,
+                    "tax": null,
+                    "total": null,
+                    "refunded": 0,
+                    "disputed": 0,
+                    "declined_count": 0,
+                    "description": "Two tickets",
+                    "reference": "order-1042",
+                    "customer_reference": "user-7",
+                    "card_fingerprint": null,
+                    "saved_card_id": null,
+                    "charged_card_id": null,
+                    "failure": null,
+                    "url": null,
+                    "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                    "gateway_kind": "stripe",
+                    "has_invoice": false,
+                    "created_at": "2027-01-01T09:30:00.000Z",
+                    "updated_at": "2027-01-01T09:42:05.000Z",
+                    "expires_at": "2027-01-01T10:30:00.000Z",
+                    "paid_at": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any of them: it’s taken, and not sent again"
+          }
+        }
+      }
+    },
+    "payment.unknown": {
+      "post": {
+        "operationId": "payment.unknown",
+        "summary": "The gateway can’t be asked any more whether it was paid, and didn’t say: look there",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The same each time it’s sent, and in the `webhook-id` header: one that you had already can be dropped",
+                    "examples": [
+                      "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r"
+                    ]
+                  },
+                  "object": {
+                    "type": "string",
+                    "const": "event"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "payment.unknown",
+                    "description": "What happened"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+                    "description": "When it happened",
+                    "examples": [
+                      "2027-01-01T09:30:00.000Z"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "payment": {
+                        "$ref": "#/components/schemas/Payment",
+                        "description": "The payment, as it was then"
+                      }
+                    },
+                    "required": [
+                      "payment"
+                    ],
+                    "description": "What it’s about, as it was then",
+                    "examples": [
+                      {
+                        "payment": {
+                          "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                          "object": "payment",
+                          "mode": "live",
+                          "status": "unknown",
+                          "currency": "EUR",
+                          "amount": 1900,
+                          "tax_mode": "added",
+                          "net": null,
+                          "tax": null,
+                          "total": null,
+                          "refunded": 0,
+                          "disputed": 0,
+                          "declined_count": 0,
+                          "description": "Two tickets",
+                          "reference": "order-1042",
+                          "customer_reference": "user-7",
+                          "card_fingerprint": null,
+                          "saved_card_id": null,
+                          "charged_card_id": null,
+                          "failure": null,
+                          "url": null,
+                          "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                          "gateway_kind": "stripe",
+                          "has_invoice": false,
+                          "created_at": "2027-01-01T09:30:00.000Z",
+                          "updated_at": "2027-01-01T09:42:05.000Z",
+                          "expires_at": "2027-01-01T10:30:00.000Z",
+                          "paid_at": null
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "object",
+                  "type",
+                  "created_at",
+                  "data"
+                ]
+              },
+              "example": {
+                "id": "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r",
+                "object": "event",
+                "type": "payment.unknown",
+                "created_at": "2027-01-01T09:30:00.000Z",
+                "data": {
+                  "payment": {
+                    "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                    "object": "payment",
+                    "mode": "live",
+                    "status": "unknown",
+                    "currency": "EUR",
+                    "amount": 1900,
+                    "tax_mode": "added",
+                    "net": null,
+                    "tax": null,
+                    "total": null,
+                    "refunded": 0,
+                    "disputed": 0,
+                    "declined_count": 0,
+                    "description": "Two tickets",
+                    "reference": "order-1042",
+                    "customer_reference": "user-7",
+                    "card_fingerprint": null,
+                    "saved_card_id": null,
+                    "charged_card_id": null,
+                    "failure": null,
+                    "url": null,
+                    "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                    "gateway_kind": "stripe",
+                    "has_invoice": false,
+                    "created_at": "2027-01-01T09:30:00.000Z",
+                    "updated_at": "2027-01-01T09:42:05.000Z",
+                    "expires_at": "2027-01-01T10:30:00.000Z",
+                    "paid_at": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any of them: it’s taken, and not sent again"
+          }
+        }
+      }
+    },
+    "payment.refunded": {
+      "post": {
+        "operationId": "payment.refunded",
+        "summary": "Money went back to the buyer, from here or from the gateway’s own pages: `refunded`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The same each time it’s sent, and in the `webhook-id` header: one that you had already can be dropped",
+                    "examples": [
+                      "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r"
+                    ]
+                  },
+                  "object": {
+                    "type": "string",
+                    "const": "event"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "payment.refunded",
+                    "description": "What happened"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+                    "description": "When it happened",
+                    "examples": [
+                      "2027-01-01T09:30:00.000Z"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "payment": {
+                        "$ref": "#/components/schemas/Payment",
+                        "description": "The payment, as it was then"
+                      }
+                    },
+                    "required": [
+                      "payment"
+                    ],
+                    "description": "What it’s about, as it was then",
+                    "examples": [
+                      {
+                        "payment": {
+                          "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                          "object": "payment",
+                          "mode": "live",
+                          "status": "paid",
+                          "currency": "EUR",
+                          "amount": 1900,
+                          "tax_mode": "added",
+                          "net": 1900,
+                          "tax": 361,
+                          "total": 2261,
+                          "refunded": 500,
+                          "disputed": 0,
+                          "declined_count": 0,
+                          "description": "Two tickets",
+                          "reference": "order-1042",
+                          "customer_reference": "user-7",
+                          "card_fingerprint": "5f0c2b9e7d4a41c8",
+                          "saved_card_id": null,
+                          "charged_card_id": null,
+                          "failure": null,
+                          "url": null,
+                          "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                          "gateway_kind": "stripe",
+                          "has_invoice": true,
+                          "created_at": "2027-01-01T09:30:00.000Z",
+                          "updated_at": "2027-01-02T14:05:03.000Z",
+                          "expires_at": "2027-01-01T10:30:00.000Z",
+                          "paid_at": "2027-01-01T09:31:12.000Z"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "object",
+                  "type",
+                  "created_at",
+                  "data"
+                ]
+              },
+              "example": {
+                "id": "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r",
+                "object": "event",
+                "type": "payment.refunded",
+                "created_at": "2027-01-01T09:30:00.000Z",
+                "data": {
+                  "payment": {
+                    "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                    "object": "payment",
+                    "mode": "live",
+                    "status": "paid",
+                    "currency": "EUR",
+                    "amount": 1900,
+                    "tax_mode": "added",
+                    "net": 1900,
+                    "tax": 361,
+                    "total": 2261,
+                    "refunded": 500,
+                    "disputed": 0,
+                    "declined_count": 0,
+                    "description": "Two tickets",
+                    "reference": "order-1042",
+                    "customer_reference": "user-7",
+                    "card_fingerprint": "5f0c2b9e7d4a41c8",
+                    "saved_card_id": null,
+                    "charged_card_id": null,
+                    "failure": null,
+                    "url": null,
+                    "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                    "gateway_kind": "stripe",
+                    "has_invoice": true,
+                    "created_at": "2027-01-01T09:30:00.000Z",
+                    "updated_at": "2027-01-02T14:05:03.000Z",
+                    "expires_at": "2027-01-01T10:30:00.000Z",
+                    "paid_at": "2027-01-01T09:31:12.000Z"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any of them: it’s taken, and not sent again"
+          }
+        }
+      }
+    },
+    "payment.disputed": {
+      "post": {
+        "operationId": "payment.disputed",
+        "summary": "The bank took money back, or gave it back: `disputed`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The same each time it’s sent, and in the `webhook-id` header: one that you had already can be dropped",
+                    "examples": [
+                      "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r"
+                    ]
+                  },
+                  "object": {
+                    "type": "string",
+                    "const": "event"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "payment.disputed",
+                    "description": "What happened"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+                    "description": "When it happened",
+                    "examples": [
+                      "2027-01-01T09:30:00.000Z"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "payment": {
+                        "$ref": "#/components/schemas/Payment",
+                        "description": "The payment, as it was then"
+                      }
+                    },
+                    "required": [
+                      "payment"
+                    ],
+                    "description": "What it’s about, as it was then",
+                    "examples": [
+                      {
+                        "payment": {
+                          "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                          "object": "payment",
+                          "mode": "live",
+                          "status": "paid",
+                          "currency": "EUR",
+                          "amount": 1900,
+                          "tax_mode": "added",
+                          "net": 1900,
+                          "tax": 361,
+                          "total": 2261,
+                          "refunded": 0,
+                          "disputed": 2261,
+                          "declined_count": 0,
+                          "description": "Two tickets",
+                          "reference": "order-1042",
+                          "customer_reference": "user-7",
+                          "card_fingerprint": "5f0c2b9e7d4a41c8",
+                          "saved_card_id": null,
+                          "charged_card_id": null,
+                          "failure": null,
+                          "url": null,
+                          "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                          "gateway_kind": "stripe",
+                          "has_invoice": true,
+                          "created_at": "2027-01-01T09:30:00.000Z",
+                          "updated_at": "2027-01-01T09:31:12.000Z",
+                          "expires_at": "2027-01-01T10:30:00.000Z",
+                          "paid_at": "2027-01-01T09:31:12.000Z"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "object",
+                  "type",
+                  "created_at",
+                  "data"
+                ]
+              },
+              "example": {
+                "id": "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r",
+                "object": "event",
+                "type": "payment.disputed",
+                "created_at": "2027-01-01T09:30:00.000Z",
+                "data": {
+                  "payment": {
+                    "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                    "object": "payment",
+                    "mode": "live",
+                    "status": "paid",
+                    "currency": "EUR",
+                    "amount": 1900,
+                    "tax_mode": "added",
+                    "net": 1900,
+                    "tax": 361,
+                    "total": 2261,
+                    "refunded": 0,
+                    "disputed": 2261,
+                    "declined_count": 0,
+                    "description": "Two tickets",
+                    "reference": "order-1042",
+                    "customer_reference": "user-7",
+                    "card_fingerprint": "5f0c2b9e7d4a41c8",
+                    "saved_card_id": null,
+                    "charged_card_id": null,
+                    "failure": null,
+                    "url": null,
+                    "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                    "gateway_kind": "stripe",
+                    "has_invoice": true,
+                    "created_at": "2027-01-01T09:30:00.000Z",
+                    "updated_at": "2027-01-01T09:31:12.000Z",
+                    "expires_at": "2027-01-01T10:30:00.000Z",
+                    "paid_at": "2027-01-01T09:31:12.000Z"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any of them: it’s taken, and not sent again"
+          }
+        }
+      }
+    },
+    "refund.failed": {
+      "post": {
+        "operationId": "refund.failed",
+        "summary": "Money that was sent back didn’t reach the buyer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The same each time it’s sent, and in the `webhook-id` header: one that you had already can be dropped",
+                    "examples": [
+                      "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r"
+                    ]
+                  },
+                  "object": {
+                    "type": "string",
+                    "const": "event"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "refund.failed",
+                    "description": "What happened"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+                    "description": "When it happened",
+                    "examples": [
+                      "2027-01-01T09:30:00.000Z"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "payment": {
+                        "$ref": "#/components/schemas/Payment",
+                        "description": "The payment, as it was then"
+                      },
+                      "refund": {
+                        "$ref": "#/components/schemas/Refund",
+                        "description": "The refund, as it was then"
+                      }
+                    },
+                    "required": [
+                      "payment",
+                      "refund"
+                    ],
+                    "description": "What it’s about, as it was then",
+                    "examples": [
+                      {
+                        "payment": {
+                          "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                          "object": "payment",
+                          "mode": "live",
+                          "status": "paid",
+                          "currency": "EUR",
+                          "amount": 1900,
+                          "tax_mode": "added",
+                          "net": 1900,
+                          "tax": 361,
+                          "total": 2261,
+                          "refunded": 0,
+                          "disputed": 0,
+                          "declined_count": 0,
+                          "description": "Two tickets",
+                          "reference": "order-1042",
+                          "customer_reference": "user-7",
+                          "card_fingerprint": "5f0c2b9e7d4a41c8",
+                          "saved_card_id": null,
+                          "charged_card_id": null,
+                          "failure": null,
+                          "url": null,
+                          "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                          "gateway_kind": "stripe",
+                          "has_invoice": true,
+                          "created_at": "2027-01-01T09:30:00.000Z",
+                          "updated_at": "2027-01-01T09:31:12.000Z",
+                          "expires_at": "2027-01-01T10:30:00.000Z",
+                          "paid_at": "2027-01-01T09:31:12.000Z"
+                        },
+                        "refund": {
+                          "id": "rfd_7t2v9w4x1y6z3a8b5c0d2f4g6h",
+                          "object": "refund",
+                          "payment_id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                          "amount": 500,
+                          "status": "failed",
+                          "failure": "expired_or_canceled_card",
+                          "created_at": "2027-01-02T14:05:00.000Z",
+                          "updated_at": "2027-01-02T14:05:03.000Z"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "object",
+                  "type",
+                  "created_at",
+                  "data"
+                ]
+              },
+              "example": {
+                "id": "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r",
+                "object": "event",
+                "type": "refund.failed",
+                "created_at": "2027-01-01T09:30:00.000Z",
+                "data": {
+                  "payment": {
+                    "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                    "object": "payment",
+                    "mode": "live",
+                    "status": "paid",
+                    "currency": "EUR",
+                    "amount": 1900,
+                    "tax_mode": "added",
+                    "net": 1900,
+                    "tax": 361,
+                    "total": 2261,
+                    "refunded": 0,
+                    "disputed": 0,
+                    "declined_count": 0,
+                    "description": "Two tickets",
+                    "reference": "order-1042",
+                    "customer_reference": "user-7",
+                    "card_fingerprint": "5f0c2b9e7d4a41c8",
+                    "saved_card_id": null,
+                    "charged_card_id": null,
+                    "failure": null,
+                    "url": null,
+                    "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                    "gateway_kind": "stripe",
+                    "has_invoice": true,
+                    "created_at": "2027-01-01T09:30:00.000Z",
+                    "updated_at": "2027-01-01T09:31:12.000Z",
+                    "expires_at": "2027-01-01T10:30:00.000Z",
+                    "paid_at": "2027-01-01T09:31:12.000Z"
+                  },
+                  "refund": {
+                    "id": "rfd_7t2v9w4x1y6z3a8b5c0d2f4g6h",
+                    "object": "refund",
+                    "payment_id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                    "amount": 500,
+                    "status": "failed",
+                    "failure": "expired_or_canceled_card",
+                    "created_at": "2027-01-02T14:05:00.000Z",
+                    "updated_at": "2027-01-02T14:05:03.000Z"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any of them: it’s taken, and not sent again"
+          }
+        }
+      }
+    },
+    "refund.unknown": {
+      "post": {
+        "operationId": "refund.unknown",
+        "summary": "The gateway can’t be asked any more whether the money reached the buyer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The same each time it’s sent, and in the `webhook-id` header: one that you had already can be dropped",
+                    "examples": [
+                      "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r"
+                    ]
+                  },
+                  "object": {
+                    "type": "string",
+                    "const": "event"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "refund.unknown",
+                    "description": "What happened"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+                    "description": "When it happened",
+                    "examples": [
+                      "2027-01-01T09:30:00.000Z"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "payment": {
+                        "$ref": "#/components/schemas/Payment",
+                        "description": "The payment, as it was then"
+                      },
+                      "refund": {
+                        "$ref": "#/components/schemas/Refund",
+                        "description": "The refund, as it was then"
+                      }
+                    },
+                    "required": [
+                      "payment",
+                      "refund"
+                    ],
+                    "description": "What it’s about, as it was then",
+                    "examples": [
+                      {
+                        "payment": {
+                          "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                          "object": "payment",
+                          "mode": "live",
+                          "status": "paid",
+                          "currency": "EUR",
+                          "amount": 1900,
+                          "tax_mode": "added",
+                          "net": 1900,
+                          "tax": 361,
+                          "total": 2261,
+                          "refunded": 0,
+                          "disputed": 0,
+                          "declined_count": 0,
+                          "description": "Two tickets",
+                          "reference": "order-1042",
+                          "customer_reference": "user-7",
+                          "card_fingerprint": "5f0c2b9e7d4a41c8",
+                          "saved_card_id": null,
+                          "charged_card_id": null,
+                          "failure": null,
+                          "url": null,
+                          "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                          "gateway_kind": "stripe",
+                          "has_invoice": true,
+                          "created_at": "2027-01-01T09:30:00.000Z",
+                          "updated_at": "2027-01-01T09:31:12.000Z",
+                          "expires_at": "2027-01-01T10:30:00.000Z",
+                          "paid_at": "2027-01-01T09:31:12.000Z"
+                        },
+                        "refund": {
+                          "id": "rfd_7t2v9w4x1y6z3a8b5c0d2f4g6h",
+                          "object": "refund",
+                          "payment_id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                          "amount": 500,
+                          "status": "unknown",
+                          "failure": null,
+                          "created_at": "2027-01-02T14:05:00.000Z",
+                          "updated_at": "2027-01-02T14:05:00.000Z"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "object",
+                  "type",
+                  "created_at",
+                  "data"
+                ]
+              },
+              "example": {
+                "id": "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r",
+                "object": "event",
+                "type": "refund.unknown",
+                "created_at": "2027-01-01T09:30:00.000Z",
+                "data": {
+                  "payment": {
+                    "id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                    "object": "payment",
+                    "mode": "live",
+                    "status": "paid",
+                    "currency": "EUR",
+                    "amount": 1900,
+                    "tax_mode": "added",
+                    "net": 1900,
+                    "tax": 361,
+                    "total": 2261,
+                    "refunded": 0,
+                    "disputed": 0,
+                    "declined_count": 0,
+                    "description": "Two tickets",
+                    "reference": "order-1042",
+                    "customer_reference": "user-7",
+                    "card_fingerprint": "5f0c2b9e7d4a41c8",
+                    "saved_card_id": null,
+                    "charged_card_id": null,
+                    "failure": null,
+                    "url": null,
+                    "gateway_id": "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a",
+                    "gateway_kind": "stripe",
+                    "has_invoice": true,
+                    "created_at": "2027-01-01T09:30:00.000Z",
+                    "updated_at": "2027-01-01T09:31:12.000Z",
+                    "expires_at": "2027-01-01T10:30:00.000Z",
+                    "paid_at": "2027-01-01T09:31:12.000Z"
+                  },
+                  "refund": {
+                    "id": "rfd_7t2v9w4x1y6z3a8b5c0d2f4g6h",
+                    "object": "refund",
+                    "payment_id": "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                    "amount": 500,
+                    "status": "unknown",
+                    "failure": null,
+                    "created_at": "2027-01-02T14:05:00.000Z",
+                    "updated_at": "2027-01-02T14:05:00.000Z"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any of them: it’s taken, and not sent again"
+          }
+        }
+      }
+    },
+    "test": {
+      "post": {
+        "operationId": "test",
+        "summary": "Somebody sent a test from the console, to see that the address answers. Nothing happened to a payment",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The same each time it’s sent, and in the `webhook-id` header: one that you had already can be dropped",
+                    "examples": [
+                      "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r"
+                    ]
+                  },
+                  "object": {
+                    "type": "string",
+                    "const": "event"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "test",
+                    "description": "What happened"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+                    "description": "When it happened",
+                    "examples": [
+                      "2027-01-01T09:30:00.000Z"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "message": {
+                        "type": "string",
+                        "description": "For whoever reads it",
+                        "examples": [
+                          "A test from msPayments"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "message"
+                    ],
+                    "description": "What it’s about, as it was then"
+                  }
+                },
+                "required": [
+                  "id",
+                  "object",
+                  "type",
+                  "created_at",
+                  "data"
+                ]
+              },
+              "example": {
+                "id": "whd_6r9t2v5x8z1b4d7f0h3k6m9p2r",
+                "object": "event",
+                "type": "test",
+                "created_at": "2027-01-01T09:30:00.000Z",
+                "data": {
+                  "message": "A test from msPayments"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any of them: it’s taken, and not sent again"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "The name of what went wrong. It stays the same: switch on it",
+                "examples": [
+                  "validation_failed"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "description": "The same for a person. It may change",
+                "examples": [
+                  "Request is invalid"
+                ]
+              },
+              "request_id": {
+                "type": "string",
+                "description": "The `X-Request-Id` of this answer. Tell it to support",
+                "examples": [
+                  "0b9f6a52-5c1e-4f0e-9d53-3f2f6a1c7e10"
+                ]
+              },
+              "details": {
+                "type": "object",
+                "additionalProperties": {},
+                "description": "What else there is to say, by the code"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ],
+            "description": "What went wrong"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "description": "What every error looks like"
+      },
+      "Invoice": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "invoice"
+          },
+          "payment_id": {
+            "type": "string",
+            "description": "The payment it’s for",
+            "examples": [
+              "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "A page of the gateway’s. It works for a while: ask for it each time. Whoever has it sees the buyer’s name and address",
+            "examples": [
+              "https://invoices.example.com/in_1042"
+            ]
+          }
+        },
+        "required": [
+          "object",
+          "payment_id",
+          "url"
+        ],
+        "description": "The buyer’s invoice, which the gateway wrote"
+      },
+      "Payment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id",
+            "examples": [
+              "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "payment"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "test",
+              "live"
+            ],
+            "description": "`test`: nobody’s money. `live`: real. The two never meet: a key sees its own",
+            "examples": [
+              "live"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "paid",
+              "expired",
+              "unknown"
+            ],
+            "description": "`open`: it can be paid, for an hour. `paid`: it was. `expired`: nothing was paid, and nothing can be any more. `unknown`, rarely: the gateway can’t be asked any more and never said. Look there before you sell the same again",
+            "examples": [
+              "paid"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 4217",
+            "examples": [
+              "EUR"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "description": "What you asked for, in hundredths: `1900` is €19.00",
+            "examples": [
+              1900
+            ]
+          },
+          "tax_mode": {
+            "type": "string",
+            "enum": [
+              "none",
+              "added"
+            ],
+            "description": "`added`: the gateway works the VAT out and adds it to `amount`",
+            "examples": [
+              "added"
+            ]
+          },
+          "net": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "What was paid without the VAT. `null` until it’s paid, and never changed after",
+            "examples": [
+              1900
+            ]
+          },
+          "tax": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The VAT in what was paid. `null` until it’s paid",
+            "examples": [
+              361
+            ]
+          },
+          "total": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "What the buyer paid: `net` and `tax`. `null` until it’s paid",
+            "examples": [
+              2261
+            ]
+          },
+          "refunded": {
+            "type": "integer",
+            "description": "What went back to the buyer so far, with the VAT",
+            "examples": [
+              0
+            ]
+          },
+          "disputed": {
+            "type": "integer",
+            "description": "What the buyer’s bank took back, with the VAT. `0` again when you won",
+            "examples": [
+              0
+            ]
+          },
+          "declined_count": {
+            "type": "integer",
+            "description": "How many cards the bank refused on the page. Three or more look like somebody who tries stolen ones: cancel it. `0` where the gateway doesn’t say",
+            "examples": [
+              0
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the buyer reads. `null` once the workspace was closed",
+            "examples": [
+              "Two tickets"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Yours: the order’s id",
+            "examples": [
+              "order-1042"
+            ]
+          },
+          "customer_reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Yours: who buys, as you call them",
+            "examples": [
+              "user-7"
+            ]
+          },
+          "card_fingerprint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The same text for the same card, in one workspace and mode. Not its number, nor a part of it",
+            "examples": [
+              "5f0c2b9e7d4a41c8"
+            ]
+          },
+          "saved_card_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Of a payment with `save_card`, once it’s paid: the card it saved"
+          },
+          "charged_card_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The saved card it was charged to, without the buyer"
+          },
+          "failure": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "declined",
+              "buyer_needed",
+              "card_gone",
+              "not_charged",
+              null
+            ],
+            "description": "Why a saved card wasn’t charged. `declined`: the bank said no. `buyer_needed`: the bank wants the buyer to confirm it, so send them to a page. `card_gone`: it expired, or the gateway doesn’t have it any more. `not_charged`: the gateway didn’t answer, and a new charge may work"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Where to send the buyer. `null` once nothing can be paid there"
+          },
+          "gateway_id": {
+            "type": "string",
+            "description": "The gateway that took it",
+            "examples": [
+              "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a"
+            ]
+          },
+          "gateway_kind": {
+            "type": "string",
+            "description": "Which one that is: `stripe`",
+            "examples": [
+              "stripe"
+            ]
+          },
+          "has_invoice": {
+            "type": "boolean",
+            "description": "Whether the buyer has an invoice",
+            "examples": [
+              true
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When you made it",
+            "examples": [
+              "2027-01-01T09:30:00.000Z"
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it last changed. Of two copies, the later one is right",
+            "examples": [
+              "2027-01-01T09:31:12.000Z"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "Until when it can be paid",
+            "examples": [
+              "2027-01-01T10:30:00.000Z"
+            ]
+          },
+          "paid_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it was paid",
+            "examples": [
+              "2027-01-01T09:31:12.000Z"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "mode",
+          "status",
+          "currency",
+          "amount",
+          "tax_mode",
+          "net",
+          "tax",
+          "total",
+          "refunded",
+          "disputed",
+          "declined_count",
+          "description",
+          "reference",
+          "customer_reference",
+          "card_fingerprint",
+          "saved_card_id",
+          "charged_card_id",
+          "failure",
+          "url",
+          "gateway_id",
+          "gateway_kind",
+          "has_invoice",
+          "created_at",
+          "updated_at",
+          "expires_at",
+          "paid_at"
+        ],
+        "description": "What a buyer pays once: on a page, or with a card they saved"
+      },
+      "PaymentOnPage": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99999999,
+            "description": "In hundredths of the currency: `1900` is €19.00. Each gateway has a lowest amount of its own",
+            "examples": [
+              1900
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "EUR",
+              "USD",
+              "GBP",
+              "CHF",
+              "PLN",
+              "CZK",
+              "RON",
+              "SEK",
+              "NOK",
+              "DKK",
+              "CAD",
+              "AUD",
+              "NZD",
+              "SGD"
+            ],
+            "description": "ISO 4217",
+            "examples": [
+              "EUR"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "What the buyer reads, on the page and on the invoice",
+            "examples": [
+              "Two tickets"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Yours: an order’s id. Never a name or an address: it’s seen in the console and in logs",
+            "examples": [
+              "order-1042"
+            ]
+          },
+          "tax_mode": {
+            "type": "string",
+            "enum": [
+              "none",
+              "added"
+            ],
+            "default": "none",
+            "description": "`added`: the gateway works the VAT out, and adds it to the amount",
+            "examples": [
+              "added"
+            ]
+          },
+          "tax_code": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,64}$",
+            "description": "What is sold, as the gateway calls it, so that the VAT is right"
+          },
+          "invoice": {
+            "type": "boolean",
+            "default": false,
+            "description": "The gateway writes an invoice for the buyer",
+            "examples": [
+              true
+            ]
+          },
+          "customer_reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Yours: who buys. The same one is the same customer at the gateway",
+            "examples": [
+              "user-7"
+            ]
+          },
+          "save_card": {
+            "type": "boolean",
+            "default": false,
+            "description": "The gateway keeps the card, to be charged later. The page tells the buyer. Takes a `customer_reference`"
+          },
+          "three_d_secure": {
+            "type": "string",
+            "enum": [
+              "when_needed",
+              "always"
+            ],
+            "default": "when_needed",
+            "description": "Whether the card’s owner confirms it at their bank: when the gateway thinks that it’s needed, or `always`"
+          },
+          "success_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "Where the buyer goes after paying. Coming back there proves nothing: ask for the payment, or wait for the event",
+            "examples": [
+              "https://shop.example.com/thanks?order=1042"
+            ]
+          },
+          "cancel_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "Where they go when they don’t pay",
+            "examples": [
+              "https://shop.example.com/cart"
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "description",
+          "success_url",
+          "cancel_url"
+        ],
+        "additionalProperties": false,
+        "description": "The buyer pays on a page of the gateway’s: send them to its `url`"
+      },
+      "PaymentWithRefunds": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id",
+            "examples": [
+              "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "payment"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "test",
+              "live"
+            ],
+            "description": "`test`: nobody’s money. `live`: real. The two never meet: a key sees its own",
+            "examples": [
+              "live"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "paid",
+              "expired",
+              "unknown"
+            ],
+            "description": "`open`: it can be paid, for an hour. `paid`: it was. `expired`: nothing was paid, and nothing can be any more. `unknown`, rarely: the gateway can’t be asked any more and never said. Look there before you sell the same again",
+            "examples": [
+              "paid"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 4217",
+            "examples": [
+              "EUR"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "description": "What you asked for, in hundredths: `1900` is €19.00",
+            "examples": [
+              1900
+            ]
+          },
+          "tax_mode": {
+            "type": "string",
+            "enum": [
+              "none",
+              "added"
+            ],
+            "description": "`added`: the gateway works the VAT out and adds it to `amount`",
+            "examples": [
+              "added"
+            ]
+          },
+          "net": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "What was paid without the VAT. `null` until it’s paid, and never changed after",
+            "examples": [
+              1900
+            ]
+          },
+          "tax": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The VAT in what was paid. `null` until it’s paid",
+            "examples": [
+              361
+            ]
+          },
+          "total": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "What the buyer paid: `net` and `tax`. `null` until it’s paid",
+            "examples": [
+              2261
+            ]
+          },
+          "refunded": {
+            "type": "integer",
+            "description": "What went back to the buyer so far, with the VAT",
+            "examples": [
+              0
+            ]
+          },
+          "disputed": {
+            "type": "integer",
+            "description": "What the buyer’s bank took back, with the VAT. `0` again when you won",
+            "examples": [
+              0
+            ]
+          },
+          "declined_count": {
+            "type": "integer",
+            "description": "How many cards the bank refused on the page. Three or more look like somebody who tries stolen ones: cancel it. `0` where the gateway doesn’t say",
+            "examples": [
+              0
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the buyer reads. `null` once the workspace was closed",
+            "examples": [
+              "Two tickets"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Yours: the order’s id",
+            "examples": [
+              "order-1042"
+            ]
+          },
+          "customer_reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Yours: who buys, as you call them",
+            "examples": [
+              "user-7"
+            ]
+          },
+          "card_fingerprint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The same text for the same card, in one workspace and mode. Not its number, nor a part of it",
+            "examples": [
+              "5f0c2b9e7d4a41c8"
+            ]
+          },
+          "saved_card_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Of a payment with `save_card`, once it’s paid: the card it saved"
+          },
+          "charged_card_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The saved card it was charged to, without the buyer"
+          },
+          "failure": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "declined",
+              "buyer_needed",
+              "card_gone",
+              "not_charged",
+              null
+            ],
+            "description": "Why a saved card wasn’t charged. `declined`: the bank said no. `buyer_needed`: the bank wants the buyer to confirm it, so send them to a page. `card_gone`: it expired, or the gateway doesn’t have it any more. `not_charged`: the gateway didn’t answer, and a new charge may work"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Where to send the buyer. `null` once nothing can be paid there"
+          },
+          "gateway_id": {
+            "type": "string",
+            "description": "The gateway that took it",
+            "examples": [
+              "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a"
+            ]
+          },
+          "gateway_kind": {
+            "type": "string",
+            "description": "Which one that is: `stripe`",
+            "examples": [
+              "stripe"
+            ]
+          },
+          "has_invoice": {
+            "type": "boolean",
+            "description": "Whether the buyer has an invoice",
+            "examples": [
+              true
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When you made it",
+            "examples": [
+              "2027-01-01T09:30:00.000Z"
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it last changed. Of two copies, the later one is right",
+            "examples": [
+              "2027-01-01T09:31:12.000Z"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "Until when it can be paid",
+            "examples": [
+              "2027-01-01T10:30:00.000Z"
+            ]
+          },
+          "paid_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it was paid",
+            "examples": [
+              "2027-01-01T09:31:12.000Z"
+            ]
+          },
+          "refunds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Refund"
+            },
+            "maxItems": 100,
+            "description": "What went back of it, the oldest first: the last 100"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "mode",
+          "status",
+          "currency",
+          "amount",
+          "tax_mode",
+          "net",
+          "tax",
+          "total",
+          "refunded",
+          "disputed",
+          "declined_count",
+          "description",
+          "reference",
+          "customer_reference",
+          "card_fingerprint",
+          "saved_card_id",
+          "charged_card_id",
+          "failure",
+          "url",
+          "gateway_id",
+          "gateway_kind",
+          "has_invoice",
+          "created_at",
+          "updated_at",
+          "expires_at",
+          "paid_at",
+          "refunds"
+        ],
+        "description": "A payment, with its refunds"
+      },
+      "PaymentWithSavedCard": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99999999,
+            "description": "In hundredths of the currency: `1900` is €19.00. Each gateway has a lowest amount of its own",
+            "examples": [
+              1900
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "EUR",
+              "USD",
+              "GBP",
+              "CHF",
+              "PLN",
+              "CZK",
+              "RON",
+              "SEK",
+              "NOK",
+              "DKK",
+              "CAD",
+              "AUD",
+              "NZD",
+              "SGD"
+            ],
+            "description": "ISO 4217",
+            "examples": [
+              "EUR"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "What the buyer reads, on the page and on the invoice",
+            "examples": [
+              "Two tickets"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Yours: an order’s id. Never a name or an address: it’s seen in the console and in logs",
+            "examples": [
+              "order-1042"
+            ]
+          },
+          "tax_mode": {
+            "type": "string",
+            "enum": [
+              "none",
+              "added"
+            ],
+            "default": "none",
+            "description": "`added`: the gateway works the VAT out, and adds it to the amount",
+            "examples": [
+              "added"
+            ]
+          },
+          "tax_code": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,64}$",
+            "description": "What is sold, as the gateway calls it, so that the VAT is right"
+          },
+          "invoice": {
+            "type": "boolean",
+            "default": false,
+            "description": "The gateway writes an invoice for the buyer",
+            "examples": [
+              true
+            ]
+          },
+          "saved_card_id": {
+            "type": "string",
+            "pattern": "^crd_[0-9a-z]{10,40}$",
+            "description": "The card to charge, without the buyer",
+            "examples": [
+              "crd_9p3r6s1t8v5w2x7y4z0a3b6c9d"
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "description",
+          "saved_card_id"
+        ],
+        "additionalProperties": false,
+        "description": "A card that the buyer saved is charged without them. Have their yes, and tell them each time"
+      },
+      "Refund": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id",
+            "examples": [
+              "rfd_7t2v9w4x1y6z3a8b5c0d2f4g6h"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "refund"
+          },
+          "payment_id": {
+            "type": "string",
+            "description": "The payment it’s of",
+            "examples": [
+              "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "description": "What goes back, in hundredths, with the VAT",
+            "examples": [
+              500
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "succeeded",
+              "failed",
+              "unknown"
+            ],
+            "description": "`pending` until the gateway says that it’s done. One that `succeeded` can still be `failed` days later, when the buyer’s bank sends it back. `unknown`, rarely: the gateway can’t be asked any more. Look there before you send money again"
+          },
+          "failure": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why it failed: the gateway’s own code"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When you asked for it",
+            "examples": [
+              "2027-01-01T09:30:00.000Z"
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it last changed",
+            "examples": [
+              "2027-01-01T09:30:00.000Z"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "payment_id",
+          "amount",
+          "status",
+          "failure",
+          "created_at",
+          "updated_at"
+        ],
+        "description": "Money that goes back to a buyer"
+      },
+      "SavedCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id",
+            "examples": [
+              "crd_9p3r6s1t8v5w2x7y4z0a3b6c9d"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "saved_card"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "test",
+              "live"
+            ],
+            "description": "`test`: nobody’s money. `live`: real. The two never meet: a key sees its own",
+            "examples": [
+              "live"
+            ]
+          },
+          "customer_reference": {
+            "type": "string",
+            "description": "Yours: who buys, as you call them",
+            "examples": [
+              "user-7"
+            ]
+          },
+          "brand": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For the buyer to know it by. `null` where the gateway doesn’t say",
+            "examples": [
+              "visa"
+            ]
+          },
+          "last4": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The last digits of its number, for the same",
+            "examples": [
+              "4242"
+            ]
+          },
+          "expires": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The last month it works: `YYYY-MM`",
+            "examples": [
+              "2029-04"
+            ]
+          },
+          "gateway_id": {
+            "type": "string",
+            "description": "The gateway that keeps it, and charges it",
+            "examples": [
+              "gtw_2b5d8f1h4k7m9p3r6t0v2x5z8a"
+            ]
+          },
+          "payment_id": {
+            "type": "string",
+            "description": "The payment it was saved with",
+            "examples": [
+              "pmt_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it was saved",
+            "examples": [
+              "2027-01-01T09:31:12.000Z"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "mode",
+          "customer_reference",
+          "brand",
+          "last4",
+          "expires",
+          "gateway_id",
+          "payment_id",
+          "created_at"
+        ],
+        "description": "A buyer’s card that the gateway keeps, to be charged without them"
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Any other error: one that every route may answer",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "validation_failed",
+                "message": "Request is invalid",
+                "request_id": "0b9f6a52-5c1e-4f0e-9d53-3f2f6a1c7e10"
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "An API key, made in the console: **msPayments** → **API keys**. It’s for test payments or for real ones. Keep it on your server, never in a page or an app that people download",
+        "x-permissions": {
+          "read": "Every key",
+          "pay": "Every key",
+          "refund": "A key with the permission `full`"
+        }
+      }
+    }
+  },
+  "x-error-codes": {
+    "amount_too_small": {
+      "statuses": [
+        422
+      ],
+      "description": "Less than the gateway takes, before the VAT. `details.minimum` and `details.currency` say the least"
+    },
+    "api_key_required": {
+      "statuses": [
+        401
+      ],
+      "description": "No key was sent",
+      "common": true
+    },
+    "auth_unavailable": {
+      "statuses": [
+        503
+      ],
+      "description": "We can’t check your workspace right now. Try again in a moment",
+      "common": true
+    },
+    "customer_reference_required": {
+      "statuses": [
+        400
+      ],
+      "description": "`save_card` needs to know whose card it is"
+    },
+    "gateway_disconnected": {
+      "statuses": [
+        409
+      ],
+      "description": "The gateway of this payment or card is disconnected: what it needs has to be done there"
+    },
+    "gateway_failing": {
+      "statuses": [
+        409
+      ],
+      "description": "The gateway doesn’t take its key any more. An owner gives it a new one in the console"
+    },
+    "gateway_refused": {
+      "statuses": [
+        422
+      ],
+      "description": "The gateway said no. `details.reason` is its own code: look it up in its docs"
+    },
+    "gateway_unavailable": {
+      "statuses": [
+        503
+      ],
+      "description": "The gateway doesn’t answer. This request charged nobody. Try again, with the same `Idempotency-Key` if you sent one"
+    },
+    "idempotency_key_required": {
+      "statuses": [
+        400
+      ],
+      "description": "Money moves here, so there has to be an `Idempotency-Key`"
+    },
+    "idempotency_key_reused": {
+      "statuses": [
+        409
+      ],
+      "description": "The `Idempotency-Key` was used for another request"
+    },
+    "internal_error": {
+      "statuses": [
+        500
+      ],
+      "description": "Something broke on our side. Try again, with the same `Idempotency-Key` if you sent one. Tell us the `request_id` if it stays",
+      "common": true
+    },
+    "invalid_api_key": {
+      "statuses": [
+        401
+      ],
+      "description": "The key is unknown, or was revoked",
+      "common": true
+    },
+    "invalid_cursor": {
+      "statuses": [
+        400
+      ],
+      "description": "The `cursor` isn’t a `next_cursor` of this list. Begin again without one"
+    },
+    "invalid_idempotency_key": {
+      "statuses": [
+        400
+      ],
+      "description": "The `Idempotency-Key` has 1 to 256 characters, without spaces"
+    },
+    "invalid_json": {
+      "statuses": [
+        400
+      ],
+      "description": "The body isn’t valid JSON",
+      "common": true
+    },
+    "invalid_request": {
+      "statuses": [
+        400
+      ],
+      "description": "The path or the body can’t be read: broken percent-encoding, or broken compression",
+      "common": true
+    },
+    "invoice_not_found": {
+      "statuses": [
+        404
+      ],
+      "description": "This payment has no invoice"
+    },
+    "no_gateway": {
+      "statuses": [
+        409
+      ],
+      "description": "No gateway takes payments of this mode, test or real. Connect one in the console"
+    },
+    "not_paid": {
+      "statuses": [
+        409
+      ],
+      "description": "Nothing was paid, so nothing can go back"
+    },
+    "not_supported_by_gateway": {
+      "statuses": [
+        422
+      ],
+      "description": "The gateway can’t do what you asked for. `details.missing` says what: `tax`, `invoices`, `saved_cards`, `three_d_secure`, `currency`, and `refunds` for a refund"
+    },
+    "owner_email_not_verified": {
+      "statuses": [
+        403
+      ],
+      "description": "An owner of the workspace has to confirm their email address in the console",
+      "common": true
+    },
+    "payload_too_large": {
+      "statuses": [
+        413
+      ],
+      "description": "The body is over 20 KB",
+      "common": true
+    },
+    "payment_in_progress": {
+      "statuses": [
+        409
+      ],
+      "description": "The same request is being worked on. Try again after `Retry-After` seconds"
+    },
+    "payment_not_found": {
+      "statuses": [
+        404
+      ],
+      "description": "The workspace has no payment with this id, or it’s of the other mode: test or real"
+    },
+    "permission_denied": {
+      "statuses": [
+        403
+      ],
+      "description": "The key can’t do this. `details.permission` says what it would need",
+      "common": true
+    },
+    "product_not_available": {
+      "statuses": [
+        404
+      ],
+      "description": "msPayments isn’t open to this workspace yet",
+      "common": true
+    },
+    "refund_too_large": {
+      "statuses": [
+        409
+      ],
+      "description": "More than is left of the payment. `details.left` says how much is"
+    },
+    "route_not_found": {
+      "statuses": [
+        404
+      ],
+      "description": "There is no such address, or not with this method",
+      "common": true
+    },
+    "saved_card_not_found": {
+      "statuses": [
+        404
+      ],
+      "description": "The workspace has no saved card with this id, it’s of the other mode (test or real), or it was forgotten"
+    },
+    "too_many_requests": {
+      "statuses": [
+        429
+      ],
+      "description": "Too many requests. Wait as many seconds as `Retry-After` and `details.retry_after_seconds` say",
+      "common": true
+    },
+    "unsupported_charset": {
+      "statuses": [
+        415
+      ],
+      "description": "The body isn’t UTF-8",
+      "common": true
+    },
+    "unsupported_encoding": {
+      "statuses": [
+        415
+      ],
+      "description": "The `Content-Encoding` isn’t one we read",
+      "common": true
+    },
+    "validation_failed": {
+      "statuses": [
+        400
+      ],
+      "description": "A field is missing, unknown or not valid. `details.issues` has each one, with its `path`, `code` and `message`",
+      "common": true
+    },
+    "workspace_closing": {
+      "statuses": [
+        403
+      ],
+      "description": "An owner is closing the workspace. Nothing was done. Keys work again once an owner keeps it",
+      "common": true
+    }
+  }
+}

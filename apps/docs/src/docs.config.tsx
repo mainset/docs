@@ -12,6 +12,9 @@ import { MainSetLogo } from './components';
 //
 // The sections of the "Dev stack" are npm packages whose docs are written beside their code:
 // `ms-docs import` (package.json) makes their English pages of the installed versions.
+//
+// The `reference` of a service that describes its API (`openapi/<section>.json`) is made by
+// `ms-docs openapi`. Its text is changed in the service, never here.
 export default defineDocsApp({
   title: 'mainset docs',
   description: {
@@ -105,6 +108,15 @@ export default defineDocsApp({
       description: {
         en: 'What all products share: the people of a workspace, its domains and what it pays.',
         uk: 'Що спільного в усіх продуктів: люди робочого простору, його домени та оплата.',
+      },
+    },
+    // What the APIs of all products have in common. Each product's own reference is in its section
+    api: {
+      label: { en: 'API basics', uk: 'Основи API' },
+      group: 'services',
+      description: {
+        en: 'Keys, answers, lists, errors and sending a request again: the same for every product.',
+        uk: 'Ключі, відповіді, списки, помилки й повторні запити: однакові для всіх продуктів.',
       },
     },
     'ms-auth': {

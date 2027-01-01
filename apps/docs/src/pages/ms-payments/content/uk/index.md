@@ -81,5 +81,6 @@ msPayments приймає платежі для вашого застосунк�
 
 Далі: [підключення Stripe](./02-guides/01-connect-stripe.md), [збережені картки](./02-guides/03-saved-cards.md),
 [повернення й оскарження](./02-guides/04-refunds-and-disputes.md),
-[зміна шлюзу](./02-guides/06-changing-the-gateway.md), [API](./03-reference/01-api.md) та його
-[помилки](./03-reference/02-errors.md).
+[зміна шлюзу](./02-guides/06-changing-the-gateway.md), [ключі й ліміти](./02-guides/07-keys-and-limits.md) та довідка:
+[API](./reference/api.md), його [події](./reference/events.md) й [помилки](./reference/errors.md). Що спільного в усіх наших API —
+в [Основах API](../../../api/content/uk/index.md).

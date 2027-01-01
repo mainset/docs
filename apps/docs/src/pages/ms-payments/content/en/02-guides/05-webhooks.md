@@ -31,7 +31,8 @@ with your app's secrets, as `MS_PAYMENTS_WEBHOOK_SECRET`.
 | `refund.failed`    | Money that you sent back didn't reach the buyer            | `{ payment, refund }` |
 | `refund.unknown`   | Nobody can say whether it reached them                     | `{ payment, refund }` |
 
-`payment` is what `GET /payments/pmt_…` showed at that moment.
+`payment` is what `GET /payments/pmt_…` showed at that moment, without its `refunds`. Every field of each message:
+[Events](../reference/events.md).
 
 ```http
 POST /webhooks/ms-payments HTTP/1.1
@@ -42,10 +43,12 @@ webhook-timestamp: 1798761600
 webhook-signature: v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=
 
 {
+  "id": "whd_…",
+  "object": "event",
   "type": "payment.paid",
   "created_at": "2027-01-01T00:00:00.000Z",
   "data": {
-    "payment": { "id": "pmt_…", "status": "paid", "reference": "order-42", "total": 1900 }
+    "payment": { "id": "pmt_…", "object": "payment", "status": "paid", "reference": "order-42", "total": 1900 }
   }
 }
 ```
@@ -53,7 +56,8 @@ webhook-signature: v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=
 ## Check it, then ask
 
 1. **Check the signature** over the body's raw bytes, and refuse a timestamp more than five minutes off.
-2. **Ask msPayments** what is true now: `GET /payments/pmt_…`. Messages can come late, twice, or in another order.
+2. **Ask msPayments** what is true now: `GET /payments/pmt_…`. Messages can come late, twice, or in another order. A
+   payment that was sent back stays `paid`, and `refunded` says how much went back.
 3. **Hand over once.** Keep in your database that this order is done, and do nothing the second time.
 4. **Answer `2xx`** within ten seconds. Do what takes longer afterwards.
 
@@ -65,7 +69,18 @@ import { createServer } from 'node:http';
 import { handOverOrder } from './orders.mjs';
 
 const MS_PAYMENTS = 'https://api.mainset.io/payments/v1';
+const MAX_BODY_BYTES = 1024 * 1024;
+
 const { MS_PAYMENTS_API_KEY, MS_PAYMENTS_WEBHOOK_SECRET } = process.env;
+// The key is the base64 after `whsec_`, of 32 bytes
+const SIGNING_KEY = Buffer.from(
+  MS_PAYMENTS_WEBHOOK_SECRET?.replace(/^whsec_/, '') ?? '',
+  'base64',
+);
+// With an empty one, anybody could sign a message: don't even start
+if (!MS_PAYMENTS_API_KEY || SIGNING_KEY.length < 24) {
+  throw new Error('Set MS_PAYMENTS_API_KEY and MS_PAYMENTS_WEBHOOK_SECRET');
+}
 
 function isFromMsPayments(rawBody, headers) {
   const id = headers['webhook-id'];
@@ -74,9 +89,7 @@ function isFromMsPayments(rawBody, headers) {
   if (!id || !signature || !/^\d+$/.test(timestamp ?? '')) return false;
   if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
 
-  // The key is the base64 after `whsec_`
-  const key = Buffer.from(MS_PAYMENTS_WEBHOOK_SECRET.slice(6), 'base64');
-  const expected = createHmac('sha256', key)
+  const expected = createHmac('sha256', SIGNING_KEY)
     .update(`${id}.${timestamp}.`)
     .update(rawBody)
     .digest();
@@ -86,34 +99,54 @@ function isFromMsPayments(rawBody, headers) {
   );
 }
 
-createServer(async (request, response) => {
+// Null: more than any message has
+async function readBody(request) {
   const chunks = [];
-  for await (const chunk of request) chunks.push(chunk);
-  const rawBody = Buffer.concat(chunks);
-  if (!isFromMsPayments(rawBody, request.headers)) {
-    response.writeHead(401).end();
-    return;
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > MAX_BODY_BYTES) return null;
+    chunks.push(chunk);
   }
+  return Buffer.concat(chunks);
+}
+
+// The status to answer with
+async function handleMessage(request) {
+  const rawBody = await readBody(request);
+  if (!rawBody) return 413;
+  if (!isFromMsPayments(rawBody, request.headers)) return 401;
 
   const { type, data } = JSON.parse(rawBody.toString('utf8'));
-  if (type !== 'payment.paid') {
-    response.writeHead(204).end();
-    return;
-  }
+  if (type !== 'payment.paid') return 204;
 
   // What is true now, whatever the message said
   const answer = await fetch(`${MS_PAYMENTS}/payments/${data.payment.id}`, {
     headers: { authorization: `Bearer ${MS_PAYMENTS_API_KEY}` },
+    signal: AbortSignal.timeout(5000),
   });
-  if (!answer.ok) {
-    // msPayments sends the message again later
-    response.writeHead(503).end();
-    return;
-  }
+  if (!answer.ok) return 503;
 
-  const { payment } = await answer.json();
-  if (payment.status === 'paid') await handOverOrder(payment.reference);
-  response.writeHead(204).end();
+  const payment = await answer.json();
+  // One that was sent back stays `paid`
+  if (payment.status === 'paid' && payment.refunded === 0) {
+    await handOverOrder(payment.reference);
+  }
+  return 204;
+}
+
+createServer(async (request, response) => {
+  let status;
+  try {
+    status = await handleMessage(request);
+  } catch (error) {
+    // The connection was cut, or something of yours is down. Without this, the whole server
+    // would stop
+    console.error(error);
+    status = 503;
+  }
+  // After anything but 2xx, msPayments sends the message again later
+  response.writeHead(status).end();
 }).listen(Number(process.env.PORT) || 3000);
 ```
 
@@ -130,7 +163,7 @@ only failed for five days is turned off. Turn it on again there once your app wo
 off isn't sent.
 
 **You missed some?** Ask for all payments that changed since: `GET /payments?updated_since=…`
-([the list](../03-reference/01-api.md#lists)).
+([a list of your own](./07-keys-and-limits.md#a-list-of-your-own)).
 
 ## Change the secret
 

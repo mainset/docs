@@ -10,7 +10,7 @@ the same card later, without them.
 ## Save one
 
 Make an ordinary [payment](./02-payments.md) with `save_card: true` and a `customer_reference`. The page tells the buyer
-that the card is kept. Once it's paid, `saved_card` has its id, `crd_…`.
+that the card is kept. Once it's paid, `saved_card_id` has its id, `crd_…`.
 
 > [!IMPORTANT]
 > Ask the buyer before, and say how much you'll charge, how often, and how they stop it. If they never agreed, their bank
@@ -29,13 +29,13 @@ curl https://api.mainset.io/payments/v1/payments \
     "amount": 900,
     "currency": "EUR",
     "description": "January",
-    "saved_card": "crd_…",
+    "saved_card_id": "crd_…",
     "reference": "user-7-2027-01"
   }'
 ```
 
-`saved_card` takes the place of the two addresses, of `customer_reference`, `save_card` and `three_d_secure`. `tax`,
-`tax_code` and `invoice` are as for a page. The answer is `201`, whatever the bank said, with a payment like any other,
+`saved_card_id` takes the place of the two addresses, of `customer_reference`, `save_card` and `three_d_secure`.
+`tax_mode`, `tax_code` and `invoice` are as for a page. The answer is `201`, whatever the bank said, with a payment like any other,
 without a `url`:
 
 | `status`  | `failure`      | What happened, and what to do                                                                    |

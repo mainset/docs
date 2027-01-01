@@ -30,14 +30,25 @@ pnpm run docs:import --from ../../../dev-stack-fe/packages
 pnpm exec cross-env NODE_ENV=development ms-cli web-app --exec serve   # `pnpm dev` would import the installed ones again
 ```
 
+**The references of our APIs are made of what each service says of itself**, as [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.1.html). `apps/docs/openapi/<section>.json` is a copy of the service's file, and `ms-docs openapi` (docs-kit's README) writes `src/pages/<section>/content/en/reference/` from it before every build, so those pages aren't in Git. Today that's msPayments. To change a text there, change it in the service. Then, with both repositories side by side:
+
+```sh
+cd apps/docs
+pnpm run docs:api         # copies the files again. From another folder: API_SERVICES=../../../<folder>/services
+pnpm run docs:reference   # writes the pages: `pnpm dev` and the builds do it too
+```
+
+`apps/docs/src/__tests__/references.test.ts` checks that every route, field, error and event of each file is on the pages. A new service is a new name in the script `docs:api`, its `reference` in `content/_categories.json`, and a row in [API basics](apps/docs/src/pages/api/content/en/index.md), which has what all of them share.
+
 ## URLs
 
 As the website repository's `apps/README.md` has them:
 
 ```
-mainset.io/{lang}/docs                  the docs hub
-mainset.io/{lang}/docs/{name}/…         a project's docs: ui-core, ms-auth, cli…
-mainset.io/{lang}/docs/{name}/api       reference, generated from the OpenAPI spec (to come)
+mainset.io/{lang}/docs                        the docs hub
+mainset.io/{lang}/docs/{name}/…               a project's docs: ui-core, ms-auth, cli…
+mainset.io/{lang}/docs/{name}/reference/api   an API's reference, generated from its OpenAPI file
+mainset.io/{lang}/docs/api                    what all our APIs have in common
 ```
 
 The docs are a static site on msHosting, in an app of the workspace `mainset`, like any customer's: it runs on a customers' server and has an address of its own under `mset.to`. `mainset.io` fetches two paths from it, and serves them as its own pages:
