@@ -4,8 +4,9 @@ description: Trade the refresh token for new tokens before the access token expi
 
 # Sessions
 
-A session is one sign-in on one device. Its access token lives 15 minutes; its refresh token gets
-a new pair until the session itself ends (`session.expires_at`).
+A session is one sign-in on one device. Its access token lives 15 minutes, or as long as the app is
+set to, an hour at most: `access_token_expires_at` says until when. Its refresh token gets a new
+pair until the session itself ends (`expires_at`).
 
 ## Refresh the tokens
 
@@ -17,7 +18,7 @@ const response = await fetch(`${MS_AUTH}/apps/${APP_ID}/token`, {
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify({ grant_type: 'refresh_token', refresh_token }),
 });
-// 200 → { user, session } with a NEW refresh_token: store it, drop the old one
+// 200 → the session, as from a sign-in, with a NEW refresh_token: store it, drop the old one
 // 400 invalid_grant → the session is over: sign the user in again…
 //   …unless error.details.reason is "concurrent_refresh": see below
 ```
@@ -44,17 +45,23 @@ await fetch(`${MS_AUTH}/apps/${APP_ID}/sign-out`, {
 // 204, also when the session is over already
 ```
 
-A `500` means that the session may still be open: ask again.
+After a `429` the session is still open, and after a `500` it may be: ask again.
 
 ## The user's devices
 
 With the user's access token (`Authorization: Bearer …`):
 
-| Call                                    | Does                                        |
-| --------------------------------------- | ------------------------------------------- |
-| `GET /sessions`                         | lists the user's sessions, `current` marked |
-| `DELETE /sessions/{sessionId}`          | ends one of them                            |
-| `DELETE /sessions`                      | ends every other session                    |
-| `DELETE /sessions?include_current=true` | ends this one too                           |
+| Call                                    | Does                                                                                         |
+| --------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `GET /sessions`                         | [a list](../../../../api/content/en/index.md#lists) of the user's sessions, `current` marked |
+| `DELETE /sessions/{session_id}`         | ends one of them                                                                             |
+| `DELETE /sessions`                      | ends every other session                                                                     |
+| `DELETE /sessions?include_current=true` | ends this one too                                                                            |
+
+`user_agent` is what the browser said about itself, and anybody can send any text there: show it as
+text, never as HTML.
+
+An access token that somebody [checks with the public keys alone](./02-verify-requests.md) is good
+until it expires, also when its session has ended.
 
 Next: [verify requests on your backend](./02-verify-requests.md).

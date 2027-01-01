@@ -94,6 +94,12 @@ const findRow = (block: string | undefined, name: string) =>
     .find((line) => line.startsWith(`| \`${name}\` |`))
     ?.replaceAll('\\|', '|');
 
+/** What a route's {block} says of one answer: two of them may have a field of the same name */
+const answerOf = (block: string | undefined, status: string) =>
+  block
+    ?.split(/^(?=\*\*(?:Answer|Errors))/m)
+    .find((part) => part.startsWith(`**Answer \`${status}\``));
+
 /** {row} is in one of {blocks}: a thing may say only what it has more than another */
 function expectRow(blocks: (string | undefined)[], { name, description }: Row) {
   const line = blocks.map((block) => findRow(block, name)).find(Boolean);
@@ -177,10 +183,11 @@ describe.each(SECTION_IDS)('the reference of %s', (sectionId) => {
     expect(successes.length).toBeGreaterThan(0);
     successes.forEach(({ status, answer, block }) => {
       const schema = schemaOf(answer);
+      const part = answerOf(block, status);
 
-      expect(block).toContain(`**Answer \`${status}\``);
+      expect(part, `no answer ${status}`).toBeDefined();
       listRefs(schema).forEach((name) =>
-        expect(block).toContain(`[${titleOf(name)}](`),
+        expect(part).toContain(`[${titleOf(name)}](`),
       );
       [
         ...listRows(schema ?? {}),
@@ -188,7 +195,7 @@ describe.each(SECTION_IDS)('the reference of %s', (sectionId) => {
           name,
           description: header.description,
         })),
-      ].forEach((row) => expectRow([block], row));
+      ].forEach((row) => expectRow([part], row));
     });
   });
 

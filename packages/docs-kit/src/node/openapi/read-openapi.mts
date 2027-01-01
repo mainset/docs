@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 
+import { keyVariableOf } from './api-keys.mjs';
 import {
   answersOf,
   jsonSchemaOf,
@@ -50,6 +51,8 @@ const COMPONENT_REF__REGEX = /^#\/components\/([a-zA-Z]+)\/([\w.-]+)$/;
 // no sign that somebody reads otherwise. In a path: those of RFC 3986, and names to fill in
 const SERVER_URL__REGEX =
   /^https?:\/\/(?:\[[\da-f:.]+\]|[\p{L}\p{M}\p{N}_.-]+)(?::\d+)?(?:\/[\w.~!$&'()*+,;=:@%-]*)*$/iu;
+/** OpenAPI's own rule for what is in `components` */
+const COMPONENT_NAME__REGEX = /^[\w.-]+$/;
 const PATH__REGEX = /^(?:\/(?:[\w.~!$&'()*+,;=:@%-]|\{[^{}/]+\})*)+$/;
 const STATUS__REGEX = /^(?:[1-5](?:\d\d|XX)|default)$/;
 /** What may be said of a thing where it's named, or of one that is one of several */
@@ -310,13 +313,22 @@ const readResponses: Read<Record<string, ApiResponse>> = (value, context) => {
 const checkStatus = (status: string) =>
   STATUS__REGEX.test(status) ? undefined : `${quoted(status)} isn’t a status`;
 
-const readSecurity = listOf(
-  mapOf(listOf(readText), (name, { root }) =>
-    ownOf(ownOf(root.components, 'securitySchemes'), name)
-      ? undefined
-      : `there is no key ${quoted(name)}`,
-  ),
+const readKeyNeeds = mapOf(listOf(readText), (name, { root }) =>
+  ownOf(ownOf(root.components, 'securitySchemes'), name)
+    ? undefined
+    : `there is no key ${quoted(name)}`,
 );
+
+const readSecurity = listOf((value, context) => {
+  const needs = readKeyNeeds(value, context);
+
+  // NOTE: a request has one header for a key
+  if (Object.keys(needs).length > 1) {
+    throw createError(context, 'two keys at once can’t be shown');
+  }
+
+  return needs;
+});
 
 const readOperation: Read<Operation> = partOf({
   optional: {
@@ -404,10 +416,21 @@ const readSecuritySchemes: Read<Record<string, SecurityScheme>> = (
   value,
   context,
 ) => {
-  const schemes = mapOf(readSecurityScheme)(value, context);
+  const schemes = mapOf(readSecurityScheme, (name) =>
+    COMPONENT_NAME__REGEX.test(name)
+      ? undefined
+      : `${quoted(name)} isn’t a name`,
+  )(value, context);
+  const alike = Array.from(
+    Map.groupBy(Object.keys(schemes), keyVariableOf).values(),
+  ).find((names) => names.length > 1);
 
-  if (Object.keys(schemes).length > 1) {
-    throw createError(context, 'only one kind of key can be shown');
+  // NOTE: an example that has the one key would be read as one with the other
+  if (alike) {
+    throw createError(
+      context,
+      `${alike.toSorted().map(quoted).join(' and ')} need names that differ more`,
+    );
   }
 
   return schemes;

@@ -1,4 +1,6 @@
 import { contentPathToPageKey } from '../../core/content-path.mjs';
+import type { ApiKeys } from './api-keys.mjs';
+import { createApiKeys } from './api-keys.mjs';
 import type { ApiEvent, RouteGroup } from './api-model.mjs';
 import {
   ROUTES__GROUP_NAME,
@@ -52,7 +54,7 @@ interface OpenApiPage {
 }
 
 interface OpenApiPagesOptions {
-  /** The section they are for. The key's variable in the examples is named after it */
+  /** The section they are for. The keys' variables in the examples are named after it */
   sectionId: string;
   /** Where the description is, for whoever opens a page's file */
   source: string;
@@ -72,6 +74,7 @@ type ErrorCodes = ReturnType<typeof listErrorCodes>;
 /** What the pages are made of */
 interface ApiReference {
   description: OpenApiDescription;
+  apiKeys: ApiKeys;
   groups: RouteGroup[];
   events: ApiEvent[];
   errorCodes: ErrorCodes;
@@ -136,15 +139,13 @@ function createReference(
   const errorCodes = listErrorCodes(description);
   const sharedFields = sharedFieldsOf(events);
   const errorAnswer = findErrorAnswer(groups);
-  const routeTexts = createRouteTexts({
-    description,
-    namedSchemas,
-    keyVariable: `${sectionId.toUpperCase().replaceAll('-', '_')}_API_KEY`,
-  });
+  const apiKeys = createApiKeys({ description, sectionId });
+  const routeTexts = createRouteTexts({ description, namedSchemas, apiKeys });
   const errorSchema = errorCodes.length > 0 && jsonSchemaOf(errorAnswer);
 
   return {
     description,
+    apiKeys,
     groups,
     events,
     errorCodes,
@@ -225,7 +226,7 @@ function objectsText(fileName: string, reference: ApiReference): string {
 
 function routeTable(
   { fileName, routes }: RouteGroup,
-  { places, routeTexts }: ApiReference,
+  { places, apiKeys }: ApiReference,
 ): string {
   const { anchors } = places.placeOf(fileName);
 
@@ -234,14 +235,13 @@ function routeTable(
     routes.map(({ method, path, title, operation }, index) => [
       code(`${method.toUpperCase()} ${path}`),
       `[${plain(title)}](./${fileName}#${anchors[index]})`,
-      routeTexts.accessText(operation),
+      apiKeys.accessText(operation),
     ]),
   );
 }
 
 function apiPage(reference: ApiReference): PageDraft {
-  const { description, groups, events, errorCodes } = reference;
-  const keys = Object.values(description.components.securitySchemes ?? {});
+  const { description, apiKeys, groups, events, errorCodes } = reference;
 
   return {
     fileName: API__FILE_NAME,
@@ -259,10 +259,10 @@ function apiPage(reference: ApiReference): PageDraft {
             ]
           : []),
       ].join('\n'),
-      ...keys.flatMap((scheme) => [
-        '## The key',
-        toSentence(scheme.description ?? ''),
-        codeBlock('http', 'Authorization: Bearer <key>'),
+      ...apiKeys.all.flatMap(({ heading, name, description: about }) => [
+        `## ${plain(heading)}`,
+        toSentence(about),
+        codeBlock('http', `Authorization: Bearer <${name}>`),
       ]),
       `## ${ROUTES__GROUP_NAME}`,
       ...groups.flatMap((group) => [

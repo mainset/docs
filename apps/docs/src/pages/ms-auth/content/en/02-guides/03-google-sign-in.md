@@ -67,7 +67,8 @@ const response = await fetch(`${MS_AUTH}/apps/${APP_ID}/token`, {
     redirect_uri: 'https://shop.example/auth/callback',
   }),
 });
-// → { user, session }, as from /sign-in with remember_me: a session of 30 days
+// → the session, as from /sign-in with remember_me: 30 days. Look at its `object` first,
+//   as there: whatever isn't a `session` is nobody signed in
 ```
 
 The code works once. Used twice, too old, or with another `code_verifier` or `redirect_uri`, it's
