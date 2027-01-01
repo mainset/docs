@@ -64,7 +64,8 @@ revoked it.
 ## Who sees it
 
 - **You** see your own tokens: what each may do, when it was last used and when it ends. Never the token itself.
-- **The owners** see everybody's, and can revoke any of them. They also get an email each time somebody makes one.
+- **The owners** see everybody's, and can revoke any of them. They also get an email when somebody makes one. After ten
+  in a day, one more says that there are others.
 - **History,** on the page **Members**, tells the owners who made or revoked which one, by its last four characters.
 
 ## If it leaked
