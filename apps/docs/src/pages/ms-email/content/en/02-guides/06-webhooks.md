@@ -261,14 +261,15 @@ What's in `data`, with every field on [the reference's page](../reference/events
 
 - **`email.*`:** `email`, as [in a list of emails](../reference/emails.md#email-summary), with `to` and
   `broadcast_id` besides, and never its content:
-  - `to`: the email's `to` addresses, never `cc` or `bcc`;
+  - `to`: the email's `to` addresses. The lists `cc` and `bcc` are never there;
   - `subject`: `null` for a [sensitive](./02-sending.md#sensitive-content) email;
   - `tags`: `{}` when there are none;
   - `broadcast_id`: the broadcast the email is part of (a test too), else `null`.
 
   Beside `email` is what this one event is about:
   - `recipient`: the one address, in `email.delivered`, `.delivery_delayed`, `.bounced`, `.complained`,
-    `.rejected`, `.suppressed` and `.clicked`;
+    `.rejected`, `.suppressed` and `.clicked`. It may be one that was in `cc` or `bcc`: if nobody may
+    learn of a blind copy, don't send these events to somebody else's service;
   - `bounce` (`email.bounced`): `type` is `permanent`, `transient` or `undetermined`; `sub_type` is the
     relay's own reason, as it gives it (`General`, `NoEmail`, `MailboxFull`…), up to 64 characters;
   - `link` (`email.clicked`): the URL followed.

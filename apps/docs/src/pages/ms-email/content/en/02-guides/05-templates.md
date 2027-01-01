@@ -89,7 +89,7 @@ await fetch('https://api.mainset.io/email/v1/emails', {
 
 **The email is rendered when it's accepted.** A scheduled email keeps that content, and changing or
 deleting the template later changes no email already accepted. A retry with the same
-`Idempotency-Key` replays the first answer without rendering again.
+`Idempotency-Key` answers the email it made, without rendering again.
 
 ## Variables
 

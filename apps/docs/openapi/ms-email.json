@@ -691,54 +691,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Email"
+                  "$ref": "#/components/schemas/AcceptedEmail"
                 },
                 "example": {
                   "id": "msg_4k7m2x9q8r1t5v3w6y0z2b4c6d",
                   "object": "email",
-                  "from": "Example Shop <hello@example.com>",
-                  "subject": "Your order 1042",
-                  "status": "cancelled",
-                  "recipient_count": 1,
-                  "tags": {
-                    "category": "receipt"
-                  },
-                  "created_at": "2027-01-01T09:30:00.000Z",
-                  "sent_at": null,
-                  "scheduled_at": "2027-01-05T09:00:00.000Z",
-                  "to": [
-                    "ann@example.net"
-                  ],
-                  "broadcast_id": null,
-                  "sensitive": false,
-                  "sent_by": null,
-                  "last_error": null,
-                  "cc": [],
-                  "bcc": [],
-                  "reply_to": [],
-                  "recipients": [
-                    {
-                      "email": "ann@example.net",
-                      "kind": "to",
-                      "status": "pending"
-                    }
-                  ],
-                  "events": [
-                    {
-                      "type": "scheduled",
-                      "recipient": null,
-                      "occurred_at": "2027-01-01T09:30:00.000Z",
-                      "detail": {}
-                    },
-                    {
-                      "type": "cancelled",
-                      "recipient": null,
-                      "occurred_at": "2027-01-04T14:05:00.000Z",
-                      "detail": {}
-                    }
-                  ],
-                  "html": "<p>It’s on its way.</p>",
-                  "text": "It’s on its way."
+                  "status": "cancelled"
                 }
               }
             }
@@ -2877,19 +2835,6 @@
             },
             "x-error-codes": [
               "invalid_cursor"
-            ]
-          },
-          "404": {
-            "description": "`audience_not_found`: The workspace has no audience with this id",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "x-error-codes": [
-              "audience_not_found"
             ]
           },
           "default": {
@@ -5952,7 +5897,7 @@
                   "confirmed_at": "2027-01-04T14:05:00.000Z",
                   "api_key_id": "ekey_0z3b6d9f2h5k8m1p4r7t0v3x6y",
                   "started_at": null,
-                  "finished_at": null,
+                  "finished_at": "2027-01-04T14:05:00.000Z",
                   "recipient_count": 0,
                   "paused_reason": null,
                   "failure_reason": null,
@@ -6504,7 +6449,7 @@
                         "type": "string",
                         "format": "email",
                         "maxLength": 254,
-                        "description": "The one it’s about",
+                        "description": "The one address it’s about, whether it was in `to`, `cc` or `bcc`",
                         "examples": [
                           "ann@example.net"
                         ]
@@ -6632,7 +6577,7 @@
                         "type": "string",
                         "format": "email",
                         "maxLength": 254,
-                        "description": "The one it’s about",
+                        "description": "The one address it’s about, whether it was in `to`, `cc` or `bcc`",
                         "examples": [
                           "ann@example.net"
                         ]
@@ -6760,7 +6705,7 @@
                         "type": "string",
                         "format": "email",
                         "maxLength": 254,
-                        "description": "The one it’s about",
+                        "description": "The one address it’s about, whether it was in `to`, `cc` or `bcc`",
                         "examples": [
                           "ann@example.net"
                         ]
@@ -6923,7 +6868,7 @@
                         "type": "string",
                         "format": "email",
                         "maxLength": 254,
-                        "description": "The one it’s about",
+                        "description": "The one address it’s about, whether it was in `to`, `cc` or `bcc`",
                         "examples": [
                           "ann@example.net"
                         ]
@@ -7051,7 +6996,7 @@
                         "type": "string",
                         "format": "email",
                         "maxLength": 254,
-                        "description": "The one it’s about",
+                        "description": "The one address it’s about, whether it was in `to`, `cc` or `bcc`",
                         "examples": [
                           "ann@example.net"
                         ]
@@ -7295,7 +7240,7 @@
                         "type": "string",
                         "format": "email",
                         "maxLength": 254,
-                        "description": "The one it’s about",
+                        "description": "The one address it’s about, whether it was in `to`, `cc` or `bcc`",
                         "examples": [
                           "ann@example.net"
                         ]
@@ -8205,7 +8150,7 @@
           "object",
           "status"
         ],
-        "description": "An email that was accepted. Ask for it by its `id` for the rest"
+        "description": "An email in short: which one, and its status. Ask for it by its `id` for the rest, with a key that reads"
       },
       "Audience": {
         "type": "object",
@@ -8487,7 +8432,7 @@
             ],
             "format": "date-time",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
-            "description": "When each recipient had one",
+            "description": "When it ended: every recipient had one, it was cancelled, or it failed. Its `status` says which",
             "examples": [
               "2027-01-05T09:00:00.000Z"
             ]

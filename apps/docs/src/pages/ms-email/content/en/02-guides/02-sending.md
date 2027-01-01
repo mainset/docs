@@ -89,8 +89,8 @@ and values 1–256 letters, digits, `_` or `-`; `ms_message_id` is msEmail's own
 A network error leaves you not knowing whether the email went out. Send an `Idempotency-Key`
 header, and retry with the same key:
 
-- **The same key, the same request:** the first answer again, with `Idempotent-Replayed: true`.
-  Nothing is sent twice; a replay counts against no limit.
+- **The same key, the same request:** the same email, with its `status` as it is now, and the header
+  `Idempotent-Replayed: true`. Nothing is sent twice; a replay counts against no limit.
 - **The same key, another request:** `409 idempotency_key_reused`.
 
 A key is 1–256 printable ASCII characters, unique per workspace, and kept as long as the email
@@ -161,8 +161,9 @@ curl -X POST https://api.mainset.io/email/v1/emails/msg_…/cancel \
   -H "Authorization: Bearer $MS_EMAIL_API_KEY"
 ```
 
-`200`, and the email, which is `cancelled` now. One that isn't `scheduled` any more answers
-`409 not_cancellable`.
+`200` with the email's `id` and its `status`, `cancelled` now. One that isn't `scheduled` any more answers
+`409 not_cancellable`. A key that is held to one domain cancels only what goes from that domain: for any
+other email it's `404 email_not_found`.
 
 A scheduled email counts against the daily limit when it's accepted, not when it goes out; a
 cancelled one stops counting.
@@ -277,7 +278,7 @@ The first check that fails answers:
 | --- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | The API key is valid, used from where it may be, and not suspended, and its workspace may use msEmail | `401 api_key_required`, `401 invalid_api_key`, `403 ip_not_allowed`, `403 api_key_suspended`, `403 owner_email_not_verified`, `404 product_not_available` |
 | 2   | The key has the `send` permission, then every field is valid                                          | `403 permission_denied`, `400 validation_failed`                                                                                                          |
-| 3   | The `Idempotency-Key` was used before: the first answer is replayed                                   | `409 idempotency_key_reused` for another request                                                                                                          |
+| 3   | The `Idempotency-Key` was used before: the email it made is the answer                                | `409 idempotency_key_reused` for another request                                                                                                          |
 | 4   | With a `template`: it renders                                                                         | `404 template_not_found`, `422 template_variable_missing`, `422 template_render_failed`                                                                   |
 | 5   | `from` is on a verified domain, and the key may use it                                                | `422 domain_not_verified`, `403 domain_not_allowed`                                                                                                       |
 | 6   | Sending isn't paused for the workspace                                                                | `403 sending_paused`                                                                                                                                      |
