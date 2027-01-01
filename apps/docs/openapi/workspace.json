@@ -1644,6 +1644,13 @@
                   "pat_5d8g1j4m7q0s3v6y9b2e5h8k1n"
                 ]
               },
+              "access_token_hint": {
+                "type": "string",
+                "description": "With `access_token.…`: its `hint`, as in the list of tokens",
+                "examples": [
+                  "ms_pat_…x7Qa"
+                ]
+              },
               "scopes": {
                 "type": "array",
                 "items": {

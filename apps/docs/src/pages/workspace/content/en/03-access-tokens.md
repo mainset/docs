@@ -55,15 +55,17 @@ your app's server.
 | You're [deleting your account](./04-close.md#delete-your-account) | Stops, and works again if you keep the account                    |
 | The workspace is [closing](./04-close.md)                         | Goes on reading, until the workspace is deleted                   |
 | You set a new password, or changed your passkeys                  | Goes on. Revoke it if somebody else may have been in your account |
+| You lost all your passkeys, and we removed them for you           | Stops for good, in every workspace. Make a new one                |
 
-When it has stopped, your program gets `401 invalid_token`, whatever the reason. The console tells you which: **Access tokens** marks
-one whose time is over, and **History** has those that were revoked.
+When it has stopped, your program gets `401 invalid_token`, whatever the reason. The console tells you more: **Access tokens** marks
+one whose time is over, for 30 days. One that was revoked isn't there any more: an owner finds it in **History**, with who
+revoked it.
 
 ## Who sees it
 
 - **You** see your own tokens: what each may do, when it was last used and when it ends. Never the token itself.
 - **The owners** see everybody's, and can revoke any of them. They also get an email each time somebody makes one.
-- **History,** on the page **Members**, keeps who made or revoked which one.
+- **History,** on the page **Members**, tells the owners who made or revoked which one, by its last four characters.
 
 ## If it leaked
 
