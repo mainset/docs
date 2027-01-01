@@ -11,8 +11,9 @@ import { readOpenApi } from './read-openapi.mjs';
 // Git, written again before every build. The section's other pages are written by hand.
 //
 // !SECURITY: the file may be somebody else's. What it says reaches the pages as text, never as
-// HTML (markdown-text.mts).
+// HTML (safe-markdown.mts).
 
+const PAGES__PATH = path.join('src', 'pages');
 const REFERENCE__FOLDER = 'reference';
 const SECTION_ID__REGEX = /^[a-z][\w-]*$/i;
 
@@ -46,6 +47,10 @@ function readReference(file: string, root: string, files: string[]) {
       throw new Error(`${firstFile} is for the same section`);
     }
 
+    if (!fs.existsSync(path.join(root, PAGES__PATH, sectionId))) {
+      throw new Error(`there is no ${path.join(PAGES__PATH, sectionId)}`);
+    }
+
     const description = readOpenApi(
       fs.readFileSync(path.resolve(root, file), 'utf8'),
     );
@@ -64,9 +69,10 @@ function readReference(file: string, root: string, files: string[]) {
 const listFiles = (dir: string) =>
   fs.existsSync(dir) ? fs.readdirSync(dir) : [];
 
+/** Whether {filePath} is one of ours: the mark is right after the line that begins a page */
 const isGenerated = (filePath: string) =>
   fs.statSync(filePath).isFile() &&
-  fs.readFileSync(filePath, 'utf8').includes(GENERATED__MARK);
+  fs.readFileSync(filePath, 'utf8').startsWith(`---\n${GENERATED__MARK}`);
 
 /** Throws when {localePath} has pages at the reference's address that somebody wrote */
 function checkOwnPages(localePath: string) {
@@ -101,8 +107,7 @@ function importOpenApi({
     const { sectionId, pages } = readReference(file, root, files);
     const localePath = path.join(
       root,
-      'src',
-      'pages',
+      PAGES__PATH,
       sectionId,
       'content',
       locale,

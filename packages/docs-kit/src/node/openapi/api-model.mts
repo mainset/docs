@@ -35,14 +35,20 @@ interface RouteGroup {
 interface ApiEvent {
   name: string;
   summary: string;
+  /** What else the file says of it */
+  texts: string[];
+  /** With its fields: read-openapi.mts checks it */
   schema: JsonSchema;
   example: unknown;
+  /** What your app answers, by its status */
+  answers: [string, string][];
 }
 
 const ROUTES__GROUP_NAME = 'Routes';
 
-const jsonSchemaOf = (content: ApiResponse['content']) =>
-  content?.[JSON__TYPE]?.schema;
+/** What a body or an answer looks like */
+const jsonSchemaOf = (message: Pick<ApiResponse, 'content'> | undefined) =>
+  message?.content?.[JSON__TYPE].schema;
 
 const isAnswer = (status: string) => /^[123]/.test(status);
 
@@ -51,6 +57,20 @@ const answersOf = ({ responses = {} }: Operation) =>
 
 const refusalsOf = ({ responses = {} }: Operation) =>
   Object.entries(responses).filter(([status]) => !isAnswer(status));
+
+/** Those of an address, and a route's own: one with the same name is the route's */
+const mergeParameters = (
+  shared: Parameter[],
+  own: Parameter[] = [],
+): Parameter[] =>
+  Array.from(
+    new Map(
+      [...shared, ...own].map((parameter) => [
+        `${parameter.in} ${parameter.name}`,
+        parameter,
+      ]),
+    ).values(),
+  );
 
 const listRoutes = ({ paths }: OpenApiDescription): Route[] =>
   Object.entries(paths).flatMap(([path, { parameters = [], ...item }]) =>
@@ -61,10 +81,10 @@ const listRoutes = ({ paths }: OpenApiDescription): Route[] =>
         ? {
             method,
             path,
-            title: operation.summary ?? `${method.toUpperCase()} ${path}`,
+            title: operation.summary || `${method.toUpperCase()} ${path}`,
             operation: {
               ...operation,
-              parameters: [...parameters, ...(operation.parameters ?? [])],
+              parameters: mergeParameters(parameters, operation.parameters),
             },
           }
         : [];
@@ -95,13 +115,23 @@ function groupRoutes(description: OpenApiDescription): RouteGroup[] {
 
 const listEvents = ({ webhooks = {} }: OpenApiDescription): ApiEvent[] =>
   Object.entries(webhooks).map(([name, { post }]) => {
-    const media = post?.requestBody?.content?.[JSON__TYPE];
+    const { summary = '', description = '', requestBody, responses } = post;
+    const { schema, example } = requestBody.content[JSON__TYPE];
 
     return {
       name,
-      summary: post?.summary ?? '',
-      schema: media?.schema ?? {},
-      example: media?.example,
+      summary,
+      texts: [
+        description,
+        requestBody.description ?? '',
+        schema.description ?? '',
+      ],
+      schema,
+      example,
+      answers: Object.entries(responses ?? {}).map(([status, answer]) => [
+        status,
+        answer.description ?? '',
+      ]),
     };
   });
 
@@ -147,6 +177,7 @@ export {
   groupRoutes,
   jsonSchemaOf,
   listEvents,
+  listRoutes,
   refusalsOf,
   sharedFieldsOf,
 };

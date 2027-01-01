@@ -1,12 +1,5 @@
-import type { Code, Definition, Link, Root as MdastRoot, Nodes } from 'mdast';
-import remarkGfm from 'remark-gfm';
-import remarkParse from 'remark-parse';
-import { unified } from 'unified';
-
-import { visit } from '../syntax-tree.mjs';
-
-// Markdown made of the texts of an OpenAPI file, which may be somebody else's. Its descriptions
-// are Markdown, its names and summaries are plain text, and none of them is ever HTML.
+// Markdown made of plain texts, names and values, each written so that it reads the same. That
+// none of it is ever a tag is safe-markdown.mts's.
 
 /** On one line, as a table's cell and a heading need it */
 const oneLine = (text: string) => text.replace(/[\s\p{Cc}]+/gu, ' ').trim();
@@ -46,11 +39,9 @@ const jsonBlock = (value: unknown) =>
   codeBlock('json', JSON.stringify(value, null, 2));
 
 // NOTE: also in code: a table is split into its cells before anything else is read. A `|` that
-// is escaped already has an odd number of backslashes before it
+// is escaped already stays so
 const toCell = (text: string) =>
-  oneLine(text).replace(/(\\*)\|/g, (pipe, backslashes: string) =>
-    backslashes.length % 2 ? pipe : `${backslashes}\\|`,
-  );
+  oneLine(text).replace(/\\.|\|/gsu, (sign) => (sign === '|' ? '\\|' : sign));
 
 const toTableRow = (cells: string[]) => `| ${cells.map(toCell).join(' | ')} |`;
 
@@ -83,95 +74,6 @@ const sentences = (parts: (string | undefined)[]) =>
     )
     .join(' ');
 
-// ========== What a page may hold ==========
-
-// NOTE: as rehype-sanitize's list for links. `xmpp:` is one that GFM makes of a bare address
-const SAFE_SCHEME__REGEX = /^(?:https?|mailto|xmpp):/i;
-const SCHEME__REGEX = /^[a-z][a-z\d+.-]*:/i;
-const CODE_LANGUAGE__REGEX = /^[\w+#.-]+$/;
-
-const isUnsafeUrl = (url: string) =>
-  SCHEME__REGEX.test(url) && !SAFE_SCHEME__REGEX.test(url);
-
-interface SourceChange {
-  start: number;
-  end: number;
-  text: string;
-}
-
-// NOTE: what the parser read has a place. What a plugin adds may have none
-const startOf = (node: Nodes) => node.position!.start.offset!;
-
-/** The first line of a code block: nothing but its language, so no `html preview` */
-function toPlainCodeFence(source: string, node: Code): SourceChange | null {
-  const start = startOf(node);
-  const [line = '', fence] = /^(`{3,}|~{3,}).*/.exec(source.slice(start)) ?? [];
-
-  // NOTE: code by its spaces has no first line of its own
-  if (fence === undefined) return null;
-
-  const [language = ''] = CODE_LANGUAGE__REGEX.exec(node.lang ?? '') ?? [];
-  const text = `${fence}${language}`;
-
-  return text === line ? null : { start, end: start + line.length, text };
-}
-
-/** What is to change in {source} so that it holds no HTML, no picture and no link that runs */
-function findUnsafeParts(source: string): SourceChange[] {
-  const changes: SourceChange[] = [];
-  const tree = unified()
-    .use(remarkParse)
-    .use(remarkGfm)
-    .parse(source) as MdastRoot;
-  // NOTE: with a `\` before its first character it's text, for whoever reads the Markdown too
-  const escape = (node: Nodes) => {
-    const start = startOf(node);
-
-    changes.push({ start, end: start, text: '\\' });
-  };
-
-  const escapeUnsafeLink = (node: Link | Definition) => {
-    if (isUnsafeUrl(node.url)) escape(node);
-  };
-
-  visit(tree, 'html', escape);
-  visit(tree, 'image', escape);
-  visit(tree, 'imageReference', escape);
-  visit(tree, 'link', escapeUnsafeLink);
-  visit(tree, 'definition', escapeUnsafeLink);
-  visit(tree, 'code', (node) => {
-    const change = toPlainCodeFence(source, node);
-
-    if (change) changes.push(change);
-  });
-
-  return changes;
-}
-
-/**
- * {source} with every tag, picture and link that isn't to a page as text. Of the whole page, as
- * it's the place of a text in it that decides what is code and what is a tag.
- * !IMPORTANT: again until nothing is found: with a tag as text, a backtick in it may begin some
- * code, and end the code that held another tag.
- */
-function withoutHtml(source: string): string {
-  const changes = findUnsafeParts(source);
-
-  return changes.length === 0
-    ? source
-    : withoutHtml(
-        changes
-          .toSorted((a, b) => b.start - a.start)
-          .reduce(
-            (text, change) =>
-              text.slice(0, change.start) +
-              change.text +
-              text.slice(change.end),
-            source,
-          ),
-      );
-}
-
 export {
   code,
   codeBlock,
@@ -182,5 +84,4 @@ export {
   sentences,
   table,
   toSentence,
-  withoutHtml,
 };

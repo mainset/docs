@@ -2,6 +2,7 @@ import { describe, expect, it } from '@mainset/cli/test';
 import { execFileSync } from 'node:child_process';
 
 import { curlExample } from '../curl-example.mjs';
+import type { Parameter } from '../openapi.types.mjs';
 
 const SERVER = 'https://api.example.com/v1';
 
@@ -74,6 +75,37 @@ describe('an example with curl', () => {
     ]);
   });
 
+  it('has the value that the file gives for a parameter, or its name', () => {
+    const parameters: Omit<Parameter, 'in'>[] = [
+      {
+        name: 'author',
+        example: 'user-7',
+        schema: { examples: ['user-1'] },
+      },
+      { name: 'tag', example: ['a', 'b'] },
+      { name: 'color', schema: { enum: ['red', 'green'] } },
+      { name: 'kind', schema: { const: 'note' } },
+      { name: 'place', example: { wall: 1 } },
+      { name: 'since', example: null },
+      { name: 'page', example: 0 },
+    ];
+    const example = curlExample({
+      method: 'get',
+      url: `${SERVER}/notes`,
+      operation: {
+        parameters: parameters.map((parameter) => ({
+          ...parameter,
+          in: 'query',
+          required: true,
+        })),
+      },
+    });
+
+    expect(pasted(example)).toEqual([
+      `${SERVER}/notes?author=user-7&tag=a&tag=b&color=red&kind=note&place=PLACE&since=SINCE&page=0`,
+    ]);
+  });
+
   it('sends a body as JSON', () => {
     const body = { text: "Anna's birthday", tags: ['a', 'b'] };
     const example = curlExample({
@@ -114,6 +146,8 @@ describe('an example with curl', () => {
     '$(echo harm)',
     '`echo harm`',
     '"; echo harm; "',
+    "\\'; echo harm; '",
+    "\\\\'; echo harm; \\",
   ])('runs nothing that the file says: %s', (harm) => {
     const sent = pasted(
       curlExample({
@@ -149,6 +183,42 @@ describe('an example with curl', () => {
       'Content-Type: application/json',
       '-d',
       JSON.stringify(harm),
+    ]);
+  });
+
+  // NOTE: in quotes, fish reads a backslash together with the quote after it, and sh doesn't
+  it('has no backslash right before the end of a quoted text, for fish', () => {
+    const example = curlExample({
+      method: 'get',
+      url: String.raw`${SERVER}/a\'b\\`,
+      operation: {},
+    });
+
+    expect(example).toBe(String.raw`curl '${SERVER}/a'\\\''b'\\\\''`);
+    expect(pasted(example)).toEqual([String.raw`${SERVER}/a\'b\\`]);
+  });
+
+  it('has no sign that a terminal would act on', () => {
+    expect(
+      pasted(
+        curlExample({
+          method: 'post',
+          url: `${SERVER}/notes\u001b[2J\r`,
+          operation: {
+            requestBody: {
+              content: {
+                'application/json': { schema: {}, example: 'a\u009bb' },
+              },
+            },
+          },
+        }),
+      ),
+    ).toEqual([
+      `${SERVER}/notes[2J`,
+      '-H',
+      'Content-Type: application/json',
+      '-d',
+      '"ab"',
     ]);
   });
 });

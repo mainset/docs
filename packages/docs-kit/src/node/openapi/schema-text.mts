@@ -1,4 +1,4 @@
-import { code, sentences, table } from './markdown-text.mjs';
+import { code, plain, sentences, table } from './markdown-text.mjs';
 import type { JsonSchema } from './openapi.types.mjs';
 
 // A JSON Schema as a person reads it: a row for each field, with its type and its limits.
@@ -20,8 +20,23 @@ const schemaNameOf = (ref: string) => ref.slice(ref.lastIndexOf('/') + 1);
 
 const choicesOf = ({ anyOf, oneOf }: JsonSchema) => anyOf ?? oneOf;
 
-const valuesOf = (schema: JsonSchema): unknown[] =>
-  schema.const === undefined ? (schema.enum ?? []) : [schema.const];
+/** What the fields of an object with names of its own are */
+const valueSchemaOf = ({ additionalProperties }: JsonSchema) =>
+  typeof additionalProperties === 'object' ? additionalProperties : undefined;
+
+/** The only values it can have. None: it can have others, or says itself what each of them means */
+function valuesOf(schema: JsonSchema): unknown[] {
+  if (schema.const !== undefined) return [schema.const];
+  if (schema.type === 'null') return [null];
+
+  const values = choicesOf(schema)?.map((choice) =>
+    choice.description ? [] : valuesOf(choice),
+  );
+
+  return values?.every(({ length }) => length > 0)
+    ? values.flat()
+    : (schema.enum ?? []);
+}
 
 const typeOfValue = (value: unknown) =>
   value === null ? 'null' : typeof value;
@@ -43,14 +58,14 @@ function listTypes(schema: JsonSchema, linkTo: LinkTo): string[] {
       }
 
       if (type === 'string' && schema.format)
-        return `string (${schema.format})`;
-      if (
-        type === 'object' &&
-        typeof schema.additionalProperties === 'object'
-      ) {
-        const values = typeText(schema.additionalProperties, linkTo);
+        return `string (${plain(schema.format)})`;
 
-        return values === 'anything' ? type : `object of ${values}`;
+      const values = valueSchemaOf(schema);
+
+      if (type === 'object' && values) {
+        const text = typeText(values, linkTo);
+
+        return text === 'anything' ? type : `object of ${text}`;
       }
 
       return type;
@@ -83,19 +98,25 @@ const sizeText = (
 };
 
 /** The values it can have, but for those its description explains already */
-function valuesText({ description = '', ...schema }: JsonSchema): string {
-  if (schema.const !== undefined) return `Always ${code(schema.const)}`;
-
-  const values = (schema.enum ?? schema.items?.enum ?? [])
+function valuesText(schema: JsonSchema): string {
+  const values = valuesOf(schema)
     .filter((value) => value !== null)
     .map(code);
 
-  return values.every((value) => description.includes(value))
-    ? ''
-    : `One of ${values.join(', ')}`;
+  if (values.every((value) => schema.description?.includes(value))) return '';
+
+  return schema.const === undefined
+    ? `One of ${values.join(', ')}`
+    : `Always ${values[0]}`;
 }
 
-/** What a field is, and its limits */
+const innerText = (title: string, schema: JsonSchema | undefined) => {
+  const text = schema && fieldText(schema);
+
+  return text && `${title}: ${text}`;
+};
+
+/** What a field is, and its limits, with those of what is in it */
 const fieldText = (schema: JsonSchema): string =>
   sentences([
     schema.description,
@@ -103,36 +124,48 @@ const fieldText = (schema: JsonSchema): string =>
     rangeText(schema.minimum, schema.maximum),
     sizeText(schema.minLength, schema.maxLength, 'characters'),
     sizeText(schema.minItems, schema.maxItems, 'items'),
+    schema.maxProperties === undefined
+      ? undefined
+      : `At most ${schema.maxProperties} fields`,
+    schema.uniqueItems ? 'No item twice' : undefined,
     // NOTE: a format with a name says the same, and is easier to read
     schema.pattern !== undefined && schema.format === undefined
       ? `Matches ${code(schema.pattern)}`
       : undefined,
+    ...(valuesOf(schema).length > 0
+      ? []
+      : (choicesOf(schema) ?? []).map(fieldText)),
+    innerText('Each item', schema.items),
+    innerText('Each name', schema.propertyNames),
+    innerText('Each value', valueSchemaOf(schema)),
     schema.default === undefined
       ? undefined
       : `${code(schema.default)} if it’s left out`,
   ]);
 
-/** The fields of {schema} and those inside of them: `tags`, `tags[].name` */
-function listFields(schema: JsonSchema, prefix = ''): Field[] {
-  const { properties = {}, required = [] } = schema;
+/**
+ * The fields of {schema} and those inside of them, by the way to them: `tags`, `tags[].name`, and
+ * `*` for a name that isn't known
+ */
+function listFields(schema: JsonSchema, place = ''): Field[] {
+  const { properties = {}, required = [], items } = schema;
+  const values = valueSchemaOf(schema);
+  const prefix = place && `${place}.`;
 
-  return Object.entries(properties).flatMap(([key, property]) => {
-    const name = `${prefix}${key}`;
-
-    return [
-      { name, schema: property, isRequired: required.includes(key) },
-      ...listInnerFields(property, name),
-    ];
-  });
+  return [
+    ...Object.entries(properties).flatMap(([key, property]) => [
+      {
+        name: `${prefix}${key}`,
+        schema: property,
+        isRequired: required.includes(key),
+      },
+      ...listFields(property, `${prefix}${key}`),
+    ]),
+    ...(items ? listFields(items, `${place}[]`) : []),
+    ...(values ? listFields(values, `${prefix}*`) : []),
+    ...(choicesOf(schema) ?? []).flatMap((choice) => listFields(choice, place)),
+  ];
 }
-
-const listInnerFields = (schema: JsonSchema, name: string): Field[] => [
-  ...listFields(schema, `${name}.`),
-  ...(schema.items ? listInnerFields(schema.items, `${name}[]`) : []),
-  ...(choicesOf(schema) ?? []).flatMap((choice) =>
-    listInnerFields(choice, name),
-  ),
-];
 
 interface FieldTableOptions {
   linkTo: LinkTo;
@@ -140,21 +173,22 @@ interface FieldTableOptions {
   isRequest: boolean;
 }
 
-const fieldTable = (
+/** `''` for a thing without fields */
+function fieldTable(
   schema: JsonSchema,
   { linkTo, isRequest }: FieldTableOptions,
-): string =>
-  table(
-    ['Field', 'Type', 'What it is'],
-    listFields(schema).map(({ name, schema: field, isRequired }) => [
-      code(name),
-      `${typeText(field, linkTo)}${isRequest && isRequired ? ', **required**' : ''}`,
-      sentences([
-        fieldText(field),
-        isRequest || isRequired ? undefined : NOT_ALWAYS__TEXT,
-      ]),
+): string {
+  const rows = listFields(schema).map(({ name, schema: field, isRequired }) => [
+    code(name),
+    `${typeText(field, linkTo)}${isRequest && isRequired ? ', **required**' : ''}`,
+    sentences([
+      fieldText(field),
+      isRequest || isRequired ? undefined : NOT_ALWAYS__TEXT,
     ]),
-  );
+  ]);
+
+  return rows.length > 0 ? table(['Field', 'Type', 'What it is'], rows) : '';
+}
 
 export {
   NOT_ALWAYS__TEXT,
@@ -163,5 +197,6 @@ export {
   fieldText,
   schemaNameOf,
   typeText,
+  valueSchemaOf,
 };
-export type { LinkTo };
+export type { FieldTableOptions, LinkTo };

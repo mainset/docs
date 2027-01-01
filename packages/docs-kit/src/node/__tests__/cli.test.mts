@@ -107,6 +107,8 @@ describe('ms-docs', () => {
   });
 
   describe('openapi', () => {
+    beforeEach(() => write('src/pages/ms-notes/index.ts', ''));
+
     it('makes the reference of each file, and says where it is', async () => {
       write('openapi/ms-notes.json', JSON.stringify(createNotesApi()));
 
@@ -136,7 +138,7 @@ describe('ms-docs', () => {
       expect(code).toBe(1);
       expect(text).toContain('openapi/ms-notes.json');
       expect(text).toContain('3.1');
-      expect(has('src')).toBe(false);
+      expect(has('src/pages/ms-notes/content')).toBe(false);
     });
 
     it('fails when it is told no file', async () => {

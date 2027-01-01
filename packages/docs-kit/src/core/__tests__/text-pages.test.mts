@@ -132,6 +132,38 @@ describe('renderDocsTextPage', () => {
     );
   });
 
+  // NOTE: a title and a description are texts. Whoever shows the Markdown gets no tag of them
+  it('has the titles and descriptions of its pages as text', async () => {
+    const harm = '<img src=x> [a](b) \\ `c';
+    const text = '\\<img src=x> \\[a\\](b) \\\\ \\`c';
+    const site = defineDocsSite({
+      title: 'Docs',
+      defaultLocale: 'en',
+      locales: { en: { label: 'English' } },
+      sections: [
+        defineDocsSection({
+          id: 'ui',
+          label: 'UI',
+          content: fakeContext({
+            './en/box.md': page(harm, harm, 'A box.', { description: harm }),
+          }),
+        }),
+      ],
+    });
+    const readText = async (pathname: string) =>
+      (await renderDocsTextPage(site, { pathname }))?.text;
+
+    expect(await readText('/ui/box.md')).toBe(
+      `# ${text}\n\n> ${text}\n\nA box.\n`,
+    );
+    expect(await readText('/ui/llms.txt')).toContain(
+      `- [${text}](/ui/box.md): ${text}\n`,
+    );
+    expect(await readText('/ui/llms-full.txt')).toContain(
+      `# ${text}\n\nSource: /ui/box\n\n> ${text}\n`,
+    );
+  });
+
   it('speaks the language of the URL', async () => {
     expect((await read('/uk/docs/ui.md'))?.text).toBe(
       '# Вступ\n\nЧитайте [box](https://x.dev/uk/docs/ui/components/box.md).\n',

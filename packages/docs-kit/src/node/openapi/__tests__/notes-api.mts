@@ -11,4 +11,4 @@ const NOTES_API__SOURCE = fs.readFileSync(
 /** A small API with one of everything the pages show. A new one each time: a test may change it */
 const createNotesApi = (): OpenApiDescription => JSON.parse(NOTES_API__SOURCE);
 
-export { createNotesApi };
+export { NOTES_API__SOURCE, createNotesApi };

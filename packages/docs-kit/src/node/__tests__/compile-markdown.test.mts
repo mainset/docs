@@ -162,6 +162,27 @@ describe('compileMarkdown', () => {
     );
   });
 
+  // NOTE: JavaScript ends a line at U+2028, and Markdown doesn't: a language may have anything in it
+  it.each(['x"><img/src=x/onerror=alert(1)>', '\u2028"><img/src=x>'])(
+    'shows a language that is a tag as text: %j',
+    async (language) => {
+      const { html } = await compile(`\`\`\`${language}\ncode\n\`\`\``);
+
+      expect(html).not.toContain('<img');
+      expect(html).toContain('data-lang="');
+    },
+  );
+
+  it.each(['constructor', '__proto__', 'nolanguage'])(
+    'shows code in a language nobody knows as plain text: %s',
+    async (language) => {
+      const { html } = await compile(`\`\`\`${language}\ncode\n\`\`\``);
+
+      expect(html).toContain(`data-lang="${language}"`);
+      expect(html).toContain('<span>code</span>');
+    },
+  );
+
   it("leaves a preview's own headings and tables to the preview", async () => {
     const { meta, html } = await compile(
       [

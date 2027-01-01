@@ -1,91 +1,449 @@
-import type { OpenApiDescription } from './openapi.types.mjs';
+import { isDeepStrictEqual } from 'node:util';
 
-// Reads an OpenAPI file, and refuses one whose pages would be wrong or would leave something
-// out without a word.
+import { jsonSchemaOf, listRoutes, refusalsOf } from './api-model.mjs';
+import type {
+  ApiResponse,
+  JsonSchema,
+  MediaContent,
+  OpenApiDescription,
+  Operation,
+  Parameter,
+  PathItem,
+  RequestBody,
+  ResponseHeader,
+  SecurityScheme,
+  Webhook,
+} from './openapi.types.mjs';
+import type { JsonObject, Read } from './read-json.mjs';
+import {
+  createError,
+  isObject,
+  listOf,
+  mapOf,
+  oneOf,
+  partOf,
+  quoted,
+  readAnything,
+  readArray,
+  readFlag,
+  readNumber,
+  readText,
+} from './read-json.mjs';
+import { toSafeText } from './safe-markdown.mjs';
 
-type JsonObject = Record<string, unknown>;
+// Reads an OpenAPI file, and refuses one that says something the pages have no place for: a
+// reference that leaves a rule out without a word is worse than none. To show more of OpenAPI,
+// add it here, and to the page.
+//
+// !SECURITY: the file may be somebody else's. Each description is made safe here
+// (safe-markdown.mts), and each name is looked up as the file's own.
 
-const SCHEMAS__POINTER = '#/components/schemas/';
-// NOTE: they change which fields a thing has, and the tables have no place for that
-const UNREADABLE_KEYWORDS = [
-  'allOf',
-  'not',
-  'if',
-  'prefixItems',
-  'patternProperties',
-];
-/** What holds values, not schemas: a `$ref` in it is a text like any other */
-const VALUE_KEYWORDS = new Set([
-  'example',
-  'examples',
-  'const',
-  'enum',
-  'default',
-]);
+const SCHEMA_REF__REGEX = /^#\/components\/schemas\/[\w.-]+$/;
+const COMPONENT_REF__REGEX = /^#\/components\/([a-zA-Z]+)\/([\w.-]+)$/;
+const SERVER_URL__REGEX = /^https?:\/\/[^\s{}?#]+$/;
+const STATUS__REGEX = /^(?:[1-5](?:\d\d|XX)|default)$/;
+/** What may be said of a thing where it's named, or of one that is one of several */
+const NOTES_KEYWORDS = ['description', 'default', 'examples'];
 
-const isObject = (value: unknown): value is JsonObject =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+const ownOf = (value: unknown, key: string): unknown =>
+  isObject(value) && Object.hasOwn(value, key) ? value[key] : undefined;
 
 /** `#/components/responses/Error` → what is there */
-function findByPointer(root: JsonObject, pointer: string): unknown {
-  const keys = pointer.startsWith('#/') ? pointer.slice(2).split('/') : [''];
-  const target = keys
-    .map((key) => key.replaceAll('~1', '/').replaceAll('~0', '~'))
-    .reduce<unknown>(
-      (node, key) =>
-        isObject(node) && Object.hasOwn(node, key) ? node[key] : undefined,
-      root,
-    );
+function findComponent(root: JsonObject, ref: string): JsonObject | undefined {
+  const [, kind = '', name = ''] = COMPONENT_REF__REGEX.exec(ref) ?? [];
+  const component = ownOf(ownOf(root.components, kind), name);
 
-  if (target === undefined) {
-    throw new Error(`there is no ${pointer} in it`);
-  }
-
-  return target;
+  return isObject(component) ? component : undefined;
 }
 
-/**
- * {node} with each `$ref` replaced by what it names, but for those to schemas: a thing with a
- * name has one place on the pages, and links to it.
- */
-function resolveRefs(node: unknown, root: JsonObject, key = ''): unknown {
-  if (Array.isArray(node)) return node.map((item) => resolveRefs(item, root));
-  if (!isObject(node)) return node;
-
-  // NOTE: here the keys are the fields' own names: one may be called `not`, or `example`
-  const isFieldMap = key === 'properties';
-
-  if (!isFieldMap) {
-    const keyword = UNREADABLE_KEYWORDS.find((name) => name in node);
-
-    if (keyword) {
-      throw new Error(
-        `"${keyword}" can't be shown: write the fields into one schema`,
-      );
+/** Reads a thing, or the one in `components` that it names */
+function referable<Result>(read: Read<Result>): Read<Result> {
+  return (value, context) => {
+    if (!isObject(value) || typeof value.$ref !== 'string') {
+      return read(value, context);
     }
 
-    if (typeof node.$ref === 'string') {
-      const target = findByPointer(root, node.$ref);
+    const { $ref: ref, ...notes } = value;
+    const component = findComponent(context.root, ref);
 
-      if (!node.$ref.startsWith(SCHEMAS__POINTER)) {
-        return resolveRefs(target, root);
-      }
+    if (!component) throw createError(context, `there is no ${quoted(ref)}`);
+
+    if (context.refs.includes(ref)) {
+      throw createError(context, `${quoted(ref)} leads to itself`);
     }
+
+    return referable(read)(
+      { ...component, ...notes },
+      { ...context, refs: [...context.refs, ref] },
+    );
+  };
+}
+
+// ========== texts ==========
+
+const readDescription: Read<string> = (value, context) => {
+  const text = readText(value, context);
+
+  try {
+    return toSafeText(text);
+  } catch (error) {
+    throw createError(context, (error as Error).message);
+  }
+};
+
+const readServerUrl: Read<string> = (value, context) => {
+  const url = readText(value, context);
+
+  if (!SERVER_URL__REGEX.test(url)) {
+    throw createError(
+      context,
+      `${quoted(url)} has to begin with https:// or http://, and have nothing to fill in`,
+    );
   }
 
-  return Object.fromEntries(
-    Object.entries(node).map(([name, child]) => [
-      name,
-      !isFieldMap && VALUE_KEYWORDS.has(name)
-        ? child
-        : resolveRefs(child, root, isFieldMap ? '' : name),
-    ]),
+  return url.replace(/\/$/, '');
+};
+
+/** The code of an error, which the file explains once for all routes */
+const readErrorCode: Read<string> = (value, context) => {
+  const code = readText(value, context);
+
+  if (ownOf(context.root['x-error-codes'], code) === undefined) {
+    throw createError(context, `nobody says what ${quoted(code)} means`);
+  }
+
+  return code;
+};
+
+// ========== schemas ==========
+
+const readType = oneOf([
+  'string',
+  'number',
+  'integer',
+  'boolean',
+  'object',
+  'array',
+  'null',
+]);
+
+const readTypes: Read<string | string[]> = (value, context) =>
+  Array.isArray(value)
+    ? listOf(readType)(value, context)
+    : readType(value, context);
+
+const readSchema: Read<JsonSchema> = (value, context) => {
+  const schema = readKeywords(value, context);
+  const whole = (['$ref', 'anyOf', 'oneOf'] as const).find(
+    (keyword) => keyword in schema,
   );
+  const beside = Object.keys(schema).find(
+    (keyword) => keyword !== whole && !NOTES_KEYWORDS.includes(keyword),
+  );
+
+  // NOTE: it would say more of the thing than there is at its link, or in its choices
+  if (whole && beside) {
+    throw createError(
+      context,
+      `${quoted(beside)} beside ${quoted(whole)} can’t be shown`,
+    );
+  }
+
+  return schema;
+};
+
+const readSchemaRef: Read<string> = (value, context) => {
+  const ref = readText(value, context);
+
+  if (!SCHEMA_REF__REGEX.test(ref) || !findComponent(context.root, ref)) {
+    throw createError(
+      context,
+      `there is no ${quoted(ref)}: it has to be #/components/schemas/ and a name that is there`,
+    );
+  }
+
+  return ref;
+};
+
+const readKeywords: Read<JsonSchema> = partOf({
+  optional: {
+    $ref: readSchemaRef,
+    type: readTypes,
+    description: readDescription,
+    format: readText,
+    pattern: readText,
+    const: readAnything,
+    enum: readArray,
+    default: readAnything,
+    examples: readArray,
+    minimum: readNumber,
+    maximum: readNumber,
+    minLength: readNumber,
+    maxLength: readNumber,
+    minItems: readNumber,
+    maxItems: readNumber,
+    uniqueItems: readFlag,
+    items: readSchema,
+    properties: mapOf(readSchema),
+    required: listOf(readText),
+    additionalProperties: (value, context) =>
+      typeof value === 'boolean' ? value : readSchema(value, context),
+    propertyNames: readSchema,
+    maxProperties: readNumber,
+    anyOf: listOf(readSchema),
+    oneOf: listOf(readSchema),
+  },
+  leftOut: ['title', '$comment'],
+});
+
+// ========== routes ==========
+
+const readMedia: Read<MediaContent> = partOf({
+  needed: { schema: readSchema },
+  optional: { example: readAnything },
+});
+
+// NOTE: the request on the page is made with it
+const readMediaWithExample: Read<MediaContent> = partOf({
+  needed: { schema: readSchema, example: readAnything },
+});
+
+const bodyOf = (readContent: Read<MediaContent>): Read<RequestBody> =>
+  referable(
+    partOf({
+      needed: {
+        content: partOf({ needed: { 'application/json': readContent } }),
+      },
+      optional: { required: readFlag, description: readDescription },
+    }),
+  );
+
+const readPlace = oneOf(['path', 'query', 'header']);
+
+const readParameter: Read<Parameter> = referable(
+  partOf({
+    needed: { name: readText, in: readPlace },
+    optional: {
+      required: readFlag,
+      description: readDescription,
+      schema: readSchema,
+      example: readAnything,
+    },
+  }),
+);
+
+const readHeader: Read<ResponseHeader> = referable(
+  partOf({
+    optional: {
+      description: readDescription,
+      required: readFlag,
+      schema: readSchema,
+    },
+  }),
+);
+
+const readResponse: Read<ApiResponse> = referable(
+  partOf({
+    optional: {
+      description: readDescription,
+      headers: mapOf(readHeader),
+      content: partOf({ needed: { 'application/json': readMedia } }),
+      'x-error-codes': listOf(readErrorCode),
+    },
+  }),
+);
+
+const checkStatus = (status: string) =>
+  STATUS__REGEX.test(status) ? undefined : `${quoted(status)} isn’t a status`;
+
+const readSecurity = listOf(
+  mapOf(listOf(readText), (name, { root }) =>
+    ownOf(ownOf(root.components, 'securitySchemes'), name)
+      ? undefined
+      : `there is no key ${quoted(name)}`,
+  ),
+);
+
+const readOperation: Read<Operation> = partOf({
+  optional: {
+    summary: readText,
+    description: readDescription,
+    tags: listOf(readText),
+    security: readSecurity,
+    parameters: listOf(readParameter),
+    requestBody: bodyOf(readMediaWithExample),
+    responses: mapOf(readResponse, checkStatus),
+  },
+  leftOut: ['operationId'],
+});
+
+const readPathItem: Read<PathItem> = partOf({
+  optional: {
+    parameters: listOf(readParameter),
+    get: readOperation,
+    post: readOperation,
+    put: readOperation,
+    patch: readOperation,
+    delete: readOperation,
+  },
+});
+
+const readPaths: Read<Record<string, PathItem>> = (value, context) => {
+  const paths = mapOf(readPathItem)(value, context);
+
+  if (Object.keys(paths).length === 0) {
+    throw createError(context, 'it has no routes');
+  }
+
+  return paths;
+};
+
+const readWebhookParts: Read<Webhook> = partOf({
+  needed: {
+    post: partOf({
+      needed: { requestBody: bodyOf(readMedia) },
+      optional: {
+        // NOTE: shown as a sentence, where a route's is a heading
+        summary: readDescription,
+        description: readDescription,
+        responses: mapOf(
+          partOf({ optional: { description: readDescription } }),
+          checkStatus,
+        ),
+      },
+      leftOut: ['operationId'],
+    }),
+  },
+});
+
+const readWebhook: Read<Webhook> = (value, context) => {
+  const webhook = readWebhookParts(value, context);
+
+  // NOTE: what all events have is shown once, and of each only what is its own
+  if (!jsonSchemaOf(webhook.post.requestBody)?.properties) {
+    throw createError(context, 'its message needs fields of its own');
+  }
+
+  return webhook;
+};
+
+// ========== the whole ==========
+
+const readKeyType = oneOf(['http']);
+const readKeyScheme = oneOf(['bearer', 'Bearer']);
+
+const readSecurityScheme: Read<SecurityScheme> = partOf({
+  needed: { type: readKeyType, scheme: readKeyScheme },
+  optional: {
+    description: readDescription,
+    'x-permissions': mapOf(readDescription),
+  },
+  leftOut: ['bearerFormat'],
+});
+
+const readSecuritySchemes: Read<Record<string, SecurityScheme>> = (
+  value,
+  context,
+) => {
+  const schemes = mapOf(readSecurityScheme)(value, context);
+
+  if (Object.keys(schemes).length > 1) {
+    throw createError(context, 'only one kind of key can be shown');
+  }
+
+  return schemes;
+};
+
+const readServers: Read<OpenApiDescription['servers']> = (value, context) => {
+  const servers = listOf(
+    partOf({ needed: { url: readServerUrl }, leftOut: ['description'] }),
+  )(value, context);
+
+  if (servers.length !== 1) {
+    throw createError(
+      context,
+      'one address is needed, which the examples begin with',
+    );
+  }
+
+  return servers;
+};
+
+const readDescriptionParts = partOf({
+  needed: {
+    openapi: readText,
+    info: partOf({
+      needed: { title: readText },
+      optional: { description: readDescription },
+      leftOut: ['summary', 'version', 'contact', 'license', 'termsOfService'],
+    }),
+    servers: readServers,
+    paths: readPaths,
+  },
+  optional: {
+    tags: listOf(
+      partOf({
+        needed: { name: readText },
+        optional: { description: readDescription },
+      }),
+    ),
+    security: readSecurity,
+    webhooks: mapOf(readWebhook),
+    components: partOf({
+      optional: {
+        schemas: mapOf(readSchema),
+        securitySchemes: readSecuritySchemes,
+      },
+      // NOTE: read where a route names one of them. What none names isn't of the API
+      leftOut: [
+        'responses',
+        'parameters',
+        'requestBodies',
+        'headers',
+        'examples',
+      ],
+    }),
+    'x-error-codes': mapOf(
+      partOf({
+        needed: {
+          statuses: listOf(readNumber),
+          description: readDescription,
+        },
+        optional: { common: readFlag },
+      }),
+    ),
+  },
+});
+
+/** An API with a page for its errors says there once what each of them looks like */
+function checkErrorShape(description: OpenApiDescription) {
+  if (!description['x-error-codes']) return;
+
+  const [first, ...others] = listRoutes(description).flatMap(
+    ({ path, method, operation }) =>
+      refusalsOf(operation).flatMap(([status, response]) => {
+        const schema = jsonSchemaOf(response);
+
+        return schema
+          ? { place: ['paths', path, method, 'responses', status], schema }
+          : [];
+      }),
+  );
+  const different = others.find(
+    ({ schema }) => !isDeepStrictEqual(schema, first?.schema),
+  );
+
+  if (different) {
+    throw createError(different, 'it looks different from the other errors');
+  }
 }
 
 function parseJson(source: string): unknown {
   try {
-    return JSON.parse(source);
+    // NOTE: half of a sign (`\ud83d`) can't be written to a file, nor be in an address
+    return JSON.parse(source, (_key, value) =>
+      typeof value === 'string' ? value.toWellFormed() : value,
+    );
   } catch (error) {
     throw new Error(`it isn’t JSON: ${(error as Error).message}`, {
       cause: error,
@@ -93,7 +451,7 @@ function parseJson(source: string): unknown {
   }
 }
 
-/** The description in {source}. Throws an error that says what is wrong with it */
+/** The description in {source}. Throws an error that says what is wrong with it, and where */
 function readOpenApi(source: string): OpenApiDescription {
   const root = parseJson(source);
   const version = isObject(root) ? (root.openapi ?? root.swagger) : undefined;
@@ -110,26 +468,12 @@ function readOpenApi(source: string): OpenApiDescription {
     );
   }
 
-  if (!isObject(root.info) || typeof root.info.title !== 'string') {
-    throw new Error('it has no info.title');
-  }
+  const description: OpenApiDescription = {
+    components: {},
+    ...readDescriptionParts(root, { root, place: [], refs: [] }),
+  };
 
-  if (!isObject(root.paths) || Object.keys(root.paths).length === 0) {
-    throw new Error('it has no routes (paths)');
-  }
-
-  // NOTE: what isn't checked here is what OpenAPI itself promises of a file of this version
-  const description = resolveRefs(root, root) as OpenApiDescription;
-
-  Object.entries(description.components?.securitySchemes ?? {}).forEach(
-    ([name, { type, scheme }]) => {
-      if (type !== 'http' || scheme?.toLowerCase() !== 'bearer') {
-        throw new Error(
-          `${name}: only a key in "Authorization: Bearer" can be shown`,
-        );
-      }
-    },
-  );
+  checkErrorShape(description);
 
   return description;
 }

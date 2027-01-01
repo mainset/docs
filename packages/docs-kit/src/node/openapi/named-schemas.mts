@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { humanizeSegment } from '../../core/content-path.mjs';
 import type { JsonSchema } from './openapi.types.mjs';
-import { choicesOf, schemaNameOf } from './schema-text.mjs';
+import { choicesOf, schemaNameOf, valueSchemaOf } from './schema-text.mjs';
 
 // The things an API has a name for (`components.schemas`), and what they have to do with each
 // other.
@@ -38,9 +38,7 @@ const namesIn = (schema: JsonSchema): string[] =>
     : [
         ...Object.values(fieldsOf(schema)),
         ...(schema.items ? [schema.items] : []),
-        ...(typeof schema.additionalProperties === 'object'
-          ? [schema.additionalProperties]
-          : []),
+        ...[valueSchemaOf(schema) ?? []].flat(),
         ...(choicesOf(schema) ?? []),
       ].flatMap(namesIn);
 
@@ -74,19 +72,13 @@ function createNamedSchemas(schemas: Record<string, JsonSchema>) {
   // NOTE: every name in the description is there: read-openapi.mts checks it
   const get = (name: string) => schemas[name]!;
 
-  /** What a thing can be, each with its own fields: one of several, or itself */
-  function variantsOf(schema: JsonSchema, name?: string): SchemaVariant[] {
-    if (schema.$ref) {
-      const schemaName = schemaNameOf(schema.$ref);
+  /** The thing that {schema} names, with what is said of it there, or {schema} itself */
+  function resolve({ $ref: ref, ...schema }: JsonSchema): SchemaVariant {
+    if (ref === undefined) return { schema };
 
-      return variantsOf(get(schemaName), schemaName);
-    }
+    const name = schemaNameOf(ref);
 
-    return (
-      choicesOf(schema)?.flatMap((choice) => variantsOf(choice)) ?? [
-        { name, schema },
-      ]
-    );
+    return { name, schema: { ...get(name), ...schema } };
   }
 
   /** The largest thing that {name} is an extension of: a reader learns only what is more */
@@ -95,19 +87,7 @@ function createNamedSchemas(schemas: Record<string, JsonSchema>) {
       .filter((other) => isExtension(get(name), get(other)))
       .toSorted((a, b) => countFields(get(b)) - countFields(get(a)))[0];
 
-  function exampleOf(schema: JsonSchema): unknown {
-    if (schema.$ref) return exampleOf(get(schemaNameOf(schema.$ref)));
-    if (schema.examples) return schema.examples[0];
-    if (!schema.properties) return schema.const;
-
-    return Object.fromEntries(
-      Object.entries(schema.properties)
-        .map(([name, property]) => [name, exampleOf(property)])
-        .filter(([, example]) => example !== undefined),
-    );
-  }
-
-  return { get, variantsOf, findBase, exampleOf };
+  return { get, resolve, findBase };
 }
 
 export { createNamedSchemas, namesIn, objectTitle, withoutFieldsOf };

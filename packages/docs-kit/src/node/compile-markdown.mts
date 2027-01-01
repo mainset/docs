@@ -189,12 +189,21 @@ const element = (
   children: ElementContent[] = [],
 ): Element => ({ type: 'element', tagName, properties, children });
 
+// NOTE: `<` too: what reads the links of a page looks for its tags (static-export.mts)
+const escapeAttribute = (value: string) =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;');
+
 const CODE_BLOCK__COPY_BUTTON =
   '<button type="button" class="msd-code__copy" data-msd-copy hidden></button>';
 
 async function renderCodeBlock(node: Code): Promise<string> {
   const highlighted = await highlightCode(node.value, node.lang);
-  const language = node.lang ? ` data-lang="${node.lang}"` : '';
+  const language = node.lang
+    ? ` data-lang="${escapeAttribute(node.lang)}"`
+    : '';
   const codeBlock = `<div class="msd-code"${language}>${CODE_BLOCK__COPY_BUTTON}${highlighted}</div>`;
 
   // NOTE: ```html preview — the markup itself, rendered above its code (ui-core is plain CSS

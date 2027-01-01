@@ -40,6 +40,11 @@ describe('the type of a field', () => {
       'object of string',
     ],
     ['anything', {}, 'anything'],
+    [
+      'a format that looks like more',
+      { type: 'string', format: '*a*<b>' },
+      'string (\\*a\\*\\<b\\>)',
+    ],
     ['a value without a type', { const: 'note' }, 'string'],
     [
       'values without a type',
@@ -96,7 +101,62 @@ describe('what a field says', () => {
     [
       'the values in a list',
       { type: 'array', items: { type: 'string', enum: ['a', 'b'] } },
+      'Each item: One of `a`, `b`',
+    ],
+    [
+      'the limits of what is in a list',
+      {
+        type: 'array',
+        maxItems: 50,
+        uniqueItems: true,
+        items: { type: 'string', maxLength: 320, description: 'An address' },
+      },
+      'Up to 50 items. No item twice. Each item: An address. Up to 320 characters',
+    ],
+    [
+      'the limits of what is in an object, and of its names',
+      {
+        type: 'object',
+        maxProperties: 10,
+        propertyNames: { pattern: '^X-', maxLength: 50 },
+        additionalProperties: { type: 'string', maxLength: 200 },
+      },
+      'At most 10 fields. Each name: Up to 50 characters. Matches `^X-`. Each value: Up to 200 characters',
+    ],
+    [
+      'the limits of what it can be',
+      {
+        description: 'To whom',
+        anyOf: [
+          { type: 'string', maxLength: 320 },
+          { type: 'array', items: { type: 'string' }, maxItems: 50 },
+          { type: 'null' },
+        ],
+      },
+      'To whom. Up to 320 characters. Up to 50 items',
+    ],
+    [
+      'the values it can be one of',
+      { oneOf: [{ const: 'a' }, { enum: ['b'] }, { type: 'null' }] },
       'One of `a`, `b`',
+    ],
+    [
+      'what each of its values means',
+      {
+        oneOf: [
+          { const: 'a', description: 'The first' },
+          { const: 'b', description: 'The last' },
+        ],
+      },
+      'The first. Always `a`. The last. Always `b`',
+    ],
+    [
+      'no list of values for what can have others too',
+      {
+        description: 'How many',
+        oneOf: [{ const: 'all' }, { type: 'integer', minimum: 1 }],
+      },
+      'How many. Always `all`. At least 1',
     ],
   ])('is %s', (_what, schema, text) => {
     expect(fieldText(schema)).toBe(text);
@@ -135,6 +195,49 @@ describe('a table of fields', () => {
         '| `paper` | object or null |  |',
         '| `paper.color` | string | One word |',
       ].join('\n'),
+    );
+  });
+
+  it('has those in a list, in an object with names of its own, and in what it can be', () => {
+    const named: JsonSchema = {
+      type: 'object',
+      properties: { name: { type: 'string' } },
+    };
+    const namesIn = (whole: JsonSchema) =>
+      Array.from(
+        fieldTable(whole, { linkTo, isRequest: true }).matchAll(
+          /^\| `(.*?)`/gm,
+        ),
+        ([, name]) => name,
+      );
+
+    expect(namesIn({ type: 'array', items: named })).toEqual(['[].name']);
+    expect(namesIn({ type: 'object', additionalProperties: named })).toEqual([
+      '*.name',
+    ]);
+    expect(
+      namesIn({
+        type: 'object',
+        properties: {
+          byId: { type: 'object', additionalProperties: named },
+          rows: { type: 'array', items: { type: 'array', items: named } },
+          one: { oneOf: [named, { type: 'array', items: named }] },
+        },
+      }),
+    ).toEqual([
+      'byId',
+      'byId.*.name',
+      'rows',
+      'rows[][].name',
+      'one',
+      'one.name',
+      'one[].name',
+    ]);
+  });
+
+  it('isn’t there for a thing without fields', () => {
+    expect(fieldTable({ type: 'object' }, { linkTo, isRequest: true })).toBe(
+      '',
     );
   });
 

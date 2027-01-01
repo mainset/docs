@@ -134,6 +134,18 @@ describe('exportStaticSite', () => {
     expect(read('docs-assets/css/main.css')).toBe('asset');
   });
 
+  it('writes nothing outside of its folder, and says which link leads there', async () => {
+    const { root } = createBuild({
+      '/': '<a href="/../../../outside">Up</a>',
+      '/../../../outside': 'Outside',
+    });
+
+    await expect(exportStaticSite({ root, basePath: '/' })).rejects.toThrow(
+      '/../../../outside',
+    );
+    expect(fs.existsSync(path.join(root, '../outside'))).toBe(false);
+  });
+
   it("writes a page's text versions at their own URLs", async () => {
     const { root, read } = createBuild({
       '/': '<link rel="alternate" type="text/markdown" href="/box.md" />',

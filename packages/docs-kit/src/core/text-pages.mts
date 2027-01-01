@@ -65,10 +65,17 @@ const pageTextPath = (
 const joinBlocks = (blocks: (string | false | undefined)[]) =>
   `${blocks.filter(Boolean).join('\n\n')}\n`;
 
-const toQuote = (text: string | undefined) => text && `> ${text}`;
+// NOTE: a title and a description are texts, also where they look like a tag or a link
+const escapeMarkdown = (text: string) =>
+  text.replace(/[\\`<[\]]/g, (character) => `\\${character}`);
+
+const toTitle = (text: string) => `# ${escapeMarkdown(text)}`;
+
+const toQuote = (text: string | undefined) =>
+  text && `> ${escapeMarkdown(text)}`;
 
 const toListItem = (label: string, url: string, description?: string) =>
-  `- [${label}](${url})${description ? `: ${description}` : ''}`;
+  `- [${escapeMarkdown(label)}](${url})${description ? `: ${escapeMarkdown(description)}` : ''}`;
 
 function createTextRenderer(site: DocsSite, locale: string, basename: string) {
   const ui = resolveUiStrings(locale, site.ui);
@@ -99,7 +106,7 @@ function createTextRenderer(site: DocsSite, locale: string, basename: string) {
   };
 
   const renderSectionHeader = (section: DocsSection) => [
-    `# ${localize(section.label)}`,
+    toTitle(localize(section.label)!),
     toQuote(localize(section.description)),
     section.package &&
       `npm: [${section.package.name}](${npmPackageUrl(section.package.name)}) ${section.package.version}`,
@@ -137,7 +144,7 @@ function createTextRenderer(site: DocsSite, locale: string, basename: string) {
   return {
     renderPage: async (section: DocsSection, page: DocsPage) =>
       joinBlocks([
-        `# ${page.meta.title}`,
+        toTitle(page.meta.title),
         toQuote(page.meta.frontmatter.description),
         await renderPageBody(section, page),
       ]),
@@ -161,7 +168,7 @@ function createTextRenderer(site: DocsSite, locale: string, basename: string) {
         ...renderSectionHeader(section),
         ...pages.flatMap((page, index) => [
           '---',
-          `# ${page.meta.title}`,
+          toTitle(page.meta.title),
           `${ui.source}: ${toUrl(sectionPagePath(site, section, locale, page.key))}`,
           toQuote(page.meta.frontmatter.description),
           bodies[index],
@@ -171,7 +178,7 @@ function createTextRenderer(site: DocsSite, locale: string, basename: string) {
 
     renderSiteIndex: () =>
       joinBlocks([
-        `# ${localize(site.title)}`,
+        toTitle(localize(site.title)!),
         toQuote(localize(site.description)),
         ui.markdownHint,
         ...groupSections(site).flatMap(({ group, sections }) => [
