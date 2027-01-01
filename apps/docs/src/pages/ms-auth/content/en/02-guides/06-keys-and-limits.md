@@ -24,11 +24,13 @@ Secret keys are made in the console: your app → **Secret keys**. Each works fo
 It can't change the app's settings, make or revoke a key, set a password or sign in as somebody.
 
 **The workspace sees what a key did.** Each user it deletes, locks out, lets in again or signs out
-everywhere is in the console under **Members** → **History**, with the key's id.
+everywhere is in the console under **Members** → **History**, with the key's id. The app's **Secret keys**
+tab has the same id beside each key, so you see which one to revoke.
 
 **It can't delete everybody.** An app deletes 60 users an hour at most, with all its keys together.
-Above that the answer is `429 too_many_requests`, nobody is deleted, and the owners of the workspace
-get an email that names the key. If it wasn't your app, revoke the key at once.
+Above that the answer is `429 too_many_requests`, and nobody is deleted. The owners of the workspace get
+an email that names the key with the 60th in an hour, and when there were 200 in a day: once a day for
+each app. If it wasn't your app, revoke the key at once.
 
 ## When keys stop working
 
@@ -102,8 +104,9 @@ Past a limit, the answer is `429 too_many_requests`, with `Retry-After` in secon
 - **Only failed sign-ins count against an account:** the right password gets through until that
   account and IP (or the account) has used up its failures, so others' wrong guesses don't lock its
   owner out.
-- **Past an email limit the email is skipped, not refused:** the answer is the same as when it goes
-  out, so it says nothing about which accounts exist. The same goes for an email that can't be sent:
+- **Past "Emails to one address" and "Emails per app" the email is skipped, not refused:** the answer is
+  the same as when it goes out, so it says nothing about which accounts exist. Past "Password reset
+  emails" and "Verification emails" it's `429`, as everywhere, for an address without an account too. The same goes for an email that can't be sent:
   see [When an email doesn't arrive](./04-emails.md#when-an-email-doesnt-arrive).
 
 ## Is it safe to send it again?
@@ -122,13 +125,13 @@ for these:
 
 ## Other limits
 
-| What                                   | Limit                                     |
-| -------------------------------------- | ----------------------------------------- |
-| Size of a request                      | 16 KB                                     |
-| Apps in a workspace                    | 20                                        |
-| Active secret keys of an app           | 10                                        |
-| Allowed origins, allowed redirect URLs | 20 of each                                |
-| An app's name                          | 64 characters                             |
-| A password                             | 256 characters; the least is your setting |
-| `state` of a sign-in with Google       | 512 characters                            |
-| A user's security log                  | 400 days, or until the user is deleted    |
+| What                                   | Limit                                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Size of a request                      | 16 KB                                                                                            |
+| Apps in a workspace                    | 20                                                                                               |
+| Active secret keys of an app           | 10                                                                                               |
+| Allowed origins, allowed redirect URLs | 20 of each                                                                                       |
+| An app's name                          | 64 characters                                                                                    |
+| A password                             | 256 characters; the least is your setting                                                        |
+| `state` of a sign-in with Google       | 512 characters                                                                                   |
+| A user's security log                  | 400 days. Once the user is deleted, nobody can read it, and it's gone when the 400 days are over |

@@ -654,7 +654,7 @@
       "post": {
         "operationId": "signOut",
         "summary": "Sign somebody out",
-        "description": "Ends the session of the refresh token, or of the access token in the `Authorization` header. One that is over already is no error. After a `500` it may still be open: ask again.",
+        "description": "Ends the session of the refresh token, or of the access token in the `Authorization` header. One that is over already is no error. After a `429` it’s still open, and after a `500` it may be: ask again.",
         "tags": [
           "Signing in"
         ],
@@ -1075,7 +1075,7 @@
       "post": {
         "operationId": "sendVerificationEmail",
         "summary": "Email them the link that confirms their address",
-        "description": "`202`: it’s on its way. `200`: the address is confirmed already, and nothing was sent.\n\nWe send each address three of them an hour at most. Above that the answer is the same, and the last link still works.",
+        "description": "`202`: it’s on its way. `200`: the address is confirmed already, and nothing was sent.\n\nWe send each address three of them an hour at most. Above that the answer is the same, and the last link still works. Whoever asks more than five times an hour gets `429`.",
         "tags": [
           "Links in emails"
         ],
@@ -1344,7 +1344,7 @@
       "post": {
         "operationId": "requestPasswordReset",
         "summary": "Email somebody a link for a new password",
-        "description": "The answer is the same whether or not there is an account with this address: say on your page that the email is on its way, if there is one. The link works for 30 minutes, and only the newest one.",
+        "description": "The answer is the same whether or not there is an account with this address: say on your page that the email is on its way, if there is one. The link works for 30 minutes, and only the newest one.\n\nFor one address you can ask three times an hour. Above that the answer is `429`, for an address without an account too.",
         "tags": [
           "Links in emails"
         ],

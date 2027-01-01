@@ -45,7 +45,7 @@ await fetch(`${MS_AUTH}/apps/${APP_ID}/sign-out`, {
 // 204, also when the session is over already
 ```
 
-A `500` means that the session may still be open: ask again.
+After a `429` the session is still open, and after a `500` it may be: ask again.
 
 ## The user's devices
 

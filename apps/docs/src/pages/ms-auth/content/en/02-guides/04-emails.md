@@ -114,7 +114,7 @@ A signed-in user gets a new link with `POST /email-verification` (with their acc
 ## Reset a password
 
 ```js
-// Ask for the link: always 202, whether or not the account exists
+// Ask for the link: 202, whether or not the account exists. 429 if they ask too often
 await fetch(`${MS_AUTH}/apps/${APP_ID}/password-reset`, {
   method: 'POST',
   headers: { 'content-type': 'application/json' },
