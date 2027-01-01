@@ -8,7 +8,7 @@ A push to GitHub runs your workflow. In it, mainset's deploy action builds the a
 release and deploys it. There's no key to create, store or leak: GitHub signs a token for each run that says
 which repository, branch and workflow file it is, and msHosting lets only yours in.
 
-Only GitHub Actions can deploy, for now.
+This page is about GitHub Actions. For a project on gitlab.com: [Deploy from GitLab](./19-deploy-from-gitlab.md). Nothing else can deploy, for now.
 
 ## The workflow file
 

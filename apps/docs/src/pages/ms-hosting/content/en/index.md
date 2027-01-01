@@ -1,6 +1,6 @@
 ---
 title: Overview
-description: msHosting runs your web services, static sites, workers and timers on mainset's servers, in Node.js, Bun, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go, Rust or any container, deployed from GitHub Actions without a key.
+description: msHosting runs your web services, static sites, workers and timers on mainset's servers, in Node.js, Bun, Deno, Python, Ruby, PHP, Elixir, Java, .NET, Go, Rust or any container, deployed from GitHub Actions or GitLab CI without a key.
 ---
 
 msHosting runs your app on mainset's servers. An app is one of four kinds:
@@ -15,8 +15,9 @@ Anything else that runs in a container works with one.
 
 A pull request can have [a copy of the app](./02-guides/15-previews.md) to itself, until it's closed.
 
-You push to GitHub, and GitHub Actions builds the app and deploys it. There's no deploy key to store:
-GitHub vouches for your repository on every run. The new version of a web service starts beside the
+You push to GitHub, and GitHub Actions builds the app and deploys it. Or you push to gitlab.com, and
+[GitLab CI](./02-guides/19-deploy-from-gitlab.md) does. There's no deploy key to store:
+the two vouch for your repository on every run. The new version of a web service starts beside the
 old one, and takes over only once it answers. If it doesn't, the old one goes on serving.
 
 | What          | Where                                                                                                                            |
@@ -97,7 +98,7 @@ which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
   can be anywhere.
 - **Keeping logs for longer than 7 days.** For a week you can [read and search](./02-guides/01-web-services.md#what-your-app-prints)
   what an app printed. To keep it longer, send it to [a log service of your own](./02-guides/17-log-service.md).
-- **Deploying from anywhere but GitHub Actions.**
+- **Deploying from anywhere but GitHub Actions and [GitLab CI](./02-guides/19-deploy-from-gitlab.md).**
 
 ## Where to start
 

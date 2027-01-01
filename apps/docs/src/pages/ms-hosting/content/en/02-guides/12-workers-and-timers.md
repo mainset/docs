@@ -479,7 +479,8 @@ jobs:
 
 - **Connect the repository in each app.** One repository can be connected to several: pick it at GitHub for each
   [new app](./03-releases-from-ci.md#with-the-github-app). Without the GitHub App the first run fails for all three, and each
-  app → **CI** then shows the repository. Connect it three times, and run the jobs again.
+  app → **CI** then shows the repository. Connect it three times, and run the jobs again. At GitLab it's [one file with the
+  component three times](./19-deploy-from-gitlab.md#several-apps-in-one-project).
 - **The apps don't change at the same moment.** For a few minutes a new web service works beside an old worker. So what
   one writes into the queue or the database, the other has to understand in both versions.
 - **Set the release command in one of them only,** usually the web service. Otherwise your migrations run twice.

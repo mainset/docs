@@ -51,6 +51,8 @@ Choose **Create app**, and confirm with your passkey. The app opens on **First s
 answers 404 until the first deploy.
 
 > [!NOTE]
+> Your code is on gitlab.com? [Deploy from GitLab](../02-guides/19-deploy-from-gitlab.md) has its steps and its file.
+>
 > You'd rather give mainset no access at GitHub? Choose **Without a repository**. It's connected later, after its first run,
 > and so it is when the console doesn't ask where your code is.
 
