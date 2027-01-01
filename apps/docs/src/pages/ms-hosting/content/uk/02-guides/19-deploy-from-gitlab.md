@@ -69,12 +69,14 @@ Push у ваш проєкт на **gitlab.com** запускає пайплай�
 
 ```yaml
 include:
-  - component: gitlab.com/mainset/deploy/app@v1
+  - component: gitlab.com/mainset/deploy/app@1
     inputs:
       app-id: hap_0123456789abcdef # ваш є в консолі
       deploy-to: production
       branch: main
 ```
+
+`@1` — це найновіша версія 1 компонента: виправлення приходять самі, а те, що зламало б ваш файл, — ні. `@1.0.0` завжди лишається тією самою.
 
 **У проєкті вже є `.gitlab-ci.yml`?** Додайте ці рядки до нього. Якщо там є `include:`, додайте компонент до його списку: із двох GitLab читає
 лише останній. Завдання компонента має стадію `deploy`. Якщо у вашому файлі перелічено `stages:`, вона має бути серед них.
@@ -98,7 +100,7 @@ build:
     paths: [dist]
 
 include:
-  - component: gitlab.com/mainset/deploy/app@v1
+  - component: gitlab.com/mainset/deploy/app@1
     inputs:
       app-id: hap_0123456789abcdef # ваш є в консолі
       deploy-to: production
@@ -135,13 +137,13 @@ include:
 
 ```yaml
 include:
-  - component: gitlab.com/mainset/deploy/app@v1
+  - component: gitlab.com/mainset/deploy/app@1
     inputs:
       app-id: hap_0123456789abcdef
       deploy-to: production
       branch: main
       job: deploy-web
-  - component: gitlab.com/mainset/deploy/app@v1
+  - component: gitlab.com/mainset/deploy/app@1
     inputs:
       app-id: hap_fedcba9876543210
       deploy-to: production
@@ -150,6 +152,19 @@ include:
 ```
 
 Підключіть проєкт у кожному застосунку.
+
+<a id="several-pushes-in-a-row"></a>
+
+### Кілька push поспіль
+
+Застосунок в одне середовище розгортає лише одне завдання за раз, наступне чекає. Але ті, що чекають, GitLab запускає в довільному порядку, а push із довшими
+тестами стає в чергу пізніше. Тому останнім може вийти старіший коміт. Щоб вони йшли по черзі, скажіть про це один раз, після першого розгортання. Потрібні
+[токен доступу](https://docs.gitlab.com/user/profile/personal_access_tokens/) з правом `api` та ID вашого проєкту:
+
+```bash
+curl --request PUT --header "PRIVATE-TOKEN: $TOKEN" \
+  "https://gitlab.com/api/v4/projects/<project ID>/resource_groups/mainset-<app-id>-<deploy-to>?process_mode=oldest_first"
+```
 
 <a id="the-job-and-the-rest-of-your-pipeline"></a>
 
@@ -182,6 +197,11 @@ mainset-deploy:
 - у робочому просторі є власник із підтвердженою електронною адресою.
 
 Хто може зробити push у вашу гілку для production, може розгорнути застосунок для ваших відвідувачів. Захистіть цю гілку в GitLab.
+
+GitLab передає змінні завдання власним програмам, і там однієї з них досить, щоб прочитати токени, які розгортають. Не підпустити туди інших допоможуть дві речі:
+
+- **Ніхто не запускає пайплайн із власними змінними:** у GitLab Settings → CI/CD → Variables → **Minimum role to use pipeline variables** → no one allowed. У нових групах на gitlab.com так і є.
+- **Завдання, яке запускає чужий код,** наприклад `npm ci`, не має `artifacts: reports: dotenv`. Його змінні потрапили б у кожне наступне завдання, і в це також.
 
 <a id="how-long-it-may-take"></a>
 

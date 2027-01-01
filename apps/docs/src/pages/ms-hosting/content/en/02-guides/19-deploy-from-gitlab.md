@@ -61,12 +61,14 @@ Save it as `.gitlab-ci.yml` in the project's root. The console shows it with you
 
 ```yaml
 include:
-  - component: gitlab.com/mainset/deploy/app@v1
+  - component: gitlab.com/mainset/deploy/app@1
     inputs:
       app-id: hap_0123456789abcdef # yours is in the console
       deploy-to: production
       branch: main
 ```
+
+`@1` is the newest version 1 of the component: fixes reach you by themselves, and nothing that breaks your file. `@1.0.0` always stays that one.
 
 **Your project has a `.gitlab-ci.yml` already?** Add these lines to it. If it has an `include:`, add the component to that list: of two, GitLab reads
 only the last one. The component's job is in the stage `deploy`. If your file names its `stages:`, that one has to be among them.
@@ -88,7 +90,7 @@ build:
     paths: [dist]
 
 include:
-  - component: gitlab.com/mainset/deploy/app@v1
+  - component: gitlab.com/mainset/deploy/app@1
     inputs:
       app-id: hap_0123456789abcdef # yours is in the console
       deploy-to: production
@@ -121,13 +123,13 @@ Include the component once for each, with a name for each job:
 
 ```yaml
 include:
-  - component: gitlab.com/mainset/deploy/app@v1
+  - component: gitlab.com/mainset/deploy/app@1
     inputs:
       app-id: hap_0123456789abcdef
       deploy-to: production
       branch: main
       job: deploy-web
-  - component: gitlab.com/mainset/deploy/app@v1
+  - component: gitlab.com/mainset/deploy/app@1
     inputs:
       app-id: hap_fedcba9876543210
       deploy-to: production
@@ -136,6 +138,17 @@ include:
 ```
 
 Connect the project in each app.
+
+### Several pushes in a row
+
+Only one job at a time deploys an app to an environment, and the next one waits. But GitLab starts those that wait in any order, and a push whose tests take
+longer comes later. So an older commit can be the last to go live. To have them in their order, say so once, after the first deploy. It takes an
+[access token](https://docs.gitlab.com/user/profile/personal_access_tokens/) with the scope `api`, and your project's ID:
+
+```bash
+curl --request PUT --header "PRIVATE-TOKEN: $TOKEN" \
+  "https://gitlab.com/api/v4/projects/<project ID>/resource_groups/mainset-<app-id>-<deploy-to>?process_mode=oldest_first"
+```
 
 ### The job and the rest of your pipeline
 
@@ -164,6 +177,11 @@ A pipeline gets in when all of this is true:
 - an owner of the workspace has a confirmed email.
 
 Whoever can push to your production branch can deploy to your visitors. Protect that branch at GitLab.
+
+GitLab gives a job's variables to programs of its own, where one of them is enough to read the tokens that deploy. Two things keep others away from there:
+
+- **Nobody starts a pipeline with variables of their own:** at GitLab, Settings → CI/CD → Variables → **Minimum role to use pipeline variables** → no one allowed. New groups on gitlab.com have it so.
+- **A job that runs other people's code,** such as `npm ci`, has no `artifacts: reports: dotenv`. Its variables would be in every job after it, in this one too.
 
 ## How long it may take
 
