@@ -20,8 +20,8 @@ curl https://api.mainset.io/email/v1/emails \
   }'
 ```
 
-`202 { "id": "msg_…", "status": "queued" }`. The key needs the `send` permission: a `full` or a
-`sending` key.
+`202`, with `{ "id": "msg_…", "object": "email", "status": "queued" }`. A `sending` key is enough.
+Every field and error at a glance: [the reference](../reference/emails.md#send-an-email).
 
 ## Fields
 
@@ -49,6 +49,7 @@ A field that breaks a rule answers `400 validation_failed`, and `details.issues`
   "error": {
     "code": "validation_failed",
     "message": "Request is invalid",
+    "request_id": "0b9f6a52-5c1e-4f0e-9d53-3f2f6a1c7e10",
     "details": {
       "issues": [
         {
@@ -64,7 +65,7 @@ A field that breaks a rule answers `400 validation_failed`, and `details.issues`
 
 Unknown fields are refused too, so a typo fails loudly instead of being ignored. A `subject`,
 `html` or `text` sent with a `template` is a `not_allowed` issue on that field: the template's
-content is never merged with the send's.
+content is never merged with the send's. [Every code of an issue](./10-keys-and-limits.md#whats-wrong-with-a-field).
 
 ### Headers
 
@@ -88,8 +89,8 @@ and values 1–256 letters, digits, `_` or `-`; `ms_message_id` is msEmail's own
 A network error leaves you not knowing whether the email went out. Send an `Idempotency-Key`
 header, and retry with the same key:
 
-- **The same key, the same request:** the first answer again, with `Idempotent-Replayed: true`.
-  Nothing is sent twice; a replay counts against no limit.
+- **The same key, the same request:** the same email, with its `status` as it is now, and the header
+  `Idempotent-Replayed: true`. Nothing is sent twice; a replay counts against no limit.
 - **The same key, another request:** `409 idempotency_key_reused`.
 
 A key is 1–256 printable ASCII characters, unique per workspace, and kept as long as the email
@@ -121,7 +122,7 @@ async function sendEmail(body, idempotencyKey) {
       continue;
     }
 
-    if (response.ok) return response.json(); // { id, status }
+    if (response.ok) return response.json(); // { id, object, status }
 
     // Retry 5xx and the rate limits; anything else needs a change first
     const answer = await response.json().catch(() => null);
@@ -144,8 +145,8 @@ email in your app's own queue, and send it later with the same key. See
 
 ## Scheduling
 
-`scheduled_at` holds the email until then (at most 30 days ahead): it answers
-`202 { "status": "scheduled" }`, and goes out within seconds of the time. A time that passed less than
+`scheduled_at` holds the email until then (at most 30 days ahead): the answer's
+`status` is `scheduled`, and it goes out within seconds of the time. A time that passed less than
 5 minutes ago is accepted too, and the email goes out at once: your clock may be a little behind, or a
 retry a little late. An older one is refused (`in_the_past`).
 
@@ -160,8 +161,9 @@ curl -X POST https://api.mainset.io/email/v1/emails/msg_…/cancel \
   -H "Authorization: Bearer $MS_EMAIL_API_KEY"
 ```
 
-`200 { "id": "msg_…", "status": "cancelled" }`. An email that isn't `scheduled` any more answers
-`409 not_cancellable`.
+`200` with the email's `id` and its `status`, `cancelled` now. One that isn't `scheduled` any more answers
+`409 not_cancellable`. A key that is held to one domain cancels only what goes from that domain: for any
+other email it's `404 email_not_found`.
 
 A scheduled email counts against the daily limit when it's accepted, not when it goes out; a
 cancelled one stops counting.
@@ -189,14 +191,17 @@ curl https://api.mainset.io/email/v1/emails/batch \
 
 ```json
 {
+  "object": "list",
   "data": [
-    { "id": "msg_…", "status": "queued" },
-    { "id": "msg_…", "status": "queued" }
-  ]
+    { "id": "msg_…", "object": "email", "status": "queued" },
+    { "id": "msg_…", "object": "email", "status": "queued" }
+  ],
+  "has_more": false,
+  "next_cursor": null
 }
 ```
 
-The answer lists the emails in the order you sent them; each is `queued`, `scheduled` or
+The answer lists the emails in the order you sent them, all on one page; each is `queued`, `scheduled` or
 `suppressed`.
 
 - **Size:** the request is at most **5 MB** of JSON (`413 payload_too_large`; a compressed body
@@ -223,6 +228,7 @@ email itself, such as one that isn't an object):
   "error": {
     "code": "validation_failed",
     "message": "Request is invalid",
+    "request_id": "…",
     "details": {
       "issues": [
         { "path": "[1].to", "code": "invalid_address", "message": "…" },
@@ -244,6 +250,7 @@ Any later check answers with its own status and code, and `details.index`:
   "error": {
     "code": "recipient_not_allowed",
     "message": "…",
+    "request_id": "…",
     "details": { "index": 2, "fields": ["to.0"] }
   }
 }
@@ -258,7 +265,7 @@ A refusal of the batch as a whole has no `index`: a body that isn't a list of 1�
 Set `"sensitive": true` when the email's content is a credential: a sign-in link, a password reset
 link, a one-time code. msEmail then:
 
-- never shows its subject or content: `null` in the log, in `GET /emails/:id` and in webhooks;
+- never shows its subject or content: `null` in the log, in `GET /emails/msg_…` and in webhooks;
 - drops the content as soon as the relay has it (or when it fails).
 
 The recipients, status and events are kept as for any email.
@@ -271,7 +278,7 @@ The first check that fails answers:
 | --- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | The API key is valid, used from where it may be, and not suspended, and its workspace may use msEmail | `401 api_key_required`, `401 invalid_api_key`, `403 ip_not_allowed`, `403 api_key_suspended`, `403 owner_email_not_verified`, `404 product_not_available` |
 | 2   | The key has the `send` permission, then every field is valid                                          | `403 permission_denied`, `400 validation_failed`                                                                                                          |
-| 3   | The `Idempotency-Key` was used before: the first answer is replayed                                   | `409 idempotency_key_reused` for another request                                                                                                          |
+| 3   | The `Idempotency-Key` was used before: the email it made is the answer                                | `409 idempotency_key_reused` for another request                                                                                                          |
 | 4   | With a `template`: it renders                                                                         | `404 template_not_found`, `422 template_variable_missing`, `422 template_render_failed`                                                                   |
 | 5   | `from` is on a verified domain, and the key may use it                                                | `422 domain_not_verified`, `403 domain_not_allowed`                                                                                                       |
 | 6   | Sending isn't paused for the workspace                                                                | `403 sending_paused`                                                                                                                                      |
@@ -355,27 +362,27 @@ Delivery is at least once: in rare failures an email can go out twice. It's coun
 
 ## The log
 
-`GET /emails`, newest first (`read` permission: a `full` key, or the console's Email → Emails):
+`GET /emails`, newest first, with a `full` key, or in the console: Email → Emails.
 
 ```bash
 curl 'https://api.mainset.io/email/v1/emails?status=failed&tag=category:receipt&limit=20' \
   -H "Authorization: Bearer $MS_EMAIL_API_KEY"
 ```
 
-Each item: `id`, `from`, `subject` (`null` for a sensitive email), `status`, `recipient_count`,
-`tags`, `created_at`, `sent_at`, `scheduled_at`. Filter by `status` and by one `tag`
-(`key:value`); page with `limit` and `cursor`
-([pagination](../03-reference/01-api.md#pagination)).
+It answers [a list](../../../../api/content/en/index.md#lists) of emails
+[in a short form](../reference/emails.md#email-summary), without their content and recipients. Filter by
+`status` and by one `tag` (`key:value`).
 
 An email msAuth sent from your app's
 [own address](/en/docs/ms-auth/guides/emails) is in the log too.
 
-`GET /emails/:id` adds `sent_by` (`"mainset"`, only for one that msAuth sent), `sensitive`,
-`last_error`, `to`, `cc`, `bcc`, `reply_to`, the `recipients` with their status, the `events` (oldest
-first), and `html` and `text` while they're kept (72 hours; never for a sensitive email). Event types: `queued`, `scheduled`, `sent`, `failed`,
-`cancelled`, `suppressed`, `delivered`, `delivery_delayed`, `bounced`, `complained`, `rejected`,
-and for a broadcast's message `clicked` and `unsubscribed`. An event's `detail` holds codes, the
-bounce type or a clicked link, and never an address.
+`GET /emails/msg_…` answers [all of one](../reference/emails.md#email):
+
+- its `recipients`, each with their status;
+- its `events`, what happened to it, the oldest first and the first 1,000. An event's `detail` holds codes, the
+  bounce type or a clicked link, and never an address;
+- `html` and `text` while they're kept: 72 hours, and never for a sensitive email;
+- `sent_by`, which is `mainset` for one that msAuth sent, and else `null`.
 
 **Links that are the recipient's own** (unsubscribe, preferences, confirmation) have their token masked
 wherever msEmail shows you an email's content. Only the person who got the email has the link that works, so

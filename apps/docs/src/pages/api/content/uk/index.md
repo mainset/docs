@@ -11,7 +11,7 @@ API наших продуктів мають спільні правила. Хт
 | ------------------------------------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | msPayments: [довідка](../../../ms-payments/content/uk/reference/api.md) (англійською) | `https://api.mainset.io/payments/v1` | Усе                                                                                                                  |
 | msAuth: [довідка](../../../ms-auth/content/uk/03-reference/02-api.md) (англійською)   | `https://api.mainset.io/auth/v1`     | Як надсилати ключ, а в помилці — `code`, `message` і `details`. Адреса, ключі й списки — як каже його власна довідка |
-| msEmail: [довідка](../../../ms-email/content/uk/03-reference/01-api.md) (англійською) | `https://api.mainset.io/email/v1`    | Те саме, а також `limit`, `cursor` і `Idempotency-Key`. Вигляд відповідей у нього власний                            |
+| msEmail: [довідка](../../../ms-email/content/uk/reference/api.md) (англійською)       | `https://api.mainset.io/email/v1`    | Усе                                                                                                                  |
 
 Запити й відповіді — це JSON у UTF-8, з назвами у `snake_case`, лише через HTTPS.
 
@@ -203,8 +203,9 @@ for await (const payment of listPayments()) console.log(payment.id);
 
 ## Для програм і ШІ-агентів
 
-- **Увесь API одним файлом,** [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.1.html), без ключа:
-  `https://api.mainset.io/payments/v1/openapi.json`. Імпортуйте його в клієнт для API або згенеруйте з нього власний.
+- **Увесь API одним файлом,** [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.1.html), без ключа: `openapi.json`
+  після базової адреси продукту, наприклад `https://api.mainset.io/payments/v1/openapi.json`. Він є в msPayments і
+  msEmail. Імпортуйте його в клієнт для API або згенеруйте з нього власний.
 - **Кожна сторінка як Markdown:** додайте `.md` до її адреси або натисніть **Копіювати сторінку** вгорі.
 - **Уся документація продукту одним файлом:** `https://mainset.io/en/docs/ms-payments/llms-full.txt`. Тож агента навчить
   одне речення: "Read https://mainset.io/en/docs/ms-payments/llms-full.txt, then take payments in this app".

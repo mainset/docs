@@ -23,20 +23,19 @@ curl https://api.mainset.io/email/v1/templates \
   }'
 ```
 
-It answers `201 { template }`:
+It answers `201` and the template:
 
 ```json
 {
-  "template": {
-    "id": "tpl_…",
-    "name": "order-shipped",
-    "subject": "Order {{ order_number }} is on its way",
-    "html": "<p>Hi {{ first_name }},</p>…",
-    "text": "Hi {{ first_name }},…",
-    "variables": ["order_number", "first_name", "tracking_url"],
-    "created_at": "2026-12-21T10:00:00.000Z",
-    "updated_at": "2026-12-21T10:00:00.000Z"
-  }
+  "id": "tpl_…",
+  "object": "template",
+  "name": "order-shipped",
+  "subject": "Order {{ order_number }} is on its way",
+  "html": "<p>Hi {{ first_name }},</p>…",
+  "text": "Hi {{ first_name }},…",
+  "variables": ["order_number", "first_name", "tracking_url"],
+  "created_at": "2026-12-21T10:00:00.000Z",
+  "updated_at": "2026-12-21T10:00:00.000Z"
 }
 ```
 
@@ -90,7 +89,7 @@ await fetch('https://api.mainset.io/email/v1/emails', {
 
 **The email is rendered when it's accepted.** A scheduled email keeps that content, and changing or
 deleting the template later changes no email already accepted. A retry with the same
-`Idempotency-Key` replays the first answer without rendering again.
+`Idempotency-Key` answers the email it made, without rendering again.
 
 ## Variables
 
@@ -121,10 +120,6 @@ Templates are **safe by default**. Each value is inserted for where it goes:
 
 ## Manage templates
 
-| Route                   | Permission | Answers                                                                             |
-| ----------------------- | ---------- | ----------------------------------------------------------------------------------- |
-| `GET /templates`        | `read`     | `{ templates, next_cursor }`, without each one's `html` and `text`                  |
-| `POST /templates`       | `manage`   | `{ name, subject, html?, text? }`. `201 { template }`                               |
-| `GET /templates/:id`    | `read`     | `{ template }`                                                                      |
-| `PATCH /templates/:id`  | `manage`   | `{ name?, subject?, html?, text? }`; `null` clears `html` or `text`. `{ template }` |
-| `DELETE /templates/:id` | `manage`   | `204`. Emails sent with it keep their content                                       |
+In the console, or with a `full` key: [list, read, change and delete](../reference/templates.md). A list has
+them without `html` and `text`. When you change one, `null` clears `html` or `text`. Emails sent with a
+template that you delete keep their content.

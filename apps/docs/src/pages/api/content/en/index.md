@@ -12,7 +12,7 @@ next.
 | ----------------------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
 | msPayments: [its reference](../../../ms-payments/content/en/reference/api.md) | `https://api.mainset.io/payments/v1` | All of it                                                                                                                         |
 | msAuth: [its reference](../../../ms-auth/content/en/03-reference/02-api.md)   | `https://api.mainset.io/auth/v1`     | How a key is sent, and the `code`, `message` and `details` of an error. Its address, keys and lists are as its own reference says |
-| msEmail: [its reference](../../../ms-email/content/en/03-reference/01-api.md) | `https://api.mainset.io/email/v1`    | The same, and also `limit`, `cursor` and the `Idempotency-Key`. Its answers have a shape of their own                             |
+| msEmail: [its reference](../../../ms-email/content/en/reference/api.md)       | `https://api.mainset.io/email/v1`    | All of it                                                                                                                         |
 
 Requests and answers are JSON in UTF-8, with names in `snake_case`, over HTTPS only.
 
@@ -188,8 +188,9 @@ may still be.
 
 ## For programs and AI agents
 
-- **The whole API as a file,** [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.1.html), without a key:
-  `https://api.mainset.io/payments/v1/openapi.json`. Import it into an API client, or generate one from it.
+- **The whole API as a file,** [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.1.html), without a key: `openapi.json`
+  after the base URL of a product, such as `https://api.mainset.io/payments/v1/openapi.json`. msPayments and msEmail have
+  one. Import it into an API client, or generate one from it.
 - **Every page as Markdown:** add `.md` to its address, or use **Copy page** at its top.
 - **A product's whole documentation in one file:** `https://mainset.io/en/docs/ms-payments/llms-full.txt`. So one sentence
   teaches an agent: "Read https://mainset.io/en/docs/ms-payments/llms-full.txt, then take payments in this app".

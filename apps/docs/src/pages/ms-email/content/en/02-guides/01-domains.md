@@ -39,6 +39,7 @@ It answers `201` with the domain and the records to publish:
 ```json
 {
   "id": "dom_…",
+  "object": "domain",
   "name": "acme.com",
   "status": "pending",
   "mail_from_domain": "send.acme.com",
@@ -49,6 +50,7 @@ It answers `201` with the domain and the records to publish:
       "type": "TXT",
       "name": "_mainset-challenge.acme.com",
       "value": "9sKq…",
+      "priority": null,
       "purpose": "ownership",
       "required": true,
       "status": "pending"
@@ -57,6 +59,7 @@ It answers `201` with the domain and the records to publish:
       "type": "CNAME",
       "name": "abc123._domainkey.acme.com",
       "value": "abc123.dkim.amazonses.com",
+      "priority": null,
       "purpose": "dkim",
       "required": true,
       "status": "pending"
@@ -73,7 +76,8 @@ It answers `201` with the domain and the records to publish:
   ],
   "link_domain": null,
   "created_at": "2026-12-21T10:00:00.000Z",
-  "verified_at": null
+  "verified_at": null,
+  "managed": false
 }
 ```
 
@@ -208,7 +212,7 @@ curl -X PUT https://api.mainset.io/email/v1/domains/dom_…/link-domain \
   -d '{ "subdomain": "links" }'
 ```
 
-It answers the domain, with its `link_domain` and one more record to publish:
+It answers the domain, with its `link_domain` and one more record to publish. Here are only these two:
 
 ```json
 {
@@ -222,6 +226,7 @@ It answers the domain, with its `link_domain` and one more record to publish:
       "type": "CNAME",
       "name": "links.acme.com",
       "value": "customers.mainset.net",
+      "priority": null,
       "purpose": "links",
       "required": false,
       "status": "pending"
@@ -254,7 +259,7 @@ it that has one. With one on `acme.com`, mail from `news.acme.com` uses it too.
 
 > [!WARNING]
 > Links in email you've already sent live there too, unsubscribe links included. Changing the
-> subdomain, removing it (`DELETE /domains/:id/link-domain`) or deleting the DNS record breaks
+> subdomain, removing it (`DELETE /domains/dom_…/link-domain`) or deleting the DNS record breaks
 > them.
 
 When a link domain stops working, a broadcast that needs it [waits](./08-broadcasts.md#when-it-waits)
@@ -262,7 +267,7 @@ rather than go out with dead links.
 
 ## Stop sending from a domain
 
-Email → Sending domains → the domain → **Stop sending**, or `DELETE /domains/:id` (`204`). It stops at
+Email → Sending domains → the domain → **Stop sending**, or `DELETE /domains/dom_…` (`204`). It stops at
 once: emails still waiting to go out from it fail, its link domain stops answering, and **API keys
 held to it are deleted**. If an msAuth app [sends from it](/en/docs/ms-auth/guides/emails#send-from-your-own-address),
 choose another address there first: its emails wait, and are dropped once their links expire.
@@ -272,3 +277,5 @@ The domain stays in your workspace, and the apps you host on it go on. To give i
 
 When msEmail can't reach the relay to add, check or delete a domain, the answer is
 `503 relay_unavailable`: try again shortly.
+
+Every route, field and error: [Domains](../reference/domains.md).

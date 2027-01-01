@@ -4,7 +4,7 @@
   },
   "scripts": {
     "docs:import": "ms-docs import @mainset/cli @mainset/bundler-webpack @mainset/builder-rslib @mainset/dev-stack-fe @mainset/toolkit-js",
-    "docs:api": "for name in ms-payments; do cp \"${API_SERVICES:-../../../api/services}/$name/openapi.json\" \"openapi/$name.json\" || exit 1; done",
+    "docs:api": "for name in ms-email ms-payments; do cp \"${API_SERVICES:-../../../api/services}/$name/openapi.json\" \"openapi/$name.json\" || exit 1; done",
     "docs:reference": "ms-docs openapi openapi/*.json",
     "docs:generate": "pnpm run docs:import && pnpm run docs:reference",
     "dev": "pnpm run docs:generate && cross-env NODE_ENV=development ms-cli web-app --exec serve",

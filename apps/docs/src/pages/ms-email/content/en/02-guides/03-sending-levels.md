@@ -100,16 +100,9 @@ the rolling 24 hours have room. No recipient is failed or skipped for it. See
 
 ## The API's rate limits
 
-These protect the API itself, whatever the sending level:
-
-| What                   | Limit                         |
-| ---------------------- | ----------------------------- |
-| Requests               | 600 a minute per API key      |
-| Failed authentications | 60 per 15 minutes per IP      |
-| Changes in the console | 120 per 15 minutes per person |
-| Checking a domain      | once per 10 s per domain      |
-
-Past one: `429 too_many_requests`, with `Retry-After`.
+These protect the API itself, whatever the sending level, such as 600 requests a minute for a key:
+[all of them](./10-keys-and-limits.md#rate-limits). Past one, the answer is `429 too_many_requests`, with
+`Retry-After`.
 
 ## A key that suddenly sends too much
 

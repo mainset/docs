@@ -10,9 +10,9 @@ msEmail is email for your product, in two layers:
 - **Broadcasts:** contacts with their consent, audiences and topics, and newsletters to them, built
   from blocks, with an unsubscribe link in every one.
 
-Emails, domains, templates, webhooks, contacts, broadcasts and usage are in the API, with an API key,
-and in the console. [In the console only](./03-reference/01-api.md#in-the-console-only): API keys,
-settings, sandbox recipients, the audit log, and asking to send more.
+Emails, domains, templates, contacts, broadcasts and usage are in the API, with an API key, and in the
+console. [In the console only](./02-guides/10-keys-and-limits.md#in-the-console-only): API keys, adding
+webhooks, settings, sandbox recipients, the audit log, and asking to send more.
 
 | What     | Where                                       |
 | -------- | ------------------------------------------- |
@@ -44,7 +44,7 @@ it as spam. msEmail keeps that record per workspace:
   spammer's links can't get a shared domain blocklisted under your mail: there is none.
 - **A stolen key is stopped.** A key that suddenly sends far more than ever before is suspended, and
   what it queued is [held until you decide](./02-guides/03-sending-levels.md#a-key-that-suddenly-sends-too-much).
-  A key can work [only from your own servers](./03-reference/01-api.md#only-from-your-own-servers), and what it
+  A key can work [only from your own servers](./02-guides/10-keys-and-limits.md#only-from-your-own-servers), and what it
   sends to an audience [waits for an hour](./02-guides/08-broadcasts.md#the-wait), so you can stop it.
 
 ## Sending levels
@@ -80,7 +80,7 @@ doubling every 7 days up to 50,000 (**grown**). See
 | Change domains, templates, webhooks, contacts, broadcasts, settings; manage API keys |   ✓   |        |
 
 [Inviting people](/en/docs/ms-secrets/guides/members-and-invitations) is the workspace's, in the
-console. API keys have permissions of their own: see [API keys and permissions](./03-reference/01-api.md#api-keys-and-permissions).
+console. API keys have permissions of their own: see [Keys and limits](./02-guides/10-keys-and-limits.md#what-a-key-can-do).
 
 ## Where to start
 
@@ -93,4 +93,5 @@ console. API keys have permissions of their own: see [API keys and permissions](
 Everything else: [domains and DNS](./02-guides/01-domains.md),
 [suppressions](./02-guides/04-suppressions.md), [templates](./02-guides/05-templates.md),
 [contacts](./02-guides/07-contacts.md), [usage and retention](./02-guides/09-usage-and-retention.md),
-the [API reference](./03-reference/01-api.md) and the [errors](./03-reference/02-errors.md).
+[keys and limits](./02-guides/10-keys-and-limits.md), the [API reference](./reference/api.md) and the
+[errors](./reference/errors.md).
