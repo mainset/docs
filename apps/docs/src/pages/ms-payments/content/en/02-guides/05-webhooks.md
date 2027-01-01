@@ -68,7 +68,13 @@ import { createServer } from 'node:http';
 import { handOverOrder } from './orders.mjs';
 
 const MS_PAYMENTS = 'https://api.mainset.io/payments/v1';
+const MAX_BODY_BYTES = 1024 * 1024;
+
 const { MS_PAYMENTS_API_KEY, MS_PAYMENTS_WEBHOOK_SECRET } = process.env;
+// Without the secret, anybody could sign a message: don't even start
+if (!MS_PAYMENTS_API_KEY || !MS_PAYMENTS_WEBHOOK_SECRET?.startsWith('whsec_')) {
+  throw new Error('Set MS_PAYMENTS_API_KEY and MS_PAYMENTS_WEBHOOK_SECRET');
+}
 
 function isFromMsPayments(rawBody, headers) {
   const id = headers['webhook-id'];
@@ -89,34 +95,51 @@ function isFromMsPayments(rawBody, headers) {
   );
 }
 
-createServer(async (request, response) => {
+// Null: more than any message has
+async function readBody(request) {
   const chunks = [];
-  for await (const chunk of request) chunks.push(chunk);
-  const rawBody = Buffer.concat(chunks);
-  if (!isFromMsPayments(rawBody, request.headers)) {
-    response.writeHead(401).end();
-    return;
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > MAX_BODY_BYTES) return null;
+    chunks.push(chunk);
   }
+  return Buffer.concat(chunks);
+}
+
+// The status to answer with
+async function handleMessage(request) {
+  const rawBody = await readBody(request);
+  if (!rawBody) return 413;
+  if (!isFromMsPayments(rawBody, request.headers)) return 401;
 
   const { type, data } = JSON.parse(rawBody.toString('utf8'));
-  if (type !== 'payment.paid') {
-    response.writeHead(204).end();
-    return;
-  }
+  if (type !== 'payment.paid') return 204;
 
   // What is true now, whatever the message said
   const answer = await fetch(`${MS_PAYMENTS}/payments/${data.payment.id}`, {
     headers: { authorization: `Bearer ${MS_PAYMENTS_API_KEY}` },
+    signal: AbortSignal.timeout(5000),
   });
-  if (!answer.ok) {
-    // msPayments sends the message again later
-    response.writeHead(503).end();
-    return;
-  }
+  if (!answer.ok) return 503;
 
   const payment = await answer.json();
   if (payment.status === 'paid') await handOverOrder(payment.reference);
-  response.writeHead(204).end();
+  return 204;
+}
+
+createServer(async (request, response) => {
+  let status;
+  try {
+    status = await handleMessage(request);
+  } catch (error) {
+    // The connection was cut, or something of yours is down. Without this, the whole server
+    // would stop
+    console.error(error);
+    status = 503;
+  }
+  // After anything but 2xx, msPayments sends the message again later
+  response.writeHead(status).end();
 }).listen(Number(process.env.PORT) || 3000);
 ```
 

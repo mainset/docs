@@ -80,8 +80,8 @@ very moment, the payment counts, and the answer says `paid`.
 
 - **`declined_count`** says how many cards the bank refused on this page. Three or more look like somebody who tries stolen
   ones: close the page.
-- **`card_fingerprint`** is a text that is the same for the same card, in one workspace. So you can see that one card pays for ten
-  new accounts, without knowing the card.
+- **`card_fingerprint`** is a text that is the same for the same card, in one workspace, for test and real payments apart. So
+  you can see that one card pays for ten new accounts, without knowing the card.
 - **`three_d_secure: "always"`** has the bank ask the card's owner each time (3-D Secure). Somebody who only has the
   number doesn't get past that. When the owner confirmed it and later says it wasn't them, the loss is usually the
   bank's, not yours. That isn't guaranteed.

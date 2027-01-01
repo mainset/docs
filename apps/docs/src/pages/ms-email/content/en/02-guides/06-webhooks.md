@@ -120,6 +120,9 @@ const TOLERANCE_SECONDS = 5 * 60;
 
 // Standard Webhooks: true when the delivery is msEmail's, signed with `secret` (whsec_…)
 export function verifyWebhook(rawBody, headers, secret) {
+  // Without the secret, anybody could sign a delivery
+  if (!secret?.startsWith('whsec_')) throw new Error('The secret is missing');
+
   const id = headers['webhook-id'];
   const timestamp = headers['webhook-timestamp'];
   const signatures = headers['webhook-signature'];
@@ -157,27 +160,47 @@ import { createServer } from 'node:http';
 
 import { verifyWebhook } from './verify-webhook.mjs';
 
+const MAX_BODY_BYTES = 1024 * 1024;
 const SECRET = process.env.MS_EMAIL_WEBHOOK_SECRET; // whsec_…
 
-createServer(async (request, response) => {
-  if (request.method !== 'POST' || request.url !== '/webhooks/ms-email') {
-    response.writeHead(404).end();
-    return;
-  }
-
-  // The raw bytes: a parsed and re-serialized body no longer matches
+// The raw bytes: a parsed and re-serialized body no longer matches. Null: too many of them
+async function readBody(request) {
   const chunks = [];
-  for await (const chunk of request) chunks.push(chunk);
-  const rawBody = Buffer.concat(chunks);
-
-  if (!verifyWebhook(rawBody, request.headers, SECRET)) {
-    response.writeHead(401).end();
-    return;
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > MAX_BODY_BYTES) return null;
+    chunks.push(chunk);
   }
+  return Buffer.concat(chunks);
+}
+
+// The status to answer with
+async function handleDelivery(request) {
+  if (request.method !== 'POST' || request.url !== '/webhooks/ms-email') {
+    return 404;
+  }
+
+  const rawBody = await readBody(request);
+  if (!rawBody) return 413;
+  if (!verifyWebhook(rawBody, request.headers, SECRET)) return 401;
 
   const event = JSON.parse(rawBody.toString('utf8'));
   console.log(request.headers['webhook-id'], event.type, event.data);
-  response.writeHead(204).end();
+  return 204;
+}
+
+createServer(async (request, response) => {
+  let status;
+  try {
+    status = await handleDelivery(request);
+  } catch (error) {
+    // The connection was cut, for one. Without this, the whole server would stop.
+    // After anything but 2xx, msEmail sends the delivery again later
+    console.error(error);
+    status = 503;
+  }
+  response.writeHead(status).end();
 }).listen(Number(process.env.PORT) || 3000);
 ```
 

@@ -83,9 +83,11 @@ export async function startPayment(order, response) {
     }),
   });
 
-  const payment = await answer.json();
-  if (!answer.ok) throw new Error(`msPayments: ${payment.error.code}`);
+  if (!answer.ok) {
+    throw new Error(`msPayments: ${answer.status} ${await answer.text()}`);
+  }
 
+  const payment = await answer.json();
   response.redirect(303, payment.url);
 }
 ```

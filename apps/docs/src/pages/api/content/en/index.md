@@ -8,17 +8,18 @@ description: 'What the APIs of our products have in common: keys, the shape of a
 The APIs of our products share one set of rules. Whoever knows one of them, a person or a program, finds the way in the
 next.
 
-| Product                                                                       | Base URL                             | What of this page holds there                                                                                 |
-| ----------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| msPayments: [its reference](../../../ms-payments/content/en/reference/api.md) | `https://api.mainset.io/payments/v1` | All of it                                                                                                     |
-| msAuth: [its reference](../../../ms-auth/content/en/03-reference/02-api.md)   | `https://api.mainset.io/auth/v1`     | How a key is sent, and the `code`, `message` and `details` of an error. The rest is as its own reference says |
-| msEmail: [its reference](../../../ms-email/content/en/03-reference/01-api.md) | `https://api.mainset.io/email/v1`    | The same as for msAuth                                                                                        |
+| Product                                                                       | Base URL                             | What of this page holds there                                                                                                     |
+| ----------------------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| msPayments: [its reference](../../../ms-payments/content/en/reference/api.md) | `https://api.mainset.io/payments/v1` | All of it                                                                                                                         |
+| msAuth: [its reference](../../../ms-auth/content/en/03-reference/02-api.md)   | `https://api.mainset.io/auth/v1`     | How a key is sent, and the `code`, `message` and `details` of an error. Its address, keys and lists are as its own reference says |
+| msEmail: [its reference](../../../ms-email/content/en/03-reference/01-api.md) | `https://api.mainset.io/email/v1`    | The same, and also `limit`, `cursor` and the `Idempotency-Key`. Its answers have a shape of their own                             |
 
 Requests and answers are JSON in UTF-8, with names in `snake_case`, over HTTPS only.
 
 ## Keys
 
-Each product has keys of its own. You make them in the console, and a key works for the workspace it was made in.
+Each product has keys of its own. You make them in the console, and a key works for the workspace it was made in. One of
+msAuth works for one app.
 
 ```http
 Authorization: Bearer <key>
@@ -27,8 +28,8 @@ Authorization: Bearer <key>
 - **A key is shown once.** Keep it with your server's secrets.
 - **It's for servers only.** Whoever has it acts in your name: never put it in a page, in an app that people download or
   in a repository. If that happened, revoke it in the console: it stops at once.
-- **Take the smallest one that does the job.** A key has a permission, and the reference says for each route which one it
-  takes.
+- **Take the one that can do the least.** A key of msPayments or msEmail has a permission, and the reference says for each
+  route which one it takes.
 
 ## The shape of an answer
 
@@ -68,8 +69,8 @@ once.
 ```
 
 - `?limit=` says how many at most: 1 to 100, and 50 if you leave it out.
-- `?cursor=` takes the `next_cursor` of the page before, as it came. On the last page `has_more` is `false` and
-  `next_cursor` is `null`.
+- `?cursor=` takes the `next_cursor` of the page before, as it came. Send what you filtered by again with it. On the last
+  page `has_more` is `false` and `next_cursor` is `null`.
 - The newest come first, unless the reference says otherwise.
 - A cursor that isn't of this list is `400 invalid_cursor`. Begin again without one.
 
@@ -86,9 +87,11 @@ async function* listPayments() {
     const answer = await fetch(url, {
       headers: { authorization: `Bearer ${process.env.MS_PAYMENTS_API_KEY}` },
     });
-    const page = await answer.json();
-    if (!answer.ok) throw new Error(page.error.code);
+    if (!answer.ok) {
+      throw new Error(`msPayments: ${answer.status} ${await answer.text()}`);
+    }
 
+    const page = await answer.json();
     yield* page.data;
     cursor = page.next_cursor;
   } while (cursor);
@@ -118,22 +121,27 @@ for await (const payment of listPayments()) console.log(payment.id);
 ## Sending a request again
 
 A request can get lost, and so can its answer. Reading and deleting are safe to repeat: what is gone already is a `404`.
-Where doing it twice would hurt, such as taking money, the request has an `Idempotency-Key`: a text of your own that is the same each time you
-try, such as the order's id. 1 to 256 characters of ASCII, without spaces.
+Where doing it twice would hurt, such as taking money, the request has an `Idempotency-Key`: a text of your own that is
+the same each time you try, such as the order's id. 1 to 256 characters of ASCII, without spaces.
 
 - **The same key, the same request:** it isn't done again. You get the same status as the first time, the thing as it is
   now, and the header `Idempotent-Replayed: true`.
 - **The same key, another request:** `409 idempotency_key_reused`, and nothing is done.
+- **How long it's remembered, and for what it counts,** is different for each product:
+  [msPayments](../../../ms-payments/content/en/02-guides/07-keys-and-limits.md#is-it-safe-to-send-it-again),
+  [msEmail](../../../ms-email/content/en/02-guides/02-sending.md#idempotency).
 
-| You got                    | Send it again?                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------------- |
-| No answer                  | Yes, with the same `Idempotency-Key`                                                |
-| `429`                      | Yes, after the seconds in `Retry-After`                                             |
-| `5xx`                      | Yes, with the same key. Wait longer each time: 1 second, 2, 4, 8                    |
-| `409` with a `Retry-After` | Yes, with the same key, after those seconds: the first one is still being worked on |
-| Any other `4xx`            | Not as it is: the error's `code` says what has to change first                      |
+| You got                    | Send it again?                                                 |
+| -------------------------- | -------------------------------------------------------------- |
+| No answer                  | Yes                                                            |
+| `429` or `5xx`             | Yes                                                            |
+| `409` with a `Retry-After` | Yes: the first one is still being worked on                    |
+| Any other `4xx`            | Not as it is: the error's `code` says what has to change first |
 
-`502` and `504` may come from a server before ours, without JSON.
+**Each time with the same `Idempotency-Key`, and not at once.** Wait as many seconds as `Retry-After` says. Without that
+header, wait longer each time: 1 second, 2, 4, 8.
+
+`502` and `504` may come from a server before ours, without JSON. So look at the status first, and read the body after it.
 
 ## Names and values
 

@@ -47,14 +47,23 @@ Past a rate, the answer is `429 too_many_requests`, with `Retry-After` in second
 
 ## Is it safe to send it again?
 
-With the same `Idempotency-Key`, always: nobody is charged twice, and no money goes back twice. Send it again
+Yes, with the same `Idempotency-Key`. When to do it, and how long to wait:
+[Sending a request again](../../../../api/content/en/index.md#sending-a-request-again). `409 payment_in_progress` is the
+one `409` that passes by itself. What to do about the others: [every code](../reference/errors.md).
 
-- when you got no answer at all;
-- after `429`, `503` and `409 payment_in_progress`, once `Retry-After` is over;
-- after `500`.
+For what a key counts:
 
-Any other error stays the same until something is changed. [Every code](../reference/errors.md), with what to do. More of
-it: [Sending a request again](../../../../api/content/en/index.md#sending-a-request-again).
+| You send                 | The key counts for                          | It's free again                                         |
+| ------------------------ | ------------------------------------------- | ------------------------------------------------------- |
+| A payment on a page      | The workspace, for test and real ones apart | Once nobody paid and the page is over (`expired`)       |
+| A charge to a saved card | The same                                    | Never. When the bank said no, a new try takes a new key |
+| A refund                 | **That one payment**                        | Never. When it `failed`, a new try takes a new key      |
+
+- **It's remembered as long as the payment or the refund is there.** So the same order is never paid twice, also a year
+  later.
+- **The same key with two payments sends money back twice,** once from each. When your app tries a refund again, it has to
+  name the same payment.
+- **Nothing was made, nothing is remembered:** after an error, the same key is free for the next try.
 
 ## A list of your own
 
@@ -65,8 +74,8 @@ curl 'https://api.mainset.io/payments/v1/payments?updated_since=2027-01-01T00:00
   -H "Authorization: Bearer $MS_PAYMENTS_API_KEY"
 ```
 
-The oldest change comes first. Go on with `cursor` while `has_more` is `true`. Next time, ask from the last `updated_at`
-you got.
+The oldest change comes first. While `has_more` is `true`, go on with `cursor`, and send the same `updated_since` with it:
+without that, the `cursor` is `400 invalid_cursor`. Next time, ask from the last `updated_at` you got.
 
 - **None is missed, and some come twice:** a payment that changes meanwhile comes again. Keep the one with the later
   `updated_at`.
