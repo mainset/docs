@@ -137,6 +137,20 @@ include:
 
 Connect the project in each app.
 
+### The job and the rest of your pipeline
+
+- **Your `default:` isn't used in it,** nor a `before_script` for every job: whatever ran in there could deploy, too.
+- **The jobs after it** get `MAINSET_URL`, `MAINSET_IMAGE`, `MAINSET_RELEASE_ID` and `MAINSET_DEPLOY_ID` as variables.
+- **Your Dockerfile begins with a private image?** Its registry's password goes into the project's variable
+  [`DOCKER_AUTH_CONFIG`](https://docs.gitlab.com/ci/docker/using_docker_images/#access-an-image-from-a-private-container-registry).
+- **GitLab's own runners for Linux have all it needs.** One of yours needs the Docker executor, with `privileged = true` and `"/certs/client"` among its `volumes`.
+  Say which one it is beside the `include:`:
+
+```yaml
+mainset-deploy:
+  tags: [our-runner]
+```
+
 ## Who may deploy
 
 A pipeline gets in when all of this is true:
@@ -154,7 +168,7 @@ Whoever can push to your production branch can deploy to your visitors. Protect 
 ## How long it may take
 
 The job has **one hour**, from its start until the release is published. A build that takes longer can't be published: make it shorter, for example by
-building parts of it less often. In a project whose own limit for jobs is shorter, that one counts.
+building parts of it less often. The project's own limit doesn't count here. A runner of yours with a shorter one ends the job sooner.
 
 Then the job waits until the deploy is over, and says how it ended.
 [What each end means](./03-releases-from-ci.md#the-actions-inputs-and-outputs) is the same as at GitHub.
@@ -176,5 +190,6 @@ GitLab on a server of your own can't deploy here: only gitlab.com can.
 | `invalid_ci_token`                   | The job took more than an hour, or its token was used before. Run it again                                                                                 |
 | The pipeline has no job of mainset's | It isn't on the branch in `branch`, or something else than a push, a person or a schedule started it                                                       |
 | `chosen stage does not exist`        | Your file names its `stages:`. Add `deploy` to them, or give the component one of yours with `stage`                                                       |
+| The job's Docker doesn't answer      | It's on a runner of yours that lets no job start Docker. [What it needs](#the-job-and-the-rest-of-your-pipeline)                                           |
 
 The other messages are [the same as at GitHub](../03-reference/01-errors.md#from-github-actions).
