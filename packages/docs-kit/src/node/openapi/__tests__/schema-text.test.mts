@@ -95,6 +95,8 @@ describe('what a field says', () => {
       'Up to 200 characters',
     ],
     ['a shortest', { minLength: 12 }, 'At least 12 characters'],
+    ['a shortest of one', { minLength: 1 }, 'At least 1 character'],
+    ['a list of one', { type: 'array', maxItems: 1 }, 'At most 1 item'],
     ['both', { minLength: 12, maxLength: 128 }, '12 to 128 characters'],
     ['exactly one length', { minLength: 6, maxLength: 6 }, '6 characters'],
     ['how many it holds', { type: 'array', maxItems: 20 }, 'Up to 20 items'],
@@ -145,6 +147,21 @@ describe('what a field says', () => {
       'To whom. Up to 320 characters. Up to 50 items',
     ],
     [
+      'the limits of one or a list of them, said once',
+      {
+        description: 'To whom',
+        anyOf: [
+          { type: 'string', maxLength: 320 },
+          {
+            type: 'array',
+            items: { type: 'string', maxLength: 320 },
+            maxItems: 50,
+          },
+        ],
+      },
+      'To whom. Up to 50 items. Each item: Up to 320 characters',
+    ],
+    [
       'the values it can be one of',
       { oneOf: [{ const: 'a' }, { enum: ['b'] }, { type: 'null' }] },
       'One of `a`, `b`',
@@ -176,6 +193,12 @@ describe('what a field says', () => {
       'the pattern of a format',
       { type: 'string', format: 'uri', pattern: '^https:' },
       'Matches `^https:`',
+    ],
+    // NOTE: a standard says how a moment is written, and the pattern is longer than a page is wide
+    [
+      'no pattern of a moment',
+      { type: 'string', format: 'date-time', pattern: '^x$' },
+      '',
     ],
     [
       'that it takes no other fields',

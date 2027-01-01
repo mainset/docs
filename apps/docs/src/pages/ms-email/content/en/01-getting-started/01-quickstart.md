@@ -109,8 +109,8 @@ if (!response.ok) {
 const { id, status } = await response.json(); // 'msg_…', 'queued'
 ```
 
-Both answer `202 { "id": "msg_…", "status": "queued" }`: msEmail has the email, and hands it to the
-relay within seconds. In the sandbox, `to` must be a confirmed sandbox recipient, or the answer is
+Both answer `202`, with `{ "id": "msg_…", "object": "email", "status": "queued" }`: msEmail has the
+email, and hands it to the relay within seconds. In the sandbox, `to` must be a confirmed sandbox recipient, or the answer is
 `403 recipient_not_allowed`.
 
 Anything you put into `html` yourself, such as a user's name, must be HTML-escaped first.
@@ -118,7 +118,7 @@ Anything you put into `html` yourself, such as a user's name, must be HTML-escap
 
 > [!TIP]
 > Branch on `error.code`, never on `error.message`: the message is for people and may change. Every
-> code is listed in [Errors](../03-reference/02-errors.md).
+> code is listed in [Errors](../reference/errors.md).
 
 ## 6. Read its status
 
@@ -129,29 +129,31 @@ curl https://api.mainset.io/email/v1/emails/msg_… \
 
 ```json
 {
-  "email": {
-    "id": "msg_…",
-    "status": "sent",
-    "recipients": [
-      { "email": "ann@example.com", "kind": "to", "status": "delivered" }
-    ],
-    "events": [
-      { "type": "queued", "recipient": null, "occurred_at": "…", "detail": {} },
-      { "type": "sent", "recipient": null, "occurred_at": "…", "detail": {} },
-      {
-        "type": "delivered",
-        "recipient": "ann@example.com",
-        "occurred_at": "…",
-        "detail": {}
-      }
-    ]
-  }
+  "id": "msg_…",
+  "object": "email",
+  "status": "sent",
+  "recipients": [
+    { "email": "ann@example.com", "kind": "to", "status": "delivered" }
+  ],
+  "events": [
+    { "type": "queued", "recipient": null, "occurred_at": "…", "detail": {} },
+    { "type": "sent", "recipient": null, "occurred_at": "…", "detail": {} },
+    {
+      "type": "delivered",
+      "recipient": "ann@example.com",
+      "occurred_at": "…",
+      "detail": {}
+    }
+  ]
 }
 ```
+
+These are the fields to look at: [all of them](../reference/emails.md#email).
 
 The email is `sent` once the relay has it; each recipient then becomes `delivered`, `bounced`…
 The console shows the same: Email → Emails. Rather than polling, let msEmail tell you:
 [Webhooks](../02-guides/06-webhooks.md).
 
-Next: [every field of a send](../02-guides/02-sending.md), and
-[leaving the sandbox](../02-guides/03-sending-levels.md#leaving-the-sandbox).
+Next: [every field of a send](../02-guides/02-sending.md),
+[leaving the sandbox](../02-guides/03-sending-levels.md#leaving-the-sandbox), and the
+[API reference](../reference/api.md).

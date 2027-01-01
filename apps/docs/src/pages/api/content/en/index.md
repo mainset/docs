@@ -8,11 +8,11 @@ description: 'What the APIs of our products have in common: keys, the shape of a
 The APIs of our products share one set of rules. Whoever knows one of them, a person or a program, finds the way in the
 next.
 
-| Product                                                                       | Base URL                             | What of this page holds there                                                                         |
-| ----------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| msPayments: [its reference](../../../ms-payments/content/en/reference/api.md) | `https://api.mainset.io/payments/v1` | All of it                                                                                             |
-| msAuth: [its reference](../../../ms-auth/content/en/reference/api.md)         | `https://api.mainset.io/auth/v1`     | All of it but the `Idempotency-Key`. Its addresses name your app, and signing people in takes no key  |
-| msEmail: [its reference](../../../ms-email/content/en/03-reference/01-api.md) | `https://api.mainset.io/email/v1`    | The same, and also `limit`, `cursor` and the `Idempotency-Key`. Its answers have a shape of their own |
+| Product                                                                       | Base URL                             | What of this page holds there                                                                        |
+| ----------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| msPayments: [its reference](../../../ms-payments/content/en/reference/api.md) | `https://api.mainset.io/payments/v1` | All of it                                                                                            |
+| msAuth: [its reference](../../../ms-auth/content/en/reference/api.md)         | `https://api.mainset.io/auth/v1`     | All of it but the `Idempotency-Key`. Its addresses name your app, and signing people in takes no key |
+| msEmail: [its reference](../../../ms-email/content/en/reference/api.md)       | `https://api.mainset.io/email/v1`    | All of it                                                                                            |
 
 Requests and answers are JSON in UTF-8, with names in `snake_case`, over HTTPS only.
 
@@ -188,9 +188,9 @@ may still be.
 
 ## For programs and AI agents
 
-- **The whole API as a file,** [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.1.html), without a key:
-  `https://api.mainset.io/payments/v1/openapi.json`, `https://api.mainset.io/auth/v1/openapi.json`. Import it into an API
-  client, or generate one from it.
+- **The whole API as a file,** [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.1.html), without a key: `openapi.json`
+  after the base URL of a product, such as `https://api.mainset.io/payments/v1/openapi.json`. msPayments, msAuth and
+  msEmail have one. Import it into an API client, or generate one from it.
 - **Every page as Markdown:** add `.md` to its address, or use **Copy page** at its top.
 - **A product's whole documentation in one file:** `https://mainset.io/en/docs/ms-payments/llms-full.txt`. So one sentence
   teaches an agent: "Read https://mainset.io/en/docs/ms-payments/llms-full.txt, then take payments in this app".

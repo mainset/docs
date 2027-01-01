@@ -87,8 +87,12 @@ const readBlocks = (text: string) =>
     }),
   );
 
+/** As a reader sees it: in a table `\|` is how a `|` is written, in code too */
 const findRow = (block: string | undefined, name: string) =>
-  block?.split('\n').find((line) => line.startsWith(`| \`${name}\` |`));
+  block
+    ?.split('\n')
+    .find((line) => line.startsWith(`| \`${name}\` |`))
+    ?.replaceAll('\\|', '|');
 
 /** What a route's {block} says of one answer: two of them may have a field of the same name */
 const answerOf = (block: string | undefined, status: string) =>

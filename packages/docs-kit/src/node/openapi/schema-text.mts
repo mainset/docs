@@ -6,6 +6,9 @@ import type { JsonSchema } from './openapi.types.mjs';
 /** Gives a thing with a name its link: `Note` → `[Note](#note)` */
 type LinkTo = (schemaName: string) => string;
 
+/** A standard says how these are written: a pattern beside them says nothing more */
+const MOMENT__FORMATS = ['date-time', 'date', 'time'];
+
 /** What an answer doesn't promise */
 const NOT_ALWAYS__TEXT = 'Not always there';
 
@@ -89,6 +92,9 @@ const rangeText = (min: number | undefined, max: number | undefined) => {
   return min === max ? String(min) : `${min} to ${max}`;
 };
 
+const unitText = (count: number | undefined, unit: string) =>
+  count === 1 ? unit : `${unit}s`;
+
 // NOTE: that a text or a list has one thing at least says itself, when there is a most
 const sizeText = (
   min: number | undefined,
@@ -100,7 +106,7 @@ const sizeText = (
       ? `Up to ${max}`
       : rangeText(min, max);
 
-  return range && `${range} ${unit}`;
+  return range && `${range} ${unitText(max ?? min, unit)}`;
 };
 
 /** The values it can have, but for those its description explains already */
@@ -135,28 +141,45 @@ const innerText = (
   return text && `${title}: ${text}`;
 };
 
+/** The pattern of what is sent is said beside its format: both have to be followed */
+function matchesText({ pattern, format }: JsonSchema, use: SchemaUse): string {
+  const isSaidByFormat =
+    format && (!use.isRequest || MOMENT__FORMATS.includes(format));
+
+  return pattern === undefined || isSaidByFormat
+    ? ''
+    : `Matches ${patternText(pattern)}`;
+}
+
+/** The limits of each thing it can be. Of one or a list of them, only the list's: it says both */
+function choicesText(schema: JsonSchema, use: SchemaUse): string[] {
+  const choices = choicesOf(schema) ?? [];
+  const inLists = choices.flatMap(({ items }) =>
+    items ? [fieldText(items, use)] : [],
+  );
+
+  return choices
+    .map((choice) => fieldText(choice, use))
+    .filter((text) => !inLists.includes(text));
+}
+
 /** What a field is, and its limits, with those of what is in it */
 const fieldText = (schema: JsonSchema, use: SchemaUse): string =>
   sentences([
     schema.description,
     valuesText(schema),
     rangeText(schema.minimum, schema.maximum),
-    sizeText(schema.minLength, schema.maxLength, 'characters'),
-    sizeText(schema.minItems, schema.maxItems, 'items'),
+    sizeText(schema.minLength, schema.maxLength, 'character'),
+    sizeText(schema.minItems, schema.maxItems, 'item'),
     schema.maxProperties === undefined
       ? undefined
-      : `At most ${schema.maxProperties} fields`,
+      : `At most ${schema.maxProperties} ${unitText(schema.maxProperties, 'field')}`,
     schema.uniqueItems ? 'No item twice' : undefined,
-    // NOTE: who sends it has to follow both. Of an answer, the format is easier to read
-    schema.pattern !== undefined && (use.isRequest || !schema.format)
-      ? `Matches ${patternText(schema.pattern)}`
-      : undefined,
+    matchesText(schema, use),
     use.isRequest && schema.additionalProperties === false
       ? 'No other fields'
       : undefined,
-    ...(valuesOf(schema).length > 0
-      ? []
-      : (choicesOf(schema) ?? []).map((choice) => fieldText(choice, use))),
+    ...(valuesOf(schema).length > 0 ? [] : choicesText(schema, use)),
     innerText('Each item', schema.items, use),
     innerText('Each name', schema.propertyNames, use),
     innerText('Each value', valueSchemaOf(schema), use),

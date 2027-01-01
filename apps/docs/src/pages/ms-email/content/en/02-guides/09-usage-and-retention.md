@@ -25,8 +25,8 @@ Usage holds no personal data: counts, never addresses.
 
 In the console: Email → Usage, by day and in total.
 
-With an API key, `GET /usage` answers the same. It needs the `read` permission, so a `full` key
-reads it; a `sending` key gets `403 permission_denied`.
+With an API key, `GET /usage` answers the same. It takes a `full` key: a `sending` one gets
+`403 permission_denied`.
 
 ```bash
 curl "https://api.mainset.io/email/v1/usage?from=2026-12-01&to=2026-12-21" \
@@ -38,6 +38,7 @@ curl "https://api.mainset.io/email/v1/usage?from=2026-12-01&to=2026-12-21" \
 
 ```json
 {
+  "object": "usage",
   "period": { "from": "2026-12-01", "to": "2026-12-21" },
   "meters": [
     { "meter": "email.sent", "unit": "recipient", "quantity": 1840 },
@@ -69,8 +70,8 @@ with something counted.
 | Usage                                                                                    | Always: it holds no personal data                                                                |
 | The console's audit log                                                                  | 400 days: who did what, with their IP address and browser                                        |
 
-After 72 hours an email's log entry stays, without its content: `GET /emails/:id` answers `html`
-and `text` as `null`. After 30 days the email is gone: `404 email_not_found`.
+After 72 hours an email's log entry stays, without its content: in `GET /emails/msg_…`, `html` and
+`text` are `null`. After 30 days the email is gone: `404 email_not_found`.
 
 ## How personal data is kept
 

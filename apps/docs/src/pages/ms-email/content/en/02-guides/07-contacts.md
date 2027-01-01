@@ -24,7 +24,7 @@ curl https://api.mainset.io/email/v1/audiences \
   -d '{ "name": "Newsletter", "double_opt_in": true, "from": "Acme <news@acme.com>" }'
 ```
 
-It answers `201 { audience }`, with its `contact_count` and `subscribed_count`.
+It answers `201` and the audience, with its `contact_count` and `subscribed_count`.
 
 - `name` is up to 64 characters, and unique in the workspace (`409 audience_name_taken`). Up to 100
   audiences (`403 audience_limit_reached`).
@@ -53,7 +53,7 @@ limits and log:
   you can't use double opt-in: leave the sandbox first.
 - If it can't be sent (no link domain, a limit, a pause), the contact isn't added either.
 - The link is valid for 7 days, and a new one replaces the last. To send it again:
-  `POST /contacts/:id/confirmation`, at most 3 a day per contact (`429 too_many_requests`).
+  `POST /contacts/con_…/confirmation`, at most 3 a day per contact (`429 too_many_requests`).
 - A `pending` contact that never confirms is deleted 30 days after its link expired.
 
 ## Add a contact
@@ -71,12 +71,12 @@ curl https://api.mainset.io/email/v1/contacts \
       "source": "form",
       "text": "Send me Acme product news by email. I can unsubscribe at any time.",
       "ip": "203.0.113.7",
-      "at": "2026-12-21T10:00:00Z"
+      "given_at": "2026-12-21T10:00:00Z"
     }
   }'
 ```
 
-It answers `201 { contact }`. An address that's a contact already answers `409 contact_exists`,
+It answers `201` and the contact. An address that's a contact already answers `409 contact_exists`,
 with `details.contact_id`. A workspace can have up to 10,000 contacts, whatever their status
 (`403 contact_limit_reached`).
 
@@ -88,9 +88,8 @@ with `details.contact_id`. A workspace can have up to 10,000 contacts, whatever 
 | `topics`                  | `{ "<topic id>": true \| false }`: in or out of each topic                                               |
 | `consent`                 | Required: see below                                                                                      |
 
-A contact: `id`, `email`, `first_name`, `last_name`, `status`, `audience_ids`, `topics` (its own
-choices; a topic not there is at its default), `consent` (not in the list of `GET /contacts`),
-`confirmed_at`, `unsubscribed_at`, `created_at`, `updated_at`.
+The contact's `topics` are its own choices: a topic that isn't there is at its default. Its `consent` is
+there when you ask for one contact, and not in a list. [Every field](../reference/contacts.md#contact).
 
 **A new contact for a suppressed address** starts as the suppression says (`complained`,
 `unsubscribed` or `bounced`), and nobody is mailed. An address you suppressed yourself (`manual`)
@@ -102,12 +101,12 @@ Every contact carries the proof of its consent: where it came from, when, from w
 wording the person agreed to. Data protection law (the GDPR among others) asks you to be able to
 show it; msEmail keeps it with the contact, encrypted.
 
-| Field    | Is                                                                                 |
-| -------- | ---------------------------------------------------------------------------------- |
-| `source` | Required: `form` (your sign-up form), `import`, `api` or `existing_customer`       |
-| `text`   | The wording next to the checkbox or button the person used, up to 2,000 characters |
-| `ip`     | The IP address they agreed from, IPv4 or IPv6                                      |
-| `at`     | When they agreed, in ISO 8601: now if left out, and never in the future            |
+| Field      | Is                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------- |
+| `source`   | Required: `form` (your sign-up form), `import`, `api` or `existing_customer`       |
+| `text`     | The wording next to the checkbox or button the person used, up to 2,000 characters |
+| `ip`       | The IP address they agreed from, IPv4 or IPv6                                      |
+| `given_at` | When they agreed, in ISO 8601: now if left out, and never in the future            |
 
 Confirming through a double opt-in link adds when and from which IP they confirmed.
 
@@ -129,7 +128,7 @@ any ──hard bounce──► bounced        any ──complaint──► compl
 | `complained`   | They marked your mail as spam                                            |
 
 **Unsubscribing**, through a broadcast's link, a mail app's one-click button, or
-`PATCH /contacts/:id` `{ "status": "unsubscribed" }`, takes effect at once, for every audience. It
+`PATCH /contacts/con_…` with `{ "status": "unsubscribed" }`, takes effect at once, for every audience. It
 adds an `unsubscribe` [suppression](./04-suppressions.md) of scope `broadcast`: your transactional
 mail to the address still goes.
 
@@ -142,7 +141,7 @@ Subscribing again is the person's own act, never yours: `PATCH` can't do it, and
 for the same address is a `409 contact_exists`. When someone who unsubscribed signs up on your form
 again:
 
-1. Call `POST /contacts/:id/confirmation` with their new `consent`:
+1. Call `POST /contacts/con_…/confirmation` with their new `consent`:
 
    ```bash
    curl https://api.mainset.io/email/v1/contacts/con_…/confirmation \
@@ -151,7 +150,7 @@ again:
      -d '{ "consent": { "source": "form", "text": "Send me Acme product news by email.", "ip": "203.0.113.7" } }'
    ```
 
-2. msEmail answers `202 { "status": "sent" }`, and emails them a confirmation link, from the
+2. msEmail answers `202` and the contact as it is, and emails them a confirmation link, from the
    `from` of one of the contact's audiences (a double opt-in one first;
    `409 audience_sender_required` if none has one). It's transactional mail, so their unsubscribe
    doesn't stop it. The contact stays `unsubscribed` meanwhile, and the new consent waits apart
@@ -189,11 +188,11 @@ topics (`403 topic_limit_reached`).
 **Deleting a topic** isn't possible while a broadcast is `scheduled` or `sending` to it
 (`409 topic_in_use`). Drafts for it stay, but can't be sent until you
 [choose again](./08-broadcasts.md#when-its-topic-was-deleted): they never go to the whole audience by
-themselves. `GET /topics/:id` says how many there are: `{ topic, draft_broadcasts }`.
+themselves. `GET /topics/top_…` says how many there are: `draft_broadcast_count`.
 
 ## Deleting a contact
 
-`DELETE /contacts/:id` (`204`) erases the contact: its details, consent, audiences and topic
+`DELETE /contacts/con_…` (`204`) erases the contact: its details, consent, audiences and topic
 choices. Use it when someone asks you to delete their data.
 
 Every suppression of the address stays (`unsubscribe`, `complaint`, `hard_bounce`, `manual`),
@@ -203,20 +202,12 @@ those suppressions.
 
 ## Routes
 
-| Route                                   | Permission        | Answers                                                                                                              |
-| --------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `GET /contacts`                         | `read`            | `{ contacts, next_cursor }`, newest first, without `consent`. `?audience_id=`, `?status=`, `?email=`                 |
-| `POST /contacts`                        | `manage`          | `201 { contact }`                                                                                                    |
-| `GET /contacts/:id`                     | `read`            | `{ contact }`, with its consent                                                                                      |
-| `PATCH /contacts/:id`                   | `manage`          | `first_name`, `last_name` (`null` clears), `audience_ids` (the new set), `topics` (merged), `status: "unsubscribed"` |
-| `DELETE /contacts/:id`                  | `manage`          | `204`                                                                                                                |
-| `POST /contacts/:id/confirmation`       | `manage`          | `{ consent? }`. `202 { status }`: the confirmation link again, or a request to subscribe again (`consent` required)  |
-| `GET /audiences`                        | `read`            | `{ audiences }`: all of them, newest first                                                                           |
-| `POST /audiences`                       | `manage`          | `{ name, double_opt_in?, from? }`. `201 { audience }`                                                                |
-| `GET`, `PATCH`, `DELETE /audiences/:id` | `read` / `manage` | `{ audience }`; `DELETE`: `204`                                                                                      |
-| `GET /topics`                           | `read`            | `{ topics }`: all of them                                                                                            |
-| `POST /topics`                          | `manage`          | `{ name, description?, default_subscribed }`. `201 { topic }`                                                        |
-| `GET`, `PATCH`, `DELETE /topics/:id`    | `read` / `manage` | `{ topic }`; `GET`: `{ topic, draft_broadcasts }`; `PATCH` takes `name`, `description`; `DELETE`: `204`              |
+A `full` key does all of this page. Every route, field and error is in the reference:
+
+- [Contacts](../reference/contacts.md). When you change one, `audience_ids` is the new set of them, and
+  `topics` only changes those you name.
+- [Audiences](../reference/audiences.md).
+- [Topics](../reference/topics.md).
 
 Contacts count as usage while subscribed: see [Usage](./09-usage-and-retention.md).
 [Webhooks](./06-webhooks.md) tell you as contacts subscribe and unsubscribe.
