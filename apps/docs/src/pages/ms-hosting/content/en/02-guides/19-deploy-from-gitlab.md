@@ -10,8 +10,7 @@ A push to your project on **gitlab.com** starts a pipeline. In it, mainset's com
 it. There's no key to create, store or leak: GitLab signs a token for each job that says which project and branch it is, and msHosting lets only yours in.
 
 > [!NOTE]
-> We open this step by step. If **New app** doesn't show **GitLab** under **Where is your code?**, signing in to it isn't open yet.
-> Your project can still be connected [without signing in](#without-signing-in).
+> We open this step by step. If **New app** doesn't show **GitLab** under **Where is your code?**, it isn't open yet.
 
 What an app has to do, and how it's built, is the same as [from GitHub](./03-releases-from-ci.md#how-the-app-is-built).
 
@@ -36,7 +35,12 @@ You have half an hour to pick. After that, sign in to GitLab again.
 read everything you can read there, your code too. mainset reads your username and the list. It gives the permission back right after you pick a
 project, or after half an hour. You don't want that? Connect the project without signing in.
 
-**A project isn't in the list?** You're a Reporter or a Guest in it, or it's archived. Or you have more than 1,000: the list ends there.
+> [!WARNING]
+> Anyone at GitLab can add you to a project without asking, also to one that is named like yours. So read the whole path of the one you pick:
+> whoever may push there decides what runs in your app.
+
+**A project isn't in the list?** You're a Reporter or a Guest in it, or it's archived. Or you have more than 1,000: the list ends there. Connect it
+[without signing in](#without-signing-in).
 
 ### Without signing in
 
