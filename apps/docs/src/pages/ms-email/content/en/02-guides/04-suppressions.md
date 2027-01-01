@@ -85,7 +85,7 @@ curl -X DELETE https://api.mainset.io/email/v1/suppressions/sup_… \
 | `DELETE /suppressions/:id` | `manage`   | `204`. A `complaint` or an `unsubscribe` answers `409 suppression_locked`                      |
 
 A suppression: `id`, `email`, `scope`, `reason`, `message_id` (the email that caused it, if any),
-`created_at`.
+`is_removable`, `created_at`. When `is_removable` is `false`, deleting it answers `409`.
 
 ## Removing one
 
