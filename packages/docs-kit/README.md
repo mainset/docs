@@ -347,7 +347,8 @@ nothing of your API is ever missing from its reference without a word:
 - **Left out without a refusal,** because it isn't about what the API does: `operationId`, the API's `version`, `contact`,
   `license` and `termsOfService`, a schema's `title`, the second tag of a route, and everything that begins with `x-`,
   except what is below. Of what the API answers, also `additionalProperties: false` and a `pattern` beside a `format`:
-  nobody who calls it has to follow them. Of what it takes, both are said.
+  nobody who calls it has to follow them. Of what it takes, both are said, but for the `pattern` of a moment
+  (`date-time`, `date`, `time`): a standard says how it's written.
 - **Descriptions are Markdown,** made safe: a file may be somebody else's. HTML, pictures and footnotes are shown as the
   text they are. A heading becomes bold. A link leads to a whole address (`https://…`, `mailto:…`), or to another page of the
   reference (`./errors.md#on-every-route`).
