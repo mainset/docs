@@ -11,6 +11,7 @@ and send the address to whoever should see it. The copy follows every push, and 
 
 It works for web services and static sites. A worker and a timer have no address, so there would be nothing to look at.
 Previews aren't in [free](./18-free-apps.md#what-isnt-in-it): they take credit, or a server of your own.
+And they're for repositories at GitHub only, for now: merge requests at [GitLab](./19-deploy-from-gitlab.md) get none.
 
 ## Turn them on
 
