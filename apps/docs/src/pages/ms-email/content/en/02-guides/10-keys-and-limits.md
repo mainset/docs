@@ -27,12 +27,12 @@ make more keys, lift its own limits, or have your events sent to somebody else.
 
 ### What you choose for a key
 
-| Option                       | For                   | You can choose                                                                | If you leave it          |
-| ---------------------------- | --------------------- | ----------------------------------------------------------------------------- | ------------------------ |
-| Domain                       | `sending`             | One domain it sends from. With another `from`: `403 domain_not_allowed`       | Any verified domain      |
-| Can send broadcasts          | `full`                | Yes or no. Without it: `403 broadcast_key_required`                           | No                       |
-| How long its broadcasts wait | A key that sends them | [1 hour, 15 minutes, no wait](./08-broadcasts.md#the-wait)                    | 1 hour                   |
-| Only from these addresses    | Every key             | Up to 20 addresses or ranges: [your own servers](#only-from-your-own-servers) | It works from everywhere |
+| Option                       | For                   | You can choose                                                                           | If you leave it          |
+| ---------------------------- | --------------------- | ---------------------------------------------------------------------------------------- | ------------------------ |
+| Domain                       | `sending`             | One domain it sends from, and cancels for. With another `from`: `403 domain_not_allowed` | Any verified domain      |
+| Can send broadcasts          | `full`                | Yes or no. Without it: `403 broadcast_key_required`                                      | No                       |
+| How long its broadcasts wait | A key that sends them | [1 hour, 15 minutes, no wait](./08-broadcasts.md#the-wait)                               | 1 hour                   |
+| Only from these addresses    | Every key             | Up to 20 addresses or ranges: [your own servers](#only-from-your-own-servers)            | It works from everywhere |
 
 **None of them can be changed later.** To change one, make a new key, switch your app to it, and revoke the old one. A key
 from before the last two options existed works from everywhere, and if it may send broadcasts, they wait 1 hour.
