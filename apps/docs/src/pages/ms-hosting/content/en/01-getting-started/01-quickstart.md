@@ -1,5 +1,5 @@
 ---
-description: From sign-up to a live URL. Start for free or ask for access, create an app, connect your GitHub repository, and add one workflow file to it.
+description: From sign-up to a live URL. Start for free or ask for access, create an app from your GitHub repository, and add one workflow file to it.
 ---
 
 # Quickstart
@@ -33,8 +33,13 @@ You don't have to wait for it: only the deploy itself needs one of the two.
 
 **msHosting** → **Apps** → **New app**:
 
+- **Where is your code?** Leave **GitHub**, and choose **Continue to GitHub**. Sign in there, and say yes to mainset's app. It
+  sees which repositories you choose, and writes on their pull requests:
+  [what it may do](../02-guides/03-releases-from-ci.md#what-the-github-app-may-do). Back in the console, pick the repository,
+  and check its **Production branch**. Isn't it in the list? Open **Choose repositories at GitHub**, give mainset's app that
+  repository, and come back: the list is read again by itself.
 - **Name:** 1 to 40 lowercase letters and digits, with hyphens between them, such as `my-shop`. It's part
-  of the app's address.
+  of the app's address. Your repository's name is filled in already.
 - **Kind:** **Web service** for a program that answers requests, in any language, **Static site** for ready-made files.
   For a program without visitors there are **Worker** and **Timer**, and
   [a guide of their own](../02-guides/12-workers-and-timers.md).
@@ -42,7 +47,12 @@ You don't have to wait for it: only the deploy itself needs one of the two.
   [add another](../02-guides/04-deploys-and-rollbacks.md#environments) any time, to try things first.
 - **Size** (not for static sites): leave what is picked. That's S, 512 MB of memory, or in free XS, 256 MB.
 
-The app opens on **First steps**. It already has its address, which answers 404 until the first deploy.
+Choose **Create app**, and confirm with your passkey. The app opens on **First steps**. It already has its address, which
+answers 404 until the first deploy.
+
+> [!NOTE]
+> You'd rather give mainset no access at GitHub? Choose **Without a repository**. It's connected later, after its first run,
+> and so it is when the console doesn't ask where your code is.
 
 ## 4. Get the code ready
 
@@ -123,20 +133,17 @@ The site's build has to make a folder with an `index.html` in it, such as `dist`
 do, not even for an app that finds its pages in the browser (React Router, Vue Router).
 [Static sites](../02-guides/02-static-sites.md) says which file is served at which URL.
 
-## 5. Connect the repository, and deploy
+## 5. Add the workflow file, and deploy
 
-The app's **First steps** lead you through it, in one of two ways. If they begin with **Connect GitHub**, take the first:
-it's shorter. If they don't, or you'd rather give mainset no access at GitHub, take the second.
+The app's **First steps** lead you through it.
 
 ### With the GitHub App
 
-1. **Connect GitHub.** Sign in there, and say yes to mainset's app. It sees which repositories you choose, and writes on
-   their pull requests: [what it may do](../02-guides/03-releases-from-ci.md#what-the-github-app-may-do).
-2. Back in the console, pick the repository. If it isn't in the list, open **Choose repositories at GitHub**, give mainset's
-   app that repository, and come back: the list is read again by itself.
-3. Check the **Production branch**, choose **Connect**, and confirm with your passkey.
-4. **Add the workflow.** It opens GitHub's page for a new file, already filled in with
-   [the file below](#the-workflow-file). Look at it, and commit it to that branch.
+You picked the repository as you created the app, so one step is left: **Add the workflow**. It opens GitHub's page for a new
+file, already filled in with [the file below](#the-workflow-file). Look at it, and commit it to your production branch.
+
+If you created the app without a repository, **First steps** may begin with **Connect GitHub**. You sign in and pick it there,
+then.
 
 The commit starts the first run, and that one deploys. If your workspace can't run apps yet, the run fails with
 `access_required`: once it's free or has access, open the run on GitHub and choose **Re-run jobs** → **Re-run all jobs**.

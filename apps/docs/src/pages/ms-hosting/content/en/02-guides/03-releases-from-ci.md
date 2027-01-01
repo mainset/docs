@@ -146,24 +146,28 @@ It takes an owner of the workspace with a [confirmed email](../03-reference/01-e
 You sign in to GitHub, and pick the repository from a list. No run has to fail first, and
 [pull requests get a comment](./15-previews.md#a-comment-with-the-address) with their preview's address.
 
-1. The app → **CI**, or **First steps** in a new app → **Connect GitHub**. Sign in there, and say yes to mainset's app.
+1. Sign in to GitHub, and say yes to mainset's app:
+   - **For a new app:** **New app** → **GitHub** → **Continue to GitHub**.
+   - **For one that is there:** the app → **CI** → **Connect GitHub**.
 2. Pick the repository. The list has those that mainset may see and you can push to. If yours is missing, open
    **Choose repositories at GitHub**, and come back: the list is read again by itself.
-3. Check the **Production branch**, choose **Connect**, and confirm with your passkey.
+3. Check the **Production branch**, choose **Create app** or **Connect**, and confirm with your passkey.
 4. **Add the workflow** opens GitHub's page for a new file, already filled in. Look at it, and commit it to that branch. The
    commit starts the first run.
 
-You have half an hour to pick. After that, connect GitHub again.
+A new app and its connection are made together. If one of them can't be, neither is, and nothing has to be cleaned up.
 
-If the console shows no **Connect GitHub**, connect the repository [without the App](#without-the-github-app).
+You have half an hour to pick. After that, sign in to GitHub again.
+
+If the console shows neither of the two, connect the repository [without the App](#without-the-github-app).
 
 **A repository isn't in the list?**
 
 - mainset's app isn't on it. At GitHub, under **Choose repositories at GitHub**, you say which ones it may see. In an
   organization, an owner of it may have to agree.
 - You can't push to it, or it's archived.
-- Your organization asks for its own sign-in (SAML). Sign in to it at `github.com/orgs/<its name>/sso`, then connect GitHub
-  again.
+- Your organization asks for its own sign-in (SAML). Sign in to it at `github.com/orgs/<its name>/sso`, then to GitHub from
+  the console again.
 - You can push to more than 1,000. The list ends there.
 
 The way without the App works for each of them, if you can add the workflow file.
