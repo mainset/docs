@@ -1,0 +1,3810 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "msAuth",
+    "version": "1",
+    "description": "People sign up and in to your app, and msAuth keeps them: the passwords, the sessions, the emails. You draw the pages.\n\nAn app is named by its id, in the path: `/apps/{app_id}`. Its users are in no other app. Most of it takes no key: whoever calls it is signing in. What is about one person takes their access token, and what only your server may do takes the secret key.\n\n**From your server, say whose request it is.** The limits count addresses, and all your users would share your server’s. Send the secret key with each request, and the person’s address in `X-Ms-Client-Ip`. Without the key that header says nothing.\n\n[API basics](https://mainset.io/en/docs/api) has what all our APIs share: lists, errors, and what may change. For programs, all of this is in [one file](https://api.mainset.io/auth/v1/openapi.json)."
+  },
+  "servers": [
+    {
+      "url": "https://api.mainset.io/auth/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Signing in",
+      "description": "With an email address and a password, and what comes after: new tokens, and signing out."
+    },
+    {
+      "name": "Signing in with a provider",
+      "description": "With Google today. The browser goes there and comes back with a code, and `POST /token` makes a session of it."
+    },
+    {
+      "name": "The signed-in user",
+      "description": "Themselves, where they are signed in, and what happened to their account."
+    },
+    {
+      "name": "Links in emails",
+      "description": "They confirm an address, or set a new password. Each opens a page of yours, which sends us what is in the link."
+    },
+    {
+      "name": "Your server",
+      "description": "With the secret key. What it does to a user is in the workspace’s log, in the console under **Members** → **History**."
+    },
+    {
+      "name": "Public keys",
+      "description": "To check an access token without asking us."
+    }
+  ],
+  "paths": {
+    "/.well-known/jwks.json": {
+      "get": {
+        "operationId": "getJwks",
+        "summary": "Get the public keys",
+        "description": "What your server checks access tokens with, without asking us each time. A JWKS, as RFC 7517 has it: any JWT library reads it. Ask for it again every few minutes, and when a token has a `kid` that isn’t in it: the keys change.",
+        "tags": [
+          "Public keys"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "keys": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kid": {
+                            "type": "string",
+                            "description": "Its id, which a token has in its header",
+                            "examples": [
+                              "sig_5w8x1y4z7a0b3c6d9f2g5h8j1k"
+                            ]
+                          },
+                          "kty": {
+                            "type": "string",
+                            "description": "The kind of key",
+                            "examples": [
+                              "EC"
+                            ]
+                          },
+                          "crv": {
+                            "type": "string",
+                            "description": "The curve",
+                            "examples": [
+                              "P-256"
+                            ]
+                          },
+                          "x": {
+                            "type": "string",
+                            "description": "The point on it",
+                            "examples": [
+                              "MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPAqv7D4"
+                            ]
+                          },
+                          "y": {
+                            "type": "string",
+                            "description": "The point on it",
+                            "examples": [
+                              "4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM"
+                            ]
+                          },
+                          "alg": {
+                            "type": "string",
+                            "description": "What it signs with",
+                            "examples": [
+                              "ES256"
+                            ]
+                          },
+                          "use": {
+                            "type": "string",
+                            "description": "What it’s for",
+                            "examples": [
+                              "sig"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kid",
+                          "kty",
+                          "crv",
+                          "x",
+                          "y",
+                          "alg",
+                          "use"
+                        ]
+                      },
+                      "maxItems": 10,
+                      "description": "All that a good token may be signed with"
+                    }
+                  },
+                  "required": [
+                    "keys"
+                  ],
+                  "description": "The public keys"
+                },
+                "example": {
+                  "keys": [
+                    {
+                      "kid": "sig_5w8x1y4z7a0b3c6d9f2g5h8j1k",
+                      "kty": "EC",
+                      "crv": "P-256",
+                      "x": "MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPAqv7D4",
+                      "y": "4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM",
+                      "alg": "ES256",
+                      "use": "sig"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/settings": {
+      "get": {
+        "operationId": "getApp",
+        "summary": "Get the app’s sign-in settings",
+        "description": "What a sign-in form needs to know. Anybody may ask: there is nothing secret in it.",
+        "tags": [
+          "Signing in"
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/App"
+                },
+                "example": {
+                  "id": "app_3h8k2m7q9r4t1v6w0x5y8z2b7c",
+                  "object": "app",
+                  "name": "Acme",
+                  "auth_methods": {
+                    "password": {
+                      "min_length": 10,
+                      "require_email_verification": false
+                    },
+                    "google": {}
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/sign-up": {
+      "post": {
+        "operationId": "signUp",
+        "summary": "Sign somebody up",
+        "description": "With an email address and a password. They are signed in at once: `201`, and the session. In an app that asks them to confirm their address first, nobody is: `202`.\n\nWe email them the link that confirms it, if the app has a page for that.",
+        "tags": [
+          "Signing in"
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "minLength": 3,
+                    "maxLength": 254,
+                    "description": "Their address. It’s kept in lower case",
+                    "examples": [
+                      "ann@example.com"
+                    ]
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "description": "As they typed it. How long it has to be at least, the app’s settings say: `GET /settings`",
+                    "examples": [
+                      "correct horse battery"
+                    ]
+                  },
+                  "remember_me": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "`true`: the session lasts 30 days, and `false`: one day. The app may be set to other times",
+                    "examples": [
+                      true
+                    ]
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "email": "ann@example.com",
+                "password": "correct horse battery",
+                "remember_me": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedSession"
+                },
+                "example": {
+                  "id": "ses_7t2v9w4x1y6z3a8b5c0d2f4g6h",
+                  "object": "session",
+                  "auth_method": "password",
+                  "second_factor": null,
+                  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0",
+                  "created_at": "2027-01-14T18:05:12.000Z",
+                  "last_refreshed_at": "2027-01-14T18:19:40.000Z",
+                  "expires_at": "2027-02-13T18:05:12.000Z",
+                  "current": true,
+                  "user": {
+                    "id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                    "object": "user",
+                    "email": "ann@example.com",
+                    "email_verified": true,
+                    "has_password": true,
+                    "created_at": "2027-01-01T09:30:00.000Z",
+                    "last_sign_in_at": "2027-01-14T18:05:12.000Z",
+                    "disabled": false
+                  },
+                  "token_type": "Bearer",
+                  "access_token": "eyJ…",
+                  "access_token_expires_at": "2027-01-14T18:34:40.000Z",
+                  "refresh_token": "ms_rt_…"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignUp"
+                },
+                "example": {
+                  "object": "sign_up",
+                  "status": "verification_required"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`weak_password`: The password is too short for this app, or too long. `details.min_length` and `details.max_length` say how long it may be",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "weak_password"
+            ]
+          },
+          "403": {
+            "description": "`method_disabled`: The app doesn’t have this way to sign in turned on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "method_disabled"
+            ]
+          },
+          "409": {
+            "description": "`email_taken`: There is an account with this address. Only an app that doesn’t ask people to confirm their address says so",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "email_taken"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/sign-in": {
+      "post": {
+        "operationId": "signIn",
+        "summary": "Sign somebody in",
+        "description": "With an email address and a password. Only a `session` is somebody signed in: look at `object`.",
+        "tags": [
+          "Signing in"
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "minLength": 3,
+                    "maxLength": 254,
+                    "description": "Their address. It’s kept in lower case",
+                    "examples": [
+                      "ann@example.com"
+                    ]
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "description": "As they typed it",
+                    "examples": [
+                      "correct horse battery"
+                    ]
+                  },
+                  "remember_me": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "`true`: the session lasts 30 days, and `false`: one day. The app may be set to other times",
+                    "examples": [
+                      true
+                    ]
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "email": "ann@example.com",
+                "password": "correct horse battery",
+                "remember_me": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/IssuedSession"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MfaChallenge"
+                    }
+                  ]
+                },
+                "example": {
+                  "id": "ses_7t2v9w4x1y6z3a8b5c0d2f4g6h",
+                  "object": "session",
+                  "auth_method": "password",
+                  "second_factor": null,
+                  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0",
+                  "created_at": "2027-01-14T18:05:12.000Z",
+                  "last_refreshed_at": "2027-01-14T18:19:40.000Z",
+                  "expires_at": "2027-02-13T18:05:12.000Z",
+                  "current": true,
+                  "user": {
+                    "id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                    "object": "user",
+                    "email": "ann@example.com",
+                    "email_verified": true,
+                    "has_password": true,
+                    "created_at": "2027-01-01T09:30:00.000Z",
+                    "last_sign_in_at": "2027-01-14T18:05:12.000Z",
+                    "disabled": false
+                  },
+                  "token_type": "Bearer",
+                  "access_token": "eyJ…",
+                  "access_token_expires_at": "2027-01-14T18:34:40.000Z",
+                  "refresh_token": "ms_rt_…"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`invalid_credentials`: The address or the password is wrong. It’s the same answer for an address without an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_credentials"
+            ]
+          },
+          "403": {
+            "description": "`method_disabled`: The app doesn’t have this way to sign in turned on\n\n`user_disabled`: Your app has locked this user out\n\n`email_not_verified`: They have to confirm their address before they can sign in: the link is in the email we sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "method_disabled",
+              "user_disabled",
+              "email_not_verified"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/token": {
+      "post": {
+        "operationId": "getTokens",
+        "summary": "Refresh a session, or finish a sign-in with a provider",
+        "description": "With a refresh token: new tokens for the same session. With the `code` that your page was opened with: the session of whoever came back from the provider.\n\n**A refresh token works once.** One that comes again more than ten seconds later was stolen, or so it seems, and its session ends. Refresh one at a time, and share what comes back.",
+        "tags": [
+          "Signing in"
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "grant_type": {
+                    "type": "string",
+                    "enum": [
+                      "refresh_token",
+                      "authorization_code"
+                    ],
+                    "description": "`refresh_token`: new tokens for a session. `authorization_code`: a session for somebody who comes back from a provider"
+                  },
+                  "refresh_token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "description": "Needed with `refresh_token`: the last one this session got. Each works once"
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "description": "Needed with `authorization_code`: the `code` your page was opened with. It works once, within 60 seconds"
+                  },
+                  "code_verifier": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "Needed with `authorization_code`: what the `code_challenge` was made of (PKCE)"
+                  },
+                  "redirect_uri": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048,
+                    "description": "Needed with `authorization_code`: the same as when the sign-in began"
+                  }
+                },
+                "required": [
+                  "grant_type"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "grant_type": "refresh_token",
+                "refresh_token": "ms_rt_…"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/IssuedSession"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MfaChallenge"
+                    }
+                  ]
+                },
+                "example": {
+                  "id": "ses_7t2v9w4x1y6z3a8b5c0d2f4g6h",
+                  "object": "session",
+                  "auth_method": "password",
+                  "second_factor": null,
+                  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0",
+                  "created_at": "2027-01-14T18:05:12.000Z",
+                  "last_refreshed_at": "2027-01-14T18:19:40.000Z",
+                  "expires_at": "2027-02-13T18:05:12.000Z",
+                  "current": true,
+                  "user": {
+                    "id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                    "object": "user",
+                    "email": "ann@example.com",
+                    "email_verified": true,
+                    "has_password": true,
+                    "created_at": "2027-01-01T09:30:00.000Z",
+                    "last_sign_in_at": "2027-01-14T18:05:12.000Z",
+                    "disabled": false
+                  },
+                  "token_type": "Bearer",
+                  "access_token": "eyJ…",
+                  "access_token_expires_at": "2027-01-14T18:34:40.000Z",
+                  "refresh_token": "ms_rt_…"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_grant`: The refresh token or the code is used, over, or not this app’s: sign them in again. Not with `details.reason: \"concurrent_refresh\"`: another tab has just refreshed the same session, which goes on with the tokens it got",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_grant"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/sign-out": {
+      "post": {
+        "operationId": "signOut",
+        "summary": "Sign somebody out",
+        "description": "Ends the session of the refresh token, or of the access token in the `Authorization` header. One that is over already is no error. After a `500` it may still be open: ask again.",
+        "tags": [
+          "Signing in"
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refresh_token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "description": "The session’s. Without it, the session of the access token in the `Authorization` header ends",
+                    "examples": [
+                      "ms_rt_…"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "refresh_token": "ms_rt_…"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/me": {
+      "get": {
+        "operationId": "getMe",
+        "summary": "Get the signed-in user",
+        "tags": [
+          "The signed-in user"
+        ],
+        "security": [
+          {
+            "accessToken": [
+              "person"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                },
+                "example": {
+                  "id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                  "object": "user",
+                  "email": "ann@example.com",
+                  "email_verified": true,
+                  "has_password": true,
+                  "created_at": "2027-01-01T09:30:00.000Z",
+                  "last_sign_in_at": "2027-01-14T18:05:12.000Z",
+                  "disabled": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`access_token_required`: No access token was sent: nobody is signed in\n\n`invalid_token`: The access token is over, or its session has ended. Refresh the session, and try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "access_token_required",
+              "invalid_token"
+            ]
+          },
+          "404": {
+            "description": "`user_not_found`: The app has no user with this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "user_not_found"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/sessions": {
+      "get": {
+        "operationId": "listSessions",
+        "summary": "List their sessions",
+        "description": "Those that are open, the newest first. What a page “Your devices” shows.",
+        "tags": [
+          "The signed-in user"
+        ],
+        "security": [
+          {
+            "accessToken": [
+              "person"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "`next_cursor` of the page before. Left out: the first page",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many at most",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "list"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Session"
+                      },
+                      "maxItems": 100,
+                      "description": "This page’s"
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "Whether another page follows"
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The `cursor` of the next page. `null` on the last one"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data",
+                    "has_more",
+                    "next_cursor"
+                  ]
+                },
+                "example": {
+                  "object": "list",
+                  "data": [
+                    {
+                      "id": "ses_7t2v9w4x1y6z3a8b5c0d2f4g6h",
+                      "object": "session",
+                      "auth_method": "password",
+                      "second_factor": null,
+                      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0",
+                      "created_at": "2027-01-14T18:05:12.000Z",
+                      "last_refreshed_at": "2027-01-14T18:19:40.000Z",
+                      "expires_at": "2027-02-13T18:05:12.000Z",
+                      "current": true
+                    }
+                  ],
+                  "has_more": false,
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_cursor`: The `cursor` isn’t a `next_cursor` of this list. Begin again without one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_cursor"
+            ]
+          },
+          "401": {
+            "description": "`access_token_required`: No access token was sent: nobody is signed in\n\n`invalid_token`: The access token is over, or its session has ended. Refresh the session, and try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "access_token_required",
+              "invalid_token"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "endSessions",
+        "summary": "End their other sessions",
+        "description": "All but the one that asks, or with `include_current=true` that one too.",
+        "tags": [
+          "The signed-in user"
+        ],
+        "security": [
+          {
+            "accessToken": [
+              "person"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          },
+          {
+            "name": "include_current",
+            "in": "query",
+            "required": false,
+            "description": "Whether the session that asks ends too",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "`access_token_required`: No access token was sent: nobody is signed in\n\n`invalid_token`: The access token is over, or its session has ended. Refresh the session, and try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "access_token_required",
+              "invalid_token"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/sessions/{session_id}": {
+      "delete": {
+        "operationId": "endSession",
+        "summary": "End one of their sessions",
+        "tags": [
+          "The signed-in user"
+        ],
+        "security": [
+          {
+            "accessToken": [
+              "person"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "description": "The session’s id",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "ses_7t2v9w4x1y6z3a8b5c0d2f4g6h"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "`access_token_required`: No access token was sent: nobody is signed in\n\n`invalid_token`: The access token is over, or its session has ended. Refresh the session, and try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "access_token_required",
+              "invalid_token"
+            ]
+          },
+          "404": {
+            "description": "`session_not_found`: They have no open session with this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "session_not_found"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/email-verification": {
+      "post": {
+        "operationId": "sendVerificationEmail",
+        "summary": "Email them the link that confirms their address",
+        "description": "`202`: it’s on its way. `200`: the address is confirmed already, and nothing was sent.\n\nWe send each address three of them an hour at most. Above that the answer is the same, and the last link still works.",
+        "tags": [
+          "Links in emails"
+        ],
+        "security": [
+          {
+            "accessToken": [
+              "person"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "email_verification"
+                    },
+                    "status": {
+                      "type": "string",
+                      "const": "already_verified",
+                      "description": "There is nothing to do"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "status"
+                  ],
+                  "description": "What became of it"
+                },
+                "example": {
+                  "object": "email_verification",
+                  "status": "already_verified"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "email_verification"
+                    },
+                    "status": {
+                      "type": "string",
+                      "const": "requested",
+                      "description": "The email is on its way"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "status"
+                  ],
+                  "description": "What became of it"
+                },
+                "example": {
+                  "object": "email_verification",
+                  "status": "requested"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`email_verification_not_configured`: The app has no page to confirm an address yet. Set its address in the console",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "email_verification_not_configured"
+            ]
+          },
+          "401": {
+            "description": "`access_token_required`: No access token was sent: nobody is signed in\n\n`invalid_token`: The access token is over, or its session has ended. Refresh the session, and try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "access_token_required",
+              "invalid_token"
+            ]
+          },
+          "404": {
+            "description": "`user_not_found`: The app has no user with this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "user_not_found"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/email-verification/confirm": {
+      "post": {
+        "operationId": "confirmEmail",
+        "summary": "Confirm an address",
+        "description": "For your page that the link opens. The link alone shows who reads the emails of this address, and not that the account is theirs: somebody else may have signed up with it. So one more thing is needed. Send one of these:\n\n- the access token of the same user, in `Authorization: Bearer …`\n- `password`, the account’s\n- `new_password`. Whoever was in the account before is out then\n\nWithout any of them the answer is `403 password_required`, and the link goes on working. It’s good for a day.",
+        "tags": [
+          "Links in emails"
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "description": "From the link in the email: what its `?token=` says",
+                    "examples": [
+                      "pZ3v…"
+                    ]
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "description": "The account’s, when nobody is signed in to it"
+                  },
+                  "new_password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "description": "Or a new one. It ends the account’s sessions, and the old password"
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "token": "pZ3v…"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                },
+                "example": {
+                  "id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                  "object": "user",
+                  "email": "ann@example.com",
+                  "email_verified": true,
+                  "has_password": true,
+                  "created_at": "2027-01-01T09:30:00.000Z",
+                  "last_sign_in_at": "2027-01-14T18:05:12.000Z",
+                  "disabled": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_link`: The link is used, replaced by a newer one, or too old. Send them a new one\n\n`weak_password`: The password is too short for this app, or too long. `details.min_length` and `details.max_length` say how long it may be",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_link",
+              "weak_password"
+            ]
+          },
+          "401": {
+            "description": "`invalid_credentials`: The address or the password is wrong. It’s the same answer for an address without an account\n\n`invalid_token`: The access token is over, or its session has ended. Refresh the session, and try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_credentials",
+              "invalid_token"
+            ]
+          },
+          "403": {
+            "description": "`password_required`: The link is good, and doesn’t show that the account is theirs. Ask for its password, or for a new one: `details.email` says whose it is\n\n`too_many_attempts`: Five wrong passwords with this link. It takes only a new password now\n\n`method_disabled`: The app doesn’t have this way to sign in turned on\n\n`user_disabled`: Your app has locked this user out",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "password_required",
+              "too_many_attempts",
+              "method_disabled",
+              "user_disabled"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/password-reset": {
+      "post": {
+        "operationId": "requestPasswordReset",
+        "summary": "Email somebody a link for a new password",
+        "description": "The answer is the same whether or not there is an account with this address: say on your page that the email is on its way, if there is one. The link works for 30 minutes, and only the newest one.",
+        "tags": [
+          "Links in emails"
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "minLength": 3,
+                    "maxLength": 254,
+                    "description": "Their address. It’s kept in lower case",
+                    "examples": [
+                      "ann@example.com"
+                    ]
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "email": "ann@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "password_reset"
+                    },
+                    "status": {
+                      "type": "string",
+                      "const": "requested",
+                      "description": "If they have an account, the email is on its way"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "status"
+                  ],
+                  "description": "What became of it"
+                },
+                "example": {
+                  "object": "password_reset",
+                  "status": "requested"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`password_reset_not_configured`: The app has no page for a new password yet. Set its address in the console",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "password_reset_not_configured"
+            ]
+          },
+          "403": {
+            "description": "`method_disabled`: The app doesn’t have this way to sign in turned on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "method_disabled"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/password-reset/check": {
+      "post": {
+        "operationId": "checkPasswordReset",
+        "summary": "Ask whether such a link still works",
+        "description": "For your page that it opens, before somebody types a new password there. The link isn’t used up.",
+        "tags": [
+          "Links in emails"
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "description": "From the link in the email: what its `?token=` says",
+                    "examples": [
+                      "pZ3v…"
+                    ]
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "token": "pZ3v…"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "password_reset"
+                    },
+                    "status": {
+                      "type": "string",
+                      "const": "link_valid",
+                      "description": "The link still works"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "status"
+                  ],
+                  "description": "What became of it"
+                },
+                "example": {
+                  "object": "password_reset",
+                  "status": "link_valid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_link`: The link is used, replaced by a newer one, or too old. Send them a new one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_link"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/password-reset/confirm": {
+      "post": {
+        "operationId": "confirmPasswordReset",
+        "summary": "Set the new password",
+        "description": "All their sessions end, and their address counts as confirmed: the link came there. Sign them in with the new password next.",
+        "tags": [
+          "Links in emails"
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "description": "From the link in the email: what its `?token=` says",
+                    "examples": [
+                      "pZ3v…"
+                    ]
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "description": "As they typed it. How long it has to be at least, the app’s settings say: `GET /settings`",
+                    "examples": [
+                      "correct horse battery"
+                    ]
+                  }
+                },
+                "required": [
+                  "token",
+                  "password"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "token": "pZ3v…",
+                "password": "correct horse battery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "password_reset"
+                    },
+                    "status": {
+                      "type": "string",
+                      "const": "password_updated",
+                      "description": "They have the new password"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "status"
+                  ],
+                  "description": "What became of it"
+                },
+                "example": {
+                  "object": "password_reset",
+                  "status": "password_updated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_link`: The link is used, replaced by a newer one, or too old. Send them a new one\n\n`weak_password`: The password is too short for this app, or too long. `details.min_length` and `details.max_length` say how long it may be",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_link",
+              "weak_password"
+            ]
+          },
+          "403": {
+            "description": "`method_disabled`: The app doesn’t have this way to sign in turned on\n\n`user_disabled`: Your app has locked this user out",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "method_disabled",
+              "user_disabled"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/oauth/{provider}/authorize": {
+      "get": {
+        "operationId": "startProviderSignIn",
+        "summary": "Send somebody to a provider",
+        "description": "For a browser, not for your server: open this address, and they come back to your `redirect_uri` with a `code`, or with an `error`. `POST /token` makes a session of the code.",
+        "tags": [
+          "Signing in with a provider"
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          },
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "description": "Who they sign in with. Today there is `google`",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "google"
+              ]
+            }
+          },
+          {
+            "name": "redirect_uri",
+            "in": "query",
+            "required": true,
+            "description": "Your page they come back to. One of the app’s allowed redirect URLs, letter for letter",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "examples": [
+                "https://shop.example.com/signed-in"
+              ]
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Comes back as it is. Make it random, keep it in this browser, and compare the two: otherwise somebody else’s sign-in may end in this one",
+            "schema": {
+              "type": "string",
+              "maxLength": 512,
+              "examples": [
+                "x7Gq…"
+              ]
+            }
+          },
+          {
+            "name": "code_challenge",
+            "in": "query",
+            "required": true,
+            "description": "The SHA-256 of a random text that stays in this browser, in base64url (PKCE, RFC 7636)",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "examples": [
+                "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+              ]
+            }
+          },
+          {
+            "name": "code_challenge_method",
+            "in": "query",
+            "required": false,
+            "description": "`S256`, and no other",
+            "schema": {
+              "type": "string",
+              "maxLength": 16,
+              "default": "S256"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Found",
+            "headers": {
+              "Location": {
+                "description": "The provider’s own page",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_redirect_uri`: `redirect_uri` isn’t one of the app’s allowed redirect URLs, letter for letter\n\n`invalid_code_challenge`: `code_challenge` isn’t an S256 one (43 characters of base64url), or `code_challenge_method` isn’t `S256`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_redirect_uri",
+              "invalid_code_challenge"
+            ]
+          },
+          "403": {
+            "description": "`method_disabled`: The app doesn’t have this way to sign in turned on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "method_disabled"
+            ]
+          },
+          "404": {
+            "description": "`unknown_provider`: There is no such provider. Today there is `google`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "unknown_provider"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/oauth/{provider}/callback": {
+      "get": {
+        "operationId": "finishProviderSignIn",
+        "summary": "Where the provider sends them back to",
+        "description": "Nothing of yours calls it. It’s the address to give the provider: the console shows it in full. It sends the browser on to your page.",
+        "tags": [
+          "Signing in with a provider"
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          },
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "description": "Who they sign in with. Today there is `google`",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "google"
+              ]
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "The provider sends back what we gave it",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "description": "The provider’s. It isn’t the one that your page gets",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "description": "The provider’s, instead of a `code`",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Found",
+            "headers": {
+              "Location": {
+                "description": "Your `redirect_uri`, with `code` and your `state`. Or with `error`: `access_denied`, `email_not_verified`, `user_disabled`, `method_disabled`, `provider_error` or `invalid_request`",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_state`: They took more than ten minutes at the provider, or came back with the same link twice. Start again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_state"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/security-events": {
+      "get": {
+        "operationId": "listSecurityEvents",
+        "summary": "List what happened to their account",
+        "description": "The newest first. Each is kept for 400 days. What a page “Recent activity” shows, so that they see a sign-in that wasn’t theirs.",
+        "tags": [
+          "The signed-in user"
+        ],
+        "security": [
+          {
+            "accessToken": [
+              "person"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "`next_cursor` of the page before. Left out: the first page",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many at most",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "list"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SecurityEvent"
+                      },
+                      "maxItems": 100,
+                      "description": "This page’s"
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "Whether another page follows"
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The `cursor` of the next page. `null` on the last one"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data",
+                    "has_more",
+                    "next_cursor"
+                  ]
+                },
+                "example": {
+                  "object": "list",
+                  "data": [
+                    {
+                      "id": "sev_0b9f6a525c1e4f0e9d533f2f6a1c7e10",
+                      "object": "security_event",
+                      "created_at": "2027-01-14T18:05:12.000Z",
+                      "ip": "203.0.113.24",
+                      "client": {
+                        "browser": "Firefox",
+                        "os": "macOS"
+                      },
+                      "type": "user.signed_in",
+                      "data": {
+                        "session_id": "ses_7t2v9w4x1y6z3a8b5c0d2f4g6h",
+                        "auth_method": "password"
+                      }
+                    }
+                  ],
+                  "has_more": false,
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_cursor`: The `cursor` isn’t a `next_cursor` of this list. Begin again without one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_cursor"
+            ]
+          },
+          "401": {
+            "description": "`access_token_required`: No access token was sent: nobody is signed in\n\n`invalid_token`: The access token is over, or its session has ended. Refresh the session, and try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "access_token_required",
+              "invalid_token"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/admin/introspect": {
+      "post": {
+        "operationId": "introspectToken",
+        "summary": "Check an access token",
+        "description": "Whether it’s good right now. Checked with the public keys alone, a token is good until it’s over. Asked here, it isn’t once the session has ended. In the shape of RFC 7662.\n\nIt has a limit of its own, high enough to ask on each of your requests.",
+        "tags": [
+          "Your server"
+        ],
+        "security": [
+          {
+            "secretKey": [
+              "server"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "description": "The access token that your server got",
+                    "examples": [
+                      "eyJ…"
+                    ]
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "token": "eyJ…"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "active": {
+                      "type": "boolean",
+                      "description": "Whether the token is good right now. `false`: it’s over, its session has ended, or it isn’t this app’s. Nothing else is said then",
+                      "examples": [
+                        true
+                      ]
+                    },
+                    "sub": {
+                      "type": "string",
+                      "description": "The user’s id",
+                      "examples": [
+                        "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+                      ]
+                    },
+                    "sid": {
+                      "type": "string",
+                      "description": "The session’s id",
+                      "examples": [
+                        "ses_7t2v9w4x1y6z3a8b5c0d2f4g6h"
+                      ]
+                    },
+                    "iat": {
+                      "type": "integer",
+                      "description": "When it was made, in seconds since 1970",
+                      "examples": [
+                        1799950780
+                      ]
+                    },
+                    "exp": {
+                      "type": "integer",
+                      "description": "When it’s over, in seconds since 1970",
+                      "examples": [
+                        1799951680
+                      ]
+                    },
+                    "user": {
+                      "$ref": "#/components/schemas/User",
+                      "description": "The user, as they are now",
+                      "examples": [
+                        {
+                          "id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                          "object": "user",
+                          "email": "ann@example.com",
+                          "email_verified": true,
+                          "has_password": true,
+                          "created_at": "2027-01-01T09:30:00.000Z",
+                          "last_sign_in_at": "2027-01-14T18:05:12.000Z",
+                          "disabled": false
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "active"
+                  ],
+                  "description": "What there is to know of an access token"
+                },
+                "example": {
+                  "active": true,
+                  "sub": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                  "sid": "ses_7t2v9w4x1y6z3a8b5c0d2f4g6h",
+                  "iat": 1799950780,
+                  "exp": 1799951680,
+                  "user": {
+                    "id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                    "object": "user",
+                    "email": "ann@example.com",
+                    "email_verified": true,
+                    "has_password": true,
+                    "created_at": "2027-01-01T09:30:00.000Z",
+                    "last_sign_in_at": "2027-01-14T18:05:12.000Z",
+                    "disabled": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`api_key_required`: Only your server can do this, and no secret key was sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "api_key_required"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/admin/users": {
+      "get": {
+        "operationId": "listUsers",
+        "summary": "List users",
+        "description": "The newest first.",
+        "tags": [
+          "Your server"
+        ],
+        "security": [
+          {
+            "secretKey": [
+              "server"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "`next_cursor` of the page before. Left out: the first page",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many at most",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "list"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/User"
+                      },
+                      "maxItems": 100,
+                      "description": "This page’s"
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "Whether another page follows"
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The `cursor` of the next page. `null` on the last one"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data",
+                    "has_more",
+                    "next_cursor"
+                  ]
+                },
+                "example": {
+                  "object": "list",
+                  "data": [
+                    {
+                      "id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                      "object": "user",
+                      "email": "ann@example.com",
+                      "email_verified": true,
+                      "has_password": true,
+                      "created_at": "2027-01-01T09:30:00.000Z",
+                      "last_sign_in_at": "2027-01-14T18:05:12.000Z",
+                      "disabled": false
+                    }
+                  ],
+                  "has_more": false,
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_cursor`: The `cursor` isn’t a `next_cursor` of this list. Begin again without one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_cursor"
+            ]
+          },
+          "401": {
+            "description": "`api_key_required`: Only your server can do this, and no secret key was sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "api_key_required"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/admin/users/{user_id}": {
+      "get": {
+        "operationId": "getUser",
+        "summary": "Get a user",
+        "tags": [
+          "Your server"
+        ],
+        "security": [
+          {
+            "secretKey": [
+              "server"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "description": "The user’s id",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                },
+                "example": {
+                  "id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                  "object": "user",
+                  "email": "ann@example.com",
+                  "email_verified": true,
+                  "has_password": true,
+                  "created_at": "2027-01-01T09:30:00.000Z",
+                  "last_sign_in_at": "2027-01-14T18:05:12.000Z",
+                  "disabled": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`api_key_required`: Only your server can do this, and no secret key was sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "api_key_required"
+            ]
+          },
+          "404": {
+            "description": "`user_not_found`: The app has no user with this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "user_not_found"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateUser",
+        "summary": "Lock a user out, or let them in again",
+        "tags": [
+          "Your server"
+        ],
+        "security": [
+          {
+            "secretKey": [
+              "server"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "description": "The user’s id",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "disabled": {
+                    "type": "boolean",
+                    "description": "`true`: they can’t sign in, and their sessions end now. `false`: they can sign in again",
+                    "examples": [
+                      true
+                    ]
+                  }
+                },
+                "required": [
+                  "disabled"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "disabled": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                },
+                "example": {
+                  "id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                  "object": "user",
+                  "email": "ann@example.com",
+                  "email_verified": true,
+                  "has_password": true,
+                  "created_at": "2027-01-01T09:30:00.000Z",
+                  "last_sign_in_at": "2027-01-14T18:05:12.000Z",
+                  "disabled": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`api_key_required`: Only your server can do this, and no secret key was sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "api_key_required"
+            ]
+          },
+          "404": {
+            "description": "`user_not_found`: The app has no user with this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "user_not_found"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteUser",
+        "summary": "Delete a user",
+        "description": "For your “Delete my account”. It’s final: their sessions and how they signed in go too, and the same address can sign up again, as somebody new.\n\nAn app deletes 60 users an hour at most, with all of its keys together. Above that the answer is `429`, nobody is deleted, and the owners of its workspace get an email: somebody else may have the key.",
+        "tags": [
+          "Your server"
+        ],
+        "security": [
+          {
+            "secretKey": [
+              "server"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "description": "The user’s id",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "`api_key_required`: Only your server can do this, and no secret key was sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "api_key_required"
+            ]
+          },
+          "404": {
+            "description": "`user_not_found`: The app has no user with this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "user_not_found"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/admin/users/{user_id}/sessions": {
+      "delete": {
+        "operationId": "endUserSessions",
+        "summary": "Sign a user out everywhere",
+        "description": "All their sessions end. An access token that they have is good until it’s over, for whoever checks it with the public keys alone.",
+        "tags": [
+          "Your server"
+        ],
+        "security": [
+          {
+            "secretKey": [
+              "server"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "description": "The user’s id",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "`api_key_required`: Only your server can do this, and no secret key was sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "api_key_required"
+            ]
+          },
+          "404": {
+            "description": "`user_not_found`: The app has no user with this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "user_not_found"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/apps/{app_id}/admin/users/{user_id}/security-events": {
+      "get": {
+        "operationId": "listUserSecurityEvents",
+        "summary": "List what happened to a user’s account",
+        "description": "The newest first. Each is kept for 400 days, or until the user is deleted: nobody can read it after that.",
+        "tags": [
+          "Your server"
+        ],
+        "security": [
+          {
+            "secretKey": [
+              "server"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "description": "The app’s id. It isn’t secret: your pages have it",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+              ]
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "description": "The user’s id",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "`next_cursor` of the page before. Left out: the first page",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many at most",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "list"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SecurityEvent"
+                      },
+                      "maxItems": 100,
+                      "description": "This page’s"
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "Whether another page follows"
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The `cursor` of the next page. `null` on the last one"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data",
+                    "has_more",
+                    "next_cursor"
+                  ]
+                },
+                "example": {
+                  "object": "list",
+                  "data": [
+                    {
+                      "id": "sev_0b9f6a525c1e4f0e9d533f2f6a1c7e10",
+                      "object": "security_event",
+                      "created_at": "2027-01-14T18:05:12.000Z",
+                      "ip": "203.0.113.24",
+                      "client": {
+                        "browser": "Firefox",
+                        "os": "macOS"
+                      },
+                      "type": "user.signed_in",
+                      "data": {
+                        "session_id": "ses_7t2v9w4x1y6z3a8b5c0d2f4g6h",
+                        "auth_method": "password"
+                      }
+                    }
+                  ],
+                  "has_more": false,
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_cursor`: The `cursor` isn’t a `next_cursor` of this list. Begin again without one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_cursor"
+            ]
+          },
+          "401": {
+            "description": "`api_key_required`: Only your server can do this, and no secret key was sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "api_key_required"
+            ]
+          },
+          "404": {
+            "description": "`user_not_found`: The app has no user with this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "user_not_found"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "App": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id",
+            "examples": [
+              "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "app"
+          },
+          "name": {
+            "type": "string",
+            "description": "What its owner calls it. Its emails are from this name",
+            "examples": [
+              "Acme"
+            ]
+          },
+          "auth_methods": {
+            "type": "object",
+            "properties": {
+              "password": {
+                "type": "object",
+                "properties": {
+                  "min_length": {
+                    "type": "integer",
+                    "description": "The fewest characters a password may have",
+                    "examples": [
+                      10
+                    ]
+                  },
+                  "require_email_verification": {
+                    "type": "boolean",
+                    "description": "Whether somebody has to confirm their address before they can sign in. A sign-up answers a `sign_up` then, and no session",
+                    "examples": [
+                      false
+                    ]
+                  }
+                },
+                "required": [
+                  "min_length",
+                  "require_email_verification"
+                ],
+                "description": "With an email address and a password",
+                "examples": [
+                  {
+                    "min_length": 10,
+                    "require_email_verification": false
+                  }
+                ]
+              },
+              "google": {
+                "type": "object",
+                "properties": {},
+                "description": "With a Google account. It has no settings to show",
+                "examples": [
+                  {}
+                ]
+              }
+            },
+            "description": "How people can sign in to it: those that are on. One that is missing is off"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "name",
+          "auth_methods"
+        ],
+        "description": "What anybody may know of an app: enough to draw its sign-in form"
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "The name of what went wrong. It stays the same: switch on it",
+                "examples": [
+                  "validation_failed"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "description": "The same for a person. It may change",
+                "examples": [
+                  "Request is invalid"
+                ]
+              },
+              "request_id": {
+                "type": "string",
+                "description": "The `X-Request-Id` of this answer. Tell it to support",
+                "examples": [
+                  "0b9f6a52-5c1e-4f0e-9d53-3f2f6a1c7e10"
+                ]
+              },
+              "details": {
+                "type": "object",
+                "additionalProperties": {},
+                "description": "What else there is to say, by the code"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ],
+            "description": "What went wrong"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "description": "What every error looks like"
+      },
+      "IssuedSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id, which is the `sid` of its access tokens",
+            "examples": [
+              "ses_7t2v9w4x1y6z3a8b5c0d2f4g6h"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "session"
+          },
+          "auth_method": {
+            "type": "string",
+            "description": "How they signed in: `password`, or the provider, such as `google`",
+            "examples": [
+              "password"
+            ]
+          },
+          "second_factor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "passkey",
+              "recovery_code",
+              null
+            ],
+            "description": "What they confirmed it with besides. `null`: nothing, as in every app for now"
+          },
+          "user_agent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the browser or the app said of itself. Anybody can send any text here: show it as text",
+            "examples": [
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When they signed in",
+            "examples": [
+              "2027-01-14T18:05:12.000Z"
+            ]
+          },
+          "last_refreshed_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it last got new tokens",
+            "examples": [
+              "2027-01-14T18:19:40.000Z"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it ends. Refreshing it doesn’t move that",
+            "examples": [
+              "2027-02-13T18:05:12.000Z"
+            ]
+          },
+          "current": {
+            "type": "boolean",
+            "description": "Whether it’s the one that asks",
+            "examples": [
+              true
+            ]
+          },
+          "user": {
+            "$ref": "#/components/schemas/User",
+            "description": "Who signed in"
+          },
+          "token_type": {
+            "type": "string",
+            "const": "Bearer",
+            "description": "How the access token is sent: `Authorization: Bearer …`"
+          },
+          "access_token": {
+            "type": "string",
+            "description": "What the signed-in person’s requests carry, to us and to your own server. A JWT",
+            "examples": [
+              "eyJ…"
+            ]
+          },
+          "access_token_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When the access token is over. Refresh the session then",
+            "examples": [
+              "2027-01-14T18:34:40.000Z"
+            ]
+          },
+          "refresh_token": {
+            "type": "string",
+            "description": "Gets the session new tokens, once. Keep the one of the last answer",
+            "examples": [
+              "ms_rt_…"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "auth_method",
+          "second_factor",
+          "user_agent",
+          "created_at",
+          "last_refreshed_at",
+          "expires_at",
+          "current",
+          "user",
+          "token_type",
+          "access_token",
+          "access_token_expires_at",
+          "refresh_token"
+        ],
+        "description": "A session, with its tokens. They are only in the answer that makes them: no other shows them again"
+      },
+      "MfaChallenge": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "mfa_challenge"
+          },
+          "ticket": {
+            "type": "string",
+            "description": "What the second step is sent with. It’s good for five minutes",
+            "examples": [
+              "3q2-7w…"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "Until when",
+            "examples": [
+              "2027-01-14T18:10:12.000Z"
+            ]
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "What `navigator.credentials.get()` asks the person’s passkey with",
+            "examples": [
+              {}
+            ]
+          }
+        },
+        "required": [
+          "object",
+          "ticket",
+          "expires_at",
+          "options"
+        ],
+        "description": "The password is right, and a passkey has to confirm it: **nobody is signed in yet**. No app gets this answer for now. It comes with passkeys for your users, so write your code for it today: whatever isn’t a `session` is nobody signed in"
+      },
+      "SecurityEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id",
+            "examples": [
+              "sev_0b9f6a525c1e4f0e9d533f2f6a1c7e10"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "security_event"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it happened",
+            "examples": [
+              "2027-01-14T18:05:12.000Z"
+            ]
+          },
+          "ip": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The address of whoever did it. `null` when your app did, or when we don’t know it",
+            "examples": [
+              "203.0.113.24"
+            ]
+          },
+          "client": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "browser": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "`null`: none that we know",
+                "examples": [
+                  "Firefox"
+                ]
+              },
+              "os": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The system it runs on",
+                "examples": [
+                  "macOS"
+                ]
+              }
+            },
+            "required": [
+              "browser",
+              "os"
+            ],
+            "description": "With what, in names from a fixed list: safe to show. `null` when your app did it, or when it didn’t say",
+            "examples": [
+              {
+                "browser": "Firefox",
+                "os": "macOS"
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "user.signed_in",
+              "user.sign_in_failed",
+              "password.reset",
+              "password.removed",
+              "session.revoked"
+            ],
+            "description": "`user.signed_in`: a new session. `user.sign_in_failed`: a wrong password for this account. `password.reset`: a new password was set with the link of an email. `password.removed`: the address’s owner signed in with a provider, and a password that somebody else may have set is gone. `session.revoked`: sessions were ended, by the person or your app. More may come: let the ones you don’t know be",
+            "examples": [
+              "user.signed_in"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "session_id": {
+                "type": "string",
+                "description": "With `user.signed_in`, the new session. With `session.revoked`, the one that was ended, when it was one",
+                "examples": [
+                  "ses_7t2v9w4x1y6z3a8b5c0d2f4g6h"
+                ]
+              },
+              "auth_method": {
+                "type": "string",
+                "description": "With `user.signed_in` and `user.sign_in_failed`: `password`, or the provider",
+                "examples": [
+                  "password"
+                ]
+              },
+              "second_factor": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "passkey",
+                  "recovery_code",
+                  null
+                ],
+                "description": "With `user.signed_in`, as in the session. `null` in every app for now"
+              },
+              "failed": {
+                "type": "string",
+                "enum": [
+                  "password",
+                  "second_factor"
+                ],
+                "description": "With `user.sign_in_failed`: what was wrong"
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "revoked_by_user",
+                  "revoked_by_app",
+                  "user_disabled",
+                  "refresh_token_reuse",
+                  "unverified_account_claimed"
+                ],
+                "description": "With `session.revoked`: `revoked_by_user` (they did it), `revoked_by_app` (your server did), `user_disabled` (your app locked them out), or `refresh_token_reuse` (an old refresh token came again, so somebody may have stolen it). With `password.removed`: `unverified_account_claimed`"
+              },
+              "revoked_session_count": {
+                "type": "integer",
+                "description": "With `session.revoked`, `password.reset` and `password.removed`: how many sessions ended"
+              },
+              "provider": {
+                "type": "string",
+                "description": "With `password.removed`: who they signed in with"
+              }
+            },
+            "description": "What else there is to say, by the type"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "created_at",
+          "ip",
+          "client",
+          "type",
+          "data"
+        ],
+        "description": "Something that happened to a user’s account"
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id, which is the `sid` of its access tokens",
+            "examples": [
+              "ses_7t2v9w4x1y6z3a8b5c0d2f4g6h"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "session"
+          },
+          "auth_method": {
+            "type": "string",
+            "description": "How they signed in: `password`, or the provider, such as `google`",
+            "examples": [
+              "password"
+            ]
+          },
+          "second_factor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "passkey",
+              "recovery_code",
+              null
+            ],
+            "description": "What they confirmed it with besides. `null`: nothing, as in every app for now"
+          },
+          "user_agent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the browser or the app said of itself. Anybody can send any text here: show it as text",
+            "examples": [
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When they signed in",
+            "examples": [
+              "2027-01-14T18:05:12.000Z"
+            ]
+          },
+          "last_refreshed_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it last got new tokens",
+            "examples": [
+              "2027-01-14T18:19:40.000Z"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it ends. Refreshing it doesn’t move that",
+            "examples": [
+              "2027-02-13T18:05:12.000Z"
+            ]
+          },
+          "current": {
+            "type": "boolean",
+            "description": "Whether it’s the one that asks",
+            "examples": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "auth_method",
+          "second_factor",
+          "user_agent",
+          "created_at",
+          "last_refreshed_at",
+          "expires_at",
+          "current"
+        ],
+        "description": "Somebody signed in, on one device"
+      },
+      "SignUp": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "sign_up"
+          },
+          "status": {
+            "type": "string",
+            "const": "verification_required",
+            "description": "They have to open the link in the email we sent"
+          }
+        },
+        "required": [
+          "object",
+          "status"
+        ],
+        "description": "They have to confirm their address first: nobody is signed in yet. An address that has an account already gets the same answer, and its owner an email"
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Their id",
+            "examples": [
+              "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "user"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "In lower case",
+            "examples": [
+              "ann@example.com"
+            ]
+          },
+          "email_verified": {
+            "type": "boolean",
+            "description": "Whether they have shown that the address is theirs. Until then it may be somebody else’s",
+            "examples": [
+              true
+            ]
+          },
+          "has_password": {
+            "type": "boolean",
+            "description": "`false`: they only sign in with a provider, such as Google",
+            "examples": [
+              true
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When they signed up",
+            "examples": [
+              "2027-01-01T09:30:00.000Z"
+            ]
+          },
+          "last_sign_in_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When they last signed in. `null`: never yet",
+            "examples": [
+              "2027-01-14T18:05:12.000Z"
+            ]
+          },
+          "disabled": {
+            "type": "boolean",
+            "description": "Whether your app has locked them out. They can’t sign in",
+            "examples": [
+              false
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "email",
+          "email_verified",
+          "has_password",
+          "created_at",
+          "last_sign_in_at",
+          "disabled"
+        ],
+        "description": "Somebody who signed up to your app. The same person in two apps is two users"
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Any other error: one that every route may answer",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "validation_failed",
+                "message": "Request is invalid",
+                "request_id": "0b9f6a52-5c1e-4f0e-9d53-3f2f6a1c7e10"
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "accessToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The access token of whoever is signed in: `access_token` of their session. It’s good for 15 minutes, or for as long as the app is set to, an hour at most: `access_token_expires_at` says until when",
+        "x-permissions": {
+          "person": "Whoever is signed in, for themselves"
+        }
+      },
+      "secretKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The app’s secret key, made in the console: **msAuth** → the app → **Secret keys**. Keep it on your server, never in a page or an app that people download",
+        "x-permissions": {
+          "server": "Every secret key of the app"
+        }
+      }
+    }
+  },
+  "x-error-codes": {
+    "access_token_required": {
+      "statuses": [
+        401
+      ],
+      "description": "No access token was sent: nobody is signed in"
+    },
+    "api_key_required": {
+      "statuses": [
+        401
+      ],
+      "description": "Only your server can do this, and no secret key was sent"
+    },
+    "app_not_found": {
+      "statuses": [
+        404
+      ],
+      "description": "There is no app with this id",
+      "common": true
+    },
+    "app_paused": {
+      "statuses": [
+        403
+      ],
+      "description": "The app is paused. An owner of its workspace sees why in the console, and turns it on again. Keep the tokens you have, and try again later",
+      "common": true
+    },
+    "email_not_verified": {
+      "statuses": [
+        403
+      ],
+      "description": "They have to confirm their address before they can sign in: the link is in the email we sent"
+    },
+    "email_taken": {
+      "statuses": [
+        409
+      ],
+      "description": "There is an account with this address. Only an app that doesn’t ask people to confirm their address says so"
+    },
+    "email_verification_not_configured": {
+      "statuses": [
+        400
+      ],
+      "description": "The app has no page to confirm an address yet. Set its address in the console"
+    },
+    "internal_error": {
+      "statuses": [
+        500
+      ],
+      "description": "Something broke on our side. Try again, and tell us the `request_id` if it stays",
+      "common": true
+    },
+    "invalid_api_key": {
+      "statuses": [
+        401
+      ],
+      "description": "The secret key is unknown, was revoked, or is another app’s",
+      "common": true
+    },
+    "invalid_code_challenge": {
+      "statuses": [
+        400
+      ],
+      "description": "`code_challenge` isn’t an S256 one (43 characters of base64url), or `code_challenge_method` isn’t `S256`"
+    },
+    "invalid_credentials": {
+      "statuses": [
+        401
+      ],
+      "description": "The address or the password is wrong. It’s the same answer for an address without an account"
+    },
+    "invalid_cursor": {
+      "statuses": [
+        400
+      ],
+      "description": "The `cursor` isn’t a `next_cursor` of this list. Begin again without one"
+    },
+    "invalid_grant": {
+      "statuses": [
+        400
+      ],
+      "description": "The refresh token or the code is used, over, or not this app’s: sign them in again. Not with `details.reason: \"concurrent_refresh\"`: another tab has just refreshed the same session, which goes on with the tokens it got"
+    },
+    "invalid_json": {
+      "statuses": [
+        400
+      ],
+      "description": "The body isn’t valid JSON",
+      "common": true
+    },
+    "invalid_link": {
+      "statuses": [
+        400
+      ],
+      "description": "The link is used, replaced by a newer one, or too old. Send them a new one"
+    },
+    "invalid_redirect_uri": {
+      "statuses": [
+        400
+      ],
+      "description": "`redirect_uri` isn’t one of the app’s allowed redirect URLs, letter for letter"
+    },
+    "invalid_request": {
+      "statuses": [
+        400
+      ],
+      "description": "The path or the body can’t be read: broken percent-encoding, or broken compression",
+      "common": true
+    },
+    "invalid_state": {
+      "statuses": [
+        400
+      ],
+      "description": "They took more than ten minutes at the provider, or came back with the same link twice. Start again"
+    },
+    "invalid_token": {
+      "statuses": [
+        401
+      ],
+      "description": "The access token is over, or its session has ended. Refresh the session, and try again"
+    },
+    "method_disabled": {
+      "statuses": [
+        403
+      ],
+      "description": "The app doesn’t have this way to sign in turned on"
+    },
+    "owner_email_not_verified": {
+      "statuses": [
+        403
+      ],
+      "description": "The secret key works once an owner of its workspace has confirmed their email address in the console",
+      "common": true
+    },
+    "password_required": {
+      "statuses": [
+        403
+      ],
+      "description": "The link is good, and doesn’t show that the account is theirs. Ask for its password, or for a new one: `details.email` says whose it is"
+    },
+    "password_reset_not_configured": {
+      "statuses": [
+        400
+      ],
+      "description": "The app has no page for a new password yet. Set its address in the console"
+    },
+    "payload_too_large": {
+      "statuses": [
+        413
+      ],
+      "description": "The body is over 16 KB",
+      "common": true
+    },
+    "route_not_found": {
+      "statuses": [
+        404
+      ],
+      "description": "There is no such address, or not with this method",
+      "common": true
+    },
+    "session_not_found": {
+      "statuses": [
+        404
+      ],
+      "description": "They have no open session with this id"
+    },
+    "too_many_attempts": {
+      "statuses": [
+        403
+      ],
+      "description": "Five wrong passwords with this link. It takes only a new password now"
+    },
+    "too_many_requests": {
+      "statuses": [
+        429
+      ],
+      "description": "Too many requests. Wait as many seconds as `Retry-After` and `details.retry_after_seconds` say",
+      "common": true
+    },
+    "unknown_provider": {
+      "statuses": [
+        404
+      ],
+      "description": "There is no such provider. Today there is `google`"
+    },
+    "unsupported_charset": {
+      "statuses": [
+        415
+      ],
+      "description": "The body isn’t UTF-8",
+      "common": true
+    },
+    "unsupported_encoding": {
+      "statuses": [
+        415
+      ],
+      "description": "The `Content-Encoding` isn’t one we read",
+      "common": true
+    },
+    "user_disabled": {
+      "statuses": [
+        403
+      ],
+      "description": "Your app has locked this user out"
+    },
+    "user_not_found": {
+      "statuses": [
+        404
+      ],
+      "description": "The app has no user with this id"
+    },
+    "validation_failed": {
+      "statuses": [
+        400
+      ],
+      "description": "A field is missing, unknown or not valid. `details.issues` has each one, with its `path`, `code` and `message`",
+      "common": true
+    },
+    "weak_password": {
+      "statuses": [
+        400
+      ],
+      "description": "The password is too short for this app, or too long. `details.min_length` and `details.max_length` say how long it may be"
+    }
+  }
+}

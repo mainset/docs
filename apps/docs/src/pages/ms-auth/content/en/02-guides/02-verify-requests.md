@@ -30,7 +30,7 @@ const { payload } = await jwtVerify(accessToken, JWKS, {
 
 Tokens carry ids only (`iss`, `aud`, `sub`, `sid`, `jti`, `iat`, `exp`): no email or other personal
 data. When you need more, fetch the user: with `GET /me` and their token, or with
-`GET /admin/users/{userId}` and your secret key ([API](../03-reference/02-api.md)).
+`GET /admin/users/{user_id}` and your secret key ([API](../reference/your-server.md#get-a-user)).
 
 The keys change from time to time, and a new one is in the list 10 minutes before the first token
 is signed with it. So don't copy a key into your code: keep the list for some minutes, and fetch it

@@ -43,9 +43,14 @@ const response = await fetch(`${MS_AUTH}/apps/${APP_ID}/sign-up`, {
 });
 ```
 
-It answers `201 { user, session }`, or `202 { "status": "verification_required" }`, without a
-session, when the app requires a verified email. With `remember_me` the session lasts 30 days;
-without it, 1 day.
+The answer is `201` and the session, with who signed up in its `user`. When the app requires a
+verified email, it's `202`, and nobody is signed in yet:
+
+```json
+{ "object": "sign_up", "status": "verification_required" }
+```
+
+With `remember_me` the session lasts 30 days; without it, 1 day.
 
 ## 3. Sign them in
 
@@ -56,18 +61,48 @@ const response = await fetch(`${MS_AUTH}/apps/${APP_ID}/sign-in`, {
   body: JSON.stringify({ email, password, remember_me: true }),
 });
 
+const answer = await response.json();
 if (!response.ok) {
-  const { error } = await response.json(); // error.code === 'invalid_credentials'
+  throw new Error(answer.error.code); // such as invalid_credentials
 }
 
-const { user, session } = await response.json();
-// session.access_token, session.refresh_token,
-// session.access_token_expires_at, session.expires_at
+// Whatever isn't a session is nobody signed in
+if (answer.object === 'session') {
+  const { user, access_token, refresh_token } = answer;
+}
 ```
+
+A session, with the user in it:
+
+```json
+{
+  "id": "ses_…",
+  "object": "session",
+  "auth_method": "password",
+  "expires_at": "2027-01-31T10:00:00.000Z",
+  "user": {
+    "id": "usr_…",
+    "object": "user",
+    "email": "anna@example.com",
+    "email_verified": true
+  },
+  "token_type": "Bearer",
+  "access_token": "eyJ…",
+  "access_token_expires_at": "2027-01-01T10:15:00.000Z",
+  "refresh_token": "ms_rt_…"
+}
+```
+
+It has [more fields](../reference/signing-in.md#issued-session) than these. The tokens are only in the
+answer that makes them: no other shows them again.
+
+> [!IMPORTANT]
+> Look at `object` before you let anybody in. A right password isn't always a session: once your
+> users can have passkeys, one who has some gets an `mfa_challenge` first. No app gets it today.
 
 > [!TIP]
 > Branch on `error.code`, never on `error.message`: the message is for people and may change.
-> Every code is listed in [Errors](../03-reference/01-errors.md).
+> Every code is listed in [Errors](../reference/errors.md).
 
 ## Where the tokens live
 

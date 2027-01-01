@@ -19,7 +19,7 @@ const response = await fetch(
     headers: { authorization: `Bearer ${accessToken}` },
   },
 );
-const { events, next_cursor } = await response.json(); // newest first
+const { data, has_more, next_cursor } = await response.json(); // newest first
 ```
 
 Any of your users', from your backend, with your secret key:
@@ -31,44 +31,50 @@ const response = await fetch(
 );
 ```
 
-`limit` is from 1 to 100, 20 by default. For the next page, pass `next_cursor` as `cursor`; on the
-last one it's `null`. Nobody reads another user's log, or another app's.
+It's [a list like all others](../../../../api/content/en/index.md#lists): `limit` is from 1 to 100, 50 by
+default, and `cursor` takes the `next_cursor` of the page before. Nobody reads another user's log, or
+another app's.
 
 ## An event
 
 ```json
 {
-  "id": "1042",
-  "event": "sign_in",
-  "created_at": "2026-12-22T09:14:03.000Z",
+  "id": "sev_…",
+  "object": "security_event",
+  "type": "user.signed_in",
+  "created_at": "2027-01-01T09:14:03.000Z",
   "ip": "203.0.113.7",
-  "browser": "Chrome on macOS",
   "client": { "browser": "Chrome", "os": "macOS" },
-  "data": { "session_id": "ses_…", "method": "password", "second_factor": null }
+  "data": {
+    "session_id": "ses_…",
+    "auth_method": "password",
+    "second_factor": null
+  }
 }
 ```
 
 - **`ip`** is the IP of the person's request that did it: `null` when no person's request did, such
   as your backend's.
-- **`browser`** is named from a fixed list, never the User-Agent as it was sent: a failed sign-in's
-  User-Agent is whoever tried's own words, and the log is shown to their target. `null` without
-  one.
-- **`client`** is the same in two parts, for a text in your user's language. A part we don't know is
-  `null`.
+- **`client`** has names from a fixed list, never the User-Agent as it was sent: a failed sign-in's
+  User-Agent is whoever tried's own words, and the log is shown to their target. A part we don't
+  know is `null`, and so is all of it when there was no User-Agent. They're apart so that you can
+  write "Chrome on macOS" in your user's language.
 - **`data`** holds ids, names and counts. Never a password, a code, a token or a secret.
 
-## The events
+## The types
 
-| Event              | When                                                                                                                                | `data`                                                                                                                   |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `sign_in`          | A new session: a sign-in of any kind, or a sign-up that signs in                                                                    | `session_id`, `method` (`password`, `google`), `second_factor`                                                           |
-| `sign_in_failed`   | An existing account's wrong password. **Never for an email with no account**                                                        | `method`, `failed`                                                                                                       |
-| `password_reset`   | A reset link, or a verification link, set a new password and ended every session                                                    | `sessions_revoked`, `passkeys_removed`, `recovery_codes_removed`                                                         |
-| `password_removed` | A never-verified account was signed in to by the address's verified owner, through [Google](./03-google-sign-in.md)                 | `reason` (`unverified_account_claimed`), `provider`, `sessions_revoked`, `passkeys_removed`, `recovery_codes_removed`    |
-| `sessions_revoked` | Sessions ended as an act of their own: by the user (one, or all), by your app, by disabling the user, or by a refresh token's reuse | `reason` (`revoked_by_user`, `revoked_by_app`, `user_disabled`, `refresh_token_reuse`), `count`, `session_id` (when one) |
+| `type`                | When                                                                                                                                | `data`                                                                                                                                   |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `user.signed_in`      | A new session: a sign-in of any kind, or a sign-up that signs in                                                                    | `session_id`, `auth_method` (`password`, `google`), `second_factor`                                                                      |
+| `user.sign_in_failed` | An existing account's wrong password. **Never for an email with no account**                                                        | `auth_method`, `failed`                                                                                                                  |
+| `password.reset`      | A reset link, or a verification link, set a new password and ended every session                                                    | `revoked_session_count`                                                                                                                  |
+| `password.removed`    | A never-verified account was signed in to by the address's verified owner, through [Google](./03-google-sign-in.md)                 | `reason` (`unverified_account_claimed`), `provider`, `revoked_session_count`                                                             |
+| `session.revoked`     | Sessions ended as an act of their own: by the user (one, or all), by your app, by disabling the user, or by a refresh token's reuse | `reason` (`revoked_by_user`, `revoked_by_app`, `user_disabled`, `refresh_token_reuse`), `revoked_session_count`, `session_id` (when one) |
+
+More types may come: let the ones you don't know be.
 
 One event per act: a password reset counts the sessions it ended in its own event, not in a
-`sessions_revoked` of its own. A sign-out, which ends the session making the request, isn't an
+`session.revoked` of its own. A sign-out, which ends the session making the request, isn't an
 event, and neither is a refresh.
 
 ## How it's kept
@@ -79,18 +85,17 @@ event, and neither is a refresh.
   later.
 - **Append-only, for 400 days.** Nothing rewrites the log, not even msAuth's own database role;
   events older than 400 days are deleted.
-- **It outlives the user.** A deleted user's events stay until their 400 days are over.
+- **It's the user's.** Once they are deleted, nobody can read it any more, your backend neither. What
+  was written is deleted when its 400 days are over. So save what you need before you delete somebody.
 
 ## Passkeys and MFA reset
 
-Passkeys, a second factor at sign-in, and MFA reset are on the mainset console only, for now: an
-app's passkey routes answer `403 passkeys_unavailable`. So in your app, `second_factor` is `null`,
-and `passkeys_removed` and `recovery_codes_removed` are `0`.
+Passkeys, a second factor at sign-in, and MFA reset are on the mainset console only, for now. So in
+your app, `second_factor` is always `null`.
 
-The console's accounts also log their passkeys (`passkey_added`, `passkey_removed`), recovery codes
-(`recovery_codes_generated`, `recovery_code_used`), confirmations (`step_up`), a refused second
-factor (`sign_in_failed`), and MFA resets: `mfa_reset_requested`, `mfa_reset_cancelled`,
-`mfa_reset_completed`.
+Your own mainset account logs them too, in the console under **Security**: each passkey and recovery
+code added, used or removed, each time you confirmed that it's you, a refused second factor, and MFA
+resets.
 
 An **MFA reset** is for someone who lost every passkey and every recovery code. Support asks for
 it, and it takes effect **72 hours** later: it removes the account's passkeys and recovery codes,

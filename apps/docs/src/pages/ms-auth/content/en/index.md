@@ -24,9 +24,9 @@ with the public keys.
 | Secret key     | `ms_sk_…`  | **Server only.** Shown once. Rotate by creating a new one, which takes your passkey, then revoking the old one. |
 | User           | `usr_…`    | An end user of one app.                                                                                         |
 | Session        | `ses_…`    | One sign-in on one device: 30 days with `remember_me`, 1 day without.                                           |
-| Access token   | JWT        | Proves who is calling. Lives 15 minutes.                                                                        |
+| Access token   | JWT        | Proves who is calling. Lives 15 minutes, unless the app is set to another time: an hour at most.                |
 | Refresh token  | `ms_rt_…`  | Gets new tokens for a session. **Single use**: every refresh returns a new one.                                 |
-| Security event | —          | A line of a user's [security log](./02-guides/05-security-events.md), kept 400 days.                            |
+| Security event | `sev_…`    | A line of a user's [security log](./02-guides/05-security-events.md), kept 400 days.                            |
 
 > [!NOTE]
 > The same email in two apps is two unrelated users: a token, link or key of one app does
@@ -39,4 +39,6 @@ with the public keys.
 3. [Verify requests](./02-guides/02-verify-requests.md): check the access token on your backend.
 4. [Emails](./02-guides/04-emails.md): send them from your own address, before you launch.
 
-Every call, with its fields and answers, is in the [API reference](./03-reference/02-api.md).
+Every call, with its fields and answers, is in the [API reference](./reference/api.md). What a secret
+key can do, and how often you may ask: [Keys and limits](./02-guides/06-keys-and-limits.md). What all
+our APIs have in common: [API basics](../../../api/content/en/index.md).
