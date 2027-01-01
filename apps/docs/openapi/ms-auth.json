@@ -2469,6 +2469,7 @@
       "patch": {
         "operationId": "updateUser",
         "summary": "Lock a user out, or let them in again",
+        "description": "Locking them out ends all their sessions.\n\nAn app locks out 60 users an hour at most, with all of its keys together, and changes one user 10 times. Above that the answer is `429`, and nothing changes. Asking for what they are already costs nothing. The owners of the workspace get an email when it was many: somebody else may have the key.",
         "tags": [
           "Your server"
         ],
@@ -2586,7 +2587,7 @@
       "delete": {
         "operationId": "deleteUser",
         "summary": "Delete a user",
-        "description": "For your “Delete my account”. It’s final: their sessions and how they signed in go too, and the same address can sign up again, as somebody new.\n\nAn app deletes 60 users an hour at most, with all of its keys together. Above that the answer is `429`, nobody is deleted, and the owners of its workspace get an email: somebody else may have the key.",
+        "description": "For your “Delete my account”. It’s final: their sessions and how they signed in go too, and the same address can sign up again, as somebody new.\n\nAn app deletes 60 users an hour at most, with all of its keys together. Above that the answer is `429`, and nobody is deleted. The owners of the workspace get an email when it was many: somebody else may have the key.",
         "tags": [
           "Your server"
         ],

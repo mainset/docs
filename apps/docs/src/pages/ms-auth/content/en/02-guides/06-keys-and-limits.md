@@ -27,10 +27,14 @@ It can't change the app's settings, make or revoke a key, set a password or sign
 everywhere is in the console under **Members** → **History**, with the key's id. The app's **Secret keys**
 tab has the same id beside each key, so you see which one to revoke.
 
-**It can't delete everybody.** An app deletes 60 users an hour at most, with all its keys together.
-Above that the answer is `429 too_many_requests`, and nobody is deleted. The owners of the workspace get
-an email that names the key with the 60th in an hour, and when there were 200 in a day: once a day for
-each app. If it wasn't your app, revoke the key at once.
+**It can't delete everybody, or lock everybody out.** An app deletes 60 users an hour at most, and locks
+out 60, with all its keys together. Above that the answer is `429 too_many_requests`, and nobody more is
+touched. Letting users in again has no such limit, so you can undo it at once.
+
+**The owners of the workspace get an email when it was many.** It names the app and the key, and comes
+when a key reached the limit of an hour, or a tenth of the app's users in a day (200 at most, and 5 at
+least). It comes again each time the day's number has doubled. If it wasn't your app, revoke the key at
+once.
 
 ## When keys stop working
 
@@ -75,26 +79,28 @@ code to read. So if a call works with `curl` and not on your page, look at the a
 
 ## How often you may ask
 
-| What                                      | Limit                                                                              |
-| ----------------------------------------- | ---------------------------------------------------------------------------------- |
-| Sign-up                                   | 20 per hour per IP; 300 per hour per app                                           |
-| Sign-in                                   | 50 per 15 min per IP                                                               |
-| Failed sign-ins                           | 10 per 15 min per account and IP; 100 per 15 min per account (existing or not)     |
-| Sign-in with Google                       | 60 per 15 min per IP                                                               |
-| `POST /token`                             | 300 per 15 min per IP                                                              |
-| Sign-out                                  | 120 per minute per IP                                                              |
-| `GET /settings`                           | 300 per minute per IP                                                              |
-| What a signed-in user reads               | 300 per minute per user                                                            |
-| Password reset emails                     | 10 per hour per IP; 3 per hour per account, and 1 per hour once it had 10 in a day |
-| Verification emails                       | 5 per hour per user                                                                |
-| Emails to one address                     | 3 per hour, per app and kind of email, and 1 per hour once it had 10 in a day      |
-| Emails per app                            | 1,000 per day                                                                      |
-| Confirming a link                         | 30 per 15 min per IP, or per user when signed in; 5 passwords per link             |
-| Opening our link page                     | 120 per 15 min per IP                                                              |
-| `POST /admin/introspect`                  | 6,000 per minute per key                                                           |
-| Everything else with a secret key         | 600 per minute per key                                                             |
-| Users deleted                             | 60 per hour per app                                                                |
-| Requests with a wrong secret key, or none | 30 per minute per IP                                                               |
+| What                                           | Limit                                                                              |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Sign-up                                        | 20 per hour per IP; 300 per hour per app                                           |
+| Sign-in                                        | 50 per 15 min per IP                                                               |
+| Failed sign-ins                                | 10 per 15 min per account and IP; 100 per 15 min per account (existing or not)     |
+| Sign-in with Google                            | 60 per 15 min per IP                                                               |
+| `POST /token`                                  | 300 per 15 min per IP                                                              |
+| Sign-out                                       | 120 per minute per IP                                                              |
+| `GET /settings`                                | 300 per minute per IP                                                              |
+| What a signed-in user reads                    | 300 per minute per user                                                            |
+| Password reset emails                          | 10 per hour per IP; 3 per hour per account, and 1 per hour once it had 10 in a day |
+| Verification emails                            | 5 per hour per user                                                                |
+| Emails to one address                          | 3 per hour, per app and kind of email, and 1 per hour once it had 10 in a day      |
+| Emails per app                                 | 1,000 per day                                                                      |
+| Confirming a link                              | 30 per 15 min per IP, or per user when signed in; 5 passwords per link             |
+| Opening our link page                          | 120 per 15 min per IP                                                              |
+| `POST /admin/introspect`                       | 6,000 per minute per key                                                           |
+| Everything else with a secret key              | 600 per minute per key                                                             |
+| Users deleted                                  | 60 per hour per app                                                                |
+| Users locked out                               | 60 per hour per app                                                                |
+| Locking one user out, or letting them in again | 10 per hour per user                                                               |
+| Requests with a wrong secret key, or none      | 30 per minute per IP                                                               |
 
 Past a limit, the answer is `429 too_many_requests`, with `Retry-After` in seconds.
 
