@@ -338,7 +338,7 @@ held: it goes out once the key is resumed. A recipient suppressed meanwhile is l
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `expired`                               | It waited 24 hours                                                                                                                         |
 | `sending_paused`                        | The workspace's [sending was paused](./03-sending-levels.md#paused-sending) before it went out                                             |
-| `workspace_closing`                     | The workspace was [closing](../../../../workspace/content/en/03-close.md#keep-it-after-all) for more than 24 hours after the email was due |
+| `workspace_closing`                     | The workspace was [closing](../../../../workspace/content/en/04-close.md#keep-it-after-all) for more than 24 hours after the email was due |
 | `domain_removed`                        | Its domain was deleted before it went out                                                                                                  |
 | `domain_not_verified`                   | Its domain wasn't your workspace's any more: see [Domains](./01-domains.md)                                                                |
 | `api_key_suspended`                     | Its key was still suspended after 24 hours                                                                                                 |

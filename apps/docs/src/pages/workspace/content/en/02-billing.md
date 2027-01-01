@@ -101,7 +101,7 @@ number on the payment page.
 ## Money back
 
 Write to [contact@mainset.io](mailto:contact@mainset.io). What nobody used goes back to the card it came from.
-If you [close the workspace](./03-close.md#your-credit), you don't have to write: we send it back by ourselves.
+If you [close the workspace](./04-close.md#your-credit), you don't have to write: we send it back by ourselves.
 
 ## Who can do what
 

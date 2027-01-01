@@ -79,7 +79,7 @@ GitHub's own runners.
 - **Its domain is deleted.** A key held to that domain is deleted with it.
 - **The owners of the workspace have no confirmed email address.** The answer is `403 owner_email_not_verified`. Confirm
   yours in the console, and the keys work again at once.
-- **The workspace is being closed.** [Until it's kept](../../../../workspace/content/en/03-close.md#keep-it-after-all), the
+- **The workspace is being closed.** [Until it's kept](../../../../workspace/content/en/04-close.md#keep-it-after-all), the
   answer is `403 workspace_closing`.
 - **You took your account over from somebody else.** If someone else had signed up with your address, and you got in by
   resetting its password, by setting a new one with the confirmation link, or with Google, what was set up before that may

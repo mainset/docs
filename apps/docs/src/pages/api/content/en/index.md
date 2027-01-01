@@ -8,11 +8,12 @@ description: 'What the APIs of our products have in common: keys, the shape of a
 The APIs of our products share one set of rules. Whoever knows one of them, a person or a program, finds the way in the
 next.
 
-| Product                                                                       | Base URL                             | What of this page holds there                                                                        |
-| ----------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| msPayments: [its reference](../../../ms-payments/content/en/reference/api.md) | `https://api.mainset.io/payments/v1` | All of it                                                                                            |
-| msAuth: [its reference](../../../ms-auth/content/en/reference/api.md)         | `https://api.mainset.io/auth/v1`     | All of it but the `Idempotency-Key`. Its addresses name your app, and signing people in takes no key |
-| msEmail: [its reference](../../../ms-email/content/en/reference/api.md)       | `https://api.mainset.io/email/v1`    | All of it                                                                                            |
+| Product                                                                         | Base URL                              | What of this page holds there                                                                           |
+| ------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| msPayments: [its reference](../../../ms-payments/content/en/reference/api.md)   | `https://api.mainset.io/payments/v1`  | All of it                                                                                               |
+| msAuth: [its reference](../../../ms-auth/content/en/reference/api.md)           | `https://api.mainset.io/auth/v1`      | All of it but the `Idempotency-Key`. Its addresses name your app, and signing people in takes no key    |
+| msEmail: [its reference](../../../ms-email/content/en/reference/api.md)         | `https://api.mainset.io/email/v1`     | All of it                                                                                               |
+| Your workspace: [its reference](../../../workspace/content/en/reference/api.md) | `https://api.mainset.io/workspace/v1` | All of it. It only reads, so there is nothing to send twice. It takes an [access token](#access-tokens) |
 
 Requests and answers are JSON in UTF-8, with names in `snake_case`, over HTTPS only.
 
@@ -30,6 +31,12 @@ Authorization: Bearer <key>
   in a repository. If that happened, revoke it in the console: it stops at once.
 - **Take the one that can do the least.** A key of msPayments or msEmail has a permission, and the reference says for each
   route which one it takes.
+
+### Access tokens
+
+The workspace itself has no keys. A program reads it with an **access token**, which goes into the same header. A token is a
+person's own: it does no more than that person may, in one workspace, and stops when its time is over or when they leave.
+[How to make one, and what it can do](../../../workspace/content/en/03-access-tokens.md).
 
 ## The shape of an answer
 

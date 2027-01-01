@@ -23,7 +23,7 @@ back.
 
 - **You revoke one** in the console. It stops at once.
 - **The owners of the workspace have no confirmed email address.** The answer is `403 owner_email_not_verified`.
-- **The workspace is being closed.** [Until it's kept](../../../../workspace/content/en/03-close.md#keep-it-after-all), the
+- **The workspace is being closed.** [Until it's kept](../../../../workspace/content/en/04-close.md#keep-it-after-all), the
   answer is `403 workspace_closing`.
 - **You took your account over from somebody else.** If someone else had signed up with your address, and you got in by
   resetting its password, by setting a new one with the confirmation link, or with Google, what was set up before that may

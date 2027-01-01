@@ -95,5 +95,5 @@ To delete a person's data, delete their contact: see
 Their address's suppressions stay, so a person who said no is never mailed again by mistake.
 
 **To close a workspace,** an owner opens its **Settings**:
-[Close a workspace](../../../../workspace/content/en/03-close.md). Everything above goes 7 days later, but usage and, for its 400
+[Close a workspace](../../../../workspace/content/en/04-close.md). Everything above goes 7 days later, but usage and, for its 400
 days, the audit log.

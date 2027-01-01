@@ -33,6 +33,7 @@ Within a minute or two, for as long as the workspace is closing:
 | Payments of your customers                               | Nobody can pay. Pages that were open are closed for good. Refunds that were on their way arrive |
 | Your own payments to us                                  | Nobody adds credit, and automatic top-ups charge nothing                                        |
 | API keys                                                 | They are refused with `403 workspace_closing`                                                   |
+| [Access tokens](./03-access-tokens.md)                   | They go on reading what they could before                                                       |
 | The console                                              | You can read everything you could before, and change nothing. No one new joins                  |
 
 ### Keep it after all
