@@ -2469,7 +2469,7 @@
       "patch": {
         "operationId": "updateUser",
         "summary": "Lock a user out, or let them in again",
-        "description": "Locking them out ends all their sessions.\n\nAn app locks out 60 users an hour at most, with all of its keys together, and changes one user 10 times. Above that the answer is `429`, and nothing changes. Asking for what they are already costs nothing. The owners of the workspace get an email when it was many: somebody else may have the key.",
+        "description": "Locking them out ends all their sessions.\n\nAn app locks out 60 users an hour at most, with all of its keys together, and one user 5 times an hour. Above that the answer is `429`, and nothing changes. Letting them in again is never refused for it, and asking for what they are already costs nothing. The owners of the workspace get an email when it was many: somebody else may have the key.",
         "tags": [
           "Your server"
         ],
