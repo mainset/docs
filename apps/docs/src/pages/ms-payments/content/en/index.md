@@ -75,5 +75,7 @@ What moves money or keys takes the owner's passkey.
 
 Then: [connecting Stripe](./02-guides/01-connect-stripe.md), [saved cards](./02-guides/03-saved-cards.md),
 [refunds and disputes](./02-guides/04-refunds-and-disputes.md),
-[changing the gateway](./02-guides/06-changing-the-gateway.md), the [API](./03-reference/01-api.md) and its
-[errors](./03-reference/02-errors.md).
+[changing the gateway](./02-guides/06-changing-the-gateway.md),
+[keys and limits](./02-guides/07-keys-and-limits.md), and the reference: the [API](./reference/api.md), its
+[events](./reference/events.md) and its [errors](./reference/errors.md). What all our APIs have in common is in
+[API basics](../../../api/content/en/index.md).

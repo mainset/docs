@@ -16,7 +16,7 @@ an hour.
   "description": "Two tickets",
   "reference": "order-42",
   "customer_reference": "user-7",
-  "tax": "added",
+  "tax_mode": "added",
   "invoice": true,
   "success_url": "https://shop.example/thanks?order=42",
   "cancel_url": "https://shop.example/cart"
@@ -32,19 +32,21 @@ an hour.
 | `cancel_url`         |    ✓     | Where they go when they don't pay                                                                                                                                                                                              |
 | `reference`          |          | Your own id of the order, up to 200 characters. Never a name or an address                                                                                                                                                     |
 | `customer_reference` |          | Your own id of the buyer, up to 200 characters. The same one is the same customer at the gateway                                                                                                                               |
-| `tax`                |          | `added`: the gateway works out the VAT and adds it on top. `none` by default. Turn on [Stripe Tax](https://docs.stripe.com/tax/set-up) in your account first                                                                   |
+| `tax_mode`           |          | `added`: the gateway works out the VAT and adds it on top. `none` by default. Turn on [Stripe Tax](https://docs.stripe.com/tax/set-up) in your account first                                                                   |
 | `tax_code`           |          | What the gateway calls the kind of thing you sell, for its VAT                                                                                                                                                                 |
 | `invoice`            |          | `true`: the gateway writes an invoice for the buyer                                                                                                                                                                            |
 | `save_card`          |          | `true`: the card is kept, to [charge it later](./03-saved-cards.md)                                                                                                                                                            |
 | `three_d_secure`     |          | `always`: the bank asks the card's owner each time. [When to use it](#when-a-card-is-stolen)                                                                                                                                   |
 
-A field that isn't one of these is refused, so a typing mistake never costs anybody money.
+A field that isn't one of these is refused, so a typing mistake never costs anybody money. What comes back is
+[a payment](../reference/payments.md#payment).
 
 ### One order, one payment
 
 `Idempotency-Key` has to be there. Use the order's id. When your request got no answer, send it again with the same key:
 
-- the same request answers with the payment there is, and `200` instead of `201`;
+- the same request answers with the payment there is, as it is now: `201` again, with the header
+  `Idempotent-Replayed: true`;
 - another request with that key is `409 idempotency_key_reused`.
 
 A page that is over without being paid, after the hour or because you [closed it](#close-a-page), frees its key: the
@@ -76,9 +78,9 @@ very moment, the payment counts, and the answer says `paid`.
 
 ## When a card is stolen
 
-- **`declined`** says how many cards the bank refused on this page. Three or more look like somebody who tries stolen
+- **`declined_count`** says how many cards the bank refused on this page. Three or more look like somebody who tries stolen
   ones: close the page.
-- **`card`** is a text that is the same for the same card, in one workspace. So you can see that one card pays for ten
+- **`card_fingerprint`** is a text that is the same for the same card, in one workspace. So you can see that one card pays for ten
   new accounts, without knowing the card.
 - **`three_d_secure: "always"`** has the bank ask the card's owner each time (3-D Secure). Somebody who only has the
   number doesn't get past that. When the owner confirmed it and later says it wasn't them, the loss is usually the

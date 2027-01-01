@@ -45,16 +45,17 @@ curl https://api.mainset.io/payments/v1/payments \
 
 ```json
 {
-  "payment": {
-    "id": "pmt_…",
-    "status": "open",
-    "url": "https://checkout.stripe.com/…",
-    "amount": 1900,
-    "currency": "EUR",
-    "reference": "order-42"
-  }
+  "id": "pmt_…",
+  "object": "payment",
+  "status": "open",
+  "url": "https://checkout.stripe.com/…",
+  "amount": 1900,
+  "currency": "EUR",
+  "reference": "order-42"
 }
 ```
+
+It has [more fields](../reference/payments.md#payment) than these.
 
 With Node:
 
@@ -82,8 +83,8 @@ export async function startPayment(order, response) {
     }),
   });
 
-  const { payment, error } = await answer.json();
-  if (!answer.ok) throw new Error(`msPayments: ${error.code}`);
+  const payment = await answer.json();
+  if (!answer.ok) throw new Error(`msPayments: ${payment.error.code}`);
 
   response.redirect(303, payment.url);
 }

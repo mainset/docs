@@ -31,3 +31,6 @@ apps/docs/src/pages/dev-stack-fe/content/_package.json
 apps/docs/src/pages/dev-stack-fe/content/en/
 apps/docs/src/pages/toolkit-js/content/_package.json
 apps/docs/src/pages/toolkit-js/content/en/
+
+# references of APIs: `ms-docs openapi` writes them again before every build, from `apps/docs/openapi`
+apps/docs/src/pages/*/content/en/reference/

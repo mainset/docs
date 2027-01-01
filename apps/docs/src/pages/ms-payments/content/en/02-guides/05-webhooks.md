@@ -31,7 +31,8 @@ with your app's secrets, as `MS_PAYMENTS_WEBHOOK_SECRET`.
 | `refund.failed`    | Money that you sent back didn't reach the buyer            | `{ payment, refund }` |
 | `refund.unknown`   | Nobody can say whether it reached them                     | `{ payment, refund }` |
 
-`payment` is what `GET /payments/pmt_…` showed at that moment.
+`payment` is what `GET /payments/pmt_…` showed at that moment, without its `refunds`. Every field of each message:
+[Events](../reference/events.md).
 
 ```http
 POST /webhooks/ms-payments HTTP/1.1
@@ -42,10 +43,12 @@ webhook-timestamp: 1798761600
 webhook-signature: v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=
 
 {
+  "id": "whd_…",
+  "object": "event",
   "type": "payment.paid",
   "created_at": "2027-01-01T00:00:00.000Z",
   "data": {
-    "payment": { "id": "pmt_…", "status": "paid", "reference": "order-42", "total": 1900 }
+    "payment": { "id": "pmt_…", "object": "payment", "status": "paid", "reference": "order-42", "total": 1900 }
   }
 }
 ```
@@ -111,7 +114,7 @@ createServer(async (request, response) => {
     return;
   }
 
-  const { payment } = await answer.json();
+  const payment = await answer.json();
   if (payment.status === 'paid') await handOverOrder(payment.reference);
   response.writeHead(204).end();
 }).listen(Number(process.env.PORT) || 3000);
@@ -130,7 +133,7 @@ only failed for five days is turned off. Turn it on again there once your app wo
 off isn't sent.
 
 **You missed some?** Ask for all payments that changed since: `GET /payments?updated_since=…`
-([the list](../03-reference/01-api.md#lists)).
+([a list of your own](./07-keys-and-limits.md#a-list-of-your-own)).
 
 ## Change the secret
 
