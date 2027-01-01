@@ -370,7 +370,7 @@
             ]
           },
           "503": {
-            "description": "`gateway_unavailable`: The gateway doesn’t answer. Nothing was charged. Try again, with the same `Idempotency-Key` if you sent one",
+            "description": "`gateway_unavailable`: The gateway doesn’t answer. This request charged nobody. Try again, with the same `Idempotency-Key` if you sent one",
             "content": {
               "application/json": {
                 "schema": {
@@ -493,7 +493,7 @@
       "post": {
         "operationId": "cancelPayment",
         "summary": "Cancel a payment",
-        "description": "Closes its page. One that was just paid stays `paid`: look at the `status` that comes back.",
+        "description": "Closes its page. One that was just paid stays `paid`: look at the `status` that comes back. After an error it may still be open, and somebody can pay there: cancel it again.",
         "tags": [
           "Payments"
         ],
@@ -600,7 +600,7 @@
             ]
           },
           "503": {
-            "description": "`gateway_unavailable`: The gateway doesn’t answer. Nothing was charged. Try again, with the same `Idempotency-Key` if you sent one",
+            "description": "`gateway_unavailable`: The gateway doesn’t answer. This request charged nobody. Try again, with the same `Idempotency-Key` if you sent one",
             "content": {
               "application/json": {
                 "schema": {
@@ -776,7 +776,7 @@
             ]
           },
           "503": {
-            "description": "`gateway_unavailable`: The gateway doesn’t answer. Nothing was charged. Try again, with the same `Idempotency-Key` if you sent one",
+            "description": "`gateway_unavailable`: The gateway doesn’t answer. This request charged nobody. Try again, with the same `Idempotency-Key` if you sent one",
             "content": {
               "application/json": {
                 "schema": {
@@ -880,7 +880,7 @@
             ]
           },
           "503": {
-            "description": "`gateway_unavailable`: The gateway doesn’t answer. Nothing was charged. Try again, with the same `Idempotency-Key` if you sent one",
+            "description": "`gateway_unavailable`: The gateway doesn’t answer. This request charged nobody. Try again, with the same `Idempotency-Key` if you sent one",
             "content": {
               "application/json": {
                 "schema": {
@@ -1173,7 +1173,7 @@
             ]
           },
           "503": {
-            "description": "`gateway_unavailable`: The gateway doesn’t answer. Nothing was charged. Try again, with the same `Idempotency-Key` if you sent one",
+            "description": "`gateway_unavailable`: The gateway doesn’t answer. This request charged nobody. Try again, with the same `Idempotency-Key` if you sent one",
             "content": {
               "application/json": {
                 "schema": {
@@ -3585,7 +3585,7 @@
       "statuses": [
         503
       ],
-      "description": "The gateway doesn’t answer. Nothing was charged. Try again, with the same `Idempotency-Key` if you sent one"
+      "description": "The gateway doesn’t answer. This request charged nobody. Try again, with the same `Idempotency-Key` if you sent one"
     },
     "idempotency_key_required": {
       "statuses": [

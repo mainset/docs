@@ -118,11 +118,16 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 const TOLERANCE_SECONDS = 5 * 60;
 
-// Standard Webhooks: true when the delivery is msEmail's, signed with `secret` (whsec_…)
-export function verifyWebhook(rawBody, headers, secret) {
-  // Without the secret, anybody could sign a delivery
-  if (!secret?.startsWith('whsec_')) throw new Error('The secret is missing');
+// The key is the base64 after `whsec_`, of 32 bytes. With an empty one, anybody could sign a
+// delivery: call this when your app starts, so that it doesn't start without the secret
+export function readSigningKey(secret) {
+  const key = Buffer.from(secret?.replace(/^whsec_/, '') ?? '', 'base64');
+  if (key.length < 24) throw new Error('Set MS_EMAIL_WEBHOOK_SECRET');
+  return key;
+}
 
+// Standard Webhooks: true when the delivery is msEmail's, signed with `key`
+export function verifyWebhook(rawBody, headers, key) {
   const id = headers['webhook-id'];
   const timestamp = headers['webhook-timestamp'];
   const signatures = headers['webhook-signature'];
@@ -133,8 +138,7 @@ export function verifyWebhook(rawBody, headers, secret) {
   if (!/^\d+$/.test(timestamp)) return false;
   if (Math.abs(now - Number(timestamp)) > TOLERANCE_SECONDS) return false;
 
-  // The key is the base64 after `whsec_`; the signed content, `<id>.<timestamp>.<body>`
-  const key = Buffer.from(secret.slice('whsec_'.length), 'base64');
+  // The signed content: `<id>.<timestamp>.<body>`
   const expected = createHmac('sha256', key)
     .update(`${id}.${timestamp}.`)
     .update(rawBody)
@@ -158,10 +162,10 @@ An endpoint with `node:http`, which reads the raw body:
 // server.mjs
 import { createServer } from 'node:http';
 
-import { verifyWebhook } from './verify-webhook.mjs';
+import { readSigningKey, verifyWebhook } from './verify-webhook.mjs';
 
 const MAX_BODY_BYTES = 1024 * 1024;
-const SECRET = process.env.MS_EMAIL_WEBHOOK_SECRET; // whsec_…
+const SIGNING_KEY = readSigningKey(process.env.MS_EMAIL_WEBHOOK_SECRET);
 
 // The raw bytes: a parsed and re-serialized body no longer matches. Null: too many of them
 async function readBody(request) {
@@ -183,10 +187,11 @@ async function handleDelivery(request) {
 
   const rawBody = await readBody(request);
   if (!rawBody) return 413;
-  if (!verifyWebhook(rawBody, request.headers, SECRET)) return 401;
+  if (!verifyWebhook(rawBody, request.headers, SIGNING_KEY)) return 401;
 
   const event = JSON.parse(rawBody.toString('utf8'));
-  console.log(request.headers['webhook-id'], event.type, event.data);
+  // `event.data` has people's addresses: keep them out of your logs
+  console.log(request.headers['webhook-id'], event.type);
   return 204;
 }
 
@@ -207,13 +212,13 @@ createServer(async (request, response) => {
 With Express, take the raw body on that route only, so `req.body` is a `Buffer`:
 
 ```js
+const signingKey = readSigningKey(process.env.MS_EMAIL_WEBHOOK_SECRET);
+
 app.post(
   '/webhooks/ms-email',
   express.raw({ type: 'application/json' }),
   (req, res) => {
-    if (
-      !verifyWebhook(req.body, req.headers, process.env.MS_EMAIL_WEBHOOK_SECRET)
-    ) {
+    if (!verifyWebhook(req.body, req.headers, signingKey)) {
       return res.sendStatus(401);
     }
 

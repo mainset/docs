@@ -56,7 +56,8 @@ webhook-signature: v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=
 ## Check it, then ask
 
 1. **Check the signature** over the body's raw bytes, and refuse a timestamp more than five minutes off.
-2. **Ask msPayments** what is true now: `GET /payments/pmt_…`. Messages can come late, twice, or in another order.
+2. **Ask msPayments** what is true now: `GET /payments/pmt_…`. Messages can come late, twice, or in another order. A
+   payment that was sent back stays `paid`, and `refunded` says how much went back.
 3. **Hand over once.** Keep in your database that this order is done, and do nothing the second time.
 4. **Answer `2xx`** within ten seconds. Do what takes longer afterwards.
 
@@ -71,8 +72,13 @@ const MS_PAYMENTS = 'https://api.mainset.io/payments/v1';
 const MAX_BODY_BYTES = 1024 * 1024;
 
 const { MS_PAYMENTS_API_KEY, MS_PAYMENTS_WEBHOOK_SECRET } = process.env;
-// Without the secret, anybody could sign a message: don't even start
-if (!MS_PAYMENTS_API_KEY || !MS_PAYMENTS_WEBHOOK_SECRET?.startsWith('whsec_')) {
+// The key is the base64 after `whsec_`, of 32 bytes
+const SIGNING_KEY = Buffer.from(
+  MS_PAYMENTS_WEBHOOK_SECRET?.replace(/^whsec_/, '') ?? '',
+  'base64',
+);
+// With an empty one, anybody could sign a message: don't even start
+if (!MS_PAYMENTS_API_KEY || SIGNING_KEY.length < 24) {
   throw new Error('Set MS_PAYMENTS_API_KEY and MS_PAYMENTS_WEBHOOK_SECRET');
 }
 
@@ -83,9 +89,7 @@ function isFromMsPayments(rawBody, headers) {
   if (!id || !signature || !/^\d+$/.test(timestamp ?? '')) return false;
   if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
 
-  // The key is the base64 after `whsec_`
-  const key = Buffer.from(MS_PAYMENTS_WEBHOOK_SECRET.slice(6), 'base64');
-  const expected = createHmac('sha256', key)
+  const expected = createHmac('sha256', SIGNING_KEY)
     .update(`${id}.${timestamp}.`)
     .update(rawBody)
     .digest();
@@ -124,7 +128,10 @@ async function handleMessage(request) {
   if (!answer.ok) return 503;
 
   const payment = await answer.json();
-  if (payment.status === 'paid') await handOverOrder(payment.reference);
+  // One that was sent back stays `paid`
+  if (payment.status === 'paid' && payment.refunded === 0) {
+    await handOverOrder(payment.reference);
+  }
   return 204;
 }
 

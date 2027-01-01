@@ -76,6 +76,9 @@ Once it's paid, `net`, `tax` and `total` say what was really paid. They never ch
 `POST /payments/pmt_…/cancel` closes it: the order was changed, or the last ticket is gone. When the buyer paid at that
 very moment, the payment counts, and the answer says `paid`.
 
+**After an error, such as `503 gateway_unavailable`, the page may still be open:** somebody can pay there. Cancel it again,
+and sell the ticket to somebody else only once the answer says `expired`.
+
 ## When a card is stolen
 
 - **`declined_count`** says how many cards the bank refused on this page. Three or more look like somebody who tries stolen

@@ -53,11 +53,11 @@ one `409` that passes by itself. What to do about the others: [every code](../re
 
 For what a key counts:
 
-| You send                 | The key counts for                          | It's free again                                         |
-| ------------------------ | ------------------------------------------- | ------------------------------------------------------- |
-| A payment on a page      | The workspace, for test and real ones apart | Once nobody paid and the page is over (`expired`)       |
-| A charge to a saved card | The same                                    | Never. When the bank said no, a new try takes a new key |
-| A refund                 | **That one payment**                        | Never. When it `failed`, a new try takes a new key      |
+| You send                 | The key counts for                          | It's free again                                                         |
+| ------------------------ | ------------------------------------------- | ----------------------------------------------------------------------- |
+| A payment on a page      | The workspace, for test and real ones apart | Once nobody paid and the page is over (`expired`)                       |
+| A charge to a saved card | The same                                    | Not once the bank was asked. When it said no, a new try takes a new key |
+| A refund                 | **That one payment**                        | Never. When it `failed`, a new try takes a new key                      |
 
 - **It's remembered as long as the payment or the refund is there.** So the same order is never paid twice, also a year
   later.
