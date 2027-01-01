@@ -298,7 +298,7 @@ section it belongs to, and make the pages before each build:
 ```
 
 `openapi/ms-notes.json` becomes a folder of the section `ms-notes`, beside the pages you write
-there:
+there. The section's folder, `src/pages/ms-notes`, has to be there already:
 
 ```
 src/pages/ms-notes/content/en/reference/
@@ -326,10 +326,32 @@ src/pages/*/content/en/reference/
 { "reference": { "order": 3 } }
 ```
 
-It reads what OpenAPI has: `info`, the first of `servers`, `tags`, `summary`, `description`,
-`parameters`, `requestBody`, `responses` with their `headers`, `example` and `examples`, `webhooks`,
-and schemas with `oneOf` and `anyOf`. Descriptions are Markdown. Two more things are ours, and can be
-left out:
+#### What it reads, and what it refuses
+
+A file that says something the pages can't show is refused, with the place and the reason, and nothing is written. So
+nothing of your API is ever missing from its reference without a word:
+
+```
+[docs-kit] openapi/ms-notes.json: paths > /notes > post > requestBody > content > application/json > schema: “allOf” can’t be shown
+```
+
+| Part      | What it may have                                                                                                                                                                                                                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The API   | `info`, `tags`, one address in `servers`, and one kind of key: `http` with `bearer`                                                                                                                                                                                                                                |
+| A route   | `get`, `post`, `put`, `patch` or `delete`. `summary`, `description`, `parameters` in the path, the query and the headers, `requestBody` with an `example` (the request on the page is made with it), `responses` with their `headers`, `security`                                                                  |
+| A body    | JSON only: `application/json`                                                                                                                                                                                                                                                                                      |
+| A schema  | `type`, `description`, `format`, `pattern`, `const`, `enum`, `default`, `examples`, `minimum`, `maximum`, `minLength`, `maxLength`, `items`, `minItems`, `maxItems`, `uniqueItems`, `properties`, `required`, `additionalProperties`, `propertyNames`, `maxProperties`, `anyOf`, `oneOf`, `$ref` into `components` |
+| An event  | One of `webhooks`: a `post` with its body and what your app answers                                                                                                                                                                                                                                                |
+| Any error | The same shape as all the others, when the file lists its codes (`x-error-codes`, below)                                                                                                                                                                                                                           |
+
+- **Left out without a refusal,** because it isn't about what the API does: `operationId`, the API's `version`, `contact`,
+  `license` and `termsOfService`, a schema's `title`, the second tag of a route, and everything that begins with `x-`,
+  except what is below.
+- **Descriptions are Markdown,** made safe: a file may be somebody else's. HTML and pictures are shown as the text they
+  are. A heading becomes bold. A link leads to a whole address (`https://…`, `mailto:…`), or to another page of the
+  reference (`./errors.md#on-every-route`).
+
+Two more things are ours, and can be left out:
 
 | Where                          | What                                                                                                                                                                             |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
