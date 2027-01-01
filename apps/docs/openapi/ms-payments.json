@@ -92,7 +92,7 @@
             "name": "updated_since",
             "in": "query",
             "required": false,
-            "description": "Those that changed since then, in UTC, the oldest change first: to keep a list of your own. Next time, ask from the last `updated_at` you got. One that changes meanwhile comes twice, and none is missed. A change is here ten seconds after it was made",
+            "description": "Those that changed since then, in UTC, the oldest change first: to keep a list of your own. Send it again with each `cursor`. Next time, ask from the last `updated_at` you got. One that changes meanwhile comes twice, and none is missed. A change is here ten seconds after it was made",
             "schema": {
               "type": "string",
               "format": "date-time",
@@ -622,7 +622,7 @@
       "post": {
         "operationId": "refundPayment",
         "summary": "Send money back",
-        "description": "It goes back at the gateway that took the payment, whichever one takes the new ones now.",
+        "description": "It goes back at the gateway that took the payment, whichever one takes the new ones now.\n\nThe `Idempotency-Key` counts for this payment: with the same key, another payment’s money goes back too.",
         "tags": [
           "Payments"
         ],
