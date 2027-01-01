@@ -302,7 +302,7 @@ there. The section's folder, `src/pages/ms-notes`, has to be there already:
 
 ```
 src/pages/ms-notes/content/en/reference/
-  api.md          what the API is, its address, the key, every route in a table
+  api.md          what the API is, its address, its keys, every route in a table
   notes.md        a page for each group of routes (`tags`), a route for each `##`
   events.md       what the API sends by itself (`webhooks`)
   errors.md       every error code
@@ -337,7 +337,7 @@ nothing of your API is ever missing from its reference without a word:
 
 | Part      | What it may have                                                                                                                                                                                                                                                                                                   |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The API   | `info`, `tags`, one address in `servers`, and one kind of key: `http` with `bearer`                                                                                                                                                                                                                                |
+| The API   | `info`, `tags`, one address in `servers`, and its keys in `securitySchemes`: `http` with `bearer`. A route may take one of several kinds, never two at once                                                                                                                                                        |
 | A route   | `get`, `post`, `put`, `patch` or `delete`. `summary`, `description`, `parameters` in the path, the query and the headers, `requestBody` with an `example` (the request on the page is made with it), `responses` with their `headers`, `security`                                                                  |
 | A body    | JSON only: `application/json`                                                                                                                                                                                                                                                                                      |
 | A schema  | `type`, `description`, `format`, `pattern`, `const`, `enum`, `default`, `examples`, `minimum`, `maximum`, `minLength`, `maxLength`, `items`, `minItems`, `maxItems`, `uniqueItems`, `properties`, `required`, `additionalProperties`, `propertyNames`, `maxProperties`, `anyOf`, `oneOf`, `$ref` into `components` |
@@ -354,17 +354,19 @@ nothing of your API is ever missing from its reference without a word:
 
 Two more things are ours, and can be left out:
 
-| Where                          | What                                                                                                                                                                             |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `x-error-codes`, in the root   | `{ "note_not_found": { "statuses": [404], "description": "…", "common": false } }`: the page of the errors. A `common` one can come from every route, and isn't repeated at each |
-| `x-error-codes`, in a response | `["note_not_found"]`: the codes that this route may answer with this status. What its `description` says besides what they mean is shown too                                     |
-| `x-permissions`, in a scheme   | `{ "write": "A key that may write" }`: what each word in a route's `security` means, as "Who may call it" says it. Without it: "A key with the permission `write`"               |
+| Where                          | What                                                                                                                                                                                                                                      |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `x-error-codes`, in the root   | `{ "note_not_found": { "statuses": [404], "description": "…", "common": false } }`: the page of the errors. A `common` one can come from every route, and isn't repeated at each                                                          |
+| `x-error-codes`, in a response | `["note_not_found"]`: the codes that this route may answer with this status. What its `description` says besides what they mean is shown too                                                                                              |
+| `x-permissions`, in a scheme   | `{ "write": "A key that may write" }`: what each word in a route's `security` means, as "Who may call it" says it. Without it: "A key with the permission `write`", or "Every secret key with the permission `write`" among several kinds |
 
 | Option              | Default | Meaning                                    |
 | ------------------- | ------- | ------------------------------------------ |
 | `--locale <locale>` | `en`    | the locale the descriptions are written in |
 
-The example of a key is an environment variable named after the section: `$MS_NOTES_API_KEY`.
+The example of a key is an environment variable named after the section: `$MS_NOTES_API_KEY`. Where
+the API takes several kinds of keys, each has its name from `securitySchemes`: `secretKey` is the
+"Secret key" of the pages, and `$MS_NOTES_SECRET_KEY` in the examples.
 
 **The file may be somebody else's.** Nothing in it reaches a page as HTML, as a picture or as a link
 that runs something: it's shown as the text it is.
@@ -373,12 +375,13 @@ that runs something: it's shown as the text it is.
 
 - it isn't JSON, or isn't OpenAPI 3.1. YAML and the versions before have to be converted first;
 - it uses what the pages couldn't show truthfully: `allOf`, `not`, `if`, `prefixItems`,
-  `patternProperties`, a `$ref` into another file, or a way in that isn't a `bearer` key;
+  `patternProperties`, a `$ref` into another file, a way in that isn't a `bearer` key, or a route that takes two keys at once;
 - a field is `required` and isn't one of the `properties` beside it;
 - a path doesn't begin with `/`, or has a sign that has to be percent-encoded there (`[`, `?`, a space), or the
   server's address has somebody's name before an `@`: the example sends the reader's key there;
 - a description has more than 10,000 characters;
-- two groups would be the same page, or two files are for the same section;
+- two groups would be the same page, two kinds of keys the same variable, or two files are for the
+  same section;
 - the section has pages at `reference/` that you wrote: move them first.
 
 ### `ms-docs eject`

@@ -1,6 +1,7 @@
 import { STATUS_CODES } from 'node:http';
 
 import { slugify } from '../slugger.mjs';
+import type { ApiKeys } from './api-keys.mjs';
 import type { Route } from './api-model.mjs';
 import { answersOf, jsonSchemaOf, refusalsOf } from './api-model.mjs';
 import { JSON__TYPE, curlExample } from './curl-example.mjs';
@@ -42,8 +43,7 @@ import { listVariants, shapeOf, variantsText } from './shape-text.mjs';
 interface RouteTextOptions {
   description: OpenApiDescription;
   namedSchemas: NamedSchemas;
-  /** The environment variable of the examples' key */
-  keyVariable: string;
+  apiKeys: ApiKeys;
 }
 
 const ERRORS__FILE_NAME = 'errors.md';
@@ -192,43 +192,12 @@ function answerText(
 function createRouteTexts({
   description,
   namedSchemas,
-  keyVariable,
+  apiKeys,
 }: RouteTextOptions) {
   const [server] = description.servers;
-  const [scheme] = Object.values(description.components.securitySchemes ?? {});
-  // NOTE: a map, as a permission may have any name: `constructor` too
-  const permissionTexts = new Map(
-    Object.entries(scheme?.['x-permissions'] ?? {}),
-  );
   const errorCodes = listErrorCodes(description);
   const hasErrorCodes = errorCodes.length > 0;
   const hasCommonErrors = errorCodes.some(({ common }) => common);
-
-  /** The permissions that open a route, one list of them is enough. None: it takes no key */
-  function needsOf({ security = description.security ?? [] }: Operation) {
-    const needs = security.flatMap(Object.values<string[]>);
-
-    return needs.length === security.length ? needs : [];
-  }
-
-  const permissionText = (permission: string) =>
-    oneLine(
-      permissionTexts.get(permission) ??
-        `A key with the permission ${code(permission)}`,
-    );
-
-  function accessText(operation: Operation): string {
-    const needs = needsOf(operation);
-
-    if (needs.length === 0) return 'Anybody, without a key';
-
-    return needs
-      .map(
-        (permissions) =>
-          permissions.map(permissionText).join(', ') || 'Every key',
-      )
-      .join(' or ');
-  }
 
   function bodyText(
     { content, required, description: about = '' }: RequestBody,
@@ -370,7 +339,7 @@ function createRouteTexts({
       `## ${plain(title)}`,
       codeBlock('http', `${method.toUpperCase()} ${oneLine(url)}`),
       toSentence(operation.description ?? ''),
-      `**Who may call it:** ${accessText(operation)}`,
+      `**Who may call it:** ${apiKeys.accessText(operation)}`,
       ...parameterTables(operation.parameters, linkTo),
       operation.requestBody && bodyText(operation.requestBody, linkTo),
       codeBlock(
@@ -379,7 +348,7 @@ function createRouteTexts({
           method,
           url,
           operation,
-          keyVariable: needsOf(operation).length > 0 ? keyVariable : undefined,
+          keyVariable: apiKeys.needsOf(operation)[0]?.key.variable,
         }),
       ),
       ...answersOf(operation).map((answer) => answerText(answer, linkTo)),
@@ -387,7 +356,7 @@ function createRouteTexts({
     ]);
   }
 
-  return { accessText, requestSchemasOf, routeText, schemasOf };
+  return { requestSchemasOf, routeText, schemasOf };
 }
 
 export {

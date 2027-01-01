@@ -7,6 +7,8 @@ import { NOTES_API__SOURCE } from './notes-api.mjs';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Json = Record<string, any>;
 
+const BEARER = { type: 'http', scheme: 'bearer' };
+
 /** What is read of the notes' API after {change} */
 function readChanged(change: (api: Json) => void) {
   const api = JSON.parse(NOTES_API__SOURCE);
@@ -299,14 +301,27 @@ describe('a file with something the pages can’t show', () => {
       'components > securitySchemes > apiKey > type: “oauth2” can’t be shown, only http',
     ],
     [
-      'two kinds of keys',
+      'two keys at once: a request has one header for them',
       (api) => {
-        api.components.securitySchemes.token = {
-          type: 'http',
-          scheme: 'bearer',
-        };
+        api.components.securitySchemes.token = BEARER;
+        listNotes(api).security = [{ apiKey: [], token: [] }];
       },
-      'only one kind of key',
+      'paths > /notes > get > security > 0: two keys at once can’t be shown',
+    ],
+    [
+      'two kinds of keys that the examples would call the same',
+      (api) => {
+        api.components.securitySchemes['api-key'] = BEARER;
+      },
+      'components > securitySchemes: “api-key” and “apiKey” need names that differ more',
+    ],
+    [
+      // !SECURITY: the example's variable is made of it, for somebody's shell
+      'a kind of key that has no name for a program',
+      (api) => {
+        api.components.securitySchemes['$(reboot)'] = BEARER;
+      },
+      'components > securitySchemes: “$(reboot)” isn’t a name',
     ],
     [
       'two addresses',

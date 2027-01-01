@@ -1173,6 +1173,71 @@ describe('an API that is written in another way', () => {
   });
 });
 
+describe('an API with several kinds of keys', () => {
+  const description = createNotesApi();
+
+  description.components.securitySchemes = {
+    accessToken: {
+      type: 'http',
+      scheme: 'bearer',
+      description: 'Of whoever is signed in',
+      'x-permissions': { own: 'Whoever is signed in' },
+    },
+    secretKey: {
+      type: 'http',
+      scheme: 'bearer',
+      description: 'For your server',
+      'x-permissions': { own: 'Your server' },
+    },
+  };
+  description.security = [{ secretKey: [] }];
+  description.paths['/notes']!.get!.security = [{ accessToken: ['own'] }];
+  description.paths['/notes']!.post!.security = [
+    { secretKey: ['own'] },
+    { accessToken: ['full'] },
+  ];
+  description.paths['/notes/{note_id}']!.get!.security = [{ accessToken: [] }];
+  description.paths['/notes/{note_id}']!.delete!.security = [{ secretKey: [] }];
+  description.paths['/notes/{note_id}/archive']!.post!.security = [
+    { secretKey: [] },
+  ];
+  const { 'api.md': page, 'notes.md': notes } = pagesOf(description);
+
+  it('explains each of them under its own name', () => {
+    expect(page).not.toContain('## The key');
+    expect(partOf(page, '## Access token')).toBe(
+      'Of whoever is signed in.\n\n```http\nAuthorization: Bearer <access token>\n```',
+    );
+    expect(partOf(page, '## Secret key')).toBe(
+      'For your server.\n\n```http\nAuthorization: Bearer <secret key>\n```',
+    );
+  });
+
+  it('says of each route which of them opens it, in that one’s words', () => {
+    expect(partOf(page, '### Notes')).toContain(
+      '[List notes](./notes.md#list-notes) | Whoever is signed in |',
+    );
+    expect(partOf(page, '### Notes')).toContain(
+      '[Leave a note](./notes.md#leave-a-note) | Your server or Every access token with the permission `full` |',
+    );
+    expect(partOf(page, '### Notes')).toContain(
+      '[Get a note](./notes.md#get-a-note) | Every access token |',
+    );
+    expect(partOf(page, '### Shared notes')).toContain('| Every secret key |');
+  });
+
+  it('has the right one in each example', () => {
+    expect(partOf(notes, '## List notes')).toContain(
+      '"Authorization: Bearer $MS_NOTES_ACCESS_TOKEN"',
+    );
+    // One is enough: the first that is named
+    expect(partOf(notes, '## Leave a note')).toContain(
+      '"Authorization: Bearer $MS_NOTES_SECRET_KEY"',
+    );
+    expect(partOf(notes, '## Leave a note')).not.toContain('ACCESS_TOKEN');
+  });
+});
+
 describe('an API that says little', () => {
   it('leaves a gap where its words would be, and never breaks', () => {
     const little = pagesOf({
