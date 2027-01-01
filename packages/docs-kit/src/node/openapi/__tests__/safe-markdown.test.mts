@@ -32,6 +32,10 @@ const HARMFUL__TEXTS: [string, string][] = [
   ['a live example', '```html preview\n<img src=x>\n```'],
   ['a live example in a list', '- ```html preview\n  <img src=x>\n  ```'],
   ['a tag right after an address', 'https://e.example<img/src=x>'],
+  [
+    'tags around addresses in one text',
+    '<img/src=x>www.e.example<img src=x>www.e.example<img/src=y>',
+  ],
   ['a tag right after one without a scheme', 'www.e.example<img/src=x>'],
   ['a tag that ends the address of a link', '[a](https://e.example/<img>) <b>'],
   ['a tag in a link to a page', '[x](./(a/../b)<script>alert(1)</script>.md)'],
@@ -60,7 +64,7 @@ describe.each([
       page.querySelectorAll('img, script, svg, b, .msd-preview'),
     ).toHaveLength(0);
     page.querySelectorAll('a:not(.msd-heading-anchor)').forEach((link) => {
-      expect(link.getAttribute('href')).toMatch(/^https?:\/\//);
+      expect(link.getAttribute('href')).toMatch(/^(?:https?:\/\/|mailto:)/);
     });
     expect(findTags(safe)).toEqual([]);
   });
@@ -110,6 +114,18 @@ describe('a description', () => {
       '**Keys**\n\nMake one.\n\n**Limits**',
     );
     expect(toSafeText('```\n# Keys\n```')).toBe('```\n# Keys\n```');
+  });
+
+  it.each([
+    ['## <b>www.e.example, and more ##', '**&lt;b>www.e.example, and more**'],
+    ['x>www.e.example\n---', '**x>www.e.example**'],
+    ['one\r\ntwo\r\n===\r\n\r\nthree', '**one\r\ntwo**\r\n\r\nthree'],
+    ['> a\n> ===\n> b', '> **a**\n\n> b'],
+    ['### C#', '**C#**'],
+    ['# #', ''],
+    ['##', ''],
+  ])('has the words of a heading, however it’s written: %j', (source, text) => {
+    expect(toSafeText(source)).toBe(text);
   });
 
   it.each([

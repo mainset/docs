@@ -1,3 +1,4 @@
+import type { Nodes } from 'mdast';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
@@ -16,10 +17,11 @@ function findTags(markdown: string): string[] {
     unified().use(remarkParse).use(remarkGfm),
   ].forEach((parser) => {
     const tree = parser.parse(markdown);
-    const sourceOf = ({
-      position,
-    }: typeof tree | (typeof tree.children)[number]) =>
-      markdown.slice(position!.start.offset, position!.end.offset);
+    // NOTE: the text around a bare address has no place with tables. Without them it has
+    const sourceOf = ({ position }: Pick<Nodes, 'position'>) =>
+      position
+        ? markdown.slice(position.start.offset, position.end.offset)
+        : '';
 
     visit(tree, 'html', (node) => found.push(sourceOf(node)));
     visit(tree, 'image', (node) => found.push(sourceOf(node)));

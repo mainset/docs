@@ -1,4 +1,4 @@
-import type { Code, Heading, Root as MdastRoot, Nodes } from 'mdast';
+import type { Code, Root as MdastRoot, Nodes } from 'mdast';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
@@ -43,7 +43,8 @@ const parseAsPage = (source: string): MdastRoot =>
 const parseWithoutTables = (source: string): MdastRoot =>
   unified().use(remarkParse).parse(source);
 
-// NOTE: what a parser read has a place. Only what a plugin adds may have none
+// NOTE: every node has a place, but for a bare address (`www.e.example`), which is always safe, and
+// the text around it
 const startOf = (node: Nodes) => node.position!.start.offset!;
 const endOf = (node: Nodes) => node.position!.end.offset!;
 
@@ -85,12 +86,16 @@ function findHarm(source: string, tree: MdastRoot): SourceChanges {
   };
 
   /** `<img/src=x>` is a text in Markdown, and a tag for a browser */
-  const addTagLikes = (node: Nodes) =>
+  const addTagLikes = (node: Nodes) => {
+    // NOTE: the parser without tables knows no bare addresses either, and has found it
+    if (!node.position) return;
+
     Array.from(
       source.slice(startOf(node), endOf(node)).matchAll(TAG_LIKE__REGEX),
     )
       .filter(([sign]) => sign === '<')
       .forEach(({ index }) => addEntity(startOf(node) + index));
+  };
 
   const addUnsafeLink = (node: Nodes & { url: string }) => {
     if (!isSafeUrl(node.url)) addEntity(startOf(node));
@@ -118,20 +123,32 @@ function findHarm(source: string, tree: MdastRoot): SourceChanges {
   return changes;
 }
 
+/** `## Keys ##`, or `Keys` with a line of `=` or `-` under it → `Keys` */
+function wordsOfHeading(heading: string): string {
+  const words = /^#{1,6}(?:[ \t]|$)/.test(heading)
+    ? heading
+        .replace(/^#+/, '')
+        .trim()
+        .replace(/(?:^|[ \t])#+$/, '')
+    : heading.replace(/[\r\n][^\r\n]*$/, '');
+
+  return words.trim();
+}
+
 /** Each heading of {source} as a line in bold */
 function findHeadings(source: string): SourceChanges {
   const changes: SourceChanges = new Map();
-  const toBold = (node: Heading) => {
-    const [first] = node.children;
-    const isTextNext = /^\r?\n.*\S/.test(source.slice(endOf(node)));
-
-    return first
-      ? `**${source.slice(startOf(first), endOf(node.children.at(-1)!))}**${isTextNext ? '\n' : ''}`
-      : '';
-  };
 
   visit(parseAsPage(source), 'heading', (node) => {
-    changes.set(startOf(node), { end: endOf(node), text: toBold(node) });
+    const [start, end] = [startOf(node), endOf(node)];
+    const words = wordsOfHeading(source.slice(start, end));
+    // NOTE: a heading ends with its line, and a text goes on
+    const isTextNext = /^\r?\n.*\S/.test(source.slice(end));
+
+    changes.set(start, {
+      end,
+      text: words && `**${words}**${isTextNext ? '\n' : ''}`,
+    });
   });
 
   return changes;
