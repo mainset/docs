@@ -105,9 +105,10 @@ Past a limit, the answer is `429 too_many_requests`, with `Retry-After` in secon
   account and IP (or the account) has used up its failures, so others' wrong guesses don't lock its
   owner out.
 - **Past "Emails to one address" and "Emails per app" the email is skipped, not refused:** the answer is
-  the same as when it goes out, so it says nothing about which accounts exist. Past "Password reset
-  emails" and "Verification emails" it's `429`, as everywhere, for an address without an account too. The same goes for an email that can't be sent:
-  see [When an email doesn't arrive](./04-emails.md#when-an-email-doesnt-arrive).
+  the same as when it goes out, so it says nothing about which accounts exist. The same goes for an email
+  that can't be sent: see [When an email doesn't arrive](./04-emails.md#when-an-email-doesnt-arrive).
+  Past "Password reset emails" and "Verification emails" it's `429`, as everywhere, for an address
+  without an account too.
 
 ## Is it safe to send it again?
 
