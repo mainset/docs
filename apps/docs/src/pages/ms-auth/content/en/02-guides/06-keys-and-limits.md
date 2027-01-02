@@ -27,10 +27,19 @@ It can't change the app's settings, make or revoke a key, set a password or sign
 everywhere is in the console under **Members** → **History**, with the key's id. The app's **Secret keys**
 tab has the same id beside each key, so you see which one to revoke.
 
-**It can't delete everybody.** An app deletes 60 users an hour at most, with all its keys together.
-Above that the answer is `429 too_many_requests`, and nobody is deleted. The owners of the workspace get
-an email that names the key with the 60th in an hour, and when there were 200 in a day: once a day for
-each app. If it wasn't your app, revoke the key at once.
+**It can't delete everybody, or lock everybody out.** An app deletes 60 users an hour at most, and locks
+out 60, with all its keys together. Above that the answer is `429 too_many_requests`, and nobody more is
+touched. It locks the same user out 5 times an hour. Letting users in again has no limit, so you can undo
+it at once.
+
+**The owners of the workspace get an email when it was many.** It names the app and the key, and comes
+when the app reached the limit of an hour, or a tenth of its users in a day (200 at most, and 5 at
+least). It comes again each time the day's number has doubled. If it wasn't your app, revoke the key at
+once.
+
+The tenth is of the users who had confirmed their address a week ago: if your app doesn't ask for that, the
+email comes at five. Whoever signed up less than a day ago isn't in the day's
+number, so a test that makes a user and deletes them sends no email.
 
 ## When keys stop working
 
@@ -94,6 +103,8 @@ code to read. So if a call works with `curl` and not on your page, look at the a
 | `POST /admin/introspect`                  | 6,000 per minute per key                                                           |
 | Everything else with a secret key         | 600 per minute per key                                                             |
 | Users deleted                             | 60 per hour per app                                                                |
+| Users locked out                          | 60 per hour per app                                                                |
+| Locking the same user out                 | 5 per hour per user                                                                |
 | Requests with a wrong secret key, or none | 30 per minute per IP                                                               |
 
 Past a limit, the answer is `429 too_many_requests`, with `Retry-After` in seconds.
