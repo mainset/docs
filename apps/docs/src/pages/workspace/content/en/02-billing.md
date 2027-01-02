@@ -103,6 +103,9 @@ From then on:
 **Billing** → **Payments** has every payment with its invoice, and the VAT on it. For a company, type its name and VAT
 number on the payment page.
 
+**For your bookkeeping,** a program can read the payments too, with [an access token](./03-access-tokens.md) of an owner:
+[the reference](./billing-reference/payments.md). It can't pay, and it gets no invoice.
+
 ## Money back
 
 Write to [contact@mainset.io](mailto:contact@mainset.io). What nobody used goes back to the card it came from.

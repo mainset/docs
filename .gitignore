@@ -34,3 +34,4 @@ apps/docs/src/pages/toolkit-js/content/en/
 
 # references of APIs: `ms-docs openapi` writes them again before every build, from `apps/docs/openapi`
 apps/docs/src/pages/*/content/en/reference/
+apps/docs/src/pages/*/content/en/*-reference/

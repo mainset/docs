@@ -4,14 +4,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-// What our services say of their API (`openapi/<section>.json`) has to reach the pages, all of
-// it, each thing where a reader looks for it: under its own heading. It's read here from the file
-// itself, not by the code that makes the pages. It takes the built docs-kit
-// (`pnpm run build:packages`).
+// What our services say of their API (`openapi/<section>.json`, and `<section>.<api>.json` for
+// one more of a section) has to reach the pages, all of it, each thing where a reader looks for
+// it: under its own heading. It's read here from the file itself, not by the code that makes the
+// pages. It takes the built docs-kit (`pnpm run build:packages`).
 
 const APP__PATH = path.resolve(import.meta.dirname, '../..');
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
-const SECTION_IDS = fs
+const API_NAMES = fs
   .readdirSync(path.join(APP__PATH, 'openapi'))
   .map((fileName) => path.basename(fileName, '.json'));
 
@@ -108,20 +108,21 @@ function expectRow(blocks: (string | undefined)[], { name, description }: Row) {
   expect(line).toContain((description ?? '').replace(/\s+/g, ' '));
 }
 
-describe.each(SECTION_IDS)('the reference of %s', (sectionId) => {
+describe.each(API_NAMES)('the reference of %s', (apiName) => {
+  const [sectionId = ''] = apiName.split('.');
   const site = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-references-'));
   const source = fs.readFileSync(
-    path.join(APP__PATH, 'openapi', `${sectionId}.json`),
+    path.join(APP__PATH, 'openapi', `${apiName}.json`),
     'utf8',
   );
   const description: Description = JSON.parse(source);
 
-  fs.writeFileSync(path.join(site, `${sectionId}.json`), source);
+  fs.writeFileSync(path.join(site, `${apiName}.json`), source);
   fs.mkdirSync(path.join(site, 'src/pages', sectionId), { recursive: true });
 
   const [reference] = importOpenApi({
     root: site,
-    files: [`${sectionId}.json`],
+    files: [`${apiName}.json`],
   });
   const files = reference?.files ?? [];
   const text = files

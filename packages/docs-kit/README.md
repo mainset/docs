@@ -315,6 +315,10 @@ src/pages/ms-notes/content/en/reference/
   is more.
 - **The pages are Markdown,** like yours: in the search, in `llms.txt`, and checked for broken links.
 
+**A section with another API** has a second file, with the API's name after a dot:
+`openapi/ms-notes.archive.json` becomes the folder `archive-reference` of the same section. Keep that
+one out of Git too.
+
 What it writes is generated, and replaced by the next run. Keep it out of Git, and give the folder
 its place in the sidebar (`content/_categories.json`):
 
@@ -382,9 +386,9 @@ that runs something: it's shown as the text it is.
 - a path doesn't begin with `/`, or has a sign that has to be percent-encoded there (`[`, `?`, a space), or the
   server's address has somebody's name before an `@`: the example sends the reader's key there;
 - a description has more than 10,000 characters;
-- two groups would be the same page, two kinds of keys the same variable, or two files are for the
-  same section;
-- the section has pages at `reference/` that you wrote: move them first.
+- two groups would be the same page, two kinds of keys the same variable, or two files have the
+  same name;
+- the section has pages at `reference/` (or `<api>-reference/`) that you wrote: move them first.
 
 ### `ms-docs eject`
 

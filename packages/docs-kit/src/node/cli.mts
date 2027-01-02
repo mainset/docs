@@ -16,7 +16,7 @@ init     creates a docs project in [dir] (default: the current folder): config, 
 import   makes a section of the docs each npm package ships (README.md, docs/*.md); run it before
          every build, what it writes is generated
 openapi  makes the reference of each API from its OpenAPI 3.1 file, in the section with the file's
-         name; run it before every build too
+         name (another API of a section: <section>.<api>.json); run it before every build too
 export   renders every page of an ms-cli SSR build (run \`ms-cli web-app --exec build\` first)
          into static HTML, following the site's links from the entries
 preview  serves the export like a static host would (GitHub Pages), to check it locally

@@ -8,14 +8,15 @@ description: 'What the APIs of our products have in common: keys, the shape of a
 The APIs of our products share one set of rules. Whoever knows one of them, a person or a program, finds the way in the
 next.
 
-| Product                                                                         | Base URL                              | What of this page holds there                                                                           |
-| ------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| msPayments: [its reference](../../../ms-payments/content/en/reference/api.md)   | `https://api.mainset.io/payments/v1`  | All of it                                                                                               |
-| msAuth: [its reference](../../../ms-auth/content/en/reference/api.md)           | `https://api.mainset.io/auth/v1`      | All of it but the `Idempotency-Key`. Its addresses name your app, and signing people in takes no key    |
-| msEmail: [its reference](../../../ms-email/content/en/reference/api.md)         | `https://api.mainset.io/email/v1`     | All of it                                                                                               |
-| msHosting: [its reference](../../../ms-hosting/content/en/reference/api.md)     | `https://api.mainset.io/hosting/v1`   | All of it. It takes an [access token](#access-tokens)                                                   |
-| msSecrets: [its reference](../../../ms-secrets/content/en/reference/api.md)     | `https://api.mainset.io/secrets/v1`   | All of it. It only reads, so there is nothing to send twice. It takes an [access token](#access-tokens) |
-| Your workspace: [its reference](../../../workspace/content/en/reference/api.md) | `https://api.mainset.io/workspace/v1` | The same as msSecrets                                                                                   |
+| Product                                                                          | Base URL                              | What of this page holds there                                                                           |
+| -------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| msPayments: [its reference](../../../ms-payments/content/en/reference/api.md)    | `https://api.mainset.io/payments/v1`  | All of it                                                                                               |
+| msAuth: [its reference](../../../ms-auth/content/en/reference/api.md)            | `https://api.mainset.io/auth/v1`      | All of it but the `Idempotency-Key`. Its addresses name your app, and signing people in takes no key    |
+| msEmail: [its reference](../../../ms-email/content/en/reference/api.md)          | `https://api.mainset.io/email/v1`     | All of it                                                                                               |
+| msHosting: [its reference](../../../ms-hosting/content/en/reference/api.md)      | `https://api.mainset.io/hosting/v1`   | All of it. It takes an [access token](#access-tokens)                                                   |
+| msSecrets: [its reference](../../../ms-secrets/content/en/reference/api.md)      | `https://api.mainset.io/secrets/v1`   | All of it. It only reads, so there is nothing to send twice. It takes an [access token](#access-tokens) |
+| Your workspace: [its reference](../../../workspace/content/en/reference/api.md)  | `https://api.mainset.io/workspace/v1` | The same as msSecrets                                                                                   |
+| Billing: [its reference](../../../workspace/content/en/billing-reference/api.md) | `https://api.mainset.io/billing/v1`   | The same as msSecrets                                                                                   |
 
 Requests and answers are JSON in UTF-8, with names in `snake_case`, over HTTPS only.
 
@@ -36,7 +37,7 @@ Authorization: Bearer <key>
 
 ### Access tokens
 
-msHosting, msSecrets and the workspace itself have no keys. A program works there with an **access token**, which goes into
+msHosting, msSecrets, Billing and the workspace itself have no keys. A program works there with an **access token**, which goes into
 the same header. A token is a person's own: it does no more than that person may, in one workspace, and stops when its time is
 over or when they leave. What takes a passkey in the console it never does.
 [How to make one, and what it can do](../../../workspace/content/en/03-access-tokens.md).
@@ -196,8 +197,7 @@ These come without a new version, so let your program expect them:
   else";
 - another order of the fields, another `message`.
 
-What you rely on isn't taken away, renamed or given another meaning within `v1`. Until a product is open to everybody, it
-may still be.
+What you rely on isn't taken away, renamed or given another meaning within `v1`.
 
 ## For programs and AI agents
 

@@ -1,0 +1,642 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Billing",
+    "version": "1",
+    "description": "What a workspace paid for its credit, for your bookkeeping. **It only reads:** adding credit, invoices and the saved card are in the console, under **Billing**.\n\nIt takes an **access token** of an owner, which they make in the console under **Access tokens**. The token is for one workspace, so no address here names one.\n\nHow much of the credit is left, [msHosting says](https://mainset.io/en/docs/ms-hosting/reference/usage-and-limits).\n\n[API basics](https://mainset.io/en/docs/api) has what all our APIs share: lists, errors, and what may change. For programs, all of this is in [one file](https://api.mainset.io/billing/v1/openapi.json)."
+  },
+  "servers": [
+    {
+      "url": "https://api.mainset.io/billing/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Payments",
+      "description": "Each time somebody added credit, or a saved card was charged for it."
+    }
+  ],
+  "paths": {
+    "/payments": {
+      "get": {
+        "operationId": "listPayments",
+        "summary": "List payments",
+        "description": "Those that were paid, the newest first. One that somebody started and left isn’t here.",
+        "tags": [
+          "Payments"
+        ],
+        "security": [
+          {
+            "accessToken": [
+              "billing:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "`next_cursor` of the page before. Left out: the first page",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many at most",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "list"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Payment"
+                      },
+                      "maxItems": 100,
+                      "description": "This page’s"
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "Whether another page follows"
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The `cursor` of the next page. `null` on the last one"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data",
+                    "has_more",
+                    "next_cursor"
+                  ]
+                },
+                "example": {
+                  "object": "list",
+                  "data": [
+                    {
+                      "id": "pay_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                      "object": "payment",
+                      "product": "hosting",
+                      "status": "paid",
+                      "currency": "EUR",
+                      "amount": 1000,
+                      "net": 1000,
+                      "tax": 190,
+                      "refunded": 0,
+                      "disputed": 0,
+                      "credit": {
+                        "given": 1000,
+                        "is_waiting": false,
+                        "is_held": false
+                      },
+                      "is_automatic": false,
+                      "has_invoice": true,
+                      "created_by": {
+                        "type": "user",
+                        "id": "usr_7t2v9w4x1y6z3a8b5c0d2f4g6h"
+                      },
+                      "created_at": "2027-01-01T09:30:00.000Z",
+                      "expires_at": "2027-01-01T10:30:00.000Z",
+                      "paid_at": "2027-01-01T09:31:12.000Z"
+                    }
+                  ],
+                  "has_more": false,
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_cursor`: The `cursor` isn’t a `next_cursor` of this list. Begin again without one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_cursor"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/payments/{payment_id}": {
+      "get": {
+        "operationId": "getPayment",
+        "summary": "Get a payment",
+        "description": "Also while it’s being paid.",
+        "tags": [
+          "Payments"
+        ],
+        "security": [
+          {
+            "accessToken": [
+              "billing:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "description": "The payment’s id",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "pay_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                },
+                "example": {
+                  "id": "pay_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                  "object": "payment",
+                  "product": "hosting",
+                  "status": "paid",
+                  "currency": "EUR",
+                  "amount": 1000,
+                  "net": 1000,
+                  "tax": 190,
+                  "refunded": 0,
+                  "disputed": 0,
+                  "credit": {
+                    "given": 1000,
+                    "is_waiting": false,
+                    "is_held": false
+                  },
+                  "is_automatic": false,
+                  "has_invoice": true,
+                  "created_by": {
+                    "type": "user",
+                    "id": "usr_7t2v9w4x1y6z3a8b5c0d2f4g6h"
+                  },
+                  "created_at": "2027-01-01T09:30:00.000Z",
+                  "expires_at": "2027-01-01T10:30:00.000Z",
+                  "paid_at": "2027-01-01T09:31:12.000Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`payment_not_found`: The workspace has no payment with this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "payment_not_found"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "The name of what went wrong. It stays the same: switch on it",
+                "examples": [
+                  "validation_failed"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "description": "The same for a person. It may change",
+                "examples": [
+                  "Request is invalid"
+                ]
+              },
+              "request_id": {
+                "type": "string",
+                "description": "The `X-Request-Id` of this answer. Tell it to support",
+                "examples": [
+                  "0b9f6a52-5c1e-4f0e-9d53-3f2f6a1c7e10"
+                ]
+              },
+              "details": {
+                "type": "object",
+                "additionalProperties": {},
+                "description": "What else there is to say, by the code"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ],
+            "description": "What went wrong"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "description": "What every error looks like"
+      },
+      "Payment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id",
+            "examples": [
+              "pay_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "payment"
+          },
+          "product": {
+            "type": "string",
+            "enum": [
+              "hosting"
+            ],
+            "description": "What the credit is for: `hosting` is msHosting",
+            "examples": [
+              "hosting"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "paid",
+              "expired",
+              "unknown"
+            ],
+            "description": "`open`: somebody is paying, for an hour at most. `paid`: it was paid, also when the money went back later. `expired`: nothing was paid. `unknown`, rarely: the payment company never said",
+            "examples": [
+              "paid"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217",
+            "examples": [
+              "EUR"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "description": "The credit that was asked for, in cents: `1000` is €10.00",
+            "examples": [
+              1000
+            ]
+          },
+          "net": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "What was paid without the VAT. `null` until it’s paid",
+            "examples": [
+              1000
+            ]
+          },
+          "tax": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The VAT in what was paid. `null` until it’s paid",
+            "examples": [
+              190
+            ]
+          },
+          "refunded": {
+            "type": "integer",
+            "description": "What we sent back to the card, with the VAT",
+            "examples": [
+              0
+            ]
+          },
+          "disputed": {
+            "type": "integer",
+            "description": "What the bank took back, with the VAT",
+            "examples": [
+              0
+            ]
+          },
+          "credit": {
+            "type": "object",
+            "properties": {
+              "given": {
+                "type": "integer",
+                "description": "The credit that the workspace has for it, in cents. What goes back takes its part along",
+                "examples": [
+                  1000
+                ]
+              },
+              "is_waiting": {
+                "type": "boolean",
+                "description": "More is on its way, for some seconds",
+                "examples": [
+                  false
+                ]
+              },
+              "is_held": {
+                "type": "boolean",
+                "description": "One of us looks at the payment before there is credit",
+                "examples": [
+                  false
+                ]
+              }
+            },
+            "required": [
+              "given",
+              "is_waiting",
+              "is_held"
+            ],
+            "description": "What became of it"
+          },
+          "is_automatic": {
+            "type": "boolean",
+            "description": "An automatic top-up: a saved card was charged, as the credit ran low",
+            "examples": [
+              false
+            ]
+          },
+          "has_invoice": {
+            "type": "boolean",
+            "description": "Whether there is an invoice. An owner opens it in the console",
+            "examples": [
+              true
+            ]
+          },
+          "created_by": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "user",
+                "description": "A person of the workspace"
+              },
+              "id": {
+                "type": "string",
+                "description": "Their id",
+                "examples": [
+                  "usr_7t2v9w4x1y6z3a8b5c0d2f4g6h"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "description": "Who paid. Of an automatic top-up: whose card it was"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it was started",
+            "examples": [
+              "2027-01-01T09:30:00.000Z"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "Until when it could be paid",
+            "examples": [
+              "2027-01-01T10:30:00.000Z"
+            ]
+          },
+          "paid_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it was paid",
+            "examples": [
+              "2027-01-01T09:31:12.000Z"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "product",
+          "status",
+          "currency",
+          "amount",
+          "net",
+          "tax",
+          "refunded",
+          "disputed",
+          "credit",
+          "is_automatic",
+          "has_invoice",
+          "created_by",
+          "created_at",
+          "expires_at",
+          "paid_at"
+        ],
+        "description": "Credit that the workspace bought"
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Any other error: one that every route may answer",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "validation_failed",
+                "message": "Request is invalid",
+                "request_id": "0b9f6a52-5c1e-4f0e-9d53-3f2f6a1c7e10"
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "accessToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Your access token, made in the console: **Access tokens**. It’s yours, so keep it where your passwords are, and never in a repository",
+        "x-permissions": {
+          "billing:read": "An access token with the scope `billing:read`, of an owner"
+        }
+      }
+    }
+  },
+  "x-error-codes": {
+    "access_token_required": {
+      "statuses": [
+        401
+      ],
+      "description": "No access token was sent",
+      "common": true
+    },
+    "auth_unavailable": {
+      "statuses": [
+        503
+      ],
+      "description": "We can’t check the token right now. Try again in a moment",
+      "common": true
+    },
+    "internal_error": {
+      "statuses": [
+        500
+      ],
+      "description": "Something broke on our side. Try again, and tell us the `request_id` if it stays",
+      "common": true
+    },
+    "invalid_cursor": {
+      "statuses": [
+        400
+      ],
+      "description": "The `cursor` isn’t a `next_cursor` of this list. Begin again without one"
+    },
+    "invalid_json": {
+      "statuses": [
+        400
+      ],
+      "description": "The body isn’t valid JSON",
+      "common": true
+    },
+    "invalid_request": {
+      "statuses": [
+        400
+      ],
+      "description": "The path or the body can’t be read: broken percent-encoding, or broken compression",
+      "common": true
+    },
+    "invalid_token": {
+      "statuses": [
+        401
+      ],
+      "description": "The access token isn’t good: unknown, revoked, past its date, or its person isn’t in the workspace any more. It never says which. Make a new one in the console",
+      "common": true
+    },
+    "owner_required": {
+      "statuses": [
+        403
+      ],
+      "description": "Only an owner of the workspace can do this, and the token is a member’s, whatever its scopes",
+      "common": true
+    },
+    "payload_too_large": {
+      "statuses": [
+        413
+      ],
+      "description": "The body is too large",
+      "common": true
+    },
+    "payment_not_found": {
+      "statuses": [
+        404
+      ],
+      "description": "The workspace has no payment with this id"
+    },
+    "permission_denied": {
+      "statuses": [
+        403
+      ],
+      "description": "The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one",
+      "common": true
+    },
+    "product_not_available": {
+      "statuses": [
+        404
+      ],
+      "description": "Nothing can be paid for in this workspace yet",
+      "common": true
+    },
+    "route_not_found": {
+      "statuses": [
+        404
+      ],
+      "description": "There is no such address, or not with this method",
+      "common": true
+    },
+    "too_many_requests": {
+      "statuses": [
+        429
+      ],
+      "description": "Too many requests. Wait as many seconds as `Retry-After` and `details.retry_after_seconds` say",
+      "common": true
+    },
+    "unsupported_charset": {
+      "statuses": [
+        415
+      ],
+      "description": "The body isn’t UTF-8",
+      "common": true
+    },
+    "unsupported_encoding": {
+      "statuses": [
+        415
+      ],
+      "description": "The `Content-Encoding` isn’t one we read",
+      "common": true
+    },
+    "validation_failed": {
+      "statuses": [
+        400
+      ],
+      "description": "A field is missing, unknown or not valid. `details.issues` has each one, with its `path`, `code` and `message`",
+      "common": true
+    }
+  }
+}
