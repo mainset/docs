@@ -284,7 +284,7 @@ The [health check](./01-web-services.md#the-health-check) needs no password.
 | ------------------------------------------------------------------ | --------------------------------------------------------- |
 | The pull request is merged or closed                               | Ends as soon as GitHub has run its job                    |
 | Nobody pushes to it for 7 days (you can say from 1 to 30)          | Ends. The next push makes a new one                       |
-| Less than a tenth of the month's credit or traffic is left         | Ends, and none starts. What's left is for your other apps |
+| Less than a tenth of the month's credit or traffic is left         | Ends, and none starts. What's left is for your production |
 | You choose **End** in the app → **Previews**                       | Ends at once. The next push makes a new one               |
 | You turn previews off, or delete the environment they're copies of | All of them end                                           |
 

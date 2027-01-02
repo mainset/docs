@@ -138,4 +138,5 @@ graphs are the same. Only pushing and keeping its images takes credit.
 ## A limit of your own
 
 **msHosting** → **Usage** → **A limit of your own**. An owner can set less than the month's credit. At that
-amount all apps stop until the next month, or until you raise it. With 0, everything stops now.
+amount all apps stop until the next month, or until you raise it, and at nine tenths of it
+[everything outside production](./08-access-and-limits.md#with-a-tenth-left-only-production). With 0, everything stops now.

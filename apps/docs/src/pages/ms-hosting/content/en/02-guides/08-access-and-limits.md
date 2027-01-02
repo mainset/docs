@@ -72,14 +72,36 @@ write to [contact@mainset.io](mailto:contact@mainset.io), and say what for. main
 
 ## When it's used up
 
-When the month's credit **or** its traffic is used up, all apps of the workspace stop, within a few minutes.
+It happens in two steps, so that what has visitors goes on the longest.
+
+### With a tenth left: only production
+
+When 90 % of the month's credit **or** of its traffic is used, everything outside production stops, within a few minutes.
+The rest is for production.
+
+| What                                      | With less than a tenth left                                     |
+| ----------------------------------------- | --------------------------------------------------------------- |
+| Production                                | Goes on. You can deploy it, and start it                        |
+| Other environments, like `staging`        | Stop. They can't be started or deployed (`environment_stopped`) |
+| [Previews](./15-previews.md#when-it-ends) | End, and none starts                                            |
+| On [your own server](./16-own-server.md)  | Goes on: it takes no credit                                     |
+
+- **They start again by themselves** as soon as more than a tenth is left: after you add credit, or on the first of the next month
+  (UTC). What you stopped yourself stays stopped.
+- **A workflow can still publish a release** for them. It isn't deployed.
+- **It's the same for every workspace,** also for one that has nothing in production.
+- **In free** it's only about the traffic.
+
+### With nothing left: everything
+
+When all of the credit **or** of the traffic is used up, all apps of the workspace stop, within a few minutes.
 Their addresses answer 404, a timer's run that is under way is canceled, and nothing runs at its times.
 
 - **No image can be pushed** without credit (`not_enough_credit`). When it's only the traffic that is used up, it can.
 - **Nothing is lost.** Settings, variables, releases and connected databases stay.
 - **They start again by themselves** on the first of the next month (UTC), or earlier if mainset raises your
   limit. What's left of a month isn't carried over.
-- **The owners get an email** at 75 % and at 90 % of the credit or the traffic, and when the apps stop.
+- **The owners get an email** at 75 % and at 90 % of the credit or the traffic, and when all apps stop.
   **msHosting** → **Usage** warns from half on.
 - **A workspace that was free before** goes back to it when paid credit is used up:
   [what goes on then](./18-free-apps.md#when-the-credit-is-used-up).
