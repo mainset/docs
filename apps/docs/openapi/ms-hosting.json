@@ -4257,7 +4257,7 @@
       "post": {
         "operationId": "checkDomain",
         "summary": "Check a domain now",
-        "description": "We look for its records by ourselves too. One that `failed` starts over.",
+        "description": "We look for its records by ourselves too. One that `failed` starts over. A name that an environment for visitors (`prod`) has too is checked in the console.",
         "tags": [
           "Domains"
         ],

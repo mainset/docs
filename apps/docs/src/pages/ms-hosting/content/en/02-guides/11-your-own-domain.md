@@ -80,6 +80,9 @@ environments.
 With a root domain, or behind the orange cloud, we can't see which of the two apps the record leads to. There, remove the domain from the
 old app first.
 
+**An environment for visitors comes first.** Once you add a domain there, the same domain stops waiting in your other environments:
+its entry there turns to **Not working**. If it works there already, it stays until you move it as above.
+
 To another workspace, [the whole domain moves](../../../../workspace/content/en/01-domains.md#when-a-domain-changes-hands).
 
 ## What your app sees
@@ -113,6 +116,7 @@ On your own domain, a cookie is yours alone. On `mset.to` it takes
 | **Stopped working**                                 | It worked, and now the record is gone or leads elsewhere. Put it back. After 3 days we stop looking                                                                  |
 | **Not working**                                     | We stopped looking: a record never came, or was gone for 3 days. The owners get an email. Set the records right, then press **Check again**                          |
 | **Not working**, and nothing proves that it's yours | The domain left your workspace: an owner removed it on the page **Domains**, or somebody else proved it. **Check again** starts over                                 |
+| **Not working**, given to another app               | You added the domain to an environment for visitors, and this entry only waited for it. Remove it here                                                               |
 | **Not working**, about a certificate                | Your DNS may have a `CAA` record, which says who may make certificates for the domain. Allow `letsencrypt.org`, `pki.goog` and `ssl.com` there, or remove the record |
 
 See what the world sees, in a terminal:
