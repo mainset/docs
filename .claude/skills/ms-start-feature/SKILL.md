@@ -29,7 +29,7 @@ What the request doesn't say, look up. What you can't look up, ask in step 3.
 - The plans, the docs and the decisions in the places that "Plans and docs" in `AGENTS.md` names. Is there already a plan for this? Then go on with that one.
 - The security rules that `AGENTS.md` has or names.
 - Who uses this today, and what would break for them.
-- The code this will touch, in every repository, and what can be reused.
+- The code this will touch, in every repository: what can be reused, what this replaces, and what nothing uses already.
 - How the best products of this kind solve it, and what the industry's standards say.
 - `git fetch`, the open branches and worktrees: is someone working on the same files?
 
@@ -41,6 +41,7 @@ One message:
 
 - **What you would do differently,** and why: a flaw in the idea, a risk, a simpler way, something that already exists.
 - **Decisions only the owner can make:** the options, the one you recommend, and what it costs to change it later. What is cheap to change later, decide yourself and write it down.
+- **What could be deleted:** what you found in step 2 that nothing uses, or that others may still use once this replaces it. Say how you checked, and ask for a yes or no to each.
 - **What you need from the owner before you start:** accounts, keys, access.
 
 Go on when the answers are there. If there is nothing to ask, say so and go on.
@@ -57,6 +58,7 @@ Make the worktree and the branch, as "Contributing" in `AGENTS.md` says. Write t
 - **Security:** who might attack, what stops them, what they would have if it didn't.
 - **Cost:** what it adds to our bills, to what people download, to a build's time and to what we maintain. What we measure, and what stops someone who abuses it.
 - **For those who use it already:** what breaks, and what they have to do.
+- **What goes away:** what this replaces and what the owner agreed to delete. The stage that replaces something also deletes it.
 - **Stages:** each one useful alone, with its scenarios. They are commits on one branch, and one pull request in each repository. If that is too large to review, propose where to split it, and say which stage is merged on its own.
 - **Docs:** which pages in `docs/` and in the public docs are new or change.
 - **What only the owner can do** (an account, a release), with the exact steps, and before which stage.
@@ -67,7 +69,7 @@ Commit it. In the chat, give a short summary with a link to the file, then stop 
 ## 5. Build, stage by stage
 
 1. Work in the worktree of the plan. Every other repository you change gets one too, with the same branch name. Never work in the main folder: other chats use it too.
-2. First the tests of the stage's scenarios, each one seen to fail. Then the code, scenario by scenario: the least that passes, then clean up. Security scenarios aren't left for the end.
+2. First the tests of the stage's scenarios, each one seen to fail. Then the code, scenario by scenario: the least that passes, then clean up (split what does two jobs, delete what is no longer used). Security scenarios aren't left for the end.
 3. Split work between agents when the parts don't depend on each other, each in its own worktree. Check their work yourself: read what they changed, run the tests of that, and don't pass on what you haven't seen.
 4. In the same stage, write in `docs/` why it is built this way. A decision says what was weighed, and what would make us choose again.
 5. Update the plan in the same commits: what is done, what is left, what was decided on the way. When a decision comes up that the plan doesn't have, and it is expensive to change later, ask.

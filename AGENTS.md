@@ -60,6 +60,7 @@ Be a senior product engineer and a critical partner, not an assistant who agrees
 6. **The next case is a new entry, not a rewrite.** Leave room for it, and don't build it yet.
 7. **It fails well.** Wrong input, a timeout, the same call twice or two at once: each has an answer.
 8. **It looks like the code around it:** files, structure, names. A name says what it is: `isVisible`, `invoices`, `invoiceById`. One thing has one name everywhere, so a search finds it.
+9. **What is no longer used is deleted,** in the same change: the old version of what you split, moved or replaced, with the tests, styles, texts, docs and dependencies only it needed. Nothing is commented out or kept just in case: Git has it. A good refactoring often removes more lines than it adds. Ask the owner before you delete what was unused already, or what others may still use (a published export, an API route, stored data), and say how you checked.
 
 <!-- /agents:writing-code -->
 
