@@ -658,6 +658,14 @@ Tokens of prose (rich text).
 | `--ms-prose-quote-border-color`  | `var(--ms-color-border-default)`       | per scheme |                                                                                         |
 | `--ms-prose-hr-color`            | `var(--ms-color-border-subtle)`        | per scheme |                                                                                         |
 
+## Scroll area
+
+Tokens of scroll areas.
+
+| Token                          | Default                         | Scope      | Note |
+| ------------------------------ | ------------------------------- | ---------- | ---- |
+| `--ms-scroll-area-thumb-color` | `var(--ms-color-border-strong)` | per scheme |      |
+
 ## Secret value
 
 Tokens of a secret shown on request.
@@ -748,6 +756,19 @@ Tokens of sliders.
 | `--ms-slider-thumb-border-width` | `var(--ms-border-width-lg)`      | global     |      |
 | `--ms-slider-track-color`        | `var(--ms-color-border-default)` | per scheme |      |
 | `--ms-slider-thumb-shadow`       | `var(--ms-shadow-sm)`            | per scheme |      |
+
+## Sortable list
+
+Tokens of sortable lists.
+
+| Token                                   | Default                                | Scope      | Note                                    |
+| --------------------------------------- | -------------------------------------- | ---------- | --------------------------------------- |
+| `--ms-sortable-list-gap`                | `var(--ms-spacing-scale-element-base)` | global     |                                         |
+| `--ms-sortable-list-handle-size`        | `1.5rem`                               | global     | The grip an item is moved by            |
+| `--ms-sortable-list-handle-radius`      | `var(--ms-border-radius-xs)`           | global     |                                         |
+| `--ms-sortable-list-drop-line-size`     | `0.125rem`                             | global     | The line where a dragged item will land |
+| `--ms-sortable-list-handle-color`       | `var(--ms-color-text-subtle)`          | per scheme |                                         |
+| `--ms-sortable-list-handle-color-hover` | `var(--ms-color-text-base)`            | per scheme |                                         |
 
 ## Spinner
 
