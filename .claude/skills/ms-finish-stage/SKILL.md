@@ -20,6 +20,7 @@ With `merge`, go on to part 2 without stopping, unless something is left for the
 1. **Check.** Everything `AGENTS.md` lists under "Before a pull request". Of the tests, only those of what changed; what passed and hasn't changed since isn't run again. Each scenario of the stage has its test. Fix what fails. If you can't, stop here and show the output.
 2. **Review it.** Code that only works isn't finished:
    - **It helps the user.** Go their path yourself, from the start to the result. Is it what the plan promised?
+   - **It leaves nothing behind.** What the stage replaced is deleted, and so is what you only tried on the way.
    - **It is as good as the rest.** Commit, then follow `.claude/skills/ms-review-code/SKILL.md` for this stage, and after the last one for the whole branch. Don't repeat a review when nothing has changed since.
 3. **Update** the docs and the plan, in the places "Plans and docs" in `AGENTS.md` names: what is done, what was decided, what is left. After the last stage, check that every decision is in `docs/`, that the public docs are written, and that what we still want later has a plan of its own. Then delete the plan, in this pull request.
 4. **Commit and push** everything, your agents' work too. `git status` is empty in each worktree.
@@ -28,6 +29,7 @@ With `merge`, go on to part 2 without stopping, unless something is left for the
 7. **Stop, and report,** short:
    - the link to each pull request, and what works now;
    - what the review found: what is fixed, and what the owner has to decide;
+   - what else could be deleted, and how you checked that nothing uses it: ask for a yes or no to each. This doesn't hold up a merge: with `merge`, ask in the last report;
    - what you did not check;
    - the small things you would still do: the owner decides now, not after the merge;
    - whether it's ready to merge, or what is left in the plan;
