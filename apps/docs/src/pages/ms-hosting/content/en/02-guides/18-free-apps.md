@@ -128,6 +128,9 @@ an hour.
 | The hours       | Your web services. Static sites go on | A page that says when it's back |
 | The traffic     | All your apps, the static sites too   | A 404                           |
 
+With less than a tenth of the traffic left, what you have outside production stops already:
+[the rest is for production](./08-access-and-limits.md#with-a-tenth-left-only-production).
+
 **On the 1st of the month (UTC) all of it starts again by itself.** That can take a quarter of an hour. Until then nothing
 wakes, and what stopped can't be deployed. Nothing is lost. If you can't wait, [add credit](#when-you-add-credit).
 

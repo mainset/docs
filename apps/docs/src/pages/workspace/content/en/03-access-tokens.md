@@ -70,8 +70,10 @@ All of that is done in the console.
 
 > [!WARNING]
 > **Change apps** spends your credit: a token that has it can make apps bigger, run more copies and add
-> environments. The workspace has one credit for all its apps, so when it's used up, **every app on mainset's servers stops, in
-> production too**.
+> environments, outside production. The workspace has one credit for all its apps, so such a token can use up **all of a month's
+> credit but the last tenth**. That one is
+> [for production](../../../ms-hosting/content/en/02-guides/08-access-and-limits.md#with-a-tenth-left-only-production), which then
+> stops sooner than it would have.
 > Give it only to a program you trust with that, and for a short time.
 
 **Run apps** spends too. It starts what was stopped, at the size that an owner gave it. And it can run a timer again and

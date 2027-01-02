@@ -86,8 +86,8 @@ A timer that is stopped doesn't run at its times, and a run that is under way is
 
 While it's stopped nothing is deployed to it, and a release from CI only waits in **Releases**.
 
-mainset can stop an app too, when the month's
-[credit or traffic is used up](./08-access-and-limits.md#when-its-used-up), when a free workspace has used
+mainset can stop an app too: when the month's
+[credit or traffic is used up](./08-access-and-limits.md#when-its-used-up), or nearly and it runs outside production, when a free workspace has used
 [its hours](./18-free-apps.md#the-months-hours-and-traffic), or for
 [what it does](./09-what-isnt-allowed.md#what-happens-then). The console says which of them it was.
 

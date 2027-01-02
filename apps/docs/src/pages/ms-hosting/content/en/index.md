@@ -56,8 +56,8 @@ A workspace gets this much, for all its apps together:
 | Stored images                           | 1 GB                                           | 5 GB                               |
 | Own domains                             | None                                           | 3                                  |
 
-When the month's credit or traffic is used up, all your apps stop, and when the hours are, the free web services do. They start again
-by themselves with the new month. [Access and limits](./02-guides/08-access-and-limits.md) has the details.
+When the month's credit or traffic is used up, all your apps stop, and with a tenth left everything outside production. When the hours
+are used up, the free web services stop. They start again by themselves with the new month. [Access and limits](./02-guides/08-access-and-limits.md) has the details.
 
 ## Concepts
 
