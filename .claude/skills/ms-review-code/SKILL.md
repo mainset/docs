@@ -33,7 +33,8 @@ Read the changed files as a whole, and the code that calls them, not only the di
 - **What worked before still works,** also in features that only share a part with this one.
 - **It is secure.** What comes from outside is checked, and who asks is allowed to.
 - **It is fast under load.** No list without a limit, no request in a loop, nothing downloaded that isn't needed.
-- **It reads like a story.** Clear names, each part in its layer, nothing said twice, nothing that already exists elsewhere, no leftovers. Go through "Writing code" in `AGENTS.md`, the shared points and the repository's own. For a screen also its rules for UI: is each part in the right place, the app or the library?
+- **It reads like a story.** Clear names, each part in its layer, nothing said twice, nothing that already exists elsewhere. Go through "Writing code" in `AGENTS.md`, the shared points and the repository's own. For a screen also its rules for UI: is each part in the right place, the app or the library?
+- **Nothing is left behind.** Is the old version of what was split, moved or replaced gone, with all that only it needed? Look at `git diff --shortstat` too: a refactoring that only adds lines has probably left something. And is what was deleted really unused, also by another repository, a config, or a name put together while the code runs?
 - **Its tests would notice.** Break the behavior in your mind: does a test fail?
 - **It is private.** In a public repository, nothing private is in the diff, the commits or the pull request.
 
@@ -49,7 +50,7 @@ Read the changed files as a whole, and the code that calls them, not only the di
 Check each one yourself. A wrong one is refused, with the reason.
 
 - **Fix now:** a bug, a risk or a broken rule in what this work wrote or changed, and whatever it broke elsewhere.
-- **The owner's decision:** it changes the plan, something others already use, or adds an abstraction that other code would have to use. Also a bug or a security hole that was there before: the owner hears about it now, even if it's fixed later.
+- **The owner's decision:** it changes the plan, something others already use, or adds an abstraction that other code would have to use. Also a bug or a security hole that was there before: the owner hears about it now, even if it's fixed later. And code that was unused before this work: say how you checked, and ask if it can be deleted.
 - **Later:** an improvement of code that this work didn't touch. Name it, don't make it: a review that repairs everything around it never ends.
 
 ## 6. Fix
