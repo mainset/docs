@@ -139,7 +139,7 @@ No `.env` file gets into the image: [where its values go](./14-without-a-dockerf
 An app takes releases from one repository, and one repository can release several apps. There are two ways to connect it, and
 runs deploy in the same way after both.
 
-It takes an owner of the workspace with a [confirmed email](../03-reference/01-errors.md#who-may-do-it), and a passkey.
+It takes an owner of the workspace with a [confirmed email](./20-when-something-is-refused.md#who-may-do-it), and a passkey.
 
 ### With the GitHub App
 

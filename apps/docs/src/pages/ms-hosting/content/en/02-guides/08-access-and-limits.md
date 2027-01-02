@@ -126,7 +126,7 @@ They are the same for every workspace:
 | A live app that doesn't answer                                                              | [Started again](./01-web-services.md#when-the-app-hangs) after three minutes in a row                                                                                    |
 | A worker's health command                                                                   | Every minute, [30 seconds at most](./12-workers-and-timers.md#a-health-command)                                                                                          |
 | Requests and connections                                                                    | [Addresses and network](./06-network.md#requests)                                                                                                                        |
-| How often you may ask the API                                                               | [Rate limits](../03-reference/01-errors.md#rate-limits)                                                                                                                  |
+| How often you may ask the API                                                               | [Rate limits](./20-when-something-is-refused.md#rate-limits)                                                                                                             |
 
 ## Closing a workspace
 

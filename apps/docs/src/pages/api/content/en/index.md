@@ -13,14 +13,16 @@ next.
 | msPayments: [its reference](../../../ms-payments/content/en/reference/api.md)   | `https://api.mainset.io/payments/v1`  | All of it                                                                                               |
 | msAuth: [its reference](../../../ms-auth/content/en/reference/api.md)           | `https://api.mainset.io/auth/v1`      | All of it but the `Idempotency-Key`. Its addresses name your app, and signing people in takes no key    |
 | msEmail: [its reference](../../../ms-email/content/en/reference/api.md)         | `https://api.mainset.io/email/v1`     | All of it                                                                                               |
-| Your workspace: [its reference](../../../workspace/content/en/reference/api.md) | `https://api.mainset.io/workspace/v1` | All of it. It only reads, so there is nothing to send twice. It takes an [access token](#access-tokens) |
+| msHosting: [its reference](../../../ms-hosting/content/en/reference/api.md)     | `https://api.mainset.io/hosting/v1`   | All of it. It takes an [access token](#access-tokens)                                                   |
+| msSecrets: [its reference](../../../ms-secrets/content/en/reference/api.md)     | `https://api.mainset.io/secrets/v1`   | All of it. It only reads, so there is nothing to send twice. It takes an [access token](#access-tokens) |
+| Your workspace: [its reference](../../../workspace/content/en/reference/api.md) | `https://api.mainset.io/workspace/v1` | The same as msSecrets                                                                                   |
 
 Requests and answers are JSON in UTF-8, with names in `snake_case`, over HTTPS only.
 
 ## Keys
 
-Each product has keys of its own. You make them in the console, and a key works for the workspace it was made in. One of
-msAuth works for one app.
+msPayments, msAuth and msEmail each have keys of their own, for your app's server. You make them in the console, and a key
+works for the workspace it was made in. One of msAuth works for one app.
 
 ```http
 Authorization: Bearer <key>
@@ -34,8 +36,9 @@ Authorization: Bearer <key>
 
 ### Access tokens
 
-The workspace itself has no keys. A program reads it with an **access token**, which goes into the same header. A token is a
-person's own: it does no more than that person may, in one workspace, and stops when its time is over or when they leave.
+msHosting, msSecrets and the workspace itself have no keys. A program works there with an **access token**, which goes into
+the same header. A token is a person's own: it does no more than that person may, in one workspace, and stops when its time is
+over or when they leave. What takes a passkey in the console it never does.
 [How to make one, and what it can do](../../../workspace/content/en/03-access-tokens.md).
 
 ## The shape of an answer
@@ -136,7 +139,8 @@ the same each time you try, such as the order's id. 1 to 256 characters of ASCII
 - **The same key, another request:** `409 idempotency_key_reused`, and nothing is done.
 - **How long it's remembered, and for what it counts,** is different for each product:
   [msPayments](../../../ms-payments/content/en/02-guides/07-keys-and-limits.md#is-it-safe-to-send-it-again),
-  [msEmail](../../../ms-email/content/en/02-guides/02-sending.md#idempotency).
+  [msEmail](../../../ms-email/content/en/02-guides/02-sending.md#idempotency). msHosting remembers it for a week, in the whole
+  workspace, when you make an app or deploy.
 
 | You got                    | Send it again?                                                 |
 | -------------------------- | -------------------------------------------------------------- |
@@ -196,8 +200,8 @@ may still be.
 ## For programs and AI agents
 
 - **The whole API as a file,** [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.1.html), without a key: `openapi.json`
-  after the base URL of a product, such as `https://api.mainset.io/payments/v1/openapi.json`. msPayments, msAuth and
-  msEmail have one. Import it into an API client, or generate one from it.
+  after the base URL of a product, such as `https://api.mainset.io/payments/v1/openapi.json`. Every
+  product has one. Import it into an API client, or generate one from it.
 - **Every page as Markdown:** add `.md` to its address, or use **Copy page** at its top.
 - **A product's whole documentation in one file:** `https://mainset.io/en/docs/ms-payments/llms-full.txt`. So one sentence
   teaches an agent: "Read https://mainset.io/en/docs/ms-payments/llms-full.txt, then take payments in this app".

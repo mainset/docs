@@ -6,7 +6,7 @@ description: The reference of mainset/gh-actions/secrets - what it needs, its in
 
 `mainset/gh-actions/secrets@v1` fetches one secret group into a GitHub Actions job, with the job's
 OIDC token. Which runs may fetch which group is the group's CI access: see
-[GitHub Actions](../02-guides/03-github-actions.md).
+[GitHub Actions](./03-github-actions.md).
 
 ```yaml
 permissions:
@@ -103,4 +103,4 @@ msSecrets' refusals name the code and the message:
 | `ci_keys_unavailable` | msSecrets can't reach GitHub's keys, to check the OIDC token. Run the job again shortly                                          |
 | `auth_unavailable`    | msSecrets can't check right now that an owner of the workspace has a confirmed email. Run the job again shortly                  |
 
-Every error code: [Errors](./01-errors.md).
+Every error code: [When something is refused](./09-when-something-is-refused.md).
