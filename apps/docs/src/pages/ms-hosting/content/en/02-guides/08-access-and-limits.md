@@ -86,9 +86,15 @@ The rest is for production.
 | [Previews](./15-previews.md#when-it-ends) | End, and none starts                                            |
 | On [your own server](./16-own-server.md)  | Goes on: it takes no credit                                     |
 
+What doesn't run yet, or only would grow, is refused with `not_enough_credit`. An app that you have set to run on your own server,
+and that is still on ours, stops here and starts there.
+
 - **They start again by themselves** as soon as more than a tenth is left: after you add credit, or on the first of the next month
   (UTC). What you stopped yourself stays stopped.
 - **A workflow can still publish a release** for them. It isn't deployed.
+- **With [a limit of your own](./07-sizes-and-usage.md#a-limit-of-your-own)** that is lower than your credit, it's a tenth of that
+  limit. Then raise it: more credit changes nothing.
+- **It isn't exact.** An app that sends a lot of traffic within minutes can use up the last tenth before it's stopped.
 - **It's the same for every workspace,** also for one that has nothing in production.
 - **In free** it's only about the traffic.
 

@@ -102,14 +102,15 @@ All folders are given from the repository's root.
 
 The step waits until the deploy is over, 15 minutes at most:
 
-| What happened                                                          | The step                                                    |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------- |
-| It's live. For a timer: its next run uses this version                 | Succeeds                                                    |
-| The app didn't start, ended at once, or didn't answer its health check | Fails, with the reason. What was live still is              |
-| A newer deploy took its place                                          | Succeeds, with a warning                                    |
-| The environment doesn't deploy what CI publishes, or it's stopped      | Succeeds, with a warning. The release is there              |
-| A pull request gets no preview                                         | Succeeds, and says [why](./15-previews.md#when-theres-none) |
-| It isn't over after 15 minutes, or msHosting stops answering           | Fails. The deploy goes on: look at it in the console        |
+| What happened                                                                                                            | The step                                                    |
+| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| It's live. For a timer: its next run uses this version                                                                   | Succeeds                                                    |
+| The app didn't start, ended at once, or didn't answer its health check                                                   | Fails, with the reason. What was live still is              |
+| A newer deploy took its place                                                                                            | Succeeds, with a warning                                    |
+| The environment doesn't deploy what CI publishes, or it's stopped                                                        | Succeeds, with a warning. The release is there              |
+| It isn't production, and [little credit or traffic is left](./08-access-and-limits.md#with-a-tenth-left-only-production) | Succeeds, with a warning. The release is there              |
+| A pull request gets no preview                                                                                           | Succeeds, and says [why](./15-previews.md#when-theres-none) |
+| It isn't over after 15 minutes, or msHosting stops answering                                                             | Fails. The deploy goes on: look at it in the console        |
 
 ## How the app is built
 
