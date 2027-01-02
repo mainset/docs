@@ -37,7 +37,8 @@ when the app reached the limit of an hour, or a tenth of its users in a day (200
 least). It comes again each time the day's number has doubled. If it wasn't your app, revoke the key at
 once.
 
-The tenth is of the users the app had a week ago. Whoever signed up less than a day ago isn't in the day's
+The tenth is of the users who had confirmed their address a week ago: if your app doesn't ask for that, the
+email comes at five. Whoever signed up less than a day ago isn't in the day's
 number, so a test that makes a user and deletes them sends no email.
 
 ## When keys stop working
