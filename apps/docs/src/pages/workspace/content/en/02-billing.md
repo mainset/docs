@@ -76,8 +76,8 @@ From then on:
   is left.
 - **Credit doesn't help everywhere.** It doesn't raise
   [a limit of your own](../../../ms-hosting/content/en/02-guides/07-sizes-and-usage.md#a-limit-of-your-own), nor the month's traffic,
-  and apps stop at those all the same. With a limit of your own that is lower than your credit, your card is charged only
-  when less than a fifth of the amount is left in all.
+  and apps stop at those all the same. With a limit of your own that isn't higher than the month's credit, used part
+  included, your card is charged only when less than a fifth of the amount is left in all.
 - **As often as it's needed.** If once isn't enough, it's charged again about five minutes later: when you turn this on with
   most of a large month's credit used up, for example. Choose a larger amount if you don't want that.
 - **Never more in a month than you set,** and never past [what you can add anyway](#how-much-you-can-add). Without VAT. A
