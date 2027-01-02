@@ -87,7 +87,8 @@ The rest is for production.
 | On [your own server](./16-own-server.md)  | Goes on: it takes no credit                                     |
 
 What doesn't run yet, or only would grow, is refused with `not_enough_credit`. An app that you have set to run on your own server,
-and that is still on ours, stops here and starts there.
+and that is still on ours, stops here and starts there. Its `mset.to` address ends then, and its domain needs
+[the other record](./16-own-server.md#a-domain).
 
 - **They start again by themselves** as soon as more than a tenth is left: after you add credit, or on the first of the next month
   (UTC). What you stopped yourself stays stopped.
