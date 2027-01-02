@@ -15,12 +15,12 @@ them as you like: 1 to 20 lowercase letters, digits and hyphens, such as `prd`, 
 
 With each new name you say what it's for:
 
-|                     | For visitors (production)                                               | For trying things                             |
-| ------------------- | ----------------------------------------------------------------------- | --------------------------------------------- |
-| Changes and deploys | Ask for [your passkey](../03-reference/01-errors.md#confirming-its-you) | Ask for nothing                               |
-| GitHub Actions      | Deploy from [one branch only](./03-releases-from-ci.md#who-may-deploy)  | Deploy from any branch, and for pull requests |
-| Secrets             | From [production groups](/en/docs/ms-secrets/guides/ms-hosting)         | From the other groups                         |
-| Address             | `my-shop-x7k2p9qd.mset.to`                                              | `my-shop-staging-m3v8t1zc.mset.to`            |
+|                     | For visitors (production)                                                    | For trying things                             |
+| ------------------- | ---------------------------------------------------------------------------- | --------------------------------------------- |
+| Changes and deploys | Ask for [your passkey](./20-when-something-is-refused.md#confirming-its-you) | Ask for nothing                               |
+| GitHub Actions      | Deploy from [one branch only](./03-releases-from-ci.md#who-may-deploy)       | Deploy from any branch, and for pull requests |
+| Secrets             | From [production groups](/en/docs/ms-secrets/guides/ms-hosting)              | From the other groups                         |
+| Address             | `my-shop-x7k2p9qd.mset.to`                                                   | `my-shop-staging-m3v8t1zc.mset.to`            |
 
 > [!IMPORTANT]
 > You can't change that later, and the name doesn't matter for it: `production` marked as one for trying things

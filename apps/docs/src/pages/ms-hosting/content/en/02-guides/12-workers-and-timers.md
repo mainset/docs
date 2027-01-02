@@ -367,7 +367,7 @@ To call off the next try, open the run and press **Don't try again**. Stopping t
 ### Run now
 
 **Run now** starts a run at once, whatever the schedule says. Members can do it too. In an environment for visitors the
-console [asks for your passkey](../03-reference/01-errors.md#confirming-its-you).
+console [asks for your passkey](./20-when-something-is-refused.md#confirming-its-you).
 
 While another run is under way it's refused (`run_under_way`), and before the first deploy too (`nothing_deployed`).
 

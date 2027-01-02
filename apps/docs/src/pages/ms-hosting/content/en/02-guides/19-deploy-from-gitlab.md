@@ -16,7 +16,7 @@ What an app has to do, and how it's built, is the same as [from GitHub](./03-rel
 
 ## Connect your project
 
-It takes an owner of the workspace with a [confirmed email](../03-reference/01-errors.md#who-may-do-it), and a passkey. An app takes releases from one project, and
+It takes an owner of the workspace with a [confirmed email](./20-when-something-is-refused.md#who-may-do-it), and a passkey. An app takes releases from one project, and
 one project can release several apps.
 
 ### With a sign-in to GitLab
@@ -210,4 +210,4 @@ GitLab on a server of your own can't deploy here: only gitlab.com can.
 | `chosen stage does not exist`        | Your file names its `stages:`. Add `deploy` to them, or give the component one of yours with `stage`                                                       |
 | The job's Docker doesn't answer      | It's on a runner of yours that lets no job start Docker. [What it needs](#the-job-and-the-rest-of-your-pipeline)                                           |
 
-The other messages are [the same as at GitHub](../03-reference/01-errors.md#from-github-actions).
+The other messages are [the same as at GitHub](./20-when-something-is-refused.md#from-github-actions).

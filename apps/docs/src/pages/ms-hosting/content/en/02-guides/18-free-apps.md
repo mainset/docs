@@ -29,7 +29,7 @@ For the whole workspace, all its apps together:
 - **14 new addresses in any 24 hours.** An environment gets its address when it's made or first deployed, and keeps it. Those
   of deleted apps count too. After the 14th you can still set up an app: the console says from when on you can deploy it.
 - **10 tries to push in 24 hours,** if not one layer of them arrives. As soon as one does, you have all 10 again. This is about
-  pushes that break off again and again: [what to do](../03-reference/01-errors.md#from-github-actions).
+  pushes that break off again and again: [what to do](./20-when-something-is-refused.md#from-github-actions).
 - **XS is 256 MB of memory and a quarter of a CPU.** That's enough for a small API or a small website with a backend. The
   server of a big framework, such as Next.js, usually needs more. If your site can be built as ready-made files, make it
   a [static site](./02-static-sites.md): it needs no memory, and never sleeps.
@@ -57,7 +57,7 @@ can't promise how long that takes, and you can set up your apps meanwhile.
 **One GitHub account, one workspace.** It can't give free apps to a second one. If you have the first one closed, the
 account can be used again from the next month on.
 
-If it says no, look up [what helps](../03-reference/01-errors.md#starting-for-free).
+If it says no, look up [what helps](./20-when-something-is-refused.md#starting-for-free).
 
 ## While it sleeps
 

@@ -254,7 +254,7 @@ steps:
 | Нічого: застосунок працює, але робить не те                                                      | У застосунку → **Логи** видно, [що він виводить](../02-guides/01-web-services.md#what-your-app-prints)                                                      |
 
 Усе інше, що може написати запуск, є на сторінці
-[Errors and limits](../03-reference/01-errors.md#from-github-actions).
+[When something is refused](../02-guides/20-when-something-is-refused.md#from-github-actions).
 
 Далі: [змінні й усе, що отримує застосунок](../02-guides/01-web-services.md),
 [база даних](../02-guides/05-databases.md) і [ваші секрети](/uk/docs/ms-secrets/guides/ms-hosting).

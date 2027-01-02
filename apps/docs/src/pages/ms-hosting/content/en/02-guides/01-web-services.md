@@ -165,7 +165,7 @@ at once.
 | Release command          | [What runs before a new version starts](#the-release-command), such as database migrations. At first none                                                   |
 
 Only an owner can change them. For an environment for visitors, the console asks you to
-[confirm it's you](../03-reference/01-errors.md#confirming-its-you).
+[confirm it's you](./20-when-something-is-refused.md#confirming-its-you).
 
 ## A deploy, step by step
 

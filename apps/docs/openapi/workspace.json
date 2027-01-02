@@ -770,10 +770,15 @@
             "items": {
               "type": "string",
               "enum": [
-                "workspace:read"
+                "workspace:read",
+                "hosting:read",
+                "hosting:logs",
+                "hosting:deploy",
+                "hosting:manage",
+                "secrets:read"
               ]
             },
-            "maxItems": 1,
+            "maxItems": 6,
             "description": "What it may do at most. Its person’s role in the workspace counts too",
             "examples": [
               [

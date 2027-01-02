@@ -98,6 +98,10 @@ Each tier's values are encrypted with a key of its own, and the tier decides whe
 
 A member who tries an owner's action gets `403 permission_denied`, never a passkey prompt.
 
+A script or an AI agent can read which secrets there are, where each is used and who changed it, with
+[an access token](../../../workspace/content/en/03-access-tokens.md): [the API](./reference/api.md). Never a value, and it
+changes nothing.
+
 ## Where to start
 
 1. [Quickstart](./01-getting-started/01-quickstart.md): a passkey, a group, a secret, and an app
@@ -109,4 +113,5 @@ A member who tries an owner's action gets `403 permission_denied`, never a passk
 Everything else: [secret groups and secrets](./02-guides/01-groups-and-secrets.md),
 [passkeys and step-up](./02-guides/04-passkeys-and-step-up.md),
 [limits and usage](./02-guides/05-limits-and-usage.md), the [audit log](./02-guides/06-audit-log.md),
-the [errors](./03-reference/01-errors.md) and the [action's reference](./03-reference/02-github-action.md).
+[the GitHub Action](./02-guides/08-the-github-action.md), its inputs and outputs, and
+[what a refusal means](./02-guides/09-when-something-is-refused.md).

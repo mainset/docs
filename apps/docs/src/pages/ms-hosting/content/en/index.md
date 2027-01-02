@@ -81,8 +81,8 @@ by themselves with the new month. [Access and limits](./02-guides/08-access-and-
 | Start for free, ask for access, accept the terms, set a limit for the month                                                                                                                                 |   ✓   |        |
 
 A change to an environment for visitors also asks you to confirm it's you, with your passkey:
-[what asks for it](./03-reference/01-errors.md#confirming-its-you). Every change, whoever made it, is in
-**msHosting** → **Activity**.
+[what asks for it](./02-guides/20-when-something-is-refused.md#confirming-its-you). Every change, whoever made it, is in
+**msHosting** → **Activity**. It also says when a program did it, with [an access token](../../../workspace/content/en/03-access-tokens.md).
 
 Members see the values of variables. Passwords and keys belong in [msSecrets](/en/docs/ms-secrets),
 which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
@@ -108,6 +108,9 @@ which [gives them to your app](/en/docs/ms-secrets/guides/ms-hosting).
 3. [Releases from CI](./02-guides/03-releases-from-ci.md): the workflow file, the build, and who may
    deploy. [Apps without a Dockerfile](./02-guides/14-without-a-dockerfile.md): each language, and its frameworks.
 4. [What isn't allowed](./02-guides/09-what-isnt-allowed.md), and how to report an app.
+5. For your scripts and AI agents: [the API](./reference/api.md), with
+   [an access token](../../../workspace/content/en/03-access-tokens.md). It reads how your apps are, never a value, and deploys,
+   starts and stops what isn't for visitors.
 
 Everything else: [deploys and rollbacks](./02-guides/04-deploys-and-rollbacks.md),
 [previews of pull requests](./02-guides/15-previews.md),
@@ -120,4 +123,4 @@ Everything else: [deploys and rollbacks](./02-guides/04-deploys-and-rollbacks.md
 [your own server](./02-guides/16-own-server.md),
 [a log service of your own](./02-guides/17-log-service.md),
 [security checks](./02-guides/10-security-checks.md) of what you run, and
-[errors](./03-reference/01-errors.md).
+[what a refusal means](./02-guides/20-when-something-is-refused.md).

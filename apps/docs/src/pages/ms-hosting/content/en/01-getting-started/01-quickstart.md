@@ -252,7 +252,7 @@ What the run or the deploy's log says, and what to do:
 | Nothing: the app is live, and does something wrong                                               | The app → **Logs** shows [what it prints](../02-guides/01-web-services.md#what-your-app-prints)                                            |
 
 Everything else a run can say is in
-[Errors and limits](../03-reference/01-errors.md#from-github-actions).
+[When something is refused](../02-guides/20-when-something-is-refused.md#from-github-actions).
 
 Next: [variables and what your app gets](../02-guides/01-web-services.md), a
 [database](../02-guides/05-databases.md), and [your secrets](/en/docs/ms-secrets/guides/ms-hosting).

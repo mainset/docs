@@ -114,7 +114,7 @@ jobs:
 ```
 
 The group's id (`sgr_…`) is in the console. Every input and output, and every error, is in
-[the action's reference](../03-reference/02-github-action.md).
+[the action's reference](./08-the-github-action.md).
 
 In a workflow that fetches a prod group, pin the action by its commit SHA too, like any other
 action: `uses: mainset/gh-actions/secrets@<commit sha> # v1`. A tag can be moved; a SHA can't.
