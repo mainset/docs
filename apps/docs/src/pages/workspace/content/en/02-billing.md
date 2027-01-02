@@ -71,10 +71,11 @@ until you turn them on.
 
 From then on:
 
-- **When less than a fifth of the amount is left,** it's added: with €10, when less than €2 is left.
-- **Choose at least half of what the workspace has in a month,** if you run something outside production. With a smaller amount
-  less than a tenth of the month's credit is left before your card is charged, and then
-  [only production goes on](#when-credit-runs-out) until it is.
+- **Before anything stops.** The last tenth of a month's credit is [for production](#when-credit-runs-out). When less than a
+  fifth of the amount is left before that, your card is charged: with €10 at a time and €50 in the month, when less than €7
+  is left.
+- **As often as it's needed.** If once isn't enough, it's charged again about five minutes later: when you turn this on with
+  most of a large month's credit used up, for example. Choose a larger amount if you don't want that.
 - **Never more in a month than you set,** and never past [what you can add anyway](#how-much-you-can-add). Without VAT. A
   month begins on the 1st at midnight UTC, and what you add yourself doesn't count in it.
 - **All owners get an email** each time, when it didn't work, and when one of these limits is in the way.
