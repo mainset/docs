@@ -36,14 +36,14 @@ references: [the workspace](./reference/api.md), [msHosting](../../../ms-hosting
 
 ## What it can do
 
-| You choose                      | In the API       | What it opens                                                                                                                                                                  | Whose token     |
-| ------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
-| **Read the workspace**          | `workspace:read` | The workspace, its people with their email addresses, its domains, what msAuth counted and, if you're an owner, the workspace's history                                        | Everybody's     |
-| **Read msHosting**              | `hosting:read`   | Apps, environments, releases, deploys, runs, domains, databases, usage and who did what. The commands apps start with, and what their variables are called, without the values | Everybody's     |
-| **Read what apps print**        | `hosting:logs`   | The output of apps, and the logs of deploys and runs. Names and addresses of your users can be in there                                                                        | Everybody's     |
-| **Deploy, start and stop apps** | `hosting:deploy` | Outside production: deploy a release, start, stop, run a timer now, cancel a run, end a preview                                                                                | Everybody's     |
-| **Change apps**                 | `hosting:manage` | Outside production: make apps and environments, change their size, copies, port, health path and schedule, add and remove their domains                                        | Only an owner's |
-| **Read the names of secrets**   | `secrets:read`   | What the secrets in msSecrets are called, where each is used, and who changed or read one. Never a value                                                                       | Everybody's     |
+| You choose                    | In the API       | What it opens                                                                                                                                                                  | Whose token     |
+| ----------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
+| **Read the workspace**        | `workspace:read` | The workspace, its people with their email addresses, its domains, what msAuth counted and, if you're an owner, the workspace's history                                        | Everybody's     |
+| **Read msHosting**            | `hosting:read`   | Apps, environments, releases, deploys, runs, domains, databases, usage and who did what. The commands apps start with, and what their variables are called, without the values | Everybody's     |
+| **Read what apps print**      | `hosting:logs`   | The output of apps, and the logs of deploys and runs. Names and addresses of your users can be in there                                                                        | Everybody's     |
+| **Run apps**                  | `hosting:deploy` | Outside production: deploy a release, start, stop, run a timer now, cancel a run, end a preview                                                                                | Everybody's     |
+| **Change apps**               | `hosting:manage` | Outside production: make apps and environments, change their size, copies, port, health path and schedule, add and remove their domains                                        | Only an owner's |
+| **Read the names of secrets** | `secrets:read`   | What the secrets in msSecrets are called, where each is used, and who changed or read one. Never a value                                                                       | Everybody's     |
 
 Each opens only what its line says. A program that deploys and waits for the result needs **Read msHosting** too. Without
 **Read what apps print** it still sees whether a deploy worked, and why not.
@@ -72,7 +72,7 @@ All of that is done in the console.
 > production too**.
 > Give it only to a program you trust with that, and for a short time.
 
-**Deploy, start and stop apps** spends too, when it starts what was stopped, but never more than an owner has set up.
+**Run apps** spends too, when it starts what was stopped, but never more than an owner has set up.
 
 ### What it deploys
 
