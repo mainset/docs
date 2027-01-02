@@ -449,7 +449,7 @@ Three things hold a broadcast instead of failing it. `paused_reason` says which,
 | ---------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `link_domain_required` | `from`'s domain has a working link domain again                                                                |
 | `api_key_suspended`    | the API key that sent it, [suspended](./03-sending-levels.md#a-key-that-suddenly-sends-too-much), is resumed   |
-| `workspace_closing`    | an owner [keeps the workspace](../../../../workspace/content/en/03-close.md#keep-it-after-all) that is closing |
+| `workspace_closing`    | an owner [keeps the workspace](../../../../workspace/content/en/04-close.md#keep-it-after-all) that is closing |
 
 After 24 hours it's `failed`: a newsletter nobody expects days later is worse. Revoking a suspended
 key fails its broadcasts at once (`api_key_revoked`).

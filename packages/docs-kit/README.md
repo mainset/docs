@@ -365,9 +365,10 @@ Two more things are ours, and can be left out:
 | ------------------- | ------- | ------------------------------------------ |
 | `--locale <locale>` | `en`    | the locale the descriptions are written in |
 
-The example of a key is an environment variable named after the section: `$MS_NOTES_API_KEY`. Where
-the API takes several kinds of keys, each has its name from `securitySchemes`: `secretKey` is the
-"Secret key" of the pages, and `$MS_NOTES_SECRET_KEY` in the examples.
+The example of a key is an environment variable named after the section: `$MS_NOTES_API_KEY`. An only
+key whose name in `securitySchemes` ends with `token` is called so: `accessToken` is "The access token" of
+the pages, and `$MS_NOTES_ACCESS_TOKEN` in the examples. Where the API takes several kinds of keys, each
+has its name from there: `secretKey` is the "Secret key", and `$MS_NOTES_SECRET_KEY`.
 
 **The file may be somebody else's.** Nothing in it reaches a page as HTML, as a picture or as a link
 that runs something: it's shown as the text it is.

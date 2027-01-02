@@ -131,4 +131,4 @@ They are the same for every workspace:
 ## Closing a workspace
 
 An owner closes it in its **Settings**, and can undo that for 7 days:
-[Close a workspace](../../../../workspace/content/en/03-close.md). To leave msHosting alone, delete the apps in the console.
+[Close a workspace](../../../../workspace/content/en/04-close.md). To leave msHosting alone, delete the apps in the console.

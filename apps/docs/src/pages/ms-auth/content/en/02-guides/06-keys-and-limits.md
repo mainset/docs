@@ -64,7 +64,7 @@ over, the apps from before are paused: every call to them answers `403 app_pause
 emails, and the links they had emailed do nothing.
 
 **While its workspace is being closed,** an app is paused too. Its users can still sign out. It works
-again when an owner [keeps the workspace](../../../../workspace/content/en/03-close.md#keep-it-after-all).
+again when an owner [keeps the workspace](../../../../workspace/content/en/04-close.md#keep-it-after-all).
 
 Otherwise open the app in the console. It lists what to check: its redirect URLs and origins, the
 pages its emails link to, its Google client, its sender and its users. Put right what isn't yours,

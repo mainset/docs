@@ -1,0 +1,1907 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Workspace",
+    "version": "1",
+    "description": "What is in the workspace itself, for your scripts and AI agents: its people, its domains, what it used and what happened. It reads, and changes nothing: that is done in the console.\n\nIt takes an **access token**, which you make in the console under **Access tokens**. The token is for one workspace, so no address here names one. It can do what its scopes say, and never more than you can.\n\n[API basics](https://mainset.io/en/docs/api) has what all our APIs share: lists, errors, and what may change. For programs, all of this is in [one file](https://api.mainset.io/workspace/v1/openapi.json)."
+  },
+  "servers": [
+    {
+      "url": "https://api.mainset.io/workspace/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Workspace",
+      "description": "The workspace, who is in it, what it used, and the token you call with."
+    },
+    {
+      "name": "Domains",
+      "description": "They are added and proven in the console, once for every product."
+    }
+  ],
+  "paths": {
+    "/access-token": {
+      "get": {
+        "operationId": "getAccessToken",
+        "summary": "Get the access token you call with",
+        "description": "Whose it is, what it may do and until when. A program that begins with it knows at once whether its token is good.",
+        "tags": [
+          "Workspace"
+        ],
+        "security": [
+          {
+            "accessToken": [
+              "any"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessToken"
+                },
+                "example": {
+                  "id": "pat_5d8g1j4m7q0s3v6y9b2e5h8k1n",
+                  "object": "access_token",
+                  "name": "Release script",
+                  "hint": "ms_pat_…x7Kq",
+                  "scopes": [
+                    "workspace:read"
+                  ],
+                  "user_id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                  "user_name": "Ann Lee",
+                  "created_at": "2027-01-01T09:30:00.000Z",
+                  "expires_at": "2027-04-01T09:30:00.000Z",
+                  "last_used_at": "2027-01-14T18:05:12.000Z"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/workspace": {
+      "get": {
+        "operationId": "getWorkspace",
+        "summary": "Get the workspace",
+        "description": "The one the token is for. `role` is its person’s, as it is now.",
+        "tags": [
+          "Workspace"
+        ],
+        "security": [
+          {
+            "accessToken": [
+              "workspace:read"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workspace"
+                },
+                "example": {
+                  "id": "wsp_2k6n0q4s8u1w5y9b3d7f0h4k8m",
+                  "object": "workspace",
+                  "slug": "acme",
+                  "name": "Acme",
+                  "role": "owner",
+                  "closing": null,
+                  "created_at": "2027-01-01T09:30:00.000Z",
+                  "updated_at": "2027-01-08T14:12:30.000Z"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "permission_denied"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/members": {
+      "get": {
+        "operationId": "listMembers",
+        "summary": "List the workspace’s people",
+        "description": "In the order they came. `is_you` is the token’s person.",
+        "tags": [
+          "Workspace"
+        ],
+        "security": [
+          {
+            "accessToken": [
+              "workspace:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "`next_cursor` of the page before. Left out: the first page",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many at most",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "list"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Member"
+                      },
+                      "maxItems": 100,
+                      "description": "This page’s"
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "Whether another page follows"
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The `cursor` of the next page. `null` on the last one"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data",
+                    "has_more",
+                    "next_cursor"
+                  ]
+                },
+                "example": {
+                  "object": "list",
+                  "data": [
+                    {
+                      "object": "member",
+                      "user_id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                      "email": "ann@example.com",
+                      "full_name": "Ann Lee",
+                      "role": "owner",
+                      "joined_at": "2027-01-01T09:30:00.000Z",
+                      "is_you": true
+                    }
+                  ],
+                  "has_more": false,
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_cursor`: The `cursor` isn’t a `next_cursor` of this list. Begin again without one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_cursor"
+            ]
+          },
+          "403": {
+            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "permission_denied"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/domains": {
+      "get": {
+        "operationId": "listDomains",
+        "summary": "List the workspace’s domains",
+        "description": "Each with its record, and with what the products have on it.",
+        "tags": [
+          "Domains"
+        ],
+        "security": [
+          {
+            "accessToken": [
+              "workspace:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "`next_cursor` of the page before. Left out: the first page",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many at most",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "list"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Domain"
+                      },
+                      "maxItems": 100,
+                      "description": "This page’s"
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "Whether another page follows"
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The `cursor` of the next page. `null` on the last one"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data",
+                    "has_more",
+                    "next_cursor"
+                  ]
+                },
+                "example": {
+                  "object": "list",
+                  "data": [
+                    {
+                      "id": "wdm_9c3f7h1k5n8q2s6v0x4z7b1d5f",
+                      "object": "domain",
+                      "name": "example.com",
+                      "status": "proven",
+                      "record": {
+                        "type": "TXT",
+                        "name": "_mainset-challenge.example.com",
+                        "value": "9sKq…"
+                      },
+                      "proven_at": "2027-01-08T14:12:30.000Z",
+                      "went_missing_at": null,
+                      "stops_at": null,
+                      "last_checked_at": "2027-01-14T18:05:12.000Z",
+                      "created_at": "2027-01-01T09:30:00.000Z",
+                      "used_by": [
+                        {
+                          "product": "ms-hosting",
+                          "name": "shop.example.com"
+                        }
+                      ]
+                    }
+                  ],
+                  "has_more": false,
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_cursor`: The `cursor` isn’t a `next_cursor` of this list. Begin again without one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_cursor"
+            ]
+          },
+          "403": {
+            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "permission_denied"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/domains/{domain_id}": {
+      "get": {
+        "operationId": "getDomain",
+        "summary": "Get a domain",
+        "tags": [
+          "Domains"
+        ],
+        "security": [
+          {
+            "accessToken": [
+              "workspace:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "description": "The domain’s id",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "wdm_9c3f7h1k5n8q2s6v0x4z7b1d5f"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Domain"
+                },
+                "example": {
+                  "id": "wdm_9c3f7h1k5n8q2s6v0x4z7b1d5f",
+                  "object": "domain",
+                  "name": "example.com",
+                  "status": "proven",
+                  "record": {
+                    "type": "TXT",
+                    "name": "_mainset-challenge.example.com",
+                    "value": "9sKq…"
+                  },
+                  "proven_at": "2027-01-08T14:12:30.000Z",
+                  "went_missing_at": null,
+                  "stops_at": null,
+                  "last_checked_at": "2027-01-14T18:05:12.000Z",
+                  "created_at": "2027-01-01T09:30:00.000Z",
+                  "used_by": [
+                    {
+                      "product": "ms-hosting",
+                      "name": "shop.example.com"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "permission_denied"
+            ]
+          },
+          "404": {
+            "description": "`domain_not_found`: The workspace has no domain with this id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "domain_not_found"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/usage": {
+      "get": {
+        "operationId": "getUsage",
+        "summary": "Get what the msAuth apps used",
+        "description": "By day, and in sum. What the other products count is in their own APIs.",
+        "tags": [
+          "Workspace"
+        ],
+        "security": [
+          {
+            "accessToken": [
+              "workspace:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "The first day, in UTC: `2027-01-01`. Left out: the first of this month",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "examples": [
+                "2027-01-01"
+              ]
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "The last day, counted too. Left out: today",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "examples": [
+                "2027-01-31"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                },
+                "example": {
+                  "object": "usage",
+                  "period": {
+                    "from": "2027-01-01",
+                    "to": "2027-01-31"
+                  },
+                  "meters": [
+                    {
+                      "meter": "auth.active_users",
+                      "unit": "user_month",
+                      "quantity": 1840
+                    }
+                  ],
+                  "days": [
+                    {
+                      "day": "2027-01-01",
+                      "meter": "auth.active_users",
+                      "quantity": 92
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_period`: `from` and `to` are days, as `2027-01-31`, `to` isn’t before `from`, and they are 366 days at most",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_period"
+            ]
+          },
+          "403": {
+            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "permission_denied"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/events": {
+      "get": {
+        "operationId": "listEvents",
+        "summary": "List what happened in the workspace",
+        "description": "Newest first: who came and went, its domains, its msAuth apps and their keys, its access tokens. Only with the token of an owner.",
+        "tags": [
+          "Workspace"
+        ],
+        "security": [
+          {
+            "accessToken": [
+              "workspace:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "`next_cursor` of the page before. Left out: the first page",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many at most",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "list"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WorkspaceEvent"
+                      },
+                      "maxItems": 100,
+                      "description": "This page’s"
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "Whether another page follows"
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The `cursor` of the next page. `null` on the last one"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data",
+                    "has_more",
+                    "next_cursor"
+                  ]
+                },
+                "example": {
+                  "object": "list",
+                  "data": [
+                    {
+                      "id": "wev_6d1e0b7a4c3f4e5d9a2b8c7f1e0d3a95",
+                      "object": "workspace_event",
+                      "type": "member.joined",
+                      "created_at": "2027-01-14T18:05:12.000Z",
+                      "actor": {
+                        "type": "user",
+                        "id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                        "name": "Ann Lee"
+                      },
+                      "member": {
+                        "id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+                        "name": "Ann Lee"
+                      },
+                      "data": {
+                        "invitation_id": "inv_4h8k2n6q0s3u7w1y5b9d2f6h0k",
+                        "role": "member",
+                        "inviter_id": "usr_8r2t6v0x3z7b1d5f9h2k6n0q4s"
+                      }
+                    }
+                  ],
+                  "has_more": false,
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_cursor`: The `cursor` isn’t a `next_cursor` of this list. Begin again without one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "invalid_cursor"
+            ]
+          },
+          "403": {
+            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`owner_required`: Only an owner of the workspace can read this, whatever the token’s scopes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "permission_denied",
+              "owner_required"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccessToken": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id. The token itself is shown once, as it’s made",
+            "examples": [
+              "pat_5d8g1j4m7q0s3v6y9b2e5h8k1n"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "access_token"
+          },
+          "name": {
+            "type": "string",
+            "description": "What its person called it",
+            "examples": [
+              "Release script"
+            ]
+          },
+          "hint": {
+            "type": "string",
+            "description": "How it begins and ends, to know it by",
+            "examples": [
+              "ms_pat_…x7Kq"
+            ]
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "workspace:read"
+              ]
+            },
+            "maxItems": 1,
+            "description": "What it may do at most. Its person’s role in the workspace counts too",
+            "examples": [
+              [
+                "workspace:read"
+              ]
+            ]
+          },
+          "user_id": {
+            "type": "string",
+            "description": "Whose it is: what it does, this person did",
+            "examples": [
+              "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+            ]
+          },
+          "user_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Their name. `null`: they haven’t written one yet",
+            "examples": [
+              "Ann Lee"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it was made",
+            "examples": [
+              "2027-01-01T09:30:00.000Z"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it ends: a year after it was made, at the latest",
+            "examples": [
+              "2027-04-01T09:30:00.000Z"
+            ]
+          },
+          "last_used_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it was used last, to the minute. `null`: never",
+            "examples": [
+              "2027-01-14T18:05:12.000Z"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "name",
+          "hint",
+          "scopes",
+          "user_id",
+          "user_name",
+          "created_at",
+          "expires_at",
+          "last_used_at"
+        ],
+        "description": "An access token: a program’s way in, as one person and in one workspace"
+      },
+      "Domain": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id",
+            "examples": [
+              "wdm_9c3f7h1k5n8q2s6v0x4z7b1d5f"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "domain"
+          },
+          "name": {
+            "type": "string",
+            "description": "The domain, in lowercase and in punycode (`xn--…`). Every name below it is covered too",
+            "examples": [
+              "example.com"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "expired",
+              "proven",
+              "missing",
+              "lost",
+              "removing"
+            ],
+            "description": "`waiting`: its record isn’t there yet, and is looked for. `expired`: it wasn’t found in a week, and nobody looks for it until you ask again. `proven`: it’s yours, and every product can use it. `missing`: the record is gone, and everything works until `stops_at`. `lost`: it has been gone for too long, so no mail is sent from it and nothing new begins there. `removing`: it goes once the products have taken down what they have on it",
+            "examples": [
+              "proven"
+            ]
+          },
+          "record": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "TXT",
+                "description": "The record’s type"
+              },
+              "name": {
+                "type": "string",
+                "description": "Where it goes, in full. Some DNS providers want it without the domain at its end",
+                "examples": [
+                  "_mainset-challenge.example.com"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "What it says. It was made for this workspace, and proves nothing for another one",
+                "examples": [
+                  "9sKq…"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "name",
+              "value"
+            ],
+            "description": "What to set in the domain’s DNS, and to leave there: it’s looked at every day"
+          },
+          "proven_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When its record was found. `null`: not yet",
+            "examples": [
+              "2027-01-08T14:12:30.000Z"
+            ]
+          },
+          "went_missing_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "Since when the record is gone. `null`: it isn’t"
+          },
+          "stops_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When a domain whose record is gone is `lost`, or became it. `null`: the record isn’t gone"
+          },
+          "last_checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When its record was last looked for. `null`: not yet",
+            "examples": [
+              "2027-01-14T18:05:12.000Z"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it was added",
+            "examples": [
+              "2027-01-01T09:30:00.000Z"
+            ]
+          },
+          "used_by": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "product": {
+                  "type": "string",
+                  "description": "The product: `ms-hosting`, `ms-email`",
+                  "examples": [
+                    "ms-hosting"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The domain itself, or a name below it",
+                  "examples": [
+                    "shop.example.com"
+                  ]
+                }
+              },
+              "required": [
+                "product",
+                "name"
+              ]
+            },
+            "maxItems": 100,
+            "description": "What is on it"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "name",
+          "status",
+          "record",
+          "proven_at",
+          "went_missing_at",
+          "stops_at",
+          "last_checked_at",
+          "created_at",
+          "used_by"
+        ],
+        "description": "A domain of the workspace. Added and proven once, it’s there for every product"
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "The name of what went wrong. It stays the same: switch on it",
+                "examples": [
+                  "validation_failed"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "description": "The same for a person. It may change",
+                "examples": [
+                  "Request is invalid"
+                ]
+              },
+              "request_id": {
+                "type": "string",
+                "description": "The `X-Request-Id` of this answer. Tell it to support",
+                "examples": [
+                  "0b9f6a52-5c1e-4f0e-9d53-3f2f6a1c7e10"
+                ]
+              },
+              "details": {
+                "type": "object",
+                "additionalProperties": {},
+                "description": "What else there is to say, by the code"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ],
+            "description": "What went wrong"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "description": "What every error looks like"
+      },
+      "Member": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "member"
+          },
+          "user_id": {
+            "type": "string",
+            "description": "Their id. It’s the same in every workspace they are in",
+            "examples": [
+              "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+            ]
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "The address they sign in with",
+            "examples": [
+              "ann@example.com"
+            ]
+          },
+          "full_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "As they wrote it. `null`: they haven’t yet",
+            "examples": [
+              "Ann Lee"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "member"
+            ],
+            "description": "As in the workspace",
+            "examples": [
+              "owner"
+            ]
+          },
+          "joined_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When they came into the workspace",
+            "examples": [
+              "2027-01-01T09:30:00.000Z"
+            ]
+          },
+          "is_you": {
+            "type": "boolean",
+            "description": "Whether it’s the person who asks",
+            "examples": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "object",
+          "user_id",
+          "email",
+          "full_name",
+          "role",
+          "joined_at",
+          "is_you"
+        ],
+        "description": "Somebody who is in the workspace"
+      },
+      "Usage": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "usage"
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "description": "The first day",
+                "examples": [
+                  "2027-01-01"
+                ]
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "description": "The last day, counted too",
+                "examples": [
+                  "2027-01-31"
+                ]
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "description": "The days it’s about, in UTC"
+          },
+          "meters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "meter": {
+                  "type": "string",
+                  "enum": [
+                    "auth.active_users",
+                    "auth.emails"
+                  ],
+                  "description": "`auth.active_users`: users of your apps who signed in or stayed signed in, each counted once a month in each app. `auth.emails`: emails that we sent your users from the domain that every app shares. Those from your own domain are in msEmail’s usage",
+                  "examples": [
+                    "auth.active_users"
+                  ]
+                },
+                "unit": {
+                  "type": "string",
+                  "description": "What is counted: `user_month` or `email`",
+                  "examples": [
+                    "user_month"
+                  ]
+                },
+                "quantity": {
+                  "type": "integer",
+                  "description": "How many in these days",
+                  "examples": [
+                    1840
+                  ]
+                }
+              },
+              "required": [
+                "meter",
+                "unit",
+                "quantity"
+              ]
+            },
+            "maxItems": 2,
+            "description": "Each thing that is counted, with `0` too"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "description": "The day",
+                  "examples": [
+                    "2027-01-01"
+                  ]
+                },
+                "meter": {
+                  "type": "string",
+                  "enum": [
+                    "auth.active_users",
+                    "auth.emails"
+                  ],
+                  "description": "`auth.active_users`: users of your apps who signed in or stayed signed in, each counted once a month in each app. `auth.emails`: emails that we sent your users from the domain that every app shares. Those from your own domain are in msEmail’s usage",
+                  "examples": [
+                    "auth.active_users"
+                  ]
+                },
+                "quantity": {
+                  "type": "integer",
+                  "description": "How many on this day",
+                  "examples": [
+                    92
+                  ]
+                }
+              },
+              "required": [
+                "day",
+                "meter",
+                "quantity"
+              ]
+            },
+            "maxItems": 732,
+            "description": "The same by day, without the days that have nothing"
+          }
+        },
+        "required": [
+          "object",
+          "period",
+          "meters",
+          "days"
+        ],
+        "description": "What the workspace’s msAuth apps used"
+      },
+      "Workspace": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id",
+            "examples": [
+              "wsp_2k6n0q4s8u1w5y9b3d7f0h4k8m"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "workspace"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Its address in the console: `my.mainset.io/w/acme`. An owner can change it, and then another workspace can take it: keep the `id`",
+            "examples": [
+              "acme"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "What its owners call it",
+            "examples": [
+              "Acme"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "member"
+            ],
+            "description": "What the person who asks is in it. `owner`: may do everything. `member`: sees it, and works in it",
+            "examples": [
+              "owner"
+            ]
+          },
+          "closing": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "object": {
+                "type": "string",
+                "const": "closing"
+              },
+              "asked_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+                "description": "When an owner asked for it",
+                "examples": [
+                  "2027-01-01T09:30:00.000Z"
+                ]
+              },
+              "deletes_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+                "description": "When it’s deleted. Until then any owner can keep it",
+                "examples": [
+                  "2027-01-08T14:12:30.000Z"
+                ]
+              },
+              "is_being_deleted": {
+                "type": "boolean",
+                "description": "Whether that has begun: it can’t be kept any more",
+                "examples": [
+                  false
+                ]
+              }
+            },
+            "required": [
+              "object",
+              "asked_at",
+              "deletes_at",
+              "is_being_deleted"
+            ],
+            "description": "An owner has asked to delete it: nothing in it changes any more, and its apps are stopped. `null`: nobody has"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it was made",
+            "examples": [
+              "2027-01-01T09:30:00.000Z"
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When its name or address last changed",
+            "examples": [
+              "2027-01-08T14:12:30.000Z"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "slug",
+          "name",
+          "role",
+          "closing",
+          "created_at",
+          "updated_at"
+        ],
+        "description": "A workspace: its apps, domains and bills are its people’s together"
+      },
+      "WorkspaceEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id",
+            "examples": [
+              "wev_6d1e0b7a4c3f4e5d9a2b8c7f1e0d3a95"
+            ]
+          },
+          "object": {
+            "type": "string",
+            "const": "workspace_event"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "workspace.renamed",
+              "workspace.closing",
+              "workspace.kept",
+              "workspace.deleted",
+              "invitation.created",
+              "invitation.resent",
+              "invitation.revoked",
+              "invitation.declined",
+              "member.joined",
+              "member.role_changed",
+              "member.removed",
+              "member.left",
+              "domain.added",
+              "domain.proven",
+              "domain.proof_missing",
+              "domain.proof_found",
+              "domain.lost",
+              "domain.taken",
+              "domain.removed",
+              "access_token.created",
+              "access_token.revoked",
+              "app.created",
+              "app.changed",
+              "app.auth_method_changed",
+              "app.resumed",
+              "app.deleted",
+              "api_key.created",
+              "api_key.renamed",
+              "api_key.revoked",
+              "user.disabled",
+              "user.enabled",
+              "user.deleted",
+              "user.signed_out"
+            ],
+            "description": "What happened: the thing it’s about, and what became of it. `user.…` is about a user of one of your apps, and `member.…` about somebody in the workspace. More may come: let the ones you don’t know be",
+            "examples": [
+              "member.joined"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+            "description": "When it happened",
+            "examples": [
+              "2027-01-14T18:05:12.000Z"
+            ]
+          },
+          "actor": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "user",
+                  "api_key"
+                ],
+                "description": "`user`: a person. `api_key`: a secret key of one of your apps, so your own server, or whoever has the key",
+                "examples": [
+                  "user"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "description": "Theirs, or the key’s",
+                "examples": [
+                  "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "What they are called now. `null` of a key, and of a person who has no name or isn’t there any more",
+                "examples": [
+                  "Ann Lee"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "name"
+            ],
+            "description": "Who did it. `null`: nobody, as when a domain’s record was found or is gone"
+          },
+          "member": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Their id",
+                "examples": [
+                  "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "What they are called now. `null`: as above",
+                "examples": [
+                  "Ann Lee"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "description": "Whom it was done to, when it was somebody in the workspace. `null`: nobody"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "description": "The old one",
+                    "examples": [
+                      "Acme"
+                    ]
+                  },
+                  "to": {
+                    "type": "string",
+                    "description": "The new one",
+                    "examples": [
+                      "Acme Ltd"
+                    ]
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "description": "With `workspace.renamed`, when its name changed"
+              },
+              "slug": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "description": "The old one",
+                    "examples": [
+                      "acme"
+                    ]
+                  },
+                  "to": {
+                    "type": "string",
+                    "description": "The new one",
+                    "examples": [
+                      "acme-ltd"
+                    ]
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "description": "With `workspace.renamed`, when its address changed"
+              },
+              "deletes_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$",
+                "description": "With `workspace.closing`: when it’s deleted, if nobody keeps it",
+                "examples": [
+                  "2027-01-08T14:12:30.000Z"
+                ]
+              },
+              "invitation_id": {
+                "type": "string",
+                "description": "With `invitation.…`, and with `member.joined`: the one they came with",
+                "examples": [
+                  "inv_4h8k2n6q0s3u7w1y5b9d2f6h0k"
+                ]
+              },
+              "inviter_id": {
+                "type": "string",
+                "description": "With `member.joined`: whose invitation it was",
+                "examples": [
+                  "usr_8r2t6v0x3z7b1d5f9h2k6n0q4s"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "revoked",
+                  "inviter_not_owner"
+                ],
+                "description": "With `invitation.revoked`: `revoked` (an owner did it), or `inviter_not_owner` (who sent it isn’t an owner any more)"
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "owner",
+                  "member"
+                ],
+                "description": "With `invitation.…`, `member.joined`, `member.removed` and `member.left`: what they would be, are or were",
+                "examples": [
+                  "member"
+                ]
+              },
+              "from": {
+                "type": "string",
+                "enum": [
+                  "owner",
+                  "member"
+                ],
+                "description": "With `member.role_changed`: what they were",
+                "examples": [
+                  "member"
+                ]
+              },
+              "to": {
+                "type": "string",
+                "enum": [
+                  "owner",
+                  "member"
+                ],
+                "description": "With `member.role_changed`: what they are now",
+                "examples": [
+                  "owner"
+                ]
+              },
+              "domain_id": {
+                "type": "string",
+                "description": "With `domain.…`: which one",
+                "examples": [
+                  "wdm_9c3f7h1k5n8q2s6v0x4z7b1d5f"
+                ]
+              },
+              "domain": {
+                "type": "string",
+                "description": "With `domain.…`: its name",
+                "examples": [
+                  "example.com"
+                ]
+              },
+              "products": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "description": "With `domain.removed`: the products that had something on it",
+                "examples": [
+                  [
+                    "ms-hosting"
+                  ]
+                ]
+              },
+              "access_token_id": {
+                "type": "string",
+                "description": "With `access_token.…`: which one",
+                "examples": [
+                  "pat_5d8g1j4m7q0s3v6y9b2e5h8k1n"
+                ]
+              },
+              "access_token_hint": {
+                "type": "string",
+                "description": "With `access_token.…`: its `hint`, as in the list of tokens",
+                "examples": [
+                  "ms_pat_…x7Qa"
+                ]
+              },
+              "scopes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "description": "With `access_token.…`: what it may or could do",
+                "examples": [
+                  [
+                    "workspace:read"
+                  ]
+                ]
+              },
+              "app_id": {
+                "type": "string",
+                "description": "With `app.…`, `api_key.…` and `user.…`: the app",
+                "examples": [
+                  "app_3h8k2m7q9r4t1v6w0x5y8z2b7c"
+                ]
+              },
+              "app_name": {
+                "type": "string",
+                "description": "With `app_id`: what the app was called then",
+                "examples": [
+                  "Shop"
+                ]
+              },
+              "settings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "description": "With `app.changed` and `app.auth_method_changed`: which settings, never what to",
+                "examples": [
+                  [
+                    "allowed_origins"
+                  ]
+                ]
+              },
+              "auth_method": {
+                "type": "string",
+                "description": "With `app.auth_method_changed`: `password`, or the provider, such as `google`",
+                "examples": [
+                  "google"
+                ]
+              },
+              "enabled": {
+                "type": "boolean",
+                "description": "With `app.auth_method_changed`: whether people can sign in with it now",
+                "examples": [
+                  true
+                ]
+              },
+              "api_key_id": {
+                "type": "string",
+                "description": "With `api_key.…`: which secret key of the app",
+                "examples": [
+                  "key_1m5p9r3t7v0x4z8b2d6g9j3m7p"
+                ]
+              },
+              "user_id": {
+                "type": "string",
+                "description": "With `user.…`: which user of the app",
+                "examples": [
+                  "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d"
+                ]
+              },
+              "is_last_of_hour": {
+                "type": "boolean",
+                "description": "With `user.signed_out`, only on the last one that an app gets in an hour. Its keys may have signed out more people since, who aren’t in this log",
+                "examples": [
+                  true
+                ]
+              }
+            },
+            "description": "What else there is to say, by the type"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "type",
+          "created_at",
+          "actor",
+          "member",
+          "data"
+        ],
+        "description": "Something that happened in the workspace: to its people, its domains or its msAuth apps. It’s kept for 400 days",
+        "examples": [
+          {
+            "id": "wev_6d1e0b7a4c3f4e5d9a2b8c7f1e0d3a95",
+            "object": "workspace_event",
+            "type": "member.joined",
+            "created_at": "2027-01-14T18:05:12.000Z",
+            "actor": {
+              "type": "user",
+              "id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+              "name": "Ann Lee"
+            },
+            "member": {
+              "id": "usr_4k7m2x9q8r1t5v3w6y0z2b4c6d",
+              "name": "Ann Lee"
+            },
+            "data": {
+              "invitation_id": "inv_4h8k2n6q0s3u7w1y5b9d2f6h0k",
+              "role": "member",
+              "inviter_id": "usr_8r2t6v0x3z7b1d5f9h2k6n0q4s"
+            }
+          }
+        ]
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Any other error: one that every route may answer",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "validation_failed",
+                "message": "Request is invalid",
+                "request_id": "0b9f6a52-5c1e-4f0e-9d53-3f2f6a1c7e10"
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "accessToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Your access token, made in the console: **Access tokens**. It’s yours, so keep it where your passwords are, and never in a repository",
+        "x-permissions": {
+          "any": "Every access token, whatever its scopes",
+          "workspace:read": "An access token with the scope `workspace:read`"
+        }
+      }
+    }
+  },
+  "x-error-codes": {
+    "access_token_required": {
+      "statuses": [
+        401
+      ],
+      "description": "No access token was sent",
+      "common": true
+    },
+    "domain_not_found": {
+      "statuses": [
+        404
+      ],
+      "description": "The workspace has no domain with this id"
+    },
+    "internal_error": {
+      "statuses": [
+        500
+      ],
+      "description": "Something broke on our side. Try again, and tell us the `request_id` if it stays",
+      "common": true
+    },
+    "invalid_cursor": {
+      "statuses": [
+        400
+      ],
+      "description": "The `cursor` isn’t a `next_cursor` of this list. Begin again without one"
+    },
+    "invalid_json": {
+      "statuses": [
+        400
+      ],
+      "description": "The body isn’t valid JSON",
+      "common": true
+    },
+    "invalid_period": {
+      "statuses": [
+        400
+      ],
+      "description": "`from` and `to` are days, as `2027-01-31`, `to` isn’t before `from`, and they are 366 days at most"
+    },
+    "invalid_request": {
+      "statuses": [
+        400
+      ],
+      "description": "The path or the body can’t be read: broken percent-encoding, or broken compression",
+      "common": true
+    },
+    "invalid_token": {
+      "statuses": [
+        401
+      ],
+      "description": "The access token isn’t good: unknown, revoked, past its date, or its person isn’t in the workspace any more. It never says which. Make a new one in the console",
+      "common": true
+    },
+    "owner_required": {
+      "statuses": [
+        403
+      ],
+      "description": "Only an owner of the workspace can read this, whatever the token’s scopes"
+    },
+    "payload_too_large": {
+      "statuses": [
+        413
+      ],
+      "description": "The body is too large",
+      "common": true
+    },
+    "permission_denied": {
+      "statuses": [
+        403
+      ],
+      "description": "The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one"
+    },
+    "route_not_found": {
+      "statuses": [
+        404
+      ],
+      "description": "There is no such address, or not with this method",
+      "common": true
+    },
+    "too_many_requests": {
+      "statuses": [
+        429
+      ],
+      "description": "Too many requests. Wait as many seconds as `Retry-After` and `details.retry_after_seconds` say",
+      "common": true
+    },
+    "unsupported_charset": {
+      "statuses": [
+        415
+      ],
+      "description": "The body isn’t UTF-8",
+      "common": true
+    },
+    "unsupported_encoding": {
+      "statuses": [
+        415
+      ],
+      "description": "The `Content-Encoding` isn’t one we read",
+      "common": true
+    },
+    "validation_failed": {
+      "statuses": [
+        400
+      ],
+      "description": "A field is missing, unknown or not valid. `details.issues` has each one, with its `path`, `code` and `message`",
+      "common": true
+    }
+  }
+}

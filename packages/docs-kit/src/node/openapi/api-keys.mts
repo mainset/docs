@@ -2,12 +2,13 @@ import { code, oneLine } from './markdown-text.mjs';
 import { objectTitle } from './named-schemas.mjs';
 import type { OpenApiDescription, Operation } from './openapi.types.mjs';
 
-// The keys an API takes: one kind, which is then just "the key", or several, each with the name
-// that the file gives it. A route says which of them open it, and with what permission.
+// The keys an API takes: one kind, which is then just "the key", or "the access token" where the
+// file calls it a token, or several, each with the name that the file gives it. A route says which
+// of them open it, and with what permission.
 
 /** A kind of key, as the pages speak of it */
 interface ApiKey {
-  /** `The key`, or `Secret key` among others */
+  /** `The key`, `The access token`, or `Secret key` among others */
   heading: string;
   /** In the middle of a sentence: `key`, `secret key` */
   name: string;
@@ -36,6 +37,9 @@ const toVariable = (...words: string[]) =>
     .map((word) => word.toUpperCase().replace(NOT_IN_VARIABLE__REGEX, '_'))
     .join('_');
 
+// NOTE: of the only key, no other name says more than "key": many files have `bearerAuth` there
+const TOKEN__REGEX = /token$/i;
+
 /** `secretKey` → `SECRET_KEY` */
 const keyVariableOf = (schemeName: string) =>
   toVariable(objectTitle(schemeName));
@@ -43,20 +47,22 @@ const keyVariableOf = (schemeName: string) =>
 function createApiKeys({ description, sectionId }: ApiKeysOptions) {
   const schemes = Object.entries(description.components.securitySchemes ?? {});
   const isOnlyOne = schemes.length === 1;
+  const isJustKey = isOnlyOne && !TOKEN__REGEX.test(schemes[0]![0]);
   // NOTE: maps, as a key and a permission may have any name: `constructor` too
   const keys = new Map(
     schemes.map(([schemeName, scheme]): [string, ApiKey] => {
       const title = objectTitle(schemeName);
+      const name = isJustKey ? 'key' : title.toLowerCase();
 
       return [
         schemeName,
         {
-          heading: isOnlyOne ? 'The key' : title,
-          name: isOnlyOne ? 'key' : title.toLowerCase(),
+          heading: isOnlyOne ? `The ${name}` : title,
+          name,
           description: scheme.description ?? '',
           variable: toVariable(
             sectionId,
-            isOnlyOne ? 'API_KEY' : keyVariableOf(schemeName),
+            isJustKey ? 'API_KEY' : keyVariableOf(schemeName),
           ),
         },
       ];
@@ -87,7 +93,7 @@ function createApiKeys({ description, sectionId }: ApiKeysOptions) {
   const permissionText = (key: ApiKey, permission: string) =>
     oneLine(
       permissionTexts.get(key)?.get(permission) ??
-        `${isOnlyOne ? 'A' : 'Every'} ${key.name} with the permission ${code(permission)}`,
+        `${isJustKey ? 'A' : 'Every'} ${key.name} with the permission ${code(permission)}`,
     );
 
   function accessText(operation: Operation): string {

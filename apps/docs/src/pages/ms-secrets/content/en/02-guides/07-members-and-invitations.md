@@ -71,4 +71,4 @@ who did what, and when.
 ## Close a workspace, or your account
 
 An owner closes the workspace in its **Settings**, and everybody deletes their own account under **Account** → **Security**. Both
-can be undone for 7 days: [Close a workspace or your account](../../../../workspace/content/en/03-close.md).
+can be undone for 7 days: [Close a workspace or your account](../../../../workspace/content/en/04-close.md).
