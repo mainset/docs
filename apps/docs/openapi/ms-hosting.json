@@ -4083,7 +4083,7 @@
       "post": {
         "operationId": "createDomain",
         "summary": "Add a domain",
-        "description": "Publish its `records` in your DNS, and we find them by ourselves. It works once its `status` is `active`.",
+        "description": "Publish its `records` in your DNS, and we find them by ourselves. It works once its `status` is `active`. A name that an environment for visitors (`prod`) has is given to another one in the console.",
         "tags": [
           "Domains"
         ],
