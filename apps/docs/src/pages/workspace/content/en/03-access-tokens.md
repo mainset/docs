@@ -23,9 +23,9 @@ curl https://api.mainset.io/workspace/v1/workspace \
   -H "Authorization: Bearer $WORKSPACE_ACCESS_TOKEN"
 ```
 
-The answer is your workspace, as JSON: this one takes **Read the workspace**. Everything else you can ask for is in three
-references: [the workspace](./reference/api.md), [msHosting](../../../ms-hosting/content/en/reference/api.md) and
-[msSecrets](../../../ms-secrets/content/en/reference/api.md).
+The answer is your workspace, as JSON: this one takes **Read the workspace**. Everything else you can ask for is in four
+references: [the workspace](./reference/api.md), [Billing](./billing-reference/api.md),
+[msHosting](../../../ms-hosting/content/en/reference/api.md) and [msSecrets](../../../ms-secrets/content/en/reference/api.md).
 
 **For an AI agent,** give it the token the same way, never in the chat, and an address to read:
 `https://mainset.io/en/docs/ms-hosting/llms.txt`, or the same with `workspace` or `ms-secrets`.
@@ -43,6 +43,7 @@ references: [the workspace](./reference/api.md), [msHosting](../../../ms-hosting
 | **Read what apps print**      | `hosting:logs`   | The output of apps, and the logs of deploys and runs. Names and addresses of your users can be in there                                                                                                                                       | Everybody's     |
 | **Run apps**                  | `hosting:deploy` | Outside production: deploy a release, start, stop, run a timer now, cancel a run, end a preview                                                                                                                                               | Everybody's     |
 | **Change apps**               | `hosting:manage` | Outside production: make apps and environments, change their size, copies, port, health path and schedule, add and remove their domains                                                                                                       | Only an owner's |
+| **Read payments**             | `billing:read`   | What the workspace paid: each payment, how much it was, how much went back and who made it. No invoice, and no card                                                                                                                           | Only an owner's |
 | **Read the names of secrets** | `secrets:read`   | What the secrets in msSecrets are called, where each is used, and who changed or read one. Never a value                                                                                                                                      | Everybody's     |
 
 Each opens only what its line says. A program that deploys and waits for the result needs **Read msHosting** too. Without

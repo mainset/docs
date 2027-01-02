@@ -775,10 +775,11 @@
                 "hosting:logs",
                 "hosting:deploy",
                 "hosting:manage",
-                "secrets:read"
+                "secrets:read",
+                "billing:read"
               ]
             },
-            "maxItems": 6,
+            "maxItems": 7,
             "description": "What it may do at most. Its person’s role in the workspace counts too",
             "examples": [
               [

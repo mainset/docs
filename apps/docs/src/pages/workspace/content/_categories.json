@@ -1,3 +1,4 @@
 {
-  "reference": { "order": 5, "collapsed": false }
+  "reference": { "order": 5, "collapsed": false },
+  "billing-reference": { "order": 6 }
 }

@@ -221,7 +221,7 @@
       "post": {
         "operationId": "createApp",
         "summary": "Make an app",
-        "description": "It runs nothing yet. To have its releases come from your repository, an owner connects that in the console, and your workflow publishes them.",
+        "description": "It runs nothing yet. To have its releases come from your repository, an owner connects that in the console, and your workflow publishes them.\n\nAn `Idempotency-Key` is remembered for 7 days.",
         "tags": [
           "Apps"
         ],
@@ -2801,7 +2801,7 @@
       "post": {
         "operationId": "createDeploy",
         "summary": "Deploy a release",
-        "description": "Any release of the app: from your repository, or one that an owner added by hand in the console. It’s done when its `status` is `succeeded` or `failed`: until then the version before answers. An environment for visitors (`prod`) takes a person’s passkey, so a token can’t deploy there.",
+        "description": "Any release of the app: from your repository, or one that an owner added by hand in the console. It’s done when its `status` is `succeeded` or `failed`: until then the version before answers. An environment for visitors (`prod`) takes a person’s passkey, so a token can’t deploy there.\n\nAn `Idempotency-Key` is remembered for 7 days.",
         "tags": [
           "Deploys"
         ],
@@ -6158,7 +6158,7 @@
               "null"
             ],
             "minimum": 1,
-            "description": "How many copies it began with. `null`: nobody says yet",
+            "description": "How many copies it runs in, or ran in last. `null`: nobody says yet",
             "examples": [
               2
             ]

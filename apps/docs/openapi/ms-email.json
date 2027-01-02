@@ -57,7 +57,7 @@
       "post": {
         "operationId": "sendEmail",
         "summary": "Send an email",
-        "description": "It’s accepted and on its way, or waits for its `scheduled_at`. What became of it says `GET /emails/{email_id}`, or a webhook.\n\nAn address that you don’t send to any more is left out. If nobody is left, the email is `suppressed`.",
+        "description": "It’s accepted and on its way, or waits for its `scheduled_at`. What became of it says `GET /emails/{email_id}`, or a webhook.\n\nAn address that you don’t send to any more is left out. If nobody is left, the email is `suppressed`.\n\nAn `Idempotency-Key` is remembered as long as its email: 30 days.",
         "tags": [
           "Emails"
         ],
@@ -360,7 +360,7 @@
       "post": {
         "operationId": "sendEmailBatch",
         "summary": "Send many emails at once",
-        "description": "Up to 100 emails that differ, in one request of 5 MB at most: all of them are accepted, or none. One email refused is the whole batch refused: a field’s `path` begins with its index, such as `[1].to`, and any other refusal has it as `details.index`.\n\nThe answer has them in the order you gave, all on one page. It counts as one request a second, and as many recipients a day as the emails have.",
+        "description": "Up to 100 emails that differ, in one request of 5 MB at most: all of them are accepted, or none. One email refused is the whole batch refused: a field’s `path` begins with its index, such as `[1].to`, and any other refusal has it as `details.index`.\n\nThe answer has them in the order you gave, all on one page. It counts as one request a second, and as many recipients a day as the emails have.\n\nAn `Idempotency-Key` is for the whole batch, and is remembered as long as its emails: 30 days.",
         "tags": [
           "Emails"
         ],
@@ -1804,7 +1804,7 @@
             ]
           },
           "409": {
-            "description": "`suppression_locked`: The person marked an email as spam, or unsubscribed. Only they can undo it",
+            "description": "`suppression_locked`: The person marked an email as spam, or unsubscribed. An unsubscribe ends when they subscribe again, a complaint stays",
             "content": {
               "application/json": {
                 "schema": {
@@ -2845,7 +2845,7 @@
       "post": {
         "operationId": "createContact",
         "summary": "Add a contact",
-        "description": "In an audience with `double_opt_in` they’re `pending`, and we send them a link to confirm: if that email can’t go out, nobody is added. An address you don’t send to gets the `status` that says so.",
+        "description": "In an audience with `double_opt_in` they’re `pending`, and we send them a link to confirm: if that email can’t go out, nobody is added. An address that bounced, complained or unsubscribed gets the `status` that says so.",
         "tags": [
           "Contacts"
         ],
@@ -6724,7 +6724,7 @@
                           },
                           "sub_type": {
                             "type": "string",
-                            "description": "The mail server’s own kind: `General`, `MailboxFull`",
+                            "description": "More exactly: `General`, `MailboxFull`",
                             "examples": [
                               "General"
                             ]
@@ -9209,7 +9209,7 @@
               "failed",
               "temporary_failure"
             ],
-            "description": "`pending`: not all the records are there yet. `verified`: you can send from it. `failed`: they weren’t found in 7 days, or are gone, or the domain isn’t yours any more. `temporary_failure`: this check didn’t come to an end, and another one follows",
+            "description": "`pending`: not all the records are there yet. `verified`: you can send from it. `failed`: they weren’t found for days, or are gone, or the domain isn’t yours any more. `temporary_failure`: this check didn’t come to an end, and another one follows",
             "examples": [
               "verified"
             ]
@@ -9719,7 +9719,7 @@
                         },
                         "sub_type": {
                           "type": "string",
-                          "description": "The mail server’s own kind: `General`"
+                          "description": "More exactly: `General`"
                         }
                       },
                       "required": [
@@ -9733,7 +9733,7 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "description": "The mail server’s own kind: `MailboxFull`"
+                          "description": "Why: `MailboxFull`"
                         }
                       },
                       "required": [
@@ -10153,7 +10153,7 @@
           "sensitive": {
             "type": "boolean",
             "default": false,
-            "description": "For a sign-in link or a code: its subject and content aren’t kept once it’s sent, and its links aren’t checked"
+            "description": "For a sign-in link or a code. Its content isn’t kept once it’s sent, and neither that nor its subject is ever shown. Of its links only the host is checked"
           }
         },
         "required": [
@@ -11778,7 +11778,7 @@
       "statuses": [
         409
       ],
-      "description": "The person marked an email as spam, or unsubscribed. Only they can undo it"
+      "description": "The person marked an email as spam, or unsubscribed. An unsubscribe ends when they subscribe again, a complaint stays"
     },
     "suppression_not_found": {
       "statuses": [

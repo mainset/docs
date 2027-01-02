@@ -203,7 +203,7 @@
       "post": {
         "operationId": "createPayment",
         "summary": "Make a payment",
-        "description": "On a page: send the buyer to its `url`. Or with a card they saved: it’s charged at once, without them, and there is no `url`.\n\nAn order that nobody paid within the hour gets a new page with the same `Idempotency-Key`. A charge to a saved card keeps its key: for another try, take a new one.",
+        "description": "On a page: send the buyer to its `url`. Or with a card they saved: it’s charged at once, without them, and there is no `url`.\n\nAn order that nobody paid within the hour gets a new page with the same `Idempotency-Key`. A charge to a saved card keeps its key: for another try, take a new one. We never forget a key.",
         "tags": [
           "Payments"
         ],
@@ -622,7 +622,7 @@
       "post": {
         "operationId": "refundPayment",
         "summary": "Send money back",
-        "description": "It goes back at the gateway that took the payment, whichever one takes the new ones now.\n\nThe `Idempotency-Key` counts for this payment: with the same key, another payment’s money goes back too.",
+        "description": "It goes back at the gateway that took the payment, whichever one takes the new ones now.\n\nThe `Idempotency-Key` counts for this payment: with the same key, another payment’s money goes back too. We never forget a key.",
         "tags": [
           "Payments"
         ],

@@ -238,6 +238,57 @@ describe('what it writes', () => {
     expect(list()).toEqual([]);
   });
 
+  it('is beside the section’s first, when a section has two APIs', async () => {
+    const files = ['openapi/ms-notes.json', 'openapi/ms-notes.archive.json'];
+    const { root, list, read } = createSite({
+      [files[0]!]: createNotesApi(),
+      [files[1]!]: createNotesApi(),
+    });
+
+    expect(importOpenApi({ root, files })[1]).toEqual({
+      sectionId: 'ms-notes',
+      files: [
+        'en/archive-reference/api.md',
+        'en/archive-reference/notes.md',
+        'en/archive-reference/shared-notes.md',
+        'en/archive-reference/events.md',
+        'en/archive-reference/errors.md',
+      ],
+    });
+    expect(list()).toHaveLength(10);
+
+    // One that is made again leaves the other as it was.
+    fs.rmSync(path.join(root, REFERENCE__PATH), { recursive: true });
+    importOpenApi({ root, files: [files[1]!] });
+    expect(list()).toHaveLength(5);
+
+    const { html } = await compileMarkdown(
+      read('src/pages/ms-notes/content/en/archive-reference/api.md'),
+      {
+        filePath: path.join(
+          root,
+          'src/pages/ms-notes/content/en/archive-reference/api.md',
+        ),
+      },
+    );
+    expect(html).toContain('archive-reference/notes');
+    expect(html).not.toContain('msd:reference/');
+  });
+
+  it.each([
+    'openapi/ms-notes..json',
+    'openapi/ms-notes.an archive.json',
+    'openapi/ms-notes.archive.old.json',
+    'openapi/ms-notes.Archive.json',
+  ])('is in no folder that isn’t a name: %s', (file) => {
+    const { root, list } = createSite({ [file]: createNotesApi() });
+
+    expect(() => importOpenApi({ root, files: [file] })).toThrow(
+      'it has to have the name of a section',
+    );
+    expect(list()).toEqual([]);
+  });
+
   it('is in the language it’s asked for', () => {
     const { root, list } = createSite({
       'openapi/ms-notes.json': createNotesApi(),
