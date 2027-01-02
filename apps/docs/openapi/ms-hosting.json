@@ -6310,7 +6310,7 @@
               "provider_unavailable",
               null
             ],
-            "description": "What was wrong at the last look. `cname_missing`, `address_missing`: the record that leads to the app isn’t there. `not_proven`: the one that says whose the domain is isn’t. `not_validated`: it has no certificate yet. `host_refused`: it can’t get one. `held_by_another`: another workspace has it. `not_allowed`: your workspace can’t have as many now. `no_room`, `provider_unavailable`: it’s on our side, and we go on trying",
+            "description": "What was wrong at the last look. `cname_missing`, `address_missing`: the record that leads to the app isn’t there. `not_proven`: the one that says whose the domain is isn’t. `not_validated`: it has no certificate yet. `host_refused`: it can’t get one. `held_by_another`: another of your apps or environments has it. `not_allowed`: your workspace can’t have as many now. `no_room`, `provider_unavailable`: it’s on our side, and we go on trying",
             "examples": [
               null
             ]
