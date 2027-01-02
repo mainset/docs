@@ -142,6 +142,8 @@ the same each time you try, such as the order's id. 1 to 256 characters of ASCII
   [msEmail](../../../ms-email/content/en/02-guides/02-sending.md#idempotency). msHosting remembers it for a week, in the whole
   workspace, when you make an app or deploy.
 
+Running a timer at msHosting takes no such key. When no answer came, look at its runs before you ask again.
+
 | You got                    | Send it again?                                                 |
 | -------------------------- | -------------------------------------------------------------- |
 | No answer                  | Yes                                                            |
@@ -156,13 +158,13 @@ header, wait longer each time: 1 second, 2, 4, 8.
 
 ## Names and values
 
-| What               | How                                                                                                      |
-| ------------------ | -------------------------------------------------------------------------------------------------------- |
-| An id              | A prefix for its kind, then random characters: `pmt_…`. Keep it as text, and read nothing from it        |
-| Another thing's id | `<thing>_id`: a refund has a `payment_id`                                                                |
-| A moment           | `<verb>_at`, ISO 8601 in UTC: `"paid_at": "2027-01-01T09:31:12.000Z"`. `null` until it happened          |
-| Money              | Whole hundredths: `1900` is €19.00. Its `currency` is beside it, as ISO 4217: `EUR`                      |
-| Nothing            | `null`. A field of an answer is there also when it's empty, unless the reference says "Not always there" |
+| What               | How                                                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An id              | A prefix for its kind, then random characters: `pmt_…`. Keep it as text, and read nothing from it                                                                               |
+| Another thing's id | `<thing>_id`: a refund has a `payment_id`                                                                                                                                       |
+| A moment           | `<verb>_at`, ISO 8601 in UTC: `"paid_at": "2027-01-01T09:31:12.000Z"`. `null` until it happened                                                                                 |
+| Money              | Whole hundredths: `1900` is €19.00. Its `currency` is beside it, as ISO 4217: `EUR`. **msHosting counts by the second, so there it's millionths of a euro:** `1500000` is €1.50 |
+| Nothing            | `null`. A field of an answer is there also when it's empty, unless the reference says "Not always there"                                                                        |
 
 ## Messages to your webhooks
 

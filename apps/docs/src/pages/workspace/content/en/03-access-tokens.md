@@ -36,14 +36,14 @@ references: [the workspace](./reference/api.md), [msHosting](../../../ms-hosting
 
 ## What it can do
 
-| You choose                    | In the API       | What it opens                                                                                                                                                                  | Whose token     |
-| ----------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
-| **Read the workspace**        | `workspace:read` | The workspace, its people with their email addresses, its domains, what msAuth counted and, if you're an owner, the workspace's history                                        | Everybody's     |
-| **Read msHosting**            | `hosting:read`   | Apps, environments, releases, deploys, runs, domains, databases, usage and who did what. The commands apps start with, and what their variables are called, without the values | Everybody's     |
-| **Read what apps print**      | `hosting:logs`   | The output of apps, and the logs of deploys and runs. Names and addresses of your users can be in there                                                                        | Everybody's     |
-| **Run apps**                  | `hosting:deploy` | Outside production: deploy a release, start, stop, run a timer now, cancel a run, end a preview                                                                                | Everybody's     |
-| **Change apps**               | `hosting:manage` | Outside production: make apps and environments, change their size, copies, port, health path and schedule, add and remove their domains                                        | Only an owner's |
-| **Read the names of secrets** | `secrets:read`   | What the secrets in msSecrets are called, where each is used, and who changed or read one. Never a value                                                                       | Everybody's     |
+| You choose                    | In the API       | What it opens                                                                                                                                                                                                                                 | Whose token     |
+| ----------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| **Read the workspace**        | `workspace:read` | The workspace, its people with their email addresses, its domains, what msAuth counted and, if you're an owner, the workspace's history                                                                                                       | Everybody's     |
+| **Read msHosting**            | `hosting:read`   | Apps, environments, releases, deploys, runs, domains, databases, usage and who did what. The commands apps start with, and what their variables are called, without the values. Graphs, limits, and the known vulnerabilities of what is live | Everybody's     |
+| **Read what apps print**      | `hosting:logs`   | The output of apps, and the logs of deploys and runs. Names and addresses of your users can be in there                                                                                                                                       | Everybody's     |
+| **Run apps**                  | `hosting:deploy` | Outside production: deploy a release, start, stop, run a timer now, cancel a run, end a preview                                                                                                                                               | Everybody's     |
+| **Change apps**               | `hosting:manage` | Outside production: make apps and environments, change their size, copies, port, health path and schedule, add and remove their domains                                                                                                       | Only an owner's |
+| **Read the names of secrets** | `secrets:read`   | What the secrets in msSecrets are called, where each is used, and who changed or read one. Never a value                                                                                                                                      | Everybody's     |
 
 Each opens only what its line says. A program that deploys and waits for the result needs **Read msHosting** too. Without
 **Read what apps print** it still sees whether a deploy worked, and why not.
@@ -51,8 +51,10 @@ Each opens only what its line says. A program that deploys and waits for the res
 - **Never more than you can.** A token has your role in the workspace, as it is now. If you were an owner and are a member
   today, so is your token.
 - **One workspace.** Of your other workspaces it sees nothing.
-- **In production it changes nothing.** An environment for visitors (`prod`) can be read. Whatever changes it takes your
+- **In production it changes nothing that is there.** An environment for visitors (`prod`) can be read. Whatever changes it takes your
   passkey, in the console: the answer is `403 passkey_required`, with the page to do it on in `details.console_url`.
+- **Say where a new app runs.** Without `environments` it gets an empty `production`, and a token can't deploy there. Let your
+  program name one that isn't for visitors, such as `staging`.
 
 ### What no token can do
 
@@ -72,7 +74,8 @@ All of that is done in the console.
 > production too**.
 > Give it only to a program you trust with that, and for a short time.
 
-**Run apps** spends too, when it starts what was stopped, but never more than an owner has set up.
+**Run apps** spends too. It starts what was stopped, at the size that an owner gave it. And it can run a timer again and
+again, which costs up to what an app of that size costs that never stops.
 
 ### What it deploys
 
@@ -122,14 +125,15 @@ The beginning, `ms_pat_`, lets secret scanners find one in your code.
 
 ## Limits
 
-| What                                                    | Limit                              |
-| ------------------------------------------------------- | ---------------------------------- |
-| Tokens that work, for you in a workspace                | 20                                 |
-| New tokens                                              | 30 a day                           |
-| Requests with one token                                 | 600 a minute, in each product      |
-| Changes, yours in the console and your tokens' together | 120 in 15 minutes, in each product |
-| Requests at the same moment, yours and your tokens'     | 3. Some more wait for their turn   |
-| Wrong tokens from one address                           | 30 a minute                        |
+| What                                                                                  | Limit                                     |
+| ------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Tokens that work, for you in a workspace                                              | 20                                        |
+| New tokens                                                                            | 30 a day                                  |
+| Requests with one token                                                               | 600 a minute                              |
+| Changes at msHosting, yours in the console and your tokens' together                  | 120 in 15 minutes                         |
+| Requests to msHosting and msSecrets at the same moment, yours and your tokens'        | 3. Some more wait for their turn          |
+| Reading what apps print, the whole workspace together and **Logs** in the console too | 300 times in 15 minutes, and 500 MB a day |
+| Wrong tokens from one address                                                         | 30 a minute                               |
 
-Above it, the answer is `429 too_many_requests`, with `Retry-After` in seconds. For the 21st token the console says that you have
+Above it, the answer is a `429`, with `Retry-After` in seconds. For the 21st token the console says that you have
 20 already: revoke one first.
