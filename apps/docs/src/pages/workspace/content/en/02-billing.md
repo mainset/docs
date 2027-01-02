@@ -72,6 +72,9 @@ until you turn them on.
 From then on:
 
 - **When less than a fifth of the amount is left,** it's added: with €10, when less than €2 is left.
+- **Choose at least half of what the workspace has in a month,** if you run something outside production. With a smaller amount
+  less than a tenth of the month's credit is left before your card is charged, and then
+  [only production goes on](#when-credit-runs-out) until it is.
 - **Never more in a month than you set,** and never past [what you can add anyway](#how-much-you-can-add). Without VAT. A
   month begins on the 1st at midnight UTC, and what you add yourself doesn't count in it.
 - **All owners get an email** each time, when it didn't work, and when one of these limits is in the way.
@@ -86,7 +89,9 @@ From then on:
 ## When credit runs out
 
 - The owners get an email at 75 % and at 90 %, with the day it ends if you go on like that.
-- At zero your apps on mainset's servers stop, within a few minutes. Apps
+- At 90 % everything outside production stops, within a few minutes: `staging`, for example. The last tenth of a month's credit is
+  [for production](../../../ms-hosting/content/en/02-guides/08-access-and-limits.md#with-a-tenth-left-only-production).
+- At zero all your apps on mainset's servers stop, within a few minutes. Apps
   [on your own server](../../../ms-hosting/content/en/02-guides/16-own-server.md) go on.
 - Was the workspace [free](../../../ms-hosting/content/en/02-guides/18-free-apps.md#when-the-credit-is-used-up) before? Then what is in free goes on for free after a minute or
   two, and sleeps while nobody visits it. The rest stays off.

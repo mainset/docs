@@ -2011,7 +2011,7 @@
             ]
           },
           "403": {
-            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`owner_required`: Only an owner of the workspace can do this, and the token is a member’s, whatever its scopes\n\n`passkey_required`: This takes a person’s passkey, so no token can do it. Send them to `details.console_url`, where they do it themselves. Everything that changes an environment for visitors (`prod`) is such a thing\n\n`access_required`: The workspace may not run apps yet. An owner asks for it in the console\n\n`not_enough_credit`: The credit that is left isn’t enough for this. An owner adds some in the console, under Billing\n\n`memory_limit_reached`: The workspace’s apps have all the memory they may use: `details.limit_mb`. Make one smaller, or stop it\n\n`not_in_free`: The free plan doesn’t have this: `details.reason`. It works once the workspace has credit\n\n`free_apps_off`: Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts",
+            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`owner_required`: Only an owner of the workspace can do this, and the token is a member’s, whatever its scopes\n\n`passkey_required`: This takes a person’s passkey, so no token can do it. Send them to `details.console_url`, where they do it themselves. Everything that changes an environment for visitors (`prod`) is such a thing\n\n`access_required`: The workspace may not run apps yet. An owner asks for it in the console\n\n`not_enough_credit`: The credit that is left isn’t enough for this. The last tenth of a month’s credit, and of its traffic, is for production only. An owner adds some in the console, under Billing\n\n`memory_limit_reached`: The workspace’s apps have all the memory they may use: `details.limit_mb`. Make one smaller, or stop it\n\n`not_in_free`: The free plan doesn’t have this: `details.reason`. It works once the workspace has credit\n\n`free_apps_off`: Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts",
             "content": {
               "application/json": {
                 "schema": {
@@ -2949,7 +2949,7 @@
             ]
           },
           "403": {
-            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`passkey_required`: This takes a person’s passkey, so no token can do it. Send them to `details.console_url`, where they do it themselves. Everything that changes an environment for visitors (`prod`) is such a thing\n\n`access_required`: The workspace may not run apps yet. An owner asks for it in the console\n\n`not_enough_credit`: The credit that is left isn’t enough for this. An owner adds some in the console, under Billing\n\n`memory_limit_reached`: The workspace’s apps have all the memory they may use: `details.limit_mb`. Make one smaller, or stop it\n\n`not_in_free`: The free plan doesn’t have this: `details.reason`. It works once the workspace has credit\n\n`free_apps_off`: Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts",
+            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`passkey_required`: This takes a person’s passkey, so no token can do it. Send them to `details.console_url`, where they do it themselves. Everything that changes an environment for visitors (`prod`) is such a thing\n\n`access_required`: The workspace may not run apps yet. An owner asks for it in the console\n\n`not_enough_credit`: The credit that is left isn’t enough for this. The last tenth of a month’s credit, and of its traffic, is for production only. An owner adds some in the console, under Billing\n\n`memory_limit_reached`: The workspace’s apps have all the memory they may use: `details.limit_mb`. Make one smaller, or stop it\n\n`not_in_free`: The free plan doesn’t have this: `details.reason`. It works once the workspace has credit\n\n`free_apps_off`: Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts",
             "content": {
               "application/json": {
                 "schema": {
@@ -3516,7 +3516,7 @@
             ]
           },
           "403": {
-            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`passkey_required`: This takes a person’s passkey, so no token can do it. Send them to `details.console_url`, where they do it themselves. Everything that changes an environment for visitors (`prod`) is such a thing\n\n`access_required`: The workspace may not run apps yet. An owner asks for it in the console\n\n`not_enough_credit`: The credit that is left isn’t enough for this. An owner adds some in the console, under Billing\n\n`memory_limit_reached`: The workspace’s apps have all the memory they may use: `details.limit_mb`. Make one smaller, or stop it\n\n`not_in_free`: The free plan doesn’t have this: `details.reason`. It works once the workspace has credit\n\n`free_apps_off`: Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts",
+            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`passkey_required`: This takes a person’s passkey, so no token can do it. Send them to `details.console_url`, where they do it themselves. Everything that changes an environment for visitors (`prod`) is such a thing\n\n`access_required`: The workspace may not run apps yet. An owner asks for it in the console\n\n`not_enough_credit`: The credit that is left isn’t enough for this. The last tenth of a month’s credit, and of its traffic, is for production only. An owner adds some in the console, under Billing\n\n`memory_limit_reached`: The workspace’s apps have all the memory they may use: `details.limit_mb`. Make one smaller, or stop it\n\n`not_in_free`: The free plan doesn’t have this: `details.reason`. It works once the workspace has credit\n\n`free_apps_off`: Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts",
             "content": {
               "application/json": {
                 "schema": {
@@ -9328,12 +9328,13 @@
             "enum": [
               "owner",
               "budget",
+              "budget_low",
               "abuse",
               "closing",
               "access",
               "free_hours"
             ],
-            "description": "`owner`: somebody in the workspace stopped it. `budget`: the credit is used up. `abuse`: mainset did, for how it was used. `closing`: the workspace is being deleted. `access`: mainset took the workspace’s access back. `free_hours`: this month’s free hours are used up",
+            "description": "`owner`: somebody in the workspace stopped it. `budget`: the credit is used up, or the traffic. `budget_low`: less than a tenth of them is left this month, and that is for production. `abuse`: mainset did, for how it was used. `closing`: the workspace is being deleted. `access`: mainset took the workspace’s access back. `free_hours`: this month’s free hours are used up",
             "examples": [
               "owner"
             ]
@@ -10402,7 +10403,7 @@
       "statuses": [
         403
       ],
-      "description": "The credit that is left isn’t enough for this. An owner adds some in the console, under Billing"
+      "description": "The credit that is left isn’t enough for this. The last tenth of a month’s credit, and of its traffic, is for production only. An owner adds some in the console, under Billing"
     },
     "not_in_free": {
       "statuses": [
