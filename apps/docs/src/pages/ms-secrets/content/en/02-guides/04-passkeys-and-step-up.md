@@ -144,11 +144,13 @@ from a signed-in session, so someone holding a stolen session can't either.
 3. **72 hours later**, the reset removes every passkey and recovery code of the account, and ends
    every session and every access token. You get an email, sign in with your password (or Google)
    alone, and add a new passkey.
-4. **A few minutes after that,** every owner of your workspaces gets an email with what your account
-   set up there while it had those passkeys, and what of it still works: API keys, webhooks, payment
-   gateways, repositories that deploy or read secrets, log services, servers, and people it let in.
-   Nothing of that is revoked, since your mail or your payments may run on it. Go through it
-   together: if somebody else had one of the passkeys, what nobody knows is theirs. Revoke it.
+4. **A few minutes after that,** every owner of your workspaces gets an email, and you do too, with
+   what your account set up there and what of it still works: API keys, webhooks, payment gateways,
+   repositories that deploy or read secrets, log services, servers, connected databases, emails that
+   wait to be sent, addresses your apps trust, and people it let in. It goes back to when you made the
+   account, or to your last reset, and at most 400 days. Nothing of that is revoked, since your mail or
+   your payments may run on it. Go through it together: if somebody else had one of your passkeys, what
+   nobody knows is theirs. Revoke it.
 
 Nothing shortens the 72 hours: not support, not anyone. That's the protection: someone who talks
 support into a reset, with a stolen password say, still has to get past 72 hours of you knowing,
