@@ -74,6 +74,10 @@ From then on:
 - **Before anything stops.** The last tenth of a month's credit is [for production](#when-credit-runs-out). When less than a
   fifth of the amount is left before that, your card is charged: with €10 at a time and €50 in the month, when less than €7
   is left.
+- **Credit doesn't help everywhere.** It doesn't raise
+  [a limit of your own](../../../ms-hosting/content/en/02-guides/07-sizes-and-usage.md#a-limit-of-your-own), nor the month's traffic,
+  and apps stop at those all the same. With a limit of your own that is lower than your credit, your card is charged only
+  when less than a fifth of the amount is left in all.
 - **As often as it's needed.** If once isn't enough, it's charged again about five minutes later: when you turn this on with
   most of a large month's credit used up, for example. Choose a larger amount if you don't want that.
 - **Never more in a month than you set,** and never past [what you can add anyway](#how-much-you-can-add). Without VAT. A
