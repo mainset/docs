@@ -238,6 +238,28 @@ there and children inherit the result.
 Named per-component color tokens (e.g. `--ms-button-bg`) are deliberately not exposed: tones keep
 components consistent. Use a tone, or the selectors above.
 
+## Beside Tailwind CSS
+
+Two stylesheets that don't know each other, e.g. while an app moves from one to the other. Tailwind 4 puts
+its CSS in cascade layers, and CSS outside of a layer beats any layer, whatever its specificity. So
+loaded as above, ui-core wins every conflict: a `rounded-none` on a button does nothing, and the reset
+takes the margins of all of Tailwind's `m*-*` classes. Give ui-core a layer of its own, below the utilities:
+
+```css
+@layer theme, base, mainset, components, utilities;
+@import 'tailwindcss';
+@import '@mainset/ui-core/styles/index.css' layer(mainset);
+```
+
+- The first line sets the order, so it has to stay first.
+- Leave ui-core's `reset.css` out: Tailwind has a reset of its own.
+- CSS of yours outside of a layer still wins over both.
+- For one dark mode, let Tailwind read the same attribute:
+  `@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));`
+- Layers need Chrome 99, Firefox 97 and Safari 15.4. Tailwind 4 needs newer ones anyway.
+
+Without Tailwind, drop the layer and add the reset, as in the [setup](#setup).
+
 ## Sass helpers
 
 ui-core publishes its Sass mixins for app stylesheets that need the same breakpoints:
