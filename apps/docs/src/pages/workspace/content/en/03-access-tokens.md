@@ -47,15 +47,15 @@ your app's server.
 
 ## When it stops
 
-| What happened                                                     | The token                                                         |
-| ----------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Its time is over: 30, 90, 180 or 365 days, as you chose           | Stops for good. Make a new one                                    |
-| You or an owner revoked it                                        | Stops for good, within half a minute                              |
-| You left the workspace, or were removed                           | Stops for good. Being invited again doesn't bring it back         |
-| You're [deleting your account](./04-close.md#delete-your-account) | Stops, and works again if you keep the account                    |
-| The workspace is [closing](./04-close.md)                         | Goes on reading, until the workspace is deleted                   |
-| You set a new password, or changed your passkeys                  | Goes on. Revoke it if somebody else may have been in your account |
-| You lost all your passkeys, and we removed them for you           | Stops for good, in every workspace. Make a new one                |
+| What happened                                                     | The token                                                                                                                |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Its time is over: 30, 90, 180 or 365 days, as you chose           | Stops for good. Make a new one                                                                                           |
+| You or an owner revoked it                                        | Stops for good, within half a minute                                                                                     |
+| You left the workspace, or were removed                           | Stops for good. Being invited again doesn't bring it back                                                                |
+| You're [deleting your account](./04-close.md#delete-your-account) | Stops, and works again if you keep the account                                                                           |
+| The workspace is [closing](./04-close.md)                         | Goes on reading, until the workspace is deleted                                                                          |
+| You set a new password, or changed your passkeys                  | Goes on. Revoke it if somebody else may have been in your account. After a new password we email you how many still work |
+| You lost all your passkeys, and we removed them for you           | Stops for good, in every workspace. Make a new one                                                                       |
 
 When it has stopped, your program gets `401 invalid_token`, whatever the reason. The console tells you more: **Access tokens** marks
 one whose time is over, for 30 days. One that was revoked isn't there any more: an owner finds it in **History**, with who
