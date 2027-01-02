@@ -1447,7 +1447,7 @@
       "delete": {
         "operationId": "deleteWorkspaceEnvironment",
         "summary": "Delete a name for environments",
-        "description": "Only one that no app uses.",
+        "description": "Only one that no app uses. One for visitors (`prod`) is deleted in the console.",
         "tags": [
           "Environments"
         ],
@@ -1477,7 +1477,7 @@
             "description": "No Content"
           },
           "403": {
-            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`owner_required`: Only an owner of the workspace can do this, and the token is a member’s, whatever its scopes",
+            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`owner_required`: Only an owner of the workspace can do this, and the token is a member’s, whatever its scopes\n\n`passkey_required`: This takes a person’s passkey, so no token can do it. Send them to `details.console_url`, where they do it themselves. Everything that changes an environment for visitors (`prod`) is such a thing",
             "content": {
               "application/json": {
                 "schema": {
@@ -1487,7 +1487,8 @@
             },
             "x-error-codes": [
               "permission_denied",
-              "owner_required"
+              "owner_required",
+              "passkey_required"
             ]
           },
           "404": {
@@ -2010,7 +2011,7 @@
             ]
           },
           "403": {
-            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`owner_required`: Only an owner of the workspace can do this, and the token is a member’s, whatever its scopes\n\n`passkey_required`: This takes a person’s passkey, so no token can do it. Send them to `details.console_url`, where they do it themselves. Everything that changes an environment for visitors (`prod`) is such a thing\n\n`access_required`: The workspace may not run apps yet. An owner asks for it in the console\n\n`not_enough_credit`: The credit that is left isn’t enough for this. An owner adds some in the console, under Billing\n\n`memory_limit_reached`: The workspace’s apps have all the memory they may use: `details.limit_mb`. Make one smaller, or stop it\n\n`not_in_free`: The free plan doesn’t have this: `details.reason`. It works once the workspace has credit\n\n`free_apps_off`: Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts\n\n`free_place_missing`: The free plan takes a GitHub account first. An owner signs in to theirs in the console\n\n`server_removed`: The server it’s set to run on was removed. An owner chooses another one in the console",
+            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`owner_required`: Only an owner of the workspace can do this, and the token is a member’s, whatever its scopes\n\n`passkey_required`: This takes a person’s passkey, so no token can do it. Send them to `details.console_url`, where they do it themselves. Everything that changes an environment for visitors (`prod`) is such a thing\n\n`access_required`: The workspace may not run apps yet. An owner asks for it in the console\n\n`not_enough_credit`: The credit that is left isn’t enough for this. An owner adds some in the console, under Billing\n\n`memory_limit_reached`: The workspace’s apps have all the memory they may use: `details.limit_mb`. Make one smaller, or stop it\n\n`not_in_free`: The free plan doesn’t have this: `details.reason`. It works once the workspace has credit\n\n`free_apps_off`: Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts",
             "content": {
               "application/json": {
                 "schema": {
@@ -2026,9 +2027,7 @@
               "not_enough_credit",
               "memory_limit_reached",
               "not_in_free",
-              "free_apps_off",
-              "free_place_missing",
-              "server_removed"
+              "free_apps_off"
             ]
           },
           "404": {
@@ -2046,7 +2045,7 @@
             ]
           },
           "409": {
-            "description": "`preview_has_no_settings`: A pull request’s preview has the settings of the environment it’s a copy of. Change them there\n\n`free_apps_off`: Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts\n\n`free_place_missing`: The free plan takes a GitHub account first. An owner signs in to theirs in the console\n\n`server_removed`: The server it’s set to run on was removed. An owner chooses another one in the console",
+            "description": "`preview_has_no_settings`: A pull request’s preview has the settings of the environment it’s a copy of. Change them there\n\n`server_removed`: The server it’s set to run on was removed. An owner chooses another one in the console",
             "content": {
               "application/json": {
                 "schema": {
@@ -2056,9 +2055,20 @@
             },
             "x-error-codes": [
               "preview_has_no_settings",
-              "free_apps_off",
-              "free_place_missing",
               "server_removed"
+            ]
+          },
+          "429": {
+            "description": "`new_address_limit_reached`: The workspace is free, and has had as many new addresses in 24 hours as it may: `details.limit`. It can again at `details.possible_at`, or once it has credit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "new_address_limit_reached"
             ]
           },
           "503": {
@@ -2150,6 +2160,19 @@
             "x-error-codes": [
               "app_not_found",
               "environment_not_found"
+            ]
+          },
+          "409": {
+            "description": "`stopped_for_abuse`: mainset stopped something of this workspace for how it was used. The message says whom to write to",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "stopped_for_abuse"
             ]
           },
           "default": {
@@ -2926,7 +2949,7 @@
             ]
           },
           "403": {
-            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`passkey_required`: This takes a person’s passkey, so no token can do it. Send them to `details.console_url`, where they do it themselves. Everything that changes an environment for visitors (`prod`) is such a thing\n\n`access_required`: The workspace may not run apps yet. An owner asks for it in the console\n\n`not_enough_credit`: The credit that is left isn’t enough for this. An owner adds some in the console, under Billing\n\n`memory_limit_reached`: The workspace’s apps have all the memory they may use: `details.limit_mb`. Make one smaller, or stop it\n\n`not_in_free`: The free plan doesn’t have this: `details.reason`. It works once the workspace has credit\n\n`free_apps_off`: Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts\n\n`free_place_missing`: The free plan takes a GitHub account first. An owner signs in to theirs in the console\n\n`server_removed`: The server it’s set to run on was removed. An owner chooses another one in the console",
+            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`passkey_required`: This takes a person’s passkey, so no token can do it. Send them to `details.console_url`, where they do it themselves. Everything that changes an environment for visitors (`prod`) is such a thing\n\n`access_required`: The workspace may not run apps yet. An owner asks for it in the console\n\n`not_enough_credit`: The credit that is left isn’t enough for this. An owner adds some in the console, under Billing\n\n`memory_limit_reached`: The workspace’s apps have all the memory they may use: `details.limit_mb`. Make one smaller, or stop it\n\n`not_in_free`: The free plan doesn’t have this: `details.reason`. It works once the workspace has credit\n\n`free_apps_off`: Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts",
             "content": {
               "application/json": {
                 "schema": {
@@ -2941,9 +2964,7 @@
               "not_enough_credit",
               "memory_limit_reached",
               "not_in_free",
-              "free_apps_off",
-              "free_place_missing",
-              "server_removed"
+              "free_apps_off"
             ]
           },
           "404": {
@@ -2962,7 +2983,7 @@
             ]
           },
           "409": {
-            "description": "`nothing_to_promote`: Nothing is live in the environment that `promote_from` names\n\n`release_of_a_preview`: The release is of a pull request, and runs in its preview only. And a preview runs nothing else\n\n`release_image_deleted`: The release’s image was deleted, as old ones are. Publish it again, or deploy a newer one\n\n`environment_stopped`: The environment is stopped: `details.reasons`. If its owner stopped it, start it first\n\n`free_apps_off`: Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts\n\n`free_place_missing`: The free plan takes a GitHub account first. An owner signs in to theirs in the console\n\n`server_removed`: The server it’s set to run on was removed. An owner chooses another one in the console\n\n`idempotency_key_reused`: The `Idempotency-Key` was used for another request. Take a new one for a new request",
+            "description": "`nothing_to_promote`: Nothing is live in the environment that `promote_from` names\n\n`release_of_a_preview`: The release is of a pull request, and runs in its preview only. And a preview runs nothing else\n\n`release_image_deleted`: The release’s image was deleted, as old ones are. Publish it again, or deploy a newer one\n\n`environment_stopped`: The environment is stopped: `details.reasons`. If its owner stopped it, start it first\n\n`server_removed`: The server it’s set to run on was removed. An owner chooses another one in the console\n\n`idempotency_key_reused`: The `Idempotency-Key` was used for another request. Take a new one for a new request",
             "content": {
               "application/json": {
                 "schema": {
@@ -2975,10 +2996,21 @@
               "release_of_a_preview",
               "release_image_deleted",
               "environment_stopped",
-              "free_apps_off",
-              "free_place_missing",
               "server_removed",
               "idempotency_key_reused"
+            ]
+          },
+          "429": {
+            "description": "`new_address_limit_reached`: The workspace is free, and has had as many new addresses in 24 hours as it may: `details.limit`. It can again at `details.possible_at`, or once it has credit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "new_address_limit_reached"
             ]
           },
           "503": {
@@ -3391,7 +3423,7 @@
       "post": {
         "operationId": "createRun",
         "summary": "Run a timer now",
-        "description": "Once, whatever its schedule says.",
+        "description": "Once, whatever its schedule says. It takes no `Idempotency-Key`: when no answer came, look at the timer’s runs before you ask again.",
         "tags": [
           "Runs"
         ],
@@ -3484,7 +3516,7 @@
             ]
           },
           "403": {
-            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`passkey_required`: This takes a person’s passkey, so no token can do it. Send them to `details.console_url`, where they do it themselves. Everything that changes an environment for visitors (`prod`) is such a thing\n\n`access_required`: The workspace may not run apps yet. An owner asks for it in the console\n\n`not_enough_credit`: The credit that is left isn’t enough for this. An owner adds some in the console, under Billing\n\n`memory_limit_reached`: The workspace’s apps have all the memory they may use: `details.limit_mb`. Make one smaller, or stop it\n\n`not_in_free`: The free plan doesn’t have this: `details.reason`. It works once the workspace has credit\n\n`free_apps_off`: Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts\n\n`free_place_missing`: The free plan takes a GitHub account first. An owner signs in to theirs in the console\n\n`server_removed`: The server it’s set to run on was removed. An owner chooses another one in the console",
+            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`passkey_required`: This takes a person’s passkey, so no token can do it. Send them to `details.console_url`, where they do it themselves. Everything that changes an environment for visitors (`prod`) is such a thing\n\n`access_required`: The workspace may not run apps yet. An owner asks for it in the console\n\n`not_enough_credit`: The credit that is left isn’t enough for this. An owner adds some in the console, under Billing\n\n`memory_limit_reached`: The workspace’s apps have all the memory they may use: `details.limit_mb`. Make one smaller, or stop it\n\n`not_in_free`: The free plan doesn’t have this: `details.reason`. It works once the workspace has credit\n\n`free_apps_off`: Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts",
             "content": {
               "application/json": {
                 "schema": {
@@ -3499,9 +3531,7 @@
               "not_enough_credit",
               "memory_limit_reached",
               "not_in_free",
-              "free_apps_off",
-              "free_place_missing",
-              "server_removed"
+              "free_apps_off"
             ]
           },
           "404": {
@@ -3519,7 +3549,7 @@
             ]
           },
           "409": {
-            "description": "`nothing_deployed`: Nothing was deployed here yet, so there is nothing to run\n\n`run_under_way`: A run is on its way. A timer never has two at once\n\n`environment_stopped`: The environment is stopped: `details.reasons`. If its owner stopped it, start it first\n\n`release_image_deleted`: The release’s image was deleted, as old ones are. Publish it again, or deploy a newer one\n\n`free_apps_off`: Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts\n\n`free_place_missing`: The free plan takes a GitHub account first. An owner signs in to theirs in the console\n\n`server_removed`: The server it’s set to run on was removed. An owner chooses another one in the console",
+            "description": "`nothing_deployed`: Nothing was deployed here yet, so there is nothing to run\n\n`run_under_way`: A run is on its way. A timer never has two at once\n\n`environment_stopped`: The environment is stopped: `details.reasons`. If its owner stopped it, start it first\n\n`release_image_deleted`: The release’s image was deleted, as old ones are. Publish it again, or deploy a newer one\n\n`server_removed`: The server it’s set to run on was removed. An owner chooses another one in the console",
             "content": {
               "application/json": {
                 "schema": {
@@ -3532,8 +3562,6 @@
               "run_under_way",
               "environment_stopped",
               "release_image_deleted",
-              "free_apps_off",
-              "free_place_missing",
               "server_removed"
             ]
           },
@@ -4311,7 +4339,7 @@
             }
           },
           "403": {
-            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`owner_required`: Only an owner of the workspace can do this, and the token is a member’s, whatever its scopes\n\n`domain_limit_reached`: The workspace has as many domains as it may: `details.limit`\n\n`owner_email_not_verified`: An owner of the workspace has to confirm their email address in the console first\n\n`access_required`: The workspace may not run apps yet. An owner asks for it in the console",
+            "description": "`permission_denied`: The token doesn’t have the scope that this takes: `details.scope`. A token’s scopes don’t change, so make another one\n\n`owner_required`: Only an owner of the workspace can do this, and the token is a member’s, whatever its scopes\n\n`passkey_required`: This takes a person’s passkey, so no token can do it. Send them to `details.console_url`, where they do it themselves. Everything that changes an environment for visitors (`prod`) is such a thing\n\n`domain_limit_reached`: The workspace has as many domains as it may: `details.limit`\n\n`owner_email_not_verified`: An owner of the workspace has to confirm their email address in the console first\n\n`access_required`: The workspace may not run apps yet. An owner asks for it in the console",
             "content": {
               "application/json": {
                 "schema": {
@@ -4322,6 +4350,7 @@
             "x-error-codes": [
               "permission_denied",
               "owner_required",
+              "passkey_required",
               "domain_limit_reached",
               "owner_email_not_verified",
               "access_required"
@@ -5100,6 +5129,19 @@
               "environment_not_found"
             ]
           },
+          "429": {
+            "description": "`output_limit_reached`: The workspace has read as much of its apps’ output as it may in a day. It can again after midnight UTC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "x-error-codes": [
+              "output_limit_reached"
+            ]
+          },
           "default": {
             "$ref": "#/components/responses/Error"
           }
@@ -5636,7 +5678,7 @@
           "data": {
             "type": "object",
             "additionalProperties": {},
-            "description": "More about it. What is in it depends on `action`, and never is a secret or a value. `access_token_id`: a program did it, with this token of the person",
+            "description": "More about it. What is in it depends on `action`, and never is a secret, a value or a command. `access_token_id`: a program did it, with this token of the person",
             "examples": [
               {
                 "environment": "staging",
@@ -10055,7 +10097,7 @@
           "hosting:read": "An access token with the scope `hosting:read`",
           "hosting:logs": "An access token with the scope `hosting:logs`. Apps print addresses, names and sometimes more of their users, so it’s a scope of its own",
           "hosting:deploy": "An access token with the scope `hosting:deploy`. Never for an environment for visitors",
-          "hosting:manage": "An access token with the scope `hosting:manage`, of an owner. Never for an environment for visitors. A bigger size and more copies cost more, and all of the workspace has one credit"
+          "hosting:manage": "An access token with the scope `hosting:manage`, of an owner. It changes nothing in an environment for visitors, and can only add an empty one. A bigger size and more copies cost more, and all of the workspace has one credit"
         }
       }
     }
@@ -10233,17 +10275,9 @@
     },
     "free_apps_off": {
       "statuses": [
-        403,
-        409
+        403
       ],
       "description": "Nothing new starts in the free plan right now. What runs goes on, and with credit everything starts"
-    },
-    "free_place_missing": {
-      "statuses": [
-        403,
-        409
-      ],
-      "description": "The free plan takes a GitHub account first. An owner signs in to theirs in the console"
     },
     "host_in_use": {
       "statuses": [
@@ -10352,6 +10386,12 @@
       ],
       "description": "The workspace’s apps have all the memory they may use: `details.limit_mb`. Make one smaller, or stop it"
     },
+    "new_address_limit_reached": {
+      "statuses": [
+        429
+      ],
+      "description": "The workspace is free, and has had as many new addresses in 24 hours as it may: `details.limit`. It can again at `details.possible_at`, or once it has credit"
+    },
     "not_a_timer": {
       "statuses": [
         400
@@ -10387,6 +10427,12 @@
         409
       ],
       "description": "Nothing is live in the environment that `promote_from` names"
+    },
+    "output_limit_reached": {
+      "statuses": [
+        429
+      ],
+      "description": "The workspace has read as much of its apps’ output as it may in a day. It can again after midnight UTC"
     },
     "owner_email_not_verified": {
       "statuses": [
@@ -10483,7 +10529,6 @@
     },
     "server_removed": {
       "statuses": [
-        403,
         409
       ],
       "description": "The server it’s set to run on was removed. An owner chooses another one in the console"
